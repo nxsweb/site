@@ -2058,6 +2058,21 @@ function zeroRankEntry(score){
 function zeroRankName(score){
   return zeroRankEntry(score)?.name || '입문';
 }
+function zeroRankTone(score){
+  const value=Number(score)||0;
+  if(value>=850) return 'mythic';
+  if(value>=700) return 'celestial';
+  if(value>=500) return 'royal';
+  if(value>=300) return 'master';
+  if(value>=200) return 'artisan';
+  return 'novice';
+}
+function applyZeroRankSummaryTones(calc,currentScore,targetScore){
+  const currentWrap=calc?.querySelector('.zero-rank-current-wrap');
+  const targetWrap=calc?.querySelector('.zero-rank-target-wrap');
+  if(currentWrap) currentWrap.dataset.rankTone=zeroRankTone(currentScore);
+  if(targetWrap) targetWrap.dataset.rankTone=zeroRankTone(targetScore);
+}
 // 혜택 미리보기는 조회 상태만 별도로 보관합니다. 승단 점수와 프리셋은 변경하지 않습니다.
 let zeroBenefitActualIndex=0;
 let zeroBenefitViewIndex=null;
@@ -2163,6 +2178,7 @@ function updateZeroScoreCalculator(state=collectZeroScoreState()){
     if(element && element.textContent!==String(value)) element.textContent=String(value);
   });
   calc.querySelector('.zero-rank-result-card')?.classList.toggle('zero-rank-same',currentRank===targetRank);
+  applyZeroRankSummaryTones(calc,currentTotal,targetScore);
   zeroBenefitActualIndex=getZeroRankTable().indexOf(zeroRankEntry(currentTotal));
   renderZeroBenefitsPreview();
 }

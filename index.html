@@ -11,8 +11,8 @@
     <meta property="og:url" content="https://nxsweb.github.io/site/">
     <meta property="og:title" content="개복디 넥서스 by VAERON">
     <meta property="og:description" content="개복디의 히든조합법, 조합추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
-    <meta property="og:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V9-Fix2">
-    <meta property="og:image:secure_url" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V9-Fix2">
+    <meta property="og:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V9-Fix3">
+    <meta property="og:image:secure_url" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V9-Fix3">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -20,14 +20,14 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="개복디 넥서스 by VAERON">
     <meta name="twitter:description" content="개복디의 히든조합법, 조합추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
-    <meta name="twitter:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V9-Fix2">
+    <meta name="twitter:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V9-Fix3">
     <meta name="twitter:image:alt" content="개복디 넥서스 by VAERON">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <meta name="theme-color" content="#090c12">
     <script>
-        window.APP_VERSION = "NXSBuild-V9-Fix2";
+        window.APP_VERSION = "NXSBuild-V9-Fix3";
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -613,7 +613,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <div class="enhance-summary-card" data-metric="probability"><span>강화 확률</span><b id="enhanceChanceView">—</b></div>
 <div class="enhance-summary-card" data-metric="attempts"><span>강화 횟수</span><b id="enhanceCountView">—</b></div>
 <div class="enhance-summary-card" data-metric="expectation"><span>강화 기대값</span><b id="enhanceValueView">—</b></div>
-<div class="enhance-summary-card rune-impact-card rune-impact-combined-card" data-metric="impact"><span>수량 / 공격력</span><b id="sepRuneImpactView" class="rune-impact-measures"><span class="rune-impact-item"><strong id="sepRuneQuantityView">—</strong><small>마리</small></span><i class="rune-impact-divider" aria-hidden="true"></i><span class="rune-impact-item"><strong id="sepRuneAttackView">—</strong><small>공격력</small></span></b></div>
+<div class="enhance-summary-card rune-impact-card rune-impact-combined-card" data-metric="impact"><span>수량 / 공격력</span><b id="sepRuneImpactView" class="rune-impact-measures"><span class="rune-impact-item rune-impact-quantity"><strong id="sepRuneQuantityView">—</strong><small>마리</small></span><span class="rune-impact-item rune-impact-attack"><strong id="sepRuneAttackView">—</strong><small>공격력</small></span></b></div>
 </div>
 <input id="unitGrade" type="hidden" value=""/>
 <input id="unitLevel" type="hidden" value="0"/>
@@ -792,7 +792,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
                       <div class="zero-calc-result-card"><span>현재 승단 점수</span><b class="zero-current-score">0</b></div>
                       <div class="zero-calc-result-card"><span>목표 추가점수</span><b class="zero-total-add">+0</b></div>
                       <div class="zero-calc-result-card"><span>목표 완료</span><b class="zero-target-score">0</b></div>
-                      <div class="zero-calc-result-card zero-rank-result-card zero-rank-same"><span>현재 / 목표 승단</span><b><em class="zero-current-rank">입문</em><i>→</i><em class="zero-target-rank">입문</em></b></div>
+                      <div class="zero-calc-result-card zero-rank-result-card zero-rank-same"><span>현재 / 목표 승단</span><b><span class="zero-rank-compare zero-rank-current-wrap" data-rank-tone="novice"><em class="zero-current-rank">입문</em></span><i>→</i><span class="zero-rank-compare zero-rank-target-wrap" data-rank-tone="novice"><em class="zero-target-rank">입문</em></span></b></div>
                     </div>
                     <div class="integrated-tabs" role="tablist" aria-label="더제로 전당 설정">
                       <button type="button" class="integrated-tab is-active" id="zeroSettingsTab" role="tab" aria-selected="true" aria-controls="zeroSettingsPanel" data-integrated-tab="zeroRank" data-integrated-index="0" tabindex="0">승단 설정</button>
