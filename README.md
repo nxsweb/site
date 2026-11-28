@@ -283,9 +283,9 @@ window.APP_VERSION = "NXSBuild-V9";
 <details>
 <summary>공식 프로젝트 소개 이미지</summary>
 
-![VAERON SLD PROJECT 공식 프로젝트 소개 이미지](./asset/og-image.jpg)
+![NEXUS by VAERON 공식 프로젝트 소개 이미지](./asset/og-image.jpg)
 
-<sub>출처: VAERON SLD PROJECT 공식 에셋</sub>
+<sub>NEXUS 공식 브랜드 에셋</sub>
 
 </details>
 
