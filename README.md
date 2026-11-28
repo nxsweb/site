@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="./asset/logo-horizontal-1600.png" alt="NEXUS 공식 로고" width="680">
+  <img src="./asset/brand/logo-horizontal-1600.png" alt="NEXUS 공식 로고" width="680">
 </p>
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더</strong></p>
-<p align="center"><sub>by VAERON · 현재 버전 NXSBuild-V9</sub></p>
+<p align="center"><sub>by VAERON · 현재 버전 NXSBuild-V9-Fix2</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>웹사이트 바로가기</strong></a> · <a href="./RELEASE_NOTES.md">릴리즈노트</a></p>
 
 ---
@@ -232,16 +232,15 @@ PC 상단의 독립창 메뉴에서 넥서스 필요 재료, 빌더 분석 보�
 │   ├── unit.css
 │   └── preset.css
 ├── asset/
+│   ├── brand/                  # 공식 로고·아이콘·공유 이미지·매니페스트
 │   ├── jw/                     # 쥬얼 이미지 25개
-│   ├── readme/                 # 기능별 실제 실행 스크린샷
-│   ├── og-image.jpg
-│   └── vaeron.png
+│   └── readme/                 # 기능별 실제 실행 스크린샷
 ├── googlec03dd31e5a5edd69.html
 ├── README.md
 └── RELEASE_NOTES.md
 ```
 
-README 스크린샷은 실행 리소스와 분리된 `asset/readme/`에 상대 경로로 연결합니다. 프리셋 핵심 로직은 `build/preset.js`, 파일 입출력·백업·최신화는 `build/preset_io.js`에서 관리합니다. 전체 원본은 GitHub 저장소와 동일한 구조로 유지합니다.
+공식 로고·아이콘·공유 이미지·매니페스트는 `asset/brand/`에 통합 관리합니다. README 스크린샷은 실행 리소스와 분리된 `asset/readme/`에 상대 경로로 연결합니다. 프리셋 핵심 로직은 `build/preset.js`, 파일 입출력·백업·최신화는 `build/preset_io.js`에서 관리합니다. 전체 원본은 GitHub 저장소와 동일한 구조로 유지합니다.
 
 ## 실행 및 GitHub Pages 배포
 
@@ -249,6 +248,7 @@ README 스크린샷은 실행 리소스와 분리된 `asset/readme/`에 상대 �
 
 1. GitHub Desktop에서 저장소를 Clone하고 Fetch origin으로 변경 내용을 확인합니다. 필요하면 로컬 변경 사항을 확인한 뒤 Pull origin을 실행합니다.
 2. ZIP을 해제하고 버전 폴더 내부 전체 원본을 클론 폴더의 동일한 상대 경로에 반영합니다. `.git/`과 필요한 기존 리소스는 보존하고 삭제·이동된 파일은 별도로 정리합니다. 개인 프리셋 백업은 배포하지 않습니다.
+   V9에서 이전하는 경우 `asset/` 최상위에 남은 기존 브랜드 파일 31개를 정리합니다. 기존 V9-Fix2에서 이전하는 경우에도 `asset/brand/`에 최신 원본의 14개 파일만 유지하고 삭제된 미사용 브랜드 파일을 정리합니다. `asset/jw/`와 `asset/readme/`는 유지합니다.
 3. GitHub Desktop에서 변경 파일을 확인하고 버전명을 Summary에 입력한 뒤 Commit to main, Push origin을 실행합니다.
 4. **Settings → Pages**에서 소스는 **Deploy from a branch**, 브랜치는 `main`, 폴더는 `/(root)`로 지정합니다. 기존 설정이 동일하면 변경하지 않습니다.
 5. [배포 사이트](https://nxsweb.github.io/site/)에서 메인 화면, 독립창, 리소스 및 공유 이미지 로딩을 확인합니다.
@@ -262,20 +262,20 @@ README 스크린샷은 실행 리소스와 분리된 `asset/readme/`에 상대 �
 
 ## 버전 및 캐시
 
-최초 공개 버전은 **NXSBuild-V1**, 현재 버전은 **NXSBuild-V9**입니다. 버전 상수는 `index.html` 상단에서 관리합니다.
+최초 공개 버전은 **NXSBuild-V1**, 현재 버전은 **NXSBuild-V9-Fix2**입니다. 버전 상수는 `index.html` 상단에서 관리합니다.
 
 ```js
-window.APP_VERSION = "NXSBuild-V9";
+window.APP_VERSION = "NXSBuild-V9-Fix2";
 ```
 
-공통 버전이 연결된 JS·CSS, 파비콘, 매니페스트 요청, 쥬얼 이미지는 URL 버전 매개변수를 사용합니다. 매니페스트 내부 아이콘과 Open Graph 이미지는 별도의 캐시 정책이 적용될 수 있으므로 실제 배포 후 확인합니다.
+공통 버전이 연결된 JS·CSS, 기존 파비콘, 매니페스트 요청, 쥬얼 이미지는 URL 버전 매개변수를 사용합니다. 검색용 96px 파비콘은 크롤러가 JavaScript 없이 확인할 수 있도록 고정 상대 URL로 정적 선언합니다. Google 검색 파비콘은 호스트 단위로 관리되므로 `https://nxsweb.github.io/`의 홈페이지 설정 및 재수집이 별도로 필요할 수 있습니다. Open Graph·Twitter Card 공유 이미지는 크롤러가 JavaScript 없이 읽을 수 있도록 `index.html`의 정적 메타태그에 새 경로와 동일한 버전 매개변수를 명시합니다. 버전 변경 시 이 정적 URL도 APP_VERSION과 일치하도록 갱신합니다. 매니페스트 내부 아이콘과 공유 서비스의 캐시는 별도 정책이 적용될 수 있으므로 실제 배포 후 확인합니다.
 
 변경 사항은 [RELEASE_NOTES.md](./RELEASE_NOTES.md)에서 확인할 수 있습니다.
 
 ## 제작
 
 <p align="center">
-  <img src="./asset/vaeron.png" alt="VAERON 공식 제작자 심볼" width="200">
+  <img src="./asset/brand/vaeron.png" alt="VAERON 공식 제작자 심볼" width="200">
 </p>
 
 **VAERON** · NEXUS / SLD PROJECT
@@ -283,7 +283,7 @@ window.APP_VERSION = "NXSBuild-V9";
 <details>
 <summary>공식 프로젝트 소개 이미지</summary>
 
-![NEXUS by VAERON 공식 프로젝트 소개 이미지](./asset/og-image.jpg)
+![NEXUS by VAERON 공식 프로젝트 소개 이미지](./asset/brand/og-image.jpg)
 
 <sub>NEXUS 공식 브랜드 에셋</sub>
 
