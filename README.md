@@ -5,36 +5,195 @@
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더</strong></p>
 <p align="center"><sub>by VAERON · 현재 버전 NXSBuild-V9</sub></p>
+<p align="center"><a href="https://nxsweb.github.io/site/"><strong>웹사이트 바로가기</strong></a> · <a href="./RELEASE_NOTES.md">릴리즈노트</a></p>
 
 ---
 
 ## 프로젝트 소개
 
-![VAERON SLD PROJECT 공식 프로젝트 소개 이미지](./asset/og-image.jpg)
+**NEXUS**는 개복디의 유닛 정보 탐색, 조합 진행 관리, 특성 투자 및 전투 수치 분석을 한곳에서 제공하는 통합 웹 도구입니다. 유닛도감·체크리스트·빌더를 하나의 화면에서 전환해 사용하며, 별도 계정 로그인 없이 실행할 수 있습니다.
 
-<sub>출처: VAERON SLD PROJECT 공식 에셋</sub>
-
-**NEXUS**는 게임 유닛 탐색과 조합 관리부터 전투 수치 분석까지 한곳에서 제공하는 통합 웹 도구입니다. 기존 유닛도감·체크리스트와 빌더를 하나의 `index.html`에서 실행하도록 구성했습니다.
-
-- **유닛도감:** 유닛 정보, 종족별 탐색, 검색, 즐겨찾기, 나의 조합, 필요 재료 확인
-- **체크리스트:** 목표 유닛과 조합 진행 상태 관리
-- **빌더:** 전투 조건·특성·쥬얼 설정, DPS 분석, 프리셋 및 클리어 기록 복사 기능
-
-## 주요 기능
-
-| 구성 | 핵심 내용 |
+| 구성 | 핵심 기능 |
 | --- | --- |
-| 유닛도감 | 유닛/카테고리 탐색, 검색, 즐겨찾기, 조합 및 재료 계산 |
-| 체크리스트 | 조합 목표 확인 및 진행 상태 체크 |
-| 빌더 | 기본/전투 설정, DPS 계산, 특성 및 쥬얼, 프리셋 관리 |
-| 독립창 | 넥서스 조합/재료 창과 빌더 분석·특성 유틸 창을 별도로 실행 |
-| 글씨 크기 | PC 공통 헤더에서 표시 크기 조절 (태블릿·모바일 미표시) |
-| 화면 기억 | 마지막 메인 화면을 브라우저 로컬 저장소에 보관 |
-| 반응형 | PC·태블릿·모바일 레이아웃 제공 |
+| **넥서스** | 유닛도감, 검색·즐겨찾기, 나의 조합, 필요 재료, 체크리스트 |
+| **빌더** | 전투 조건, 룬·버프, 승단 점수, 특성 투자, 최적화, DPS 분석, 쥬얼, 프리셋 |
+| **공통** | 독립창, 반응형 화면, 로컬 데이터 저장 |
 
-### 화면 복원 규칙
+아래 스크린샷은 **NXSBuild-V9 원본을 Chromium에서 오프라인으로 실행한 실제 화면**입니다. 예시 설정을 사용했으며 표시되는 계산 결과는 입력 조건에 따라 달라집니다. 이미지를 클릭하면 원본 크기로 볼 수 있습니다.
 
-브라우저를 닫았다가 다시 열면 마지막 메인 화면을 복원합니다. **체크리스트는 유닛도감의 구성 화면**으로 간주합니다.
+## 넥서스
+
+### 유닛도감 및 나의 조합
+
+![넥서스 유닛도감 및 선택 유닛과 필요 재료가 표시된 전체 실행 화면](./asset/readme/nexus-overview.webp)
+
+종족별 유닛 목록에서 조합 조건, 정수 소모량 및 유닛 정보를 확인합니다. 목표 유닛을 선택하면 나의 조합과 필요 재료에 반영됩니다. 검색, 즐겨찾기, 유닛 정보 복사를 지원합니다.
+
+<table>
+  <tr><th>유닛 카드</th><th>나의 조합 · 필요 재료</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/unit-encyclopedia.webp"><img src="./asset/readme/unit-encyclopedia.webp" width="100%" alt="비밀 작전 노바 유닛 카드와 조합 조건"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/material-board.webp"><img src="./asset/readme/material-board.webp" width="100%" alt="선택 유닛의 정수 합계와 필요 재료"></a></td>
+  </tr>
+</table>
+
+### 체크리스트
+
+![선택 유닛과 재료 진행 상태를 관리하는 체크리스트 실행 화면](./asset/readme/checklist.webp)
+
+목표 유닛의 조합 재료를 확인하고 진행 상태를 체크합니다. 선택·보류·완료 상태를 관리하여 조합 목표를 이어서 진행할 수 있습니다.
+
+## 빌더
+
+### 전체 실행 화면
+
+![기본 설정, 특성 유틸 관리 및 분석 보드가 표시된 빌더 전체 실행 화면](./asset/readme/builder-overview.webp)
+
+기본 설정, 특성 유틸 관리, 분석 보드를 통해 보유 재화와 전투 조건을 설정하고 투자 결과 및 DPS를 확인합니다. PC에서는 주요 영역을 함께 보고 좁은 화면에서는 탭으로 전환합니다.
+
+### 기본 설정 · 룬과 버프
+
+<table>
+  <tr><th>기본 정보</th><th>룬과 버프</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/basic-info.webp"><img src="./asset/readme/basic-info.webp" width="100%" alt="보유 재화 및 목표 전투 설정"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/rune-buff.webp"><img src="./asset/readme/rune-buff.webp" width="100%" alt="룬 옵션, 인첸트, 에디셔널, 월별 룬과 선택 버프 설정"></a></td>
+  </tr>
+</table>
+
+- SP·XP·BXP·RP 및 심연의혼 등 보유 재화와 사용량·잔여량을 확인합니다.
+- 개인전·협동전, 난이도, 고행, 라운드, 도전의 탑·행성탐사 등 목표 조건을 설정합니다.
+- 룬 스텟, 인첸트 레벨, 월별 룬, 나눔 유저 및 강화 효과를 선택하고 유닛·꽃 버프를 반영합니다.
+
+<details>
+<summary><strong>에디셔널 설정 화면 보기</strong></summary>
+
+![메인룬 연동 및 에디셔널 룬 설정 모달](./asset/readme/additional-rune.webp)
+
+메인룬 연동값과 각 에디셔널 룬의 설정 및 계산 결과를 확인합니다.
+
+</details>
+
+### 더제로 전당
+
+<table>
+  <tr><th>승단 설정</th><th>승단 정보</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/the-zero.webp"><img src="./asset/readme/the-zero.webp" width="100%" alt="더제로 현재 및 목표 승단 점수"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/rank-info.webp"><img src="./asset/readme/rank-info.webp" width="100%" alt="승단 혜택 및 고행과 도전의 탑 점수 기준"></a></td>
+  </tr>
+</table>
+
+난이도별 일반·명예 고행 및 도전의 탑 현재값과 목표값을 설정합니다. 현재 점수, 목표 추가 점수, 목표 승단 결과를 확인하며 승단 정보 탭에서 혜택과 점수 기준을 조회할 수 있습니다.
+
+### 특성 투자 및 최적화
+
+<table>
+  <tr><th>특성 유틸 목록</th><th>제한 최적화</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/traits.webp"><img src="./asset/readme/traits.webp" width="100%" alt="루키부터 심연특성까지 투자량과 마스터 상태"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/optimization.webp"><img src="./asset/readme/optimization.webp" width="100%" alt="투자 제한, 특성 최적화와 유틸 마스터"></a></td>
+  </tr>
+</table>
+
+보유 재화 범위에서 구간별 특성 투자량과 마스터 상태를 관리합니다. 공격속도·크리 확률 등의 제한 조건을 설정하고, 루키부터 선택한 종료 구간까지 특성 최적화 및 유틸 마스터를 실행할 수 있습니다. **최적화 안내**에서 모드 비교 및 자동 투자 제외 조건을 확인합니다.
+
+<details>
+<summary><strong>개별 특성 투자 화면 보기</strong></summary>
+
+<p align="center"><a href="./asset/readme/trait-investment.webp"><img src="./asset/readme/trait-investment.webp" alt="루키 구간의 개별 특성 투자 조작부" width="560"></a></p>
+
+구간을 펼쳐 개별 투자량을 입력하거나 증감·최대값·마스터 조작부를 사용할 수 있습니다.
+
+</details>
+
+### 버스 기사 · 성소 스킬
+
+<p align="center"><a href="./asset/readme/bus-sanctuary.webp"><img src="./asset/readme/bus-sanctuary.webp" alt="협동전 2인·3인 버스 기준 계산과 성소 스킬 피해량" width="560"></a></p>
+
+협동전 2인·3인 버스 기사 단계별 수치와 성소 스킬 피해량을 계산합니다. 더블스페, 모드, 라운드를 설정하여 마법공격력과 데미지 감소율 및 스킬별 결과를 확인할 수 있습니다.
+
+### 분석 보드 · 유닛 편성
+
+<table>
+  <tr><th>스펙 보드</th><th>유닛 보드</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/spec-board.webp"><img src="./asset/readme/spec-board.webp" width="100%" alt="스펙 DPS와 표기·실기 스텟 비교"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/unit-board.webp"><img src="./asset/readme/unit-board.webp" width="100%" alt="유닛 DPS, 클리어 기대값과 편성 슬롯"></a></td>
+  </tr>
+</table>
+
+- 스펙 DPS, 표기·실기 스텟, 유닛 DPS, 클리어 기준·기대값·달성률을 확인합니다.
+- 유닛 편성 및 성소 타이밍에서 각각 최대 10개 슬롯을 관리합니다. 슬롯 본문을 눌러 상세 설정을 열고 **설정 완료**로 확정합니다. 취소하면 미확정 입력은 저장되지 않습니다.
+- 유닛 카드의 슬롯 확장 ON 버튼으로 추가 유닛 정보를 펼치거나 접습니다.
+
+<details>
+<summary><strong>성소 타이밍 화면 보기</strong></summary>
+
+<p align="center"><a href="./asset/readme/sanctuary-timing.webp"><img src="./asset/readme/sanctuary-timing.webp" alt="성소 라운드 구간과 스킬별 사용 횟수" width="560"></a></p>
+
+시작·종료 구간과 성소 스킬별 사용 횟수를 기록합니다. **사용 방법**에서 안내를 확인하며, 안내 표시 중에는 성소 초기화가 비활성화됩니다.
+
+</details>
+
+### 쥬얼 설정 · DPS표
+
+<table>
+  <tr><th>쥬얼 목록</th><th>쥬얼 상세 설정</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/jewel-settings.webp"><img src="./asset/readme/jewel-settings.webp" width="100%" alt="활성화 및 비활성화 쥬얼 목록"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/jewel-detail.webp"><img src="./asset/readme/jewel-detail.webp" width="100%" alt="쥬얼 전설·신화 능력과 최종 옵션"></a></td>
+  </tr>
+</table>
+
+쥬얼 수치 및 신화 여부를 설정하고 최종 옵션을 확인합니다. 수치 입력에 따라 활성화·비활성화 목록이 분류되며, 미입력 상태에서는 신화 여부만 Y로 선택해도 비활성화 상태를 유지합니다.
+
+분석 보드 헤더의 **DPS표**에서 개인전·협동전·층수 조건별 DPS 비교값을 확인합니다.
+
+![DPS 비교표 실행 화면](./asset/readme/dps-table.webp)
+
+### 프리셋 관리
+
+<p align="center"><a href="./asset/readme/preset-manager.webp"><img src="./asset/readme/preset-manager.webp" alt="프리셋 저장·적용 및 3열 2행 관리 버튼" width="420"></a></p>
+
+글로벌 헤더 우측의 **프리셋** 버튼으로 설정을 관리합니다. 저장·적용·되돌리기와 가져오기·업데이트·백업을 지원하며 하단 3×2 관리 영역에서 초기화, 제작자 문의, 기록 복사를 실행합니다.
+
+| 기능 | 사용 방법 |
+| --- | --- |
+| 저장·적용 | 이름을 입력해 저장하고 목록에서 선택하여 적용 |
+| 업데이트·되돌리기 | 변경사항을 저장된 설정에 반영하거나 이전 설정 복원 |
+| 가져오기·백업 | 프리셋 파일을 불러오거나 파일로 보관 |
+| 초기화 | 관리창 하단 초기화 버튼에서 확인 후 실행 |
+| 기록 복사 | 별도 모달 없이 클리어 기록을 클립보드에 복사 |
+
+<details>
+<summary><strong>프리셋 상태 표시 및 백업·최신화 안내</strong></summary>
+
+<p align="center"><a href="./asset/readme/preset-backup.webp"><img src="./asset/readme/preset-backup.webp" alt="프리셋 최신화 검토 및 백업 파일 설정" width="600"></a></p>
+
+- 헤더 프리셋 버튼과 관리창의 상태 심볼·문구·관리 버튼 색상으로 적용 여부와 변경사항을 확인합니다. 미적용 상태로 빌더에 진입하면 관리창이 자동으로 열리며 닫을 수 있습니다. 독립창에서는 자동으로 열리지 않습니다.
+- 변경 감지 시 적용 버튼이 되돌리기로 전환되며, 최신화 필요 상태는 금색 느낌표와 발광 효과로 안내합니다.
+- 정상 프리셋 파일은 가져오기 시 전체 교체 후 관리창을 닫습니다. 구형 파일이나 공통 설정 충돌처럼 검토가 필요한 경우 최신화 검토 화면을 표시합니다.
+- 검토 화면에서는 공통 설정과 프리셋별 설정의 기존값 및 변경값을 확인할 수 있습니다. 백업 파일 생성·기존 데이터 교체 안내 및 파일명을 확인한 후 실행합니다.
+
+</details>
+
+## 독립창 및 반응형 지원
+
+PC 상단의 독립창 메뉴에서 넥서스 필요 재료, 빌더 분석 보드, 특성 유틸 관리, 두 빌더 영역 또는 넥서스와 빌더 전체를 별도 실행할 수 있습니다. PC 공통 헤더의 글자 크기 조절과 태블릿·모바일 반응형 레이아웃도 지원합니다.
+
+<table>
+  <tr><th>독립창 · 분석 보드</th><th>태블릿</th><th>모바일</th></tr>
+  <tr>
+    <td align="center" valign="top"><a href="./asset/readme/independent-window.webp"><img src="./asset/readme/independent-window.webp" width="100%" alt="빌더 분석 보드 독립창 실행 화면"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/tablet.webp"><img src="./asset/readme/tablet.webp" width="100%" alt="1024×768 태블릿 기본 설정 화면"></a></td>
+    <td align="center" valign="top"><a href="./asset/readme/mobile.webp"><img src="./asset/readme/mobile.webp" width="100%" alt="390×844 모바일 기본 설정 화면"></a></td>
+  </tr>
+</table>
+
+<sub>태블릿과 모바일 이미지는 Chromium 뷰포트 및 터치 환경을 이용한 에뮬레이션 화면입니다.</sub>
+
+### 화면 복원 및 데이터 보관
 
 | 종료 전 사용 화면 | 다음 접속 시 시작 화면 |
 | --- | --- |
@@ -42,66 +201,39 @@
 | 체크리스트 | 유닛도감 |
 | 빌더 | 빌더 |
 
-### 빌더 프리셋 관리
-
-빌더 탭에서 글로벌 헤더 우측의 **프리셋**을 눌러 관리합니다. 기본 설정·특성 관리·분석 보드에서 공통으로 접근할 수 있습니다. 헤더 톱니바퀴 프리셋 버튼과 관리창 상단의 상태 심볼·안내 문구, 관리 버튼의 색상·표시등으로 현재 상태와 변경사항을 확인하고, 상단에서 프리셋을 저장하고 하단 목록에서 적용합니다. 업데이트로 현재 설정을 반영하거나 변경 감지 시 적용 버튼이 되돌리기로 전환되며, 이를 눌러 저장된 설정을 복원합니다. 미적용 상태로 빌더에 진입하면 관리창이 자동으로 열리며 직접 닫을 수 있습니다. 최신화가 필요하면 금색 느낌표가 표시되며, 관리창이 닫혀 있을 때 변경 감지 및 최신화 필요 상태는 은은한 발광 효과로 안내합니다. 초기화는 프리셋 관리창 헤더 우측에서 실행합니다. 다른 메인 탭과 독립창에서는 프리셋 버튼이 숨겨지며, 독립창에서는 관리창이 자동으로 열리지 않습니다.
-
-정상 프리셋 파일은 가져오기 시 즉시 전체 교체하고 관리창을 닫습니다. 최신화 후 가져오기도 성공하면 관리창을 닫습니다. 구형 파일 또는 공통 설정 충돌 등 검토가 필요한 경우에만 최신화 검토 화면을 표시합니다. 기존 데이터가 없으면 교체 개수 안내를 생략합니다. 업데이트·최신화 검토 화면은 모든 프리셋에 적용되는 설정과 프리셋별 적용 설정의 기존값과 변경값을 바로 표시합니다. 하단에서 백업 파일 생성 및 기존 데이터 교체 안내를 각각 확인하고 파일명 입력 후 실행합니다. 메인 빌더의 프리셋 관리 패널 하단에서 제작자 문의와 클리어 기록 복사를 각각 실행할 수 있습니다.
-
-### 특성 유틸 관리
-
-**제한 최적화** 탭에서 공격속도·크리 확률 제한 및 특성 투자 조건을 설정합니다. 특성 최적화와 유틸 마스터는 고정 시작 구간(루키)부터 선택한 종료 구간까지 각 실행 버튼으로 진행하며, 각 제목 우측의 초기화 버튼은 기존 확인 절차를 거칩니다. 특성 유틸 목록과 버스 성소는 같은 관리 영역의 탭에서 전환하며, 버스 성소의 버스 기사 및 성소 스킬 설정과 계산은 기존과 동일합니다. 실행·초기화 버튼의 아이콘으로 기능을 구분합니다. 투자 제한 제목 우측의 **최적화 안내**를 누르면 해당 영역에서 모드 비교와 유물 자동 투자 제외 특성 10종을 한 화면에서 확인하고 뒤로가기로 기존 설정 화면에 복귀합니다.
-
-### 더제로 전당
-
-기본 설정의 **더제로 전당**에서 승단 설정·승단 정보 탭을 전환할 수 있습니다. 승단 정보에서 승단별 혜택과 점수 기준을 함께 확인할 수 있습니다. 승단 설정의 난이도 목록을 펼쳐 현재·목표값을 입력하며, 상단에서 점수와 승단 결과를 확인합니다.
-
-### 유닛 보드
-
-분석 보드 헤더 우측의 **DPS표** 버튼으로 DPS 비교표를 열 수 있습니다.
-
-**유닛 편성**과 **성소 타이밍** 탭에서 각각 최대 10개 슬롯을 관리합니다. 슬롯이 있을 때만 탭에 개수가 표시됩니다. 유닛 카드와 성소 카드 본문을 누르면 해당 상세 설정을 열 수 있습니다. 유닛 카드의 슬롯 확장 ON 버튼을 누르면 추가 유닛 정보를 펼치거나 접을 수 있습니다. 성소 슬롯 추가 및 상세 설정에서는 시작·종료 구간과 스킬별 사용 횟수를 입력하고 설정 완료를 누르면 기록에 반영됩니다. 취소하면 미확정 입력은 저장되지 않습니다. 성소 타이밍의 **사용 방법**을 누르면 안내를 확인하고 뒤로가기로 기존 기록에 복귀합니다. 안내 표시 중 성소 초기화는 비활성화됩니다.
-
-### 쥬얼 설정
-
-분석 보드의 쥬얼 설정은 활성화·비활성화 목록으로 구분하며 각 수량을 표시합니다. 능력치 수치를 설정하면 기존 활성 판정에 따라 쥬얼이 활성화되고, 상세 설정을 접을 때 해당 영역으로 이동합니다. 신화 여부는 Y/N 버튼으로 전환하며 수치 미입력 상태에서는 Y를 선택해도 비활성화 상태를 유지합니다.
-
-**로컬 실행:** 프로젝트 최상위의 `index.html`을 실행합니다. 전체 웹 원본은 GitHub 저장소와 동일한 구조로 관리합니다.
-
-### 독립창 사용
-
-상단 독립창 메뉴에서 **넥서스 · 필요 재료**, **빌더 - 분석 보드**, **빌더 - 특성 유틸 목록**, **빌더 - 분석 보드 + 특성 유틸**, **넥서스 + 빌더 전체 실행**을 선택할 수 있습니다. **넥서스 + 빌더 전체 실행**은 필요 재료·특성 유틸 관리·분석 보드를 하나의 독립창에 세로로 표시하며, 개별 독립창은 기존과 동일하게 실행할 수 있습니다.
+사용자 설정, 즐겨찾기 및 프리셋은 현재 브라우저의 `localStorage`에 보관됩니다. 다른 기기로 자동 동기화되지 않으며, 시크릿 모드 종료 또는 브라우저 데이터 삭제 시 저장 내용이 사라질 수 있습니다. 프리셋 백업 기능을 이용해 별도로 보관할 수 있습니다.
 
 ## 기술 및 파일 구성
 
 - **프런트엔드:** HTML, CSS, JavaScript
 - **호스팅:** GitHub Pages에 배포 가능한 정적 사이트
-- **로컬 데이터:** 브라우저 `localStorage`를 통한 즐겨찾기·화면 선택·설정/프리셋 등의 저장
-- **통합 실행:** 하나의 `index.html` 문서에서 유닛도감·체크리스트·빌더를 직접 실행하고 기능별 CSS·이벤트 적용 범위를 분리
+- **통합 실행:** `index.html` 단일 진입점, 기능별 JS·CSS 관리
+- **이미지:** 기존 공식 에셋 및 README 전용 실제 실행 스크린샷(WebP)
 
 ```text
 /
-├── index.html              # 통합 진입점 · APP_VERSION
-├── nexus/                  # 유닛도감·체크리스트
+├── index.html                  # 통합 진입점 · APP_VERSION
+├── nexus/                      # 유닛도감·체크리스트
 │   ├── app.js
 │   ├── data.js
 │   ├── checklist.js
 │   ├── responsive.js
 │   ├── style.css
 │   └── checklist.css
-├── build/                  # 빌더
+├── build/                      # 빌더
 │   ├── app.js
 │   ├── calc.js
 │   ├── data.js
 │   ├── unit.js
 │   ├── preset.js
-│   ├── preset_io.js # 파일 입출력·백업·최신화
+│   ├── preset_io.js
 │   ├── responsive.js
 │   ├── style.css
 │   ├── unit.css
 │   └── preset.css
-├── asset/                  # 아이콘·로고·파비콘·공유 이미지
-│   ├── jw/                 # 영문 쥬얼 이미지 25개
+├── asset/
+│   ├── jw/                     # 쥬얼 이미지 25개
+│   ├── readme/                 # 기능별 실제 실행 스크린샷
 │   ├── og-image.jpg
 │   └── vaeron.png
 ├── googlec03dd31e5a5edd69.html
@@ -109,40 +241,36 @@
 └── RELEASE_NOTES.md
 ```
 
-로컬 실행 진입점은 `index.html`입니다. 프로젝트 최상위에서 전체 원본과 README.md, RELEASE_NOTES.md를 단일 관리하며 배포용 중복 사본은 만들지 않습니다.
+README 스크린샷은 실행 리소스와 분리된 `asset/readme/`에 상대 경로로 연결합니다. 프리셋 핵심 로직은 `build/preset.js`, 파일 입출력·백업·최신화는 `build/preset_io.js`에서 관리합니다. 전체 원본은 GitHub 저장소와 동일한 구조로 유지합니다.
 
-빌더는 `index.html`의 같은 문서에서 직접 실행합니다. 메인 빌더 화면은 공통 헤더 아래 CSS 레이아웃으로 배치하고, 독립창과 통합 독립창도 해당 문서의 실행 모드로 구성합니다. 넥서스 JS·CSS는 `nexus/`, 빌더 JS·CSS는 `build/`에 두며 파일명의 중복 build_/nexus_ 접두사는 제거하며 스크립트 실행 순서는 유지합니다. 프리셋 핵심(`preset.js`)과 파일 입출력·백업·최신화(`preset_io.js`)는 기능별 파일로 관리합니다. 프리셋 관리의 클리어 기록 복사는 `app.js`에서 처리하며, 별도 모달 없이 기존 기록을 클립보드에 복사하고 결과를 알림으로 표시합니다. 쥬얼 이미지는 `asset/jw/`에 있으며 빌더에서 `./asset/jw/영문파일명.png` 경로로 불러옵니다. `asset/`에는 VAERON SLD PROJECT의 공식 이미지 에셋도 포함되어 있습니다.
+## 실행 및 GitHub Pages 배포
 
-## GitHub Pages 배포
+**로컬 실행:** 프로젝트 최상위 `index.html`을 실행합니다. 브라우저 환경에 따라 로컬 파일 접근과 독립창 기능에 차이가 있을 수 있습니다.
 
-1. GitHub Desktop에서 저장소를 Clone하고 작업 전 Fetch origin으로 서버 변경을 확인합니다. Pull origin이 표시되면 로컬 변경 사항을 확인한 뒤 실행합니다.
-2. ZIP을 해제하고 버전 폴더 내부의 `asset/`, `build/`, `nexus/`, `index.html`, Google 인증 HTML, README.md, RELEASE_NOTES.md를 클론 폴더의 동일한 상대 경로에 반영합니다. `.git/`과 필요한 기존 리소스는 보존하며 삭제·이동된 기존 파일은 별도로 정리합니다. 개인 프리셋 백업은 배포하지 않습니다.
-3. GitHub Desktop에서 추가·수정·삭제·이동 내역을 확인하고 버전명을 Summary에 입력한 뒤 Commit to main, Push origin을 실행합니다.
-4. **Settings → Pages**에서 소스를 **Deploy from a branch**, 브랜치는 `main`, 폴더는 `/(root)`로 지정합니다. 기존 설정이 동일하면 변경할 필요가 없습니다.
-5. 배포 완료 후 실제 사이트 주소에서 메인 화면·독립창·이미지 로딩과 Open Graph URL을 확인합니다.
+1. GitHub Desktop에서 저장소를 Clone하고 Fetch origin으로 변경 내용을 확인합니다. 필요하면 로컬 변경 사항을 확인한 뒤 Pull origin을 실행합니다.
+2. ZIP을 해제하고 버전 폴더 내부 전체 원본을 클론 폴더의 동일한 상대 경로에 반영합니다. `.git/`과 필요한 기존 리소스는 보존하고 삭제·이동된 파일은 별도로 정리합니다. 개인 프리셋 백업은 배포하지 않습니다.
+3. GitHub Desktop에서 변경 파일을 확인하고 버전명을 Summary에 입력한 뒤 Commit to main, Push origin을 실행합니다.
+4. **Settings → Pages**에서 소스는 **Deploy from a branch**, 브랜치는 `main`, 폴더는 `/(root)`로 지정합니다. 기존 설정이 동일하면 변경하지 않습니다.
+5. [배포 사이트](https://nxsweb.github.io/site/)에서 메인 화면, 독립창, 리소스 및 공유 이미지 로딩을 확인합니다.
 
-### 기존 최상위 JS·CSS 구조에서 전환 (최초 1회)
+<details>
+<summary><strong>이전 최상위 JS·CSS 구조에서 전환하는 경우 (최초 1회)</strong></summary>
 
-클론 폴더의 기존 최상위 `build_*.js`, `build_*.css`, `nexus_*.js`, `nexus_*.css` 파일을 제거합니다. 중간 작업본을 반영한 경우 `build/` 내부의 기존 `build_*`와 `nexus/` 내부의 기존 `nexus_*` 파일도 제거합니다. 새 `build/`, `nexus/` 폴더와 변경된 `index.html`을 포함한 전체 원본을 반영하고, 기존 파일 삭제와 신규 파일 추가를 같은 커밋으로 Push합니다. `asset/`의 필요한 기존 리소스와 `.git/`은 보존합니다.
+기존 최상위 `build_*.js`, `build_*.css`, `nexus_*.js`, `nexus_*.css`와 중간 작업본의 중복 접두사 파일을 제거하고 최신 `build/`, `nexus/` 폴더 및 `index.html`을 함께 반영합니다. 쥬얼 이미지 영문화가 반영되지 않은 이전 배포본은 `asset/jw/`의 최신 영문 PNG 25개와 `build/unit.js`를 함께 적용한 뒤 구형 한글 파일을 정리합니다. `.git/`과 필요한 기존 리소스는 보존합니다.
 
-쥬얼 이미지 영문화가 아직 반영되지 않은 이전 배포본을 갱신할 때는 `asset/jw/`의 영문 PNG 25개와 최신 `build/unit.js`를 함께 반영한 뒤 기존 한글명 PNG를 정리합니다.
+</details>
 
 ## 버전 및 캐시
 
-최초 공개 버전은 **`NXSBuild-V1`**, 현재 버전은 **`NXSBuild-V9`**입니다. 버전 상수는 원본 `index.html` 상단에 있습니다.
+최초 공개 버전은 **NXSBuild-V1**, 현재 버전은 **NXSBuild-V9**입니다. 버전 상수는 `index.html` 상단에서 관리합니다.
 
 ```js
 window.APP_VERSION = "NXSBuild-V9";
 ```
 
-공통 버전이 연결된 JS·CSS, 사이트 파비콘, 매니페스트 요청, 쥬얼 이미지는 URL 버전 매개변수를 통해 새 파일을 요청합니다. 매니페스트 **내부** 아이콘과 Google·메신저가 수집하는 Open Graph 이미지는 브라우저의 일반 캐시와 독립된 업데이트 정책이 적용될 수 있으므로, 실제 배포 후 별도 확인해야 합니다.
+공통 버전이 연결된 JS·CSS, 파비콘, 매니페스트 요청, 쥬얼 이미지는 URL 버전 매개변수를 사용합니다. 매니페스트 내부 아이콘과 Open Graph 이미지는 별도의 캐시 정책이 적용될 수 있으므로 실제 배포 후 확인합니다.
 
-## 데이터 보관 및 사용 환경
-
-- 계정 로그인 없이 사용할 수 있는 정적 웹 도구입니다.
-- 사용자 설정은 기본적으로 **현재 브라우저 저장소에 보관**되며 다른 기기로 자동 동기화되지 않습니다.
-- 시크릿 모드 사용이나 브라우저 데이터 삭제 시 일부 저장 내용이 사라질 수 있습니다.
-- 독립창·모바일 표시·이미지 로딩은 브라우저 환경에 따라 차이가 날 수 있습니다.
+변경 사항은 [RELEASE_NOTES.md](./RELEASE_NOTES.md)에서 확인할 수 있습니다.
 
 ## 제작
 
@@ -151,6 +279,15 @@ window.APP_VERSION = "NXSBuild-V9";
 </p>
 
 **VAERON** · NEXUS / SLD PROJECT
+
+<details>
+<summary>공식 프로젝트 소개 이미지</summary>
+
+![VAERON SLD PROJECT 공식 프로젝트 소개 이미지](./asset/og-image.jpg)
+
+<sub>출처: VAERON SLD PROJECT 공식 에셋</sub>
+
+</details>
 
 ---
 
