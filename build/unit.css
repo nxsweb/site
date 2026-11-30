@@ -1,6 +1,6 @@
 /* 유닛 보드·쥬얼·슬롯 전용 스타일: 기능별 CSS 순서 유지 */
 /* ── 01 · 유닛·쥬얼·성소 기본 화면 ── */
-div:where(#buildDirectBody) .right-analytics-workspace :is(.analytics-summary-group,.analytics-unit-summary-group){padding:10px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;}
+div:where(#buildDirectBody) .right-analytics-workspace :is(.analytics-summary-group,.analytics-unit-summary-group){padding:10px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 div:where(#buildDirectBody) .right-analytics-workspace .analytics-unit-summary-group{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch;}
 div:where(#buildDirectBody):is(.unit-slot-modal-open,.sanctuary-slot-modal-open){overflow:hidden;}
 div:where(#buildDirectBody) .unit-slot-modal-shell{position:fixed;inset:0;z-index:10040;display:none;place-items:center;padding:16px;box-sizing:border-box;isolation:isolate;}
@@ -17,7 +17,7 @@ div:where(#buildDirectBody) .unit-slot-modal-shell .right-unit-slot-card.dps-bas
 div:where(#buildDirectBody) .unit-slot-modal-shell .right-unit-slot-card .dps-base-unit-entry{grid-template-columns:minmax(0,1fr);gap:8px;}
 div:where(#buildDirectBody) .unit-slot-modal-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;padding:12px 18px;border-top:1px solid var(--ui-modal-border);background:var(--ui-panel-body-bg);}
 div:where(#buildDirectBody) .unit-slot-modal-footer .unit-slot-modal-done{grid-column:1/-1;}
-div:where(#buildDirectBody) .unit-slot-modal-done{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:40px;padding:8px 19px;border:1px solid var(--ui-button-active-border);border-radius:9px;background:var(--ui-button-active-bg);color:var(--ui-button-active-text);cursor:pointer;box-shadow:var(--ui-button-active-shadow);}
+div:where(#buildDirectBody) .unit-slot-modal-done{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:var(--builder-action-height);padding:8px 19px;border:1px solid var(--ui-button-active-border);border-radius:9px;background:var(--ui-button-active-bg);color:var(--ui-button-active-text);cursor:pointer;box-shadow:var(--ui-button-active-shadow);}
 div:where(#buildDirectBody) .unit-slot-modal-done:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
 @media(max-width:600px){
   div:where(#buildDirectBody) .unit-slot-modal-shell{padding:7px;align-items:center;}
@@ -74,14 +74,14 @@ div:where(#buildDirectBody) .trait-preset-unit-jewel-settings-panel{overflow:vis
 div:where(#buildDirectBody) .dps-jewel-settings-body{height:auto;min-height:0;padding:0;overflow:visible;box-sizing:border-box;}
 div:where(#buildDirectBody) .dps-jewel-config-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;width:100%;padding:0;background:var(--ui-panel-body-bg);box-sizing:border-box;}
 div:where(#buildDirectBody) .dps-jewel-group{min-width:0;}
-div:where(#buildDirectBody) .dps-jewel-group-heading{display:flex;align-items:center;gap:8px;padding:12px var(--dps-tab-edge,12px) 6px;color:#d1deec;}
-div:where(#buildDirectBody) .dps-jewel-group-heading h3{margin:0;color:inherit;font-size:calc(12px * var(--app-font-scale));font-weight:var(--ui-sub-title-weight);white-space:nowrap;}
+div:where(#buildDirectBody) .dps-jewel-group-heading{display:flex;align-items:center;gap:8px;padding:4px var(--dps-tab-edge,12px);color:#d1deec; min-height:var(--studio-group-height); box-sizing:border-box;}
+div:where(#buildDirectBody) .dps-jewel-group-heading h3{margin:0;color:inherit;font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight);white-space:nowrap; line-height:var(--studio-subheader-line);}
 div:where(#buildDirectBody) .dps-jewel-group-count{color:#8395a8;font-size:calc(11px * var(--app-font-scale));white-space:nowrap;}
 div:where(#buildDirectBody) .dps-jewel-group[data-dps-jewel-group="inactive"] .dps-jewel-group-heading{color:#96a9bd;}
 div:where(#buildDirectBody) .dps-jewel-group-guide{margin:0;padding:0 var(--dps-tab-edge,12px) 12px;color:#929ba7;font-size:calc(11px * var(--app-font-scale));line-height:1.5;word-break:keep-all;}
 div:where(#buildDirectBody) .dps-jewel-group-list{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;}
 div:where(#buildDirectBody) .dps-jewel-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;min-width:0;padding:0;border:0;border-bottom:1px solid var(--ui-accordion-line);border-radius:0;background:var(--ui-panel-body-bg);box-sizing:border-box;}
-div:where(#buildDirectBody) .dps-jewel-card-head{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:9px;min-width:0;width:100%;min-height:36px;padding:12px var(--dps-tab-edge,12px);border:0;border-radius:0;background:var(--ui-panel-body-bg);color:#dceefb;text-align:left;font:inherit;box-shadow:none;box-sizing:border-box;cursor:pointer;}
+div:where(#buildDirectBody) .dps-jewel-card-head{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:9px;min-width:0;width:100%;min-height:var(--studio-header-height);padding:4px var(--dps-tab-edge,12px);border:0;border-radius:0;background:var(--ui-panel-body-bg);color:#dceefb;text-align:left;font:inherit;box-shadow:none;box-sizing:border-box;cursor:pointer;}
 div:where(#buildDirectBody) .dps-jewel-card.is-expanded .dps-jewel-card-head{border-bottom:1px solid var(--ui-accordion-line);background:var(--ui-panel-body-bg);}
 div:where(#buildDirectBody) .dps-jewel-card .jewel-card-visual{flex-basis:30px;width:30px;height:30px;border-color:#3c648e;border-radius:9px;}
 div:where(#buildDirectBody) .dps-jewel-card.is-unconfigured .jewel-card-visual{border-color:#293747;}
@@ -96,7 +96,8 @@ div:where(#buildDirectBody) .dps-jewel-card:not(.is-unconfigured) .dps-jewel-tit
 div:where(#buildDirectBody) .dps-jewel-card-detail{display:grid;gap:12px;min-width:0;padding:0 var(--dps-tab-edge,12px) 12px;}
 div:where(#buildDirectBody) .dps-jewel-card-detail[hidden]{display:none!important;}
 div:where(#buildDirectBody) .dps-jewel-card-head:focus-visible{outline:var(--nexus-focus-outline,2px solid #83b5ff);outline-offset:-2px;}
-div:where(#buildDirectBody) .dps-jewel-expand-mark{display:flex;align-items:center;justify-content:center;color:#9bbde5;font-size:23px;transform:rotate(0);transition:transform .15s ease;}
+div:where(#buildDirectBody) .dps-jewel-expand-mark{display:flex;align-items:center;justify-content:center;color:#9bbde5;font-size:0;line-height:1;transform:rotate(0);transition:transform .15s ease;}
+div:where(#buildDirectBody) .dps-jewel-expand-mark::before{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);box-sizing:border-box;}
 div:where(#buildDirectBody) .dps-jewel-card.is-expanded .dps-jewel-expand-mark{transform:rotate(180deg);}
 @media(prefers-reduced-motion:reduce){
   div:where(#buildDirectBody) .dps-jewel-expand-mark{transition:none;}
@@ -122,7 +123,7 @@ div:where(#buildDirectBody) .dps-jewel-field :is(select,button[data-dps-jewel-fi
 div:where(#buildDirectBody) .dps-jewel-final{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--ui-accordion-line);}
 div:where(#buildDirectBody) .dps-jewel-final-item{padding:8px 2px;gap:5px;}
 div:where(#buildDirectBody) .dps-jewel-final-item em{font-style:normal;font-size:calc(10.75px * var(--app-font-scale));}
-div:where(#buildDirectBody) .dps-jewel-final-item b{font-size:calc(18px * var(--app-font-scale));color:#eef6ff;}
+div:where(#buildDirectBody) .dps-jewel-final-item b{font-size:calc(18px * var(--app-font-scale));color:var(--summary-value-color);}
 div:where(#buildDirectBody) .dps-base-unit-slot-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;width:100%;padding:0;}
 div:where(#buildDirectBody) .dps-base-unit-entry{display:grid;grid-template-columns:var(--dps-base-unit-columns);gap:7px;align-items:stretch;min-width:0;min-height:49px;border:0;border-radius:0;background:transparent;}
 div:where(#buildDirectBody) .dps-base-unit-card{--dps-base-unit-columns:minmax(0,2.35fr) minmax(0,.90fr) minmax(0,1.02fr) minmax(0,.82fr) minmax(0,1.08fr);display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;padding:4px 0 14px;border:0;}
@@ -226,7 +227,7 @@ div:where(#buildDirectBody) .unit-slot-cards-grid{display:grid;grid-template-col
 div:where(#buildDirectBody) .unit-slot-overview-card{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:10px;background:var(--ui-panel-body-bg);border:1px solid #3c485b;overflow:hidden;box-shadow:inset 0 1px rgba(255,255,255,.035),0 4px 12px rgba(0,0,0,.18);}
 div:where(#buildDirectBody) .unit-slot-overview-card.is-selected{border-color:#80a9e2;box-shadow:0 0 0 1px rgba(96,151,230,.22),inset 0 1px rgba(255,255,255,.06);}
 div:where(#buildDirectBody) .unit-slot-card-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 8px;border-bottom:1px solid var(--ui-integrated-head-line);background:var(--ui-integrated-head-bg);box-sizing:border-box;min-height:42px;}
-div:where(#buildDirectBody) .unit-slot-card-head>strong{color:#e6f6ff;font-size:calc(12.5px * var(--app-font-scale));white-space:nowrap;}
+div:where(#buildDirectBody) .unit-slot-card-head>strong{color:#e6f6ff;font-size:var(--studio-subheader-font);white-space:nowrap; font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);}
 div:where(#buildDirectBody) .unit-slot-card-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto;min-height:30px;}
 div:where(#buildDirectBody) .unit-slot-card-actions .unit-list-remove{display:grid;place-items:center;height:29px;min-height:29px;width:auto;min-width:31px;padding:2px 6px;border-radius:6px;font-size:16.75px;}
 div:where(#buildDirectBody) .unit-slot-card-main{display:flex;flex-direction:column;align-items:stretch;flex:1;gap:8px;width:100%;min-width:0;margin:0;padding:9px;background:transparent;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;}
@@ -242,7 +243,6 @@ div:where(#buildDirectBody) .unit-slot-add-card small{color:#91a8c0;font-size:ca
 @media(max-width:520px){
   div:where(#buildDirectBody) .unit-slot-cards-grid{gap:7px;grid-template-columns:minmax(0,1fr);padding:10px 0 0;}
   div:where(#buildDirectBody) .unit-slot-card-head{padding:6px;gap:3px;min-height:37px;}
-  div:where(#buildDirectBody) .unit-slot-card-head>strong{font-size:calc(11px * var(--app-font-scale));}
   div:where(#buildDirectBody) .unit-slot-card-actions{gap:2px;min-height:30px;}
   div:where(#buildDirectBody) .unit-slot-card-actions .unit-list-remove{min-width:25px;height:27px;min-height:27px;padding:2px 4px;font-size:14.5px;}
   div:where(#buildDirectBody) .unit-slot-card-main{padding:6px;gap:7px;}
@@ -255,8 +255,8 @@ div:where(#buildDirectBody) .unit-slot-expansion-toggle:focus-visible{outline:va
 div:where(#buildDirectBody) .unit-slot-expansion-rows{display:grid;gap:6px;min-width:0;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog{box-sizing:border-box;width:min(380px,calc(calc(var(--dps-vw,1vw) * 100) - 34px));max-height:calc(calc(var(--dps-vh,1dvh) * 100) - 32px);margin:auto;padding:0;color:#e5f6ff;border:1px solid var(--ui-modal-border);border-radius:var(--ui-modal-radius);background:var(--ui-panel-body-bg);box-shadow:var(--ui-modal-shadow);overflow:auto;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog::backdrop{background:var(--ui-modal-backdrop-bg);}
-div:where(#buildDirectBody) .unit-slot-remove-dialog-inner{display:grid;gap:12px;padding:20px;}
-div:where(#buildDirectBody) .unit-slot-remove-dialog h2{margin:0;font-size:var(--ui-main-title-font);font-weight:var(--ui-main-title-weight);line-height:1.35;color:#e4f4ff;}
+div:where(#buildDirectBody) .unit-slot-remove-dialog-inner{display:grid;gap:8px;padding:0 20px 16px;}
+div:where(#buildDirectBody) .unit-slot-remove-dialog h2{display:flex;align-items:center;min-height:var(--studio-header-height);box-sizing:border-box;margin:0;font-size:var(--ui-main-title-font);font-weight:var(--ui-main-title-weight);line-height:1.35;color:#e4f4ff;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog p{margin:0;font-size:calc(12.5px * var(--app-font-scale));line-height:1.6;color:#b6d5e6;overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:7px;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog-actions button{font-family:inherit;font-size:calc(12.5px * var(--app-font-scale));line-height:1.35;min-height:36px;border-radius:8px;cursor:pointer;}
@@ -269,14 +269,14 @@ div:where(#buildDirectBody) .unit-slot-heading{display:flex;align-items:center;m
 }
 div:where(#buildDirectBody) .unit-sanctuary-panel{display:grid;min-width:0;gap:12px;margin:0;padding:0;border:0;border-radius:0;background:transparent;}
 div:where(#buildDirectBody) .unit-sanctuary-heading{display:flex;position:relative;align-items:center;justify-content:flex-start;gap:8px;margin:0;}
-div:where(#buildDirectBody) .unit-sanctuary-heading h3{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:9px;margin:0;color:var(--ui-text);font-size:calc(15px * var(--app-font-scale));line-height:1.4;}
+div:where(#buildDirectBody) .unit-sanctuary-heading h3{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:9px;margin:0;color:var(--ui-text);font-size:var(--studio-subheader-font);line-height:var(--studio-subheader-line); font-weight:var(--studio-subheader-weight);}
 div:where(#buildDirectBody) .unit-sanctuary-reset{flex:none;width:30px;height:30px;padding:5px;}
 div:where(#buildDirectBody) .unit-sanctuary-guide-trigger{margin-left:auto;}
 div:where(#buildDirectBody) #unitSanctuaryPanel :is(#unitSanctuaryGuideTitle,#unitSanctuarySummary,#unitSanctuaryRows,#unitSanctuaryFooter,#unitSanctuaryGuideDetails)[hidden]{display:none!important;}
 div:where(#buildDirectBody) .unit-sanctuary-slots{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0;}
 div:where(#buildDirectBody) .unit-sanctuary-card{min-width:0;overflow:hidden;border:1px solid var(--ui-panel-border);border-radius:10px;background:var(--ui-panel-body-bg);}
 div:where(#buildDirectBody) .unit-sanctuary-card-head{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 10px;border-bottom:1px solid var(--ui-integrated-head-line);background:var(--ui-integrated-head-bg);}
-div:where(#buildDirectBody) .unit-sanctuary-card-head strong{font-size:calc(11px * var(--app-font-scale));font-weight:600;color:#dceafa;}
+div:where(#buildDirectBody) .unit-sanctuary-card-head strong{font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight);color:#dceafa; line-height:var(--studio-subheader-line);}
 div:where(#buildDirectBody) .unit-sanctuary-card-head .unit-list-remove{margin-left:auto;min-width:28px;width:28px;min-height:28px;height:28px;padding:0;background:transparent;border-color:transparent;color:#9daec5;}
 div:where(#buildDirectBody) .unit-sanctuary-card .unit-sanctuary-card-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;text-align:center;}
 div:where(#buildDirectBody) .unit-sanctuary-card-main>.unit-sanctuary-metric:only-child{grid-column:1/-1;}
@@ -313,13 +313,13 @@ div:where(#buildDirectBody) .unit-board-slot-count{flex:none;white-space:nowrap;
 div:where(#buildDirectBody) .integrated-tab[aria-selected=true] .unit-board-slot-count{color:#a9c8ff;}
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-cards-grid{padding:0;grid-template-columns:minmax(0,1fr);gap:12px;}
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-overview-card{border-color:var(--ui-panel-border);border-radius:12px;box-shadow:none;transition:border-color .15s;}
-div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-head{gap:8px;min-height:48px;padding:9px 12px;}
+div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-head{gap:8px;min-height:var(--studio-header-height);padding:4px 12px;}
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-heading{gap:10px;}
 :where(#buildDirectPane) .ub-card-title{display:grid;gap:2px;min-width:0;}
 div:where(#buildDirectBody) .ub-card-title .unit-slot-grade{color:#9ec4da;font-size:calc(10px * var(--app-font-scale));}
-:where(#buildDirectPane) .ub-card-title strong{color:#f1faff;font-size:calc(14px * var(--app-font-scale));line-height:1.4;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .ub-card-title strong{color:#f1faff;font-size:var(--studio-subheader-font);line-height:var(--studio-subheader-line);overflow-wrap:anywhere; font-weight:var(--studio-subheader-weight);}
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-actions .unit-list-remove{width:28px;min-width:28px;height:28px;min-height:28px;background:transparent;border-color:transparent;color:#9daec5;}
-div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-main{position:relative;isolation:isolate;gap:0;padding:12px;}
+div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-main{position:relative;isolation:isolate;gap:0;}
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-edit-target{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:pointer;}
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-edit-target:focus-visible{outline:var(--nexus-focus-outline,2px solid var(--ui-field-focus-border));outline-offset:-3px;}
 :where(#buildDirectPane) .ub-card-data{width:100%;min-width:0;}
@@ -348,12 +348,12 @@ div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .dps-b
 :where(#buildDirectPane) .ub-editor-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;gap:18px;padding-top:16px;}
 :where(#buildDirectPane) .ub-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;}
 div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .ub-editor-field{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:7px;align-content:start;min-width:0;padding:0;}
-div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .ub-editor-field :is(input,select,.dps-base-unit-void-power-control,.dps-base-unit-slot-expansion-btn){min-height:40px;height:40px;font-size:calc(12px * var(--app-font-scale));}
+div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .ub-editor-field :is(input,select,.dps-base-unit-void-power-control,.dps-base-unit-slot-expansion-btn){min-height:var(--builder-action-height);height:var(--builder-action-height);font-size:calc(12px * var(--app-font-scale));}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-unit-picker :is(select){min-height:44px;height:44px;font-size:calc(14px * var(--app-font-scale));}
-div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-qty-control{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:3px;min-width:0;width:100%;height:40px;}
-div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-qty-btn{width:100%;height:40px;min-height:40px;}
-div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-board-quantity{height:40px;min-height:40px;width:100%;padding:0;}
-div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-fixed-qty{display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--role-readonly-bd);border-radius:var(--ui-control-radius);font-size:12px;}
+div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-qty-control{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:3px;min-width:0;width:100%;height:var(--builder-action-height);}
+div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-qty-btn{width:100%;height:var(--builder-action-height);min-height:var(--builder-action-height);}
+div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-board-quantity{height:var(--builder-action-height);min-height:var(--builder-action-height);width:100%;padding:0;}
+div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-fixed-qty{display:flex;align-items:center;justify-content:center;min-height:var(--builder-action-height);border:1px solid var(--role-readonly-bd);border-radius:var(--ui-control-radius);font-size:12px;}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-void-power-control{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:0 8px;width:100%;}
 :where(#buildDirectPane) .ub-fields .dps-base-unit-void-power-control small{font-size:calc(9px * var(--app-font-scale));white-space:nowrap;}
 div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .ub-editor-field :is(input,select,button):disabled{opacity:.45;cursor:not-allowed;}
@@ -395,13 +395,13 @@ div:where(#buildDirectBody) #dpsUnitSlotModal .dps-base-unit-extra-slot :is(sele
 @media(max-width:420px){
   div:where(#buildDirectBody) #dpsUnitSlotModal :is(.dps-base-unit-extra-slot,.dps-base-unit-extra-head){grid-template-columns:34px minmax(0,.8fr) minmax(0,1.2fr);gap:8px;}
 }
-div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) :is(.ub-unit-picker,.ub-editor-field,.dps-base-unit-extra-slot) .app-select-trigger{min-height:40px;font-size:calc(12px * var(--app-font-scale));}
+div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) :is(.ub-unit-picker,.ub-editor-field,.dps-base-unit-extra-slot) .app-select-trigger{min-height:var(--builder-action-height);font-size:calc(12px * var(--app-font-scale));}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-unit-picker .app-select-trigger{min-height:44px;font-size:calc(14px * var(--app-font-scale));}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-expansion-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--ui-accordion-line);}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-expansion-section[hidden]{display:none;}
-div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-slot-expansion-btn{display:flex;justify-content:center;align-items:center;gap:7px;width:100%;min-width:0;height:40px;min-height:40px;margin:0;padding:0 5px;}
+div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-slot-expansion-btn{display:flex;justify-content:center;align-items:center;gap:7px;width:100%;min-width:0;height:var(--builder-action-height);min-height:var(--builder-action-height);margin:0;padding:0 5px;}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-fields .dps-base-unit-slot-expansion-btn>span{font:calc(12px * var(--app-font-scale))/1.2 Consolas,monospace;}
-div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-cancel{display:flex;align-items:center;justify-content:center;gap:6px;grid-column:1;min-width:0;min-height:40px;padding:8px 19px;border:1px solid var(--ui-button-border);border-radius:9px;background:var(--ui-button-bg);color:var(--ui-button-text);font:inherit;cursor:pointer;}
+div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-cancel{display:flex;align-items:center;justify-content:center;gap:6px;grid-column:1;min-width:0;min-height:var(--builder-action-height);padding:8px 19px;border:1px solid var(--ui-button-border);border-radius:9px;background:var(--ui-button-bg);color:var(--ui-button-text);font:inherit;cursor:pointer;}
 div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-cancel:focus-visible,div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-done:focus-visible{outline:var(--nexus-focus-outline,1px solid #84a8d5);outline-offset:-3px;box-shadow:none;}
 div:where(#buildDirectBody) :is(#dpsBaseUnitSlotStack,#unitSanctuaryPanel) .unit-basic-summary{margin:0 0 14px;border:1px solid var(--ui-panel-border);border-radius:10px;}
 div:where(#buildDirectBody) :is(#dpsBaseUnitSlotStack,#unitSanctuaryPanel) .unit-basic-summary table{min-width:0;font-size:calc(11px * var(--app-font-scale));}
@@ -423,12 +423,12 @@ div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board
 div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header)>div{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(var(--context-caption-row),auto) minmax(var(--context-value-row),auto) minmax(var(--context-detail-row),auto);align-items:center;align-content:center;justify-items:center;gap:var(--context-row-gap);min-width:0;min-height:0;height:auto;margin:0;padding:var(--context-pad-y) 8px;text-align:center;grid-column:auto;border-right:1px solid var(--ui-panel-border);border-bottom:0;border-top:0;}
 div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header)>div:last-child{border-right:0;}
 div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.right-hero-compact-mode,.dps-spec-board-dps,.dps-feature-heading){display:contents;}
-div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.spec-hero-caption,.unit-summary-label,.dps-lbl){display:block;grid-row:1;align-self:center;width:100%;min-width:0;height:auto;margin:0;padding:0;color:#a4b8d0;font-size:calc(11px * var(--app-font-scale));line-height:1.3;letter-spacing:0;text-align:center;white-space:normal;word-break:keep-all;}
-div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) .spec-board-mode{grid-row:2;align-self:center;display:block;max-width:100%;margin:0;color:#92caff;font-size:calc(12px * var(--app-font-scale));line-height:1.4;overflow-wrap:anywhere;}
-div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.right-hero-stage>small,.unit-summary-stage>small){color:#bfd8ff;grid-row:3;align-self:center;display:block;min-width:0;width:100%;min-height:var(--context-detail-row);margin:0;padding:0;font-size:calc(12px * var(--app-font-scale));line-height:1.4;white-space:normal;overflow-wrap:anywhere;}
-div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) .spec-board-difficulty{grid-row:3;align-self:center;display:block;min-width:0;width:100%;margin:0;padding:0;color:#ffd69a;font-size:calc(18px * var(--app-font-scale));font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;}
-div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.right-hero-stage>strong,.unit-summary-stage>strong){color:#e4c5ff;}
-div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(#dpsVal,.dps-base-unit-spec-dps>.dps-num){color:#a4f0ff;}
+div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.spec-hero-caption,.unit-summary-label,.dps-lbl){display:block;grid-row:1;align-self:center;width:100%;min-width:0;height:auto;margin:0;padding:0;color:var(--summary-label-color);font-size:calc(11px * var(--app-font-scale));line-height:1.3;letter-spacing:0;text-align:center;white-space:normal;word-break:keep-all;}
+div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) .spec-board-mode{grid-row:2;align-self:center;display:block;max-width:100%;margin:0;color:var(--summary-label-color);font-size:calc(12px * var(--app-font-scale));line-height:1.4;overflow-wrap:anywhere;}
+div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.right-hero-stage>small,.unit-summary-stage>small){color:var(--summary-label-color);grid-row:3;align-self:center;display:block;min-width:0;width:100%;min-height:var(--context-detail-row);margin:0;padding:0;font-size:calc(12px * var(--app-font-scale));line-height:1.4;white-space:normal;overflow-wrap:anywhere;}
+div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) .spec-board-difficulty{grid-row:3;align-self:center;display:block;min-width:0;width:100%;margin:0;padding:0;color:var(--summary-value-color);font-size:calc(18px * var(--app-font-scale));font-weight:600;line-height:1.2;white-space:normal;overflow-wrap:anywhere;}
+div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.right-hero-stage>strong,.unit-summary-stage>strong){color:var(--summary-value-color);}
+div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(#dpsVal,.dps-base-unit-spec-dps>.dps-num){color:var(--summary-accent-color);}
 div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header) :is(.right-hero-stage>strong,.unit-summary-stage>strong,#dpsVal,.dps-base-unit-spec-dps>.dps-num){grid-row:2;align-self:center;display:block;width:100%;min-width:0;margin:0;padding:0;font-size:calc(24px * var(--app-font-scale));line-height:1.2;white-space:nowrap;letter-spacing:-.04em;}
 div:where(#buildDirectBody) .right-analytics-workspace :is(#statDpsSummary.board-context-header,#dpsBaseUnitSummary .board-context-header)>div:last-child::after{content:"";display:block;grid-row:3;width:1px;height:var(--context-detail-row);}
 @media(max-width:600px){
@@ -447,13 +447,12 @@ div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results>:is(.dps-
 div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results :is(.dps-feature-heading,.unit-achievement-label){display:flex;grid-row:1;align-items:center;justify-content:center;min-width:0;margin:0;color:#9daec5;font-size:calc(11px * var(--app-font-scale));line-height:1.3;}
 div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .dps-lbl{margin:0;line-height:1.3;}
 div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .dps-num{grid-row:2;max-width:100%;margin:0;font-size:calc(24px * var(--app-font-scale));line-height:1.2;white-space:nowrap;text-align:center;}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .dps-base-unit-summary-item:not(.dps-base-unit-expected) .dps-num{color:#cfe0ff;}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .dps-base-unit-expected .dps-num{color:#ffd69a;}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .unit-achievement-value{color:var(--achievement-tone,#a4b8d0);}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="low"]{--achievement-tone:#ff8585;}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="near"]{--achievement-tone:#ffd08a;}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="met"]{--achievement-tone:#83edbb;}
-div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="exceeded"]{--achievement-tone:#9beaff;}
+div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .dps-base-unit-summary-item .dps-num{color:var(--summary-value-color);}
+div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results .unit-achievement-value{color:var(--achievement-tone,var(--summary-label-color));}
+div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="low"]{--achievement-tone:#d4a5a5;}
+div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="near"]{--achievement-tone:#d5c3a4;}
+div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="met"]{--achievement-tone:#adcbb9;}
+div:where(#buildDirectBody) #dpsBaseUnitSummary .unit-achievement[data-achievement="exceeded"]{--achievement-tone:var(--summary-accent-color);}
 @media(max-width:600px){
   div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results>:is(.dps-base-unit-summary-item,.unit-achievement){min-height:88px;padding:10px 4px;gap:6px;}
   div:where(#buildDirectBody) #dpsBaseUnitSummary .dps-base-unit-results :is(.dps-lbl,.unit-achievement-label){font-size:calc(9px * var(--app-font-scale));}
@@ -491,7 +490,7 @@ div:where(#buildDirectBody) #dpsBaseUnitSlotStack .ub-settings-list{grid-templat
   div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-expansion-rows{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-picker-heading{display:flex;align-items:center;gap:9px;min-width:0;color:#9daec5;font-size:calc(12px * var(--app-font-scale));line-height:1.4;}
-div:where(#buildDirectBody) #dpsUnitSlotModal .ub-picker-heading strong{color:#e2e7f0;font-size:calc(13px * var(--app-font-scale));font-weight:500;}
+div:where(#buildDirectBody) #dpsUnitSlotModal .ub-picker-heading strong{color:#e2e7f0;font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-unit-picker .dps-base-unit-select-wrap{min-width:0;width:100%;}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-live-result .ub-dps.ub-result-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0;width:100%;margin:0 0 12px;}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-result-metric{display:grid;grid-template-rows:auto 1fr;align-items:center;justify-items:center;gap:8px;min-width:0;margin:0;padding:0;text-align:center;}
@@ -519,9 +518,6 @@ div:where(#buildDirectBody) .analytics-polish #dpsBaseUnitSlotStack .ub-dps>b{mi
 div:where(#buildDirectBody) .analytics-polish #dpsBaseUnitSlotStack :is(.ub-setting,.ub-metric,.ub-extra-jewel,.ub-extra-break){min-width:0;}
 div:where(#buildDirectBody) .analytics-polish #dpsBaseUnitSlotStack :is(.ub-setting,.ub-extra-jewel)>b{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .analytics-polish #dpsBaseUnitSlotStack :is(.ub-setting,.ub-metric)>span{white-space:normal;overflow-wrap:anywhere;}
-@media(max-width:560px){
-  div:where(#buildDirectBody) .analytics-polish #dpsBaseUnitSlotStack .ub-card-title strong{font-size:calc(13px * var(--app-font-scale));}
-}
 
 /* ── 02 · 공통 조작·헤더·테마 보정 ── */
 section:where(#buildDirectPane),div:where(#buildDirectBody) { overflow-x: clip; }
@@ -535,12 +531,14 @@ div:where(#buildDirectBody) :is(.basic-goal-brand-copy,.right-workspace-copy) { 
 div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) { align-items:center; row-gap:8px; }
 div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) > label { line-height:1.45; }
 div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) :is(input:not([type=checkbox]):not([type=radio]),select) {
-  min-height:32px; border-radius:6px; padding-inline:8px;
+  min-height:var(--builder-field-height); border-radius:6px; padding-inline:8px;
   font-variant-numeric:tabular-nums;
 }
-div:where(#buildDirectBody) .settings-polish .app-select-trigger { min-height:32px; border-radius:6px; }
-div:where(#buildDirectBody) .settings-polish .basic-settings-tabs .integrated-tab,div:where(#buildDirectBody) .analytics-polish .damage-board-subtabs .integrated-tab {
-  min-height:40px; padding-block:8px; line-height:1.4;
+div:where(#buildDirectBody) .settings-polish .app-select-trigger { min-height:var(--builder-field-height); border-radius:6px; }
+div:where(#buildDirectBody) { --workspace-tab-height:36px; }
+div:where(#buildDirectBody).is-tabbed { --workspace-tab-height:44px; }
+div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab] {
+  box-sizing:border-box; height:var(--workspace-tab-height); min-height:var(--workspace-tab-height); padding-block:5px;
 }
 div:where(#buildDirectBody) .settings-polish .trait-preset-actions { gap:8px; }
 div:where(#buildDirectBody) .settings-polish .trait-preset-actions .preset-command { min-height:52px; }
@@ -573,19 +571,32 @@ div:where(#buildDirectBody) #battleModeGuideDetails .battle-guide-traits td { co
 }
 /* Shared header grammar, taken from the approved battle-mode guide title. */
 .builder-direct-pane {
-  --studio-header-height:48px;
+  --studio-header-height:38px;
   --studio-header-pad:12px;
   --studio-header-font:calc(14px * var(--app-font-scale));
-  --studio-subheader-font:calc(13px * var(--app-font-scale));
+  --studio-subheader-font:var(--ui-sub-title-font);
+  --studio-subheader-weight:500;
+  --studio-subheader-line:1.4;
+  --studio-group-height:28px;
+  --studio-group-gap:8px;
 }
+div:where(#buildDirectBody).is-tabbed { --studio-header-height:44px; --ui-integrated-head-height:44px; }
 div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head,.trait-utility-section-head,
   .trait-preset-modal-head,.unit-slot-modal-header,.dps-compare-header,.additional-rune-dialog-head) {
   display:flex; align-items:center; gap:8px; box-sizing:border-box;
   height:auto !important; min-height:var(--studio-header-height) !important; max-height:none !important;
-  padding:7px var(--studio-header-pad) !important; margin:0;
+  padding:2px var(--studio-header-pad) !important; margin:0;
   background:var(--ui-integrated-head-bg) !important; color:var(--ui-integrated-head-text);
   border-bottom:1px solid var(--ui-line-strong) !important; box-shadow:none;
 }
+/* 세 작업 영역의 상위 헤더 크기만 별도로 통일한다. */
+div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head) {
+  --workspace-header-height:38px;
+  height:var(--workspace-header-height) !important;
+  min-height:var(--workspace-header-height) !important; max-height:var(--workspace-header-height) !important;
+  padding-block:4px !important;
+}
+div:where(#buildDirectBody).is-tabbed :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head) { --workspace-header-height:44px; }
 div:where(#buildDirectBody) :is(.basic-goal-brand-mark,.right-workspace-mark,.trait-utility-section-mark) { display:none; }
 div:where(#buildDirectBody) :is(.basic-goal-brand,.right-workspace-copy,.trait-preset-modal-heading) { gap:8px; min-width:0; }
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy strong,.right-workspace-copy strong,.optimizer-head-title,
@@ -598,23 +609,23 @@ div:where(#buildDirectBody) .hdr.app-header { background:var(--builder-header-bg
 div:where(#buildDirectBody) .hdr-title-wrap h1 { font-size:var(--studio-header-font); font-weight:600; line-height:1.4; letter-spacing:0; }
 div:where(#buildDirectBody) :is(.rune-card-heading,.buff-config-heading,
   .unit-sanctuary-heading) {
-  min-height:36px; height:auto; max-height:none; display:flex; align-items:center; gap:8px;
-  padding:8px 12px; margin:0 0 8px; background:transparent;
+  min-height:var(--studio-group-height); height:auto; max-height:none; display:flex; align-items:center; gap:8px;
+  padding:0; margin:0 0 var(--studio-group-gap); background:transparent;
   border:0; border-radius:0; box-shadow:none;
-  color:var(--ui-integrated-head-text); font-size:var(--studio-subheader-font); font-weight:600; line-height:1.4; letter-spacing:0;
+  color:var(--ui-integrated-head-text); font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line); letter-spacing:0; box-sizing:border-box;
 }
 div:where(#buildDirectBody) :is(.buff-config-heading strong,
   .unit-sanctuary-heading h3) {
-  margin:0; font-family:var(--font-main); font-size:var(--studio-subheader-font); font-weight:600;
-  line-height:1.4; letter-spacing:0; color:var(--ui-integrated-head-text);
+  margin:0; font-family:var(--font-main); font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight);
+  line-height:var(--studio-subheader-line); letter-spacing:0; color:var(--ui-integrated-head-text);
 }
 div:where(#buildDirectBody) :is(.unit-slot-card-head,.unit-sanctuary-card-head) {
-  min-height:36px; padding:8px 12px; gap:8px; box-shadow:none; border-bottom:1px solid var(--ui-line-strong);
+  min-height:var(--studio-header-height); padding:3px 12px; gap:8px; box-shadow:none; border-bottom:1px solid var(--ui-line-strong);
 }
-div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-header,div:where(#buildDirectBody) .trait-preset-backup-panel .trait-preset-modal-head { padding:12px var(--studio-header-pad); min-height:var(--studio-header-height); }
+div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-header,div:where(#buildDirectBody) .trait-preset-backup-panel .trait-preset-modal-head { padding:2px var(--studio-header-pad); min-height:var(--studio-header-height); }
 div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-heading strong,div:where(#buildDirectBody) .trait-preset-backup-panel .trait-preset-modal-head h2 { font-size:var(--studio-header-font); font-weight:600; line-height:1.4; letter-spacing:0; }
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel > h4 { min-height:40px; padding:6px 12px; }
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-name { font-size:var(--studio-subheader-font); font-weight:600; line-height:1.4; }
+div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel > h4 { min-height:var(--studio-header-height); padding:3px 12px; box-sizing:border-box; }
+div:where(#buildDirectBody) .trait-board-panel .trait-tier-name { font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line); }
 @media (max-width:1024px) {
   .builder-direct-pane { --studio-header-height:44px; }
 }
@@ -648,13 +659,12 @@ div:where(#buildDirectBody) :is(.trait-preset-modal-close,.unit-slot-modal-close
 }
 
 div:where(#buildDirectBody) .right-analytics-workspace #dpsBaseUnitSummary .board-context-header > div { border:0; }
-div:where(#buildDirectBody) .right-workspace-head { padding-block:6px !important; }
 /* DPS표: 작은 모달 제목·닫기 버튼 규격. */
 div:where(#buildDirectBody) #dpsCompareModal > .dps-compare-header {
-  min-height:var(--studio-header-height) !important; padding:8px var(--studio-header-pad) !important; height:auto !important;
+  min-height:var(--studio-header-height) !important; padding:2px var(--studio-header-pad) !important; height:auto !important;
   background:var(--ui-integrated-head-bg) !important; border-bottom:1px solid var(--ui-line-strong) !important;
 }
-div:where(#buildDirectBody) #dpsCompareModalTitle { min-height:30px; font-size:var(--studio-header-font) !important; font-weight:600 !important; line-height:1.4 !important; }
+div:where(#buildDirectBody) #dpsCompareModalTitle { min-height:0; font-size:var(--studio-header-font) !important; font-weight:600 !important; line-height:1.4 !important; }
 div:where(#buildDirectBody) #dpsCompareModal .dps-compare-close { width:28px; min-width:28px; height:28px; min-height:28px; }
 div:where(#buildDirectBody) .sanctuary-guide-body { width:100%; min-width:0; box-sizing:border-box; margin:0; padding:12px 0 16px; }
 div:where(#buildDirectBody) .sanctuary-guide-body p { margin:0; font-size:calc(12px * var(--app-font-scale)); line-height:1.65; color:var(--ui-sub); word-break:keep-all; overflow-wrap:break-word; }
@@ -665,7 +675,7 @@ div:where(#buildDirectBody) .sanctuary-guide-ranges caption { text-align:left; f
 div:where(#buildDirectBody) .sanctuary-guide-ranges :is(th,td) { padding:8px var(--guide-text-inset); border-bottom:1px solid var(--ui-line); font-weight:400; text-align:left; }
 div:where(#buildDirectBody) .sanctuary-guide-ranges td { text-align:right; color:var(--ui-sub); }
 @media(max-width:700px) {
-  div:where(#buildDirectBody) #dpsCompareModal > .dps-compare-header { min-height:var(--studio-header-height) !important; padding:6px 12px !important; }
+  div:where(#buildDirectBody) #dpsCompareModal > .dps-compare-header { min-height:var(--studio-header-height) !important; padding:2px 12px !important; }
 }
 
 /* 유닛 구성·성소 정보 요약표: 모든 화면에서 같은 표 구조와 직선 구분선 사용. */
@@ -764,9 +774,9 @@ div:where(#buildDirectBody) .hdr.app-header { border-bottom:0 !important; box-sh
 div:where(#buildDirectBody) .hdr.app-header::after { content:none !important; display:none !important; }
 /* 검정 배경·원본 열 비율을 유지하는 기능별 구획. */
 div:where(#buildDirectBody) .workspace-section-title {
-  min-width:0; margin:0; padding:14px 12px 10px;
-  color:var(--ui-integrated-head-text); font:600 calc(13px * var(--app-font-scale))/1.4 var(--font-main);
-  letter-spacing:0;
+  min-width:0; min-height:var(--studio-group-height); box-sizing:border-box; display:flex; align-items:center; margin:0; padding:0 var(--studio-header-pad);
+  color:#b5c6db; font-family:var(--font-main);
+  letter-spacing:0; font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);
 }
 div:where(#buildDirectBody) .basic-info-resource-card,div:where(#buildDirectBody) .goal-settings-card { min-width:0; }
 div:where(#buildDirectBody) .trait-build-merged-panel .trait-build-section + .trait-build-section {
@@ -774,8 +784,8 @@ div:where(#buildDirectBody) .trait-build-merged-panel .trait-build-section + .tr
 }
 div:where(#buildDirectBody) .trait-build-merged-panel .trait-build-section > .trait-limit-guide-heading .workspace-section-title { padding:0; }
 div:where(#buildDirectBody) .trait-standalone-panel { margin-top:20px; }
-div:where(#buildDirectBody) .right-analytics-workspace .analytics-detail-group > .workspace-section-title { padding:16px 12px 12px; }
-div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading { margin-bottom:12px; }
+div:where(#buildDirectBody) .right-analytics-workspace .analytics-detail-group > .workspace-section-title { padding:0 var(--studio-header-pad); }
+div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading { margin-bottom:var(--studio-group-gap); }
 
 /* 헤더 마감: 기존 크기·배치를 유지하는 무광 검정과 절제된 파랑. */
 div:where(#buildDirectBody) {
@@ -797,7 +807,6 @@ div:where(#buildDirectBody) :is(.rune-card-heading,.buff-config-heading,
   .unit-sanctuary-heading) {
   background:var(--builder-header-bg); border-bottom-color:#252c35;
 }
-div:where(#buildDirectBody) .workspace-section-title { color:#b5c6db; }
 div:where(#buildDirectBody) :is(.unit-slot-card-head,.unit-sanctuary-card-head) {
   background:#101318 !important; border-bottom-color:var(--studio-head-line) !important;
 }
@@ -815,7 +824,7 @@ div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[rol
   color:var(--ui-sub); opacity:.42; cursor:not-allowed;
 }
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus:not(:focus-visible) { outline:none; }
-div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus-visible { outline:var(--nexus-focus-outline,1px solid #84a8d5); outline-offset:-3px; }
+div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus-visible { outline:1px solid #84a8d5; outline-offset:-3px; }
 /* 제목 안의 보조 기능은 같은 무광 버튼 문법을 사용한다. */
 div:where(#buildDirectBody) :is(.hdr.app-header,.right-workspace-head,.trait-preset-modal-head,.unit-slot-modal-header,
   .dps-compare-header,.unit-sanctuary-heading,.unit-slot-card-head,.unit-sanctuary-card-head)
@@ -836,12 +845,12 @@ div:where(#buildDirectBody) :is(.trait-preset-modal-close,.unit-slot-modal-close
 div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading {
   background:transparent; background-image:none; border-radius:0;
   border:0;
-  box-shadow:none; padding:12px 0; margin:0 0 12px;
+  box-shadow:none; padding:0; margin:0 0 var(--studio-group-gap);
   overflow:visible; clip-path:none;
 }
 div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading::before,div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading::after { content:none; }
 div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading h3 {
-  color:#dbe4ef; font-size:calc(13px * var(--app-font-scale)); font-weight:600; line-height:1.4;
+  color:#dbe4ef; font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);
 }
 
 /* DPS 비교표: 기존 행·열을 보존하고 읽는 기준과 교차 위치를 드러낸다. */
@@ -882,24 +891,24 @@ div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-inline-section 
 }
 
 div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-box-header {
-  display:block; min-height:0; margin:0 14px; padding:12px 0 0;
-  border:0; border-radius:0; background:transparent; box-shadow:none;
+  display:flex; min-height:var(--studio-group-height); margin:12px var(--studio-header-pad) 0; padding:0;
+  border:0; border-radius:0; background:transparent; box-shadow:none; align-items:center;
 }
 div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-inline-title {
   display:block; width:auto; min-height:0; margin:0; padding:0;
   border:0; box-shadow:none;
-  color:var(--ui-integrated-head-text); font-size:calc(15px * var(--app-font-scale));
-  font-weight:500; line-height:1.4;
+  color:var(--ui-integrated-head-text); font-size:var(--studio-subheader-font);
+  font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);
 }
 div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-inline-title::before,div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-inline-title::after { content:none; }
 @media(max-width:600px) {
-  div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-box-header { margin:0 10px; padding:12px 0 0; }
+  div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-box-header { margin-inline:10px;}
 
 }
 
 /* ── 07 · 목표·투자 제한·최적화 화면 ── */
 /* 하나의 헤더 아래 제한 최적화·목록·버스 성소를 전환한다. */
-div:where(#buildDirectBody) .trait-workspace > .integrated-build-heading { justify-content:space-between; box-sizing:border-box; height:48px !important; min-height:48px !important; max-height:48px !important; }
+div:where(#buildDirectBody) .trait-workspace > .integrated-build-heading { justify-content:space-between; box-sizing:border-box; }
 div:where(#buildDirectBody) .trait-workspace #traitExpansionToggle { flex:none; margin-left:auto; }
 div:where(#buildDirectBody) .trait-workspace #traitExpansionToggle[hidden] { display:none !important; }
 div:where(#buildDirectBody) .trait-workspace > .trait-utility-panel {

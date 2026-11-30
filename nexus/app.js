@@ -174,7 +174,8 @@
         element.innerHTML = html;
         element._lastHTML = html;
     };
-    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+    const HTML_ESCAPE_MAP = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' };
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"]/g, ch => HTML_ESCAPE_MAP[ch]);
 
     const triggerHaptic = () => navigator.vibrate?.(APP_INTERNAL.hapticDuration);
     const virtualUnitIds = new Set(AUTO_COMPLETE_IDS);

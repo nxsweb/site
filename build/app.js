@@ -52,10 +52,9 @@ function withCalculationElementOverrides(ids,callback){
 const $=id=>calculationElementOverrides?.get(id) || (id ? DPS_BODY.querySelector('#'+CSS.escape(String(id))) : null);
 const qs=selector=>DPS_BODY.querySelector(selector);
 const qsa=selector=>DPS_BODY.querySelectorAll(selector);
+const BUILDER_HTML_ESCAPE_MAP={'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
 function escapeHtml(value){
-  return String(value ?? '').replace(/[&<>"']/g, char=>({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  }[char]));
+  return String(value ?? '').replace(/[&<>"']/g, char=>BUILDER_HTML_ESCAPE_MAP[char]);
 }
 
 const INV={};
@@ -691,7 +690,7 @@ function renderRightHeroContext(){
   if(target) setHTMLIfChanged(target,dpsBoardContextHtml());
   const tower=isTowerDifficulty();
   const planet=isPlanetExplorationDifficulty();
-  setText('specHeroStageLabel',tower||planet?'현재 층':'현재 고행 / 라운드');
+  setText('specHeroStageLabel',tower||planet?'현재 층':'고행 / 라운드');
   setText('specHeroStage',tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`);
   setText('specHeroRound',tower||planet?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`);
 }
