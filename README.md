@@ -4,7 +4,7 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더</strong></p>
-<p align="center"><sub>by VAERON · 현재 버전 NXSBuild-V10</sub></p>
+<p align="center"><sub>by VAERON · 현재 버전 NXSBuild-V11</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>웹사이트 바로가기</strong></a> · <a href="./RELEASE_NOTES.md">릴리즈노트</a></p>
 
 ---
@@ -27,7 +27,7 @@
 
 ![넥서스 유닛도감 및 선택 유닛과 필요 재료가 표시된 전체 실행 화면](./asset/readme/nexus-overview.webp)
 
-종족별 유닛 목록에서 조합 조건, 정수 소모량 및 유닛 정보를 확인합니다. 목표 유닛을 선택하면 나의 조합과 필요 재료에 반영됩니다. 검색, 즐겨찾기, 유닛 정보 복사를 지원합니다.
+종족별(테바·테메·토바·토메·저그·중립·혼종) 유닛 목록에서 조합 조건, 정수 소모량 및 유닛 정보를 확인합니다. 목표 유닛을 선택하면 나의 조합과 필요 재료에 반영됩니다. 검색, 즐겨찾기, 유닛 정보 복사를 지원합니다.
 
 <table>
   <tr><th>유닛 카드</th><th>나의 조합 · 필요 재료</th></tr>
@@ -263,10 +263,10 @@ PC 상단의 독립창 메뉴에서 넥서스 필요 재료, 빌더 분석 보�
 
 ## 버전 및 캐시
 
-최초 공개 버전은 **NXSBuild-V1**, 현재 버전은 **NXSBuild-V10**입니다. 버전 상수는 `index.html` 상단에서 관리합니다.
+최초 공개 버전은 **NXSBuild-V1**, 현재 버전은 **NXSBuild-V11**입니다. 버전 상수는 `index.html` 상단에서 관리합니다.
 
 ```js
-window.APP_VERSION = "NXSBuild-V10";
+window.APP_VERSION = "NXSBuild-V11";
 ```
 
 공통 버전이 연결된 JS·CSS, 기존 파비콘, 매니페스트 요청, 쥬얼 이미지는 URL 버전 매개변수를 사용합니다. 검색용 96px 파비콘은 크롤러가 JavaScript 없이 확인할 수 있도록 고정 상대 URL로 정적 선언합니다. Google 검색 파비콘은 호스트 단위로 관리되므로 `https://nxsweb.github.io/`의 홈페이지 설정 및 재수집이 별도로 필요할 수 있습니다. Open Graph·Twitter Card 공유 이미지는 크롤러가 JavaScript 없이 읽을 수 있도록 `index.html`의 정적 메타태그에 새 경로와 동일한 버전 매개변수를 명시합니다. 버전 변경 시 이 정적 URL도 APP_VERSION과 일치하도록 갱신합니다. 매니페스트 내부 아이콘과 공유 서비스의 캐시는 별도 정책이 적용될 수 있으므로 실제 배포 후 확인합니다.

@@ -36,10 +36,11 @@
         tabs: [
             { key: "테바", name: "테바" }, { key: "테메", name: "테메" },
             { key: "토바", name: "토바" }, { key: "토메", name: "토메" },
-            { key: "저그중립", name: "저그중립" }, { key: "혼종", name: "혼종" }
+            { key: "저그", name: "저그" }, { key: "중립", name: "중립" },
+            { key: "혼종", name: "혼종" }
         ],
         essence: {
-            mapping: { "테바": "코랄", "테메": "코랄", "토바": "아이어", "토메": "아이어", "저그중립": "제루스", "혼종": "혼종" }
+            mapping: { "테바": "코랄", "테메": "코랄", "토바": "아이어", "토메": "아이어", "저그": "제루스", "중립": "제루스", "혼종": "혼종" }
         },
         sorting: { order: { "아몬": 100, "나루드": 97 } },
         groupDefs: [
@@ -121,7 +122,10 @@
         .filter(([, cap]) => Number.isFinite(cap) && cap > 0));
     const AUTO_COMPLETE_IDS = [...AUTO_COST_SLOT_SET];
     const CLEAN_SPECIAL_CONDITIONS = getUserConfigMap(USER_CONFIG["특수조건"]);
-    const CLEAN_UNIT_CONDITIONS = getUserConfigMap(USER_CONFIG["유닛정보"]);
+    const CLEAN_UNIT_CONDITIONS = new Map(Object.entries(getUserConfigMap(USER_CONFIG["유닛정보"]))
+        .filter(([id, notes]) => id && Array.isArray(notes))
+        .map(([id, notes]) => [id, notes.filter(note => typeof note === 'string' && note.trim())])
+        .filter(([, notes]) => notes.length > 0));
     const COSTBOARD_SLOT_DEFS = (Array.isArray(SYSTEM_CONFIG.costboardSlots) && SYSTEM_CONFIG.costboardSlots.length
         ? SYSTEM_CONFIG.costboardSlots
         : (SYSTEM_CONFIG.costboardAtoms || []).map(atom => ({ atoms: [atom] })))
@@ -487,8 +491,8 @@
     const FIXED_PRESET_COUNT = PRESETS.length;
     const finalGoalPresetIds = new Set();
 
-    /* 최종목표 조건을 적용하되, 종족별로는 같은 종족 내 상위 조합만 제외한다.
-       타 종족의 재료로 쓰이는 목표는 종족별 프리셋에 유지하고 통합에서는 제외한다(유물 포함). */
+    /* 최종목표 조건을 적용하되, 행성별로는 같은 행성 내 상위 조합만 제외한다.
+       타 행성의 재료로 쓰이는 목표는 행성별 프리셋에 유지하고 통합에서는 제외한다(유물 포함). */
     function initializeFinalGoalPresets() {
         const usedAsIngredient = new Set();
         const usedByGroup = new Map();
@@ -1371,27 +1375,20 @@
         get REASON_GRADE_ORDER() { return REASON_GRADE_ORDER; },
         get SYSTEM_CONFIG() { return SYSTEM_CONFIG; },
         get _activeTabIdx() { return _activeTabIdx; },
-        set _activeTabIdx(value) { _activeTabIdx = value; },
         get _completeLock() { return _completeLock; },
-        set _completeLock(value) { _completeLock = value; },
         get _currentHighlight() { return _currentHighlight; },
-        set _currentHighlight(value) { _currentHighlight = value; },
         get _checklistSlotElsByUid() { return _checklistSlotElsByUid; },
         get _hideCompleted() { return _hideCompleted; },
-        set _hideCompleted(value) { _hideCompleted = value; },
         get _highlightGroupState() { return _highlightGroupState; },
         set _highlightGroupState(value) { _highlightGroupState = value; },
         get _isChecklistRendered() { return _isChecklistRendered; },
         set _isChecklistRendered(value) { _isChecklistRendered = value; },
         get _lastCalcResult() { return _lastCalcResult; },
-        set _lastCalcResult(value) { _lastCalcResult = value; },
         get _presetUsed() { return _presetUsed; },
-        set _presetUsed(value) { _presetUsed = value; },
         get _selectionResetRetainedCompleted() { return _selectionResetRetainedCompleted; },
         get _unitNativeLevels() { return _unitNativeLevels; },
         get _unitRestoreLevels() { return _unitRestoreLevels; },
         get _unitboardCollection() { return _unitboardCollection; },
-        set _unitboardCollection(value) { _unitboardCollection = value; },
         get activeUnits() { return activeUnits; },
         get calculateBoardRequirements() { return calculateBoardRequirements; },
         get closeFontSizePopup() { return closeFontSizePopup; },
@@ -1465,8 +1462,7 @@
     function renderTabs() {
         const t = getEl('unitboardTabs');
         if (!t) return;
-        const collections = [['favorites', '즐겨찾기', '☆']];
-        t.innerHTML = collections.map(([key, label, icon]) => `<button type="button" id="tab-btn-${key}" role="tab" aria-controls="cat-group-${key}" aria-selected="false" class="tab-btn collection-tab" data-action="showUnitCollection" data-collection="${key}"><span aria-hidden="true">${icon}</span><span>${label}</span><span id="${key}Count" class="collection-count">0</span></button>`).join('') +
+        t.innerHTML = '<button type="button" id="tab-btn-favorites" role="tab" aria-controls="cat-group-favorites" aria-selected="false" class="tab-btn collection-tab" data-action="showUnitCollection" data-collection="favorites"><span aria-hidden="true">☆</span><span>즐겨찾기</span><span id="favoritesCount" class="collection-count">0</span></button>' +
             SYSTEM_CONFIG.tabs.map((c, i) => `<button type="button" id="tab-btn-${i}" role="tab" aria-controls="cat-group-${c.key}" aria-selected="false" class="tab-btn" data-action="selectTab" data-tab-idx="${i}"><span>${c.name}</span><span id="categoryCount-${i}" class="collection-count category-count" hidden>0</span></button>`).join('');
         updateTabsUI();
     }
@@ -1489,19 +1485,19 @@
             }
             btn.setAttribute('aria-label', selectedCount ? `${c.name} · ${selectedCount}종 선택됨` : c.name);
         });
-        ['favorites'].forEach(key => {
-            const items = getUnitboardCollectionItems(key), tab = getEl(`tab-btn-${key}`), count = getEl(`${key}Count`);
-            if (tab) {
-                tab.classList.toggle('active', _unitboardCollection === key);
-                tab.setAttribute('aria-selected', String(_unitboardCollection === key));
-                tab.classList.toggle('has-active', items.some(item => activeUnits.has(item.id)));
-            }
-            if (count) count.textContent = String(items.length);
-        });
+        const favoriteItems = getUnitboardVisibleItems('favorites');
+        const favoriteTab = getEl('tab-btn-favorites'), favoriteCount = getEl('favoritesCount');
+        const isFavoriteTab = _unitboardCollection === 'favorites';
+        if (favoriteTab) {
+            favoriteTab.classList.toggle('active', isFavoriteTab);
+            favoriteTab.setAttribute('aria-selected', String(isFavoriteTab));
+            favoriteTab.classList.toggle('has-active', favoriteItems.some(item => activeUnits.has(item.id)));
+        }
+        if (favoriteCount) favoriteCount.textContent = String(favoriteItems.length);
         const resetSelectionBtn = getEl('btnResetSelection');
         if (resetSelectionBtn) resetSelectionBtn.disabled = activeUnits.size === 0;
         const currentTab = SYSTEM_CONFIG.tabs[_activeTabIdx];
-        const visibleItems = _unitboardCollection ? getUnitboardCollectionItems(_unitboardCollection) : getUnitboardVisibleItems(u => u.category === currentTab?.key);
+        const visibleItems = isFavoriteTab ? favoriteItems : getUnitboardVisibleItems(currentTab?.key);
         const categoryTitle = getEl('archiveCategoryTitle'), archiveCount = getEl('archiveCount'), selectAllBtn = getEl('btnSelectAllTab');
         if (categoryTitle) categoryTitle.textContent = _unitboardCollection === 'favorites' ? '즐겨찾기' : currentTab?.name || '';
         if (archiveCount) archiveCount.textContent = `${visibleItems.length} UNITS`;
@@ -1509,9 +1505,9 @@
             const selectable = visibleItems.filter(isSelectableUnitboardUnit);
             selectAllBtn.disabled = selectable.length === 0;
             const allSelected = selectable.length > 0 && selectable.every(item => activeUnits.has(item.id));
-            selectAllBtn.innerHTML = allSelected
+            setHTMLIfChanged(selectAllBtn, allSelected
                 ? '<span class="btn-select-all-clear-label">전체 선택 해제</span><span class="action-icon btn-select-all-clear-label" aria-hidden="true">−</span>'
-                : '<span>전체 선택</span><span class="action-icon" aria-hidden="true">+</span>';
+                : '<span>전체 선택</span><span class="action-icon" aria-hidden="true">+</span>');
         }
     }
     /* ── 10-B · 카드 정보·즐겨찾기·선택 UI 생성 ── */
@@ -1554,8 +1550,7 @@
             const parentNames = parents.length ? parents.map(parent => parent.name).join('·') : '상위 유닛';
             notes.push(`${parentNames} 조합에 자동 포함 · 직접 선택 불가`);
         }
-        const condition = CLEAN_UNIT_CONDITIONS[item.id];
-        if (condition) notes.push(condition);
+        notes.push(...(CLEAN_UNIT_CONDITIONS.get(item.id) || []));
         return notes.length ? `<div class="uc-notes">${notes.map(note => `<div class="uc-note"><span>${escapeHtml(note)}</span></div>`).join('')}</div>` : '';
     }
 
@@ -1653,19 +1648,19 @@
             a.name.localeCompare(b.name);
     }
 
-    function getUnitboardVisibleItems(predicate) {
-        const items = [];
-        for (const unit of unitMap.values()) {
-            if (isUnitboardVisibleUnit(unit) && (!predicate || predicate(unit))) items.push(unit);
+    // 종족별 도감 목록은 원본 유닛 초기화 이후 불변이며, 즐겨찾기만 실시간 조회한다.
+    const unitboardItemsByCategory = new Map();
+    function getUnitboardVisibleItems(key) {
+        if (key === 'favorites') {
+            return [...unitMap.values()].filter(unit => _favorites.has(unit.id) && isUnitboardVisibleUnit(unit));
         }
-        return items;
-    }
-
-    function getUnitboardCollectionItems(collection) {
-        return collection === 'favorites' ? getUnitboardVisibleItems(u => _favorites.has(u.id)).sort(getUnitboardSort) : [];
+        if (!unitboardItemsByCategory.has(key)) {
+            unitboardItemsByCategory.set(key, [...unitMap.values()].filter(unit => unit.category === key && isUnitboardVisibleUnit(unit)));
+        }
+        return unitboardItemsByCategory.get(key);
     }
     function buildUnitboardCollection(collection) {
-        const items = getUnitboardCollectionItems(collection);
+        const items = getUnitboardVisibleItems(collection).sort(getUnitboardSort);
         if (items.length === 0) {
             return `<div class="collection-empty"><span aria-hidden="true">☆</span><h3>자주 쓰는 유닛을 모아두세요</h3><p>카드의 별을 누르면 여기에 모입니다.<br>원래 도감의 위치와 선택 상태는 그대로 유지됩니다.</p><button type="button" class="ctrl-btn" data-action="selectTab" data-tab-idx="${_activeTabIdx}">유닛도감 둘러보기</button></div>`;
         }
@@ -1692,8 +1687,8 @@
         if (!group || group.dataset.rendered === '1') return;
         if (key === 'favorites') group.innerHTML = buildUnitboardCollection(key);
         else {
-            const items = getUnitboardVisibleItems(unit => unit.category === key).sort(getUnitboardSort);
-            if (key === '저그중립') {
+            const items = getUnitboardVisibleItems(key).slice().sort(getUnitboardSort);
+            if (key === '저그') {
                 const arm = items.findIndex(unit => unit.id === '데하카의오른팔');
                 if (arm >= 0 && items.some(unit => unit.id === '데하카고치')) {
                     const [unit] = items.splice(arm, 1);
@@ -1724,7 +1719,7 @@
     function renderCurrentTabContent() {
         if (!_isTabContentInitialized) initAllTabContents();
         ensureUnitboardCategory(_unitboardCollection || SYSTEM_CONFIG.tabs[_activeTabIdx].key);
-        ['favorites'].forEach(key => getEl(`cat-group-${key}`)?.classList.toggle('is-visible', _unitboardCollection === key));
+        getEl('cat-group-favorites')?.classList.toggle('is-visible', _unitboardCollection === 'favorites');
         SYSTEM_CONFIG.tabs.forEach((c, i) => getEl(`cat-group-${c.key}`)?.classList.toggle('is-visible', !_unitboardCollection && i === _activeTabIdx));
         updateTabContentUI();
     }
@@ -1807,7 +1802,8 @@
 
     function toggleSelectAllTab() {
         const currentTab = SYSTEM_CONFIG.tabs[_activeTabIdx];
-        const visible = _unitboardCollection ? getUnitboardCollectionItems(_unitboardCollection) : getUnitboardVisibleItems(u => u.category === currentTab?.key);
+        const visible = getUnitboardVisibleItems(_unitboardCollection || currentTab?.key);
+        if (_unitboardCollection === 'favorites') visible.sort(getUnitboardSort);
         const items = visible.filter(isSelectableUnitboardUnit);
         if (!items.length) return;
         if (items.every(item => activeUnits.has(item.id))) items.forEach(item => activeUnits.delete(item.id));
@@ -2201,7 +2197,7 @@
         let restoredView = 'unitboard';
         try {
             if (localStorage.getItem(MAIN_VIEW_STORAGE_KEY) === 'builder') restoredView = 'builder';
-        } catch (error) { /* 저장소를 사용할 수 없으면 유닛도감 기본 화면 */ }
+        } catch { /* 저장소를 사용할 수 없으면 유닛도감 기본 화면 */ }
         switchLayout(restoredView);
     }
 
@@ -2215,7 +2211,7 @@
         if (!IS_STANDALONE_BUILD) {
             // 체크리스트도 유닛도감 소속: 저장 대상 메인 탭은 유닛도감/빌더 두 가지뿐이다.
             const rememberedMainView = nextMode === 'builder' ? 'builder' : 'unitboard';
-            try { localStorage.setItem(MAIN_VIEW_STORAGE_KEY, rememberedMainView); } catch (error) { /* 저장소 사용 불가 시 현재 화면 전환만 유지 */ }
+            try { localStorage.setItem(MAIN_VIEW_STORAGE_KEY, rememberedMainView); } catch { /* 저장소 사용 불가 시 현재 화면 전환만 유지 */ }
         }
         // 선택 배경·aria-current를 한 곳에서 처리해 3개 탭의 스타일을 동일하게 적용한다.
         const buttons = {
