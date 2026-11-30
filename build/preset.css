@@ -44,7 +44,7 @@ div:where(#buildDirectBody) .trait-preset-panel.is-menu-open{position:relative;z
 div:where(#buildDirectBody) .trait-preset-panel.is-menu-open > .trait-preset-body{z-index:3;}
 div:where(#buildDirectBody) .trait-preset-form-card.is-menu-open{z-index:60;}
 div:where(#buildDirectBody) .trait-preset-custom-select.opens-up .trait-preset-custom-menu{top:auto;bottom:calc(100% + 6px);}
-div:where(#buildDirectBody) .trait-preset-custom-button{position:relative;display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;box-sizing:border-box;height:var(--builder-action-height);min-height:var(--builder-action-height);margin:0;padding:0 30px 0 12px;border:1px solid #405163;border-radius:8px 0 0 8px;background:var(--role-manual-select-bg);color:#fff;font-size:calc(12px * var(--app-font-scale));line-height:1;text-align:left;box-shadow:none;cursor:pointer;text-shadow:none;}
+div:where(#buildDirectBody) .trait-preset-custom-button{position:relative;display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;box-sizing:border-box;height:var(--builder-action-height);min-height:var(--builder-action-height);margin:0;padding:0 30px 0 12px;border:1px solid #405163;border-radius:8px 0 0 8px;background:var(--role-manual-select-bg);color:#fff;font-size:calc(12px * var(--app-font-scale));line-height:1;text-align:left;box-shadow:none;cursor:pointer;text-shadow:none;transition:background-color .12s ease,border-color .12s ease,color .12s ease;}
 div:where(#buildDirectBody) .trait-preset-custom-button:focus{outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd));outline-offset:2px;border-color:var(--role-manual-active-bd);box-shadow:none;}
 div:where(#buildDirectBody) .trait-preset-custom-button:disabled{cursor:not-allowed;color:var(--ui-sub);border-color:#39475a;background:#11171e;box-shadow:none;filter:grayscale(.4);}
 div:where(#buildDirectBody) .trait-preset-custom-button-text{display:block;width:100%;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;}
@@ -57,9 +57,15 @@ div:where(#buildDirectBody) .trait-preset-custom-menu[hidden]{display:none;}
 div:where(#buildDirectBody) .trait-preset-custom-group{display:grid;gap:3px;}
 div:where(#buildDirectBody) .trait-preset-custom-group + .trait-preset-custom-group{margin-top:6px;}
 div:where(#buildDirectBody) .trait-preset-custom-group-label{min-height:22px;padding:4px 12px;color:#7f8fa5;font-size:calc(10.75px * var(--app-font-scale));line-height:1;text-align:center;}
-div:where(#buildDirectBody) .trait-preset-custom-option{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:26px;min-height:26px;padding:0 34px;border:0;border-radius:7px;background:transparent;color:#eaf2ff;font-size:calc(12px * var(--app-font-scale));line-height:1;text-align:center;cursor:pointer;}
+div:where(#buildDirectBody) .trait-preset-custom-option{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:26px;min-height:26px;padding:0 34px;border:0;border-radius:7px;background:transparent;color:#eaf2ff;font-size:calc(12px * var(--app-font-scale));line-height:1;text-align:center;cursor:pointer;transition:background-color .12s ease,color .12s ease;}
 div:where(#buildDirectBody) .trait-preset-custom-option:focus-visible{outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd));outline-offset:-2px;}
 div:where(#buildDirectBody) .trait-preset-custom-option.is-selected{color:#fff;}
+@media (hover:hover) and (pointer:fine){
+  div:where(#buildDirectBody) .trait-preset-custom-button:not(:disabled):not([aria-expanded="true"]):hover{background:var(--select-hover-bg);border-color:var(--select-hover-border);color:#fff;}
+  div:where(#buildDirectBody) .trait-preset-custom-option:not(:disabled):hover{background:var(--select-hover-bg);color:#fff;}
+}
+div:where(#buildDirectBody) :is(.trait-preset-custom-button,.trait-preset-custom-option):not(:disabled):active{background:var(--select-press-bg);color:#fff;}
+@media (prefers-reduced-motion:reduce){div:where(#buildDirectBody) :is(.trait-preset-custom-button,.trait-preset-custom-option){transition:none;}}
 div:where(#buildDirectBody) .trait-preset-custom-option-text{display:block;width:100%;min-width:0;overflow:hidden;text-align:center;text-overflow:ellipsis;white-space:nowrap;}
 div:where(#buildDirectBody) .trait-preset-custom-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;min-width:0;padding:2px 3px;border-radius:8px;}
 div:where(#buildDirectBody) .trait-preset-custom-row .trait-preset-custom-option{height:40px;min-height:40px;padding:0 8px;}

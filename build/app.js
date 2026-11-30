@@ -1074,9 +1074,10 @@ function dpsCompareMatrixHtml(coop){
 }
 function dpsCompareFloorsHtml(){
   const teamCount=selectedDpsTableTeamCount();
+  const planetDifficulty=currentPlanetExplorationDifficulty();
   const tables=[
     {title:'도전의 탑',diff:'도전의 탑',config:DPS_CONFIG.dpsTable.tower,current:normalizedTowerFloorNumber(challengeTowerFloorStoredValue())},
-    {title:planetExplorationDisplayName(currentPlanetExplorationDifficulty()),diff:currentPlanetExplorationDifficulty(),config:DPS_CONFIG.dpsTable.planet,current:normalizedPlanetExplorationFloorNumber(planetExplorationFloorStoredValue())}
+    {title:planetExplorationDisplayName(planetDifficulty),diff:planetDifficulty,config:DPS_CONFIG.dpsTable.planet,current:normalizedPlanetExplorationFloorNumber(planetExplorationFloorStoredValue())}
   ].filter(item=>!isArtifactDpsViewEnabled() || !artifactDpsUnavailableDifficulty(item.diff)).map(item=>{
     const min=Math.max(1,Math.round(item.config.minFloor||1));
     const max=Math.max(min,Math.round(item.config.maxFloor||1));
@@ -2579,6 +2580,7 @@ function initAppSelectDropdowns(){
     activeSelect=null;
     activeButton=null;
     menu.hidden=true;
+    menu.classList.remove('ub-unit-select-menu');
     menu.replaceChildren();
     if(button){
       button.classList.remove('is-open');
@@ -2624,17 +2626,31 @@ function initAppSelectDropdowns(){
     button.setAttribute('aria-expanded','true');
     menu.setAttribute('aria-label',label(select));
     menu.replaceChildren();
+    const unitMenu=select.matches('[data-dps-base-unit-slot]') && !!select.closest('#dpsUnitSlotModal');
+    menu.classList.toggle('ub-unit-select-menu',unitMenu);
     [...select.children].forEach(node=>{
       if(node.tagName==='OPTGROUP'){
         if(node.hidden) return;
         const group=document.createElement('div');
         group.className='app-select-group-label';
         group.textContent=node.label;
-        menu.appendChild(group);
-        [...node.children].forEach(appendOption);
+        if(unitMenu){
+          const section=document.createElement('div');
+          section.className='ub-unit-select-group';
+          section.setAttribute('role','group');
+          section.setAttribute('aria-label',node.label);
+          group.setAttribute('aria-hidden','true');
+          group.dataset.unitGrade=node.label;
+          section.appendChild(group);
+          menu.appendChild(section);
+          [...node.children].forEach(option=>appendOption(option,section));
+        }else{
+          menu.appendChild(group);
+          [...node.children].forEach(option=>appendOption(option));
+        }
       }else if(node.tagName==='OPTION') appendOption(node);
     });
-    function appendOption(option){
+    function appendOption(option,parent=menu){
       if(option.hidden) return;
       const item=document.createElement('button');
       item.type='button';
@@ -2646,14 +2662,20 @@ function initAppSelectDropdowns(){
       if(select.value===option.value) item.classList.add('is-selected');
       const title=document.createElement('span');
       title.className='app-select-option-text';
-      title.textContent=option.textContent.trim();
+      if(unitMenu && option.dataset.unitRaceLabel){
+        const race=document.createElement('span');
+        race.className='ub-unit-select-race';
+        race.textContent=option.dataset.unitRaceLabel;
+        title.append(race,document.createTextNode(' '+option.dataset.unitName));
+      }else title.textContent=option.textContent.trim();
       item.append(title);
-      menu.appendChild(item);
+      parent.appendChild(item);
     }
     menu.hidden=false;
     placeMenu();
-    if(focusList){focusItem(getItems().find(item=>item.classList.contains('is-selected')&&!item.disabled) || getItems().find(item=>!item.disabled));}
-    else getItems().find(item=>item.classList.contains('is-selected'))?.scrollIntoView({block:'nearest'});
+    const items=getItems();
+    if(focusList){focusItem(items.find(item=>item.classList.contains('is-selected')&&!item.disabled) || items.find(item=>!item.disabled));}
+    else items.find(item=>item.classList.contains('is-selected'))?.scrollIntoView({block:'nearest'});
   }
   function selectItem(item){
     if(!activeSelect || !item || item.disabled) return;

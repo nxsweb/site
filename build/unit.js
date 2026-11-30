@@ -25,6 +25,7 @@ const DPS_BASE_UNIT_INPUT_ID_RESOLVERS=Object.freeze({
 });
 let dpsUnitSelectedSlot=0;
 let dpsUnitDetailOpen=false;
+let dpsUnitRaceFilter="";
 let dpsUnitSlotPending=null;
 let dpsUnitSlotDraft=null;
 const dpsUnitExpandedCardIds=new Set();
@@ -936,28 +937,42 @@ function dpsBaseUnitSettingsHtml(unit,slotIndex){
   return dpsBaseUnitCompactFieldsHtml(unit,slotIndex)+expansion+(unit?'':'<p class="unit-slot-empty-guidance">위에서 유닛을 선택하면 모든 설정을 바로 사용할 수 있습니다.</p>');
 }
 
-function dpsBaseUnitSelectOptionsHtml(selectedId, selectedIds){
+function dpsBaseUnitRaceDisplayLabel(race){
+  return race==='프바' ? '토바' : race==='프메' ? '토메' : (race || '');
+}
+
+function dpsBaseUnitSelectOptionsHtml(selectedId, selectedIds, raceFilter=dpsUnitRaceFilter){
   const selectedSet=new Set(selectedIds.filter(Boolean));
   const planetRestricted=planetExplorationRestrictionsActive();
+  if(planetRestricted) raceFilter="";
   const groups=new Map();
+  let retainedOption="";
+  const optionHtml=unit=>{
+    const selected=unit.id===selectedId;
+    const disabled=!selected && selectedSet.has(unit.id);
+    const outside=!!raceFilter && unit.raceGroup!==raceFilter;
+    const race=(!raceFilter || outside) ? dpsBaseUnitRaceDisplayLabel(unit.raceGroup) : '';
+    const name=dpsBaseUnitDisplayLabel(unit);
+    const label=race ? `${race} · ${name}` : name;
+    return `<option value="${escapeHtml(unit.id)}"${race?` data-unit-race-label="${escapeHtml(race)}" data-unit-name="${escapeHtml(name)}"`:''}${selected ? ' selected' : ''}${disabled ? ' disabled' : ''}${outside ? ' hidden' : ''}>${escapeHtml(label)}</option>`;
+  };
   sortedDpsBaseUnits().forEach(unit=>{
     // 행성탐사에서 사용할 수 없는 유닛은 선택 목록에 넣지 않는다.
     if(planetRestricted && !dpsBaseUnitAllowedForCurrentPlanet(unit)) return;
     const grade=unit.grade || '기타';
+    if(raceFilter && unit.raceGroup!==raceFilter){
+      // 다른 종족을 탐색해도 현재 유닛과 설정값은 실제 선택 전까지 유지한다.
+      if(unit.id===selectedId) retainedOption=optionHtml(unit);
+      return;
+    }
     if(!groups.has(grade)) groups.set(grade,[]);
     groups.get(grade).push(unit);
   });
   const groupHtml=[...groups.entries()].map(([grade,units])=>{
-    const options=units.map(unit=>{
-      const selected=unit.id===selectedId;
-      const disabled=!selected && selectedSet.has(unit.id);
-      const race=unit.raceGroup==='프바' ? '토바' : unit.raceGroup==='프메' ? '토메' : (unit.raceGroup || '');
-      const label=race ? `[${race}] ${dpsBaseUnitDisplayLabel(unit)}` : dpsBaseUnitDisplayLabel(unit);
-      return `<option value="${escapeHtml(unit.id)}"${selected ? ' selected' : ''}${disabled ? ' disabled' : ''}>${escapeHtml(label)}</option>`;
-    }).join('');
+    const options=units.map(optionHtml).join('');
     return `<optgroup label="${escapeHtml(grade)}">${options}</optgroup>`;
   }).join('');
-  return `<option value="">선택 안 함</option>${groupHtml}`;
+  return `<option value="">선택 안 함</option>${retainedOption}${groupHtml}`;
 }
 
 function dpsBaseUnitFieldHtml(fieldLabel, fieldClass, content){
@@ -966,8 +981,14 @@ function dpsBaseUnitFieldHtml(fieldLabel, fieldClass, content){
 
 function dpsBaseUnitSlotHtml(unitId, slotIndex, slots){
   const unit=dpsBaseUnitById(unitId);
+  const planet=planetExplorationRestrictionsActive();
+  const categoryLabel=planet?'행성':'종족';
+  const month=planet?planetExplorationMonth():0;
+  const planetDifficulty=planet?(vs('diff')===PLANET_EXPLORATION_STORAGE_NAME?currentPlanetExplorationDifficulty():vs('diff')):'';
+  const raceOptions=planet?`<option value="${escapeHtml(planetDifficulty)}">${escapeHtml(planetDifficulty.slice('행성탐사-'.length))}</option>`:['<option value="">전체</option>',...dpsBaseUnitRaceOrder().map(race=>`<option value="${escapeHtml(race)}"${race===dpsUnitRaceFilter?' selected':''}>${escapeHtml(dpsBaseUnitRaceDisplayLabel(race))}</option>`)].join('');
+  const raceControl=`<div class="dps-base-unit-select-wrap ub-race-select-wrap${planet?' is-planet-locked':''}"><select class="dps-base-unit-select" data-dps-unit-race-filter aria-label="${categoryLabel}"${planet?' disabled':''}>${raceOptions}</select></div>`;
   const selectControl=`<div class="dps-base-unit-select-wrap"><select class="dps-base-unit-select" id="dpsBaseUnitSlot${slotIndex+1}" data-dps-base-unit-slot="${slotIndex}" aria-label="슬롯 ${slotIndex+1} 유닛 선택">${dpsBaseUnitSelectOptionsHtml(unitId,slots)}</select></div>`;
-  return `<article class="dps-base-unit-card right-unit-slot-card${unit?'':' is-empty'}" aria-label="유닛 슬롯 ${slotIndex+1}"><div class="dps-base-unit-entry ub-unit-picker" data-dps-base-unit-slot-row="${slotIndex}"><div class="ub-picker-heading"><span>유닛명</span></div>${selectControl}</div><div class="right-unit-slot-settings">${dpsBaseUnitSettingsHtml(unit,slotIndex)}</div></article>`;
+  return `<article class="dps-base-unit-card right-unit-slot-card${unit?'':' is-empty'}" aria-label="유닛 슬롯 ${slotIndex+1}"><div class="dps-base-unit-entry ub-unit-picker" data-dps-base-unit-slot-row="${slotIndex}"><div class="ub-picker-heading"><span>${categoryLabel}</span>${planet?`<small class="ub-planet-month">${month}월</small>`:''}</div><div class="ub-picker-heading"><span>유닛명</span></div>${raceControl}${selectControl}</div><div class="right-unit-slot-settings">${dpsBaseUnitSettingsHtml(unit,slotIndex)}</div></article>`;
 }
 
 function dpsUnitExpandedSettingsHtml(unit){
@@ -1431,6 +1452,7 @@ function resetDpsBaseUnitSlotSettings(unitId){
 /* ── 09 · 슬롯 추가·확정·삭제 대화상자 ── */
 function beginDpsUnitSlotDraft(){
   if(dpsUnitSlotDraft) return;
+  dpsUnitRaceFilter="";
   ensureDpsBaseUnitStore();
   // 쥬얼 재배정, 공허의 힘에 따른 자동 유닛 추가까지 함께 취소한다.
   dpsUnitSlotDraft={
@@ -1845,6 +1867,19 @@ function bindDpsBaseUnitControlEvents(){
     syncDpsBaseUnitEnhanceControl(input,false);
   }, true);
   DPS_BODY.addEventListener('change', e=>{
+    const raceSelect=e.target?.closest?.('[data-dps-unit-race-filter]');
+    if(raceSelect?.closest?.('#dpsUnitSlotModal')){
+      if(raceSelect.disabled || planetExplorationRestrictionsActive()) return;
+      dpsUnitRaceFilter=dpsBaseUnitRaceOrder().includes(raceSelect.value)?raceSelect.value:'';
+      const slots=currentDpsBaseUnitSlots();
+      const unitSelect=raceSelect.closest('.ub-unit-picker')?.querySelector('[data-dps-base-unit-slot]');
+      if(unitSelect){
+        const selectedId=slots[dpsUnitSelectedSlot] || '';
+        unitSelect.innerHTML=dpsBaseUnitSelectOptionsHtml(selectedId,slots);
+        unitSelect.value=selectedId;
+      }
+      return;
+    }
     const select=e.target?.closest?.('[data-dps-base-unit-slot]');
     if(select?.closest?.('[data-dps-base-unit-control]')){
       dpsUnitSelectedSlot=Number(select.getAttribute('data-dps-base-unit-slot'))||0;

@@ -279,9 +279,12 @@ const PLANET_EXPLORATION_STORAGE_NAME='행성탐사';
 const PLANET_EXPLORATION_MONTHLY_DIFFICULTIES=Object.freeze(['행성탐사-코랄','행성탐사-아이어','행성탐사-제루스']);
 const PLANET_EXPLORATION_DIFFICULTIES=new Set([PLANET_EXPLORATION_STORAGE_NAME,...PLANET_EXPLORATION_MONTHLY_DIFFICULTIES]);
 // 한국시간 기준 1·4·7·10월 코랄, 2·5·8·11월 아이어, 3·6·9·12월 제루스.
+const PLANET_EXPLORATION_MONTH_FORMATTER=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'});
+function planetExplorationMonth(date=new Date()){
+  return Number(PLANET_EXPLORATION_MONTH_FORMATTER.format(date));
+}
 function currentPlanetExplorationDifficulty(date=new Date()){
-  const month=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(date));
-  return PLANET_EXPLORATION_MONTHLY_DIFFICULTIES[(month-1)%3];
+  return PLANET_EXPLORATION_MONTHLY_DIFFICULTIES[(planetExplorationMonth(date)-1)%3];
 }
 const PLANET_EXPLORATION_REGION_BY_DIFFICULTY=Object.freeze({
   '행성탐사-코랄':'coral',
