@@ -70,56 +70,6 @@ function rememberAppIssue(kind,label,error){
 function alertApp(message){
   showToast(String(message ?? ''),'err',5600);
 }
-function showToast(message, type='ok', durationMs, title){
-  try{
-    const root=$('toastRoot');
-    if(!root) return;
-    const text=String(message ?? '').trim();
-    if(!text) return;
-    const heading=title || ({ok:'작업 완료',warn:'확인 필요',err:'작업 실패'}[type] || '안내');
-    const toastKey=JSON.stringify([type,heading,text]);
-    if([...root.children].some(item=>item.dataset.toastKey===toastKey)) return;
-    while(root.children.length>=4) root.firstElementChild?.remove();
-    const el=document.createElement('div');
-    el.className='toast '+type;
-    el.dataset.toastKey=toastKey;
-    const glyph=({ok:'normal',warn:'migration',err:'error'}[type] || 'unloaded');
-    el.innerHTML=`<svg class="toast-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-${glyph}"/></svg><div class="toast-copy" role="status"><strong></strong><span></span></div><button type="button" class="toast-close" aria-label="알림 닫기">×</button>`;
-    el.querySelector('strong').textContent=heading;
-    el.querySelector('.toast-copy span').textContent=text;
-    root.appendChild(el);
-    requestAnimationFrame(()=>el.classList.add('show'));
-    const requestedMs=Number(durationMs);
-    const visibleMs=Number.isFinite(requestedMs) && requestedMs>0 ? requestedMs : (type==='err'||text.includes('\n') ? 5600 : type==='warn'?4000:3000);
-    const timer=setTimeout(dismiss,visibleMs);
-    function dismiss(){
-      clearTimeout(timer);
-      if(!el.isConnected || el.dataset.dismissed) return;
-      el.dataset.dismissed='1';
-      el.classList.remove('show');
-      setTimeout(()=>el.remove(),220);
-    }
-    el.querySelector('button').addEventListener('click',dismiss,{once:true});
-  }catch(error){
-    rememberAppIssue('warn','showToast',error);
-  }
-}
-const inlineFeedbackTimers=new WeakMap();
-function showInlineFeedback(host,message,type='warn'){
-  if(!host) return;
-  let note=host.querySelector(':scope > .ui-inline-feedback');
-  if(!note){
-    note=document.createElement('div');
-    note.className='ui-inline-feedback';
-    note.setAttribute('role','status');
-    host.appendChild(note);
-  }
-  const old=inlineFeedbackTimers.get(host);
-  if(old) clearTimeout(old);
-  note.dataset.type=type;
-  if(note.textContent!==message) note.textContent=message;
-  inlineFeedbackTimers.set(host,setTimeout(()=>{note.remove();inlineFeedbackTimers.delete(host);},4000));
-}
 let pendingConfirmAction=null;
 function clearConfirmAction(){
   if(!pendingConfirmAction) return;
@@ -956,15 +906,19 @@ function syncSpecDpsSpeedSwitch(){
   toggles.forEach(toggle=>syncOnOffSwitch(toggle,{active,disabled,label:'스피드 모드',containerSelector:'.spec-dps-speed-switch-wrap'}));
 }
 function syncPlanetExplorationRestrictedControls(){
-  const disabled=planetExplorationRestrictionsActive();
-  const artifact=$('prodArtifact');
-  if(artifact){
-    if(disabled) artifact.checked=false;
-    artifact.disabled=disabled;
-    artifact.closest('.buff-choice-item')?.classList.toggle('is-disabled',disabled);
-  }
+  const restricted=planetExplorationRestrictionsActive();
+  Object.entries(DPS_UNIT_LINKED_BUFF_UNITS).forEach(([id,unitId])=>{
+    const input=$(id);
+    if(!input) return;
+    const disabled=restricted && (id==='prodArtifact' || !dpsBaseUnitAllowedForCurrentPlanet(unitId));
+    if(disabled) input.checked=false;
+    input.disabled=disabled;
+    const item=input.closest('.buff-choice-item');
+    item?.classList.toggle('is-disabled',disabled);
+    item?.setAttribute('aria-disabled',String(disabled));
+  });
   syncBuffChoiceButtons();
-  if(disabled) setArtifactDpsViewEnabled(false);
+  if(restricted) setArtifactDpsViewEnabled(false);
 }
 function applyUnifiedDpsSpeedModeToggle(active){
   setUnifiedDpsSpeedModeValue(!active);
@@ -1774,12 +1728,6 @@ function bindTraitInputEvents(){
     field.select();
   }, true);
 }
-function showTraitInvestmentFeedback(row,message){
-  showInlineFeedback(qs(`.trait-invest-card[data-trait-id="${row}"]`),message);
-}
-function showTraitScopeFeedback(action,message){
-  showInlineFeedback(qs(`[data-action="${action}"]`)?.closest('.trait-optimizer-row'),message);
-}
 function adjustTraitBy(row,d,step=1){
   row=+row;
   d=+d;
@@ -1789,7 +1737,7 @@ function adjustTraitBy(row,d,step=1){
   let applied=0;
   if(d>0){
     applied=setRowToAffordableValue(row,before+step)-before;
-    if(applied===0) showTraitInvestmentFeedback(row,'보유 재화가 부족합니다');
+    if(applied===0) showToast('보유 재화가 부족합니다','warn');
   }else{
     const next=Math.max(0,before-step);
     applied=before-next;
@@ -1850,7 +1798,7 @@ function setInv(row,val){
   if(isNaN(val)||val<0) val=0;
   const wanted=Math.round(val);
   const applied=setRowToAffordableValue(row,wanted);
-  if(applied<wanted) showTraitInvestmentFeedback(row,'보유 재화 한도까지만 입력되었습니다');
+  if(applied<wanted) showToast('보유 재화 한도까지만 입력되었습니다','warn');
   commitTraitInvestmentChange();
 }
 function adjMax(row){
@@ -1859,7 +1807,7 @@ function adjMax(row){
     const before=INV[row]||0;
     fillRowToBudget(row);
     commitTraitInvestmentChange();
-    if((INV[row]||0)<=before) showTraitInvestmentFeedback(row,'보유 재화가 부족합니다');
+    if((INV[row]||0)<=before) showToast('보유 재화가 부족합니다','warn');
     return (INV[row]||0)>before;
   }catch(e){
     rememberAppIssue('error','[adjMax failed]', e);
@@ -1902,7 +1850,7 @@ function utilityRowsOrNotify(){
   const maxTierIndex=idx>=0 ? idx : UTILITY_OPT_TIERS.indexOf('더원2');
   const rows=TRAITS.filter(t=>isUtilityOptimizationTrait(t, maxTierIndex)).map(t=>t[0]);
   if(rows.length) return rows;
-  showTraitScopeFeedback('optimizeUtility','선택 범위에 유틸 특성이 없습니다');
+  showToast('선택 범위에 유틸 특성이 없습니다','warn');
   return null;
 }
 function optimizeUtility(){
@@ -1915,7 +1863,7 @@ function optimizeUtility(){
     if((INV[row]||0)!==before) changed++;
   });
   commitTraitInvestmentChange();
-  if(!changed) showTraitScopeFeedback('optimizeUtility','보유 재화가 부족하거나 이미 최대입니다');
+  if(!changed) showToast('보유 재화가 부족하거나 이미 최대입니다','warn');
   return changed>0;
 }
 function isUtilityClearTrait(t){
@@ -1941,13 +1889,13 @@ function clearTraitInvestmentsBy(predicate){
 }
 function clearUtility(){
   const changed=clearTraitInvestmentsBy(isUtilityClearTrait);
-  if(!changed) showTraitScopeFeedback('clearUtility','초기화할 유틸 특성이 없습니다');
+  if(!changed) showToast('초기화할 유틸 특성이 없습니다','warn');
   return changed>0;
 }
 function clearAll(){
   try{
     const changed=clearTraitInvestmentsBy(isAttackClearTrait);
-    if(!changed) showTraitScopeFeedback('clearAll','초기화할 공격 특성이 없습니다');
+    if(!changed) showToast('초기화할 공격 특성이 없습니다','warn');
     return changed>0;
   }catch(e){
     rememberAppIssue('error','[clearAll failed]', e);
@@ -1965,6 +1913,7 @@ function getFontScale(){
 function applyFontScale(scale,options={}){
   const next=Math.max(DPS_CONFIG.ui.fontScaleMin,Math.min(DPS_CONFIG.ui.fontScaleMax,Number(scale)||DPS_CONFIG.ui.fontScaleDefault));
   DPS_ROOT.style.setProperty('--app-font-scale',next.toFixed(2));
+  document.getElementById('toastRoot').style.setProperty('--app-font-scale',next.toFixed(2));
   if(!options.fromHost){
     try{localStorage.setItem(DPS_CONFIG.storage.fontKey,String(next));}catch(error){rememberAppIssue('warn','글씨 크기 저장',error);}
   }

@@ -2334,9 +2334,8 @@ function handleTraitPresetClick(e){
   if(e.target.closest('[data-trait-preset-error-copy]')){
     const issue=window.DPS_LAST_ISSUE;
     const text=`${currentWebDpsVersion()} | ${$('traitPresetBackupTitle')?.textContent} | ${traitPresetDisplayTime(issue?.time || Date.now())} | ${issue?.label || '프리셋 작업 실패'}`;
-    const host=e.target.closest('.trait-preset-backup-error');
-    if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(()=>showInlineFeedback(host,'오류 정보 복사 완료','ok')).catch(()=>showInlineFeedback(host,'복사할 수 없습니다.','err'));
-    else showInlineFeedback(host,'클립보드를 사용할 수 없습니다.');
+    if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(()=>showToast('오류 정보 복사 완료','ok')).catch(()=>showToast('복사할 수 없습니다.','err'));
+    else showToast('클립보드를 사용할 수 없습니다.','warn');
     return;
   }
   if(e.target.closest('[data-trait-preset-support]')){document.getElementById('creatorInfoDialog')?.showModal();return;}

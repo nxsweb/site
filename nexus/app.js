@@ -149,7 +149,6 @@
     const APP_INTERNAL = {
         maxLoopQueue: 1000,
         hapticDuration: 15,
-        searchFailFeedbackDelay: 1500,
         completeLockDelay: 300,
         accelInterval: 80,
         accelMinInterval: 20,
@@ -216,7 +215,6 @@
     const unitMap = new Map(), activeUnits = new Map(), pausedUnits = new Map(), completedUnits = new Map(), depCache = new Map();
     const completedTargets = new Map(), _unitNativeLevels = new Map(), _unitRestoreLevels = new Map();
     const _selectionResetRetainedCompleted = new Map();
-    let _actionFeedbackTimer = null;
     const _depVisiting = new Set();
     const GRADE_INDEX_MAP = new Map(SYSTEM_CONFIG.grades.order.map((grade, index) => [grade, index]));
     const _boardRequirementsCache = new Map(), _costboardTotalsCache = new Map(), _costboardFlattenCache = new Map(), _unitEssencePartsCache = new Map();
@@ -521,18 +519,6 @@
         PRESETS.push({ label: `통합 ${combined.length}종`, group: FINAL_GOAL_PRESET_GROUP, command: combined.map(unit => unit.name).join('/'), combined: true });
     }
 
-    const applySearchFeedback = (input, message) => {
-        if (!input) return;
-        const originalPlaceholder = input.placeholder;
-        input.value = '';
-        input.classList.add('search-input-error');
-        input.placeholder = message;
-        setTimeout(() => {
-            input.placeholder = originalPlaceholder;
-            input.classList.remove('search-input-error');
-        }, APP_INTERNAL.searchFailFeedbackDelay);
-    };
-
     function setupSearchEngine() {
         const inp = getEl('unitSearchInput');
         const list = getEl('unitSearchSuggestions');
@@ -661,7 +647,9 @@
             if (searchInp) searchInp.value = '';
             if (_currentViewMode !== 'unitboard') switchLayout('unitboard');
         } else {
-            applySearchFeedback(getEl('unitSearchInput'), restrictedCount > 0 ? '선택제한 유닛입니다.' : '유닛을 찾을 수 없습니다.');
+            const input = getEl('unitSearchInput');
+            if (input) input.value = '';
+            showToast(restrictedCount > 0 ? '선택제한 유닛입니다.' : '유닛을 찾을 수 없습니다.', 'warn');
         }
     }
 
@@ -1029,18 +1017,6 @@
     }
 
     /* 완료·복구·초기화 */
-    function showActionFeedback(message) {
-        const status = getEl('boardActionStatus');
-        if (!status) return;
-        clearTimeout(_actionFeedbackTimer);
-        status.textContent = message;
-        status.classList.add('is-visible');
-        _actionFeedbackTimer = setTimeout(() => {
-            status.classList.remove('is-visible');
-            status.textContent = '';
-        }, 2400);
-    }
-
     function getGroupRestoreIds(level) {
         const ids = new Set();
         if (level >= 5) {
@@ -1180,7 +1156,7 @@
             if (qty > 0) _selectionResetRetainedCompleted.set(uid, qty);
         });
         activeUnits.clear();
-        showActionFeedback(`${count}종 선택 해제됨 · 보류·완료·재료 유지 ✓`);
+        showToast(`${count}종 선택 해제됨 · 보류·완료·재료 유지 ✓`, 'ok');
         commitNexusStateChange({ clearHighlight: true });
     }
 
@@ -1417,7 +1393,7 @@
         get resetCompletedMaterialsByLevel() { return resetCompletedMaterialsByLevel; },
         get selectTab() { return selectTab; },
         get setActiveUnitQty() { return setActiveUnitQty; },
-        get showActionFeedback() { return showActionFeedback; },
+        get showToast() { return window.showToast; },
         get switchLayout() { return switchLayout; },
         get titleToGridId() { return titleToGridId; },
         get unitMap() { return unitMap; },
@@ -1628,7 +1604,7 @@
                 catch { copied = copyUnitTextFallback(text); }
             } else copied = copyUnitTextFallback(text);
         } catch { copied = false; }
-        showActionFeedback(copied ? `${name} 정보 복사됨 ✓` : '복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해주세요.');
+        showToast(copied ? `${name} 정보 복사됨 ✓` : '복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해주세요.', copied ? 'ok' : 'err');
     }
 
     /* ── 10-D · 분류·즐겨찾기 카드 페이지 생성 ── */
@@ -1849,7 +1825,7 @@
         _buildStandaloneWindow = window.open(url.href, 'nexusBuildStandalone',
             'popup=yes,width=420,height=540,resizable=yes,scrollbars=yes');
         if (!_buildStandaloneWindow) {
-            window.alert('독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.');
+            showToast('독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.', 'warn');
             return;
         }
         updateBuildWindowButton();
@@ -1872,7 +1848,7 @@
         const win = window.open(url.href, 'nexusCombinedStandalone',
             'popup=yes,width=820,height=740,resizable=yes,scrollbars=yes');
         if (!win) {
-            window.alert('통합 독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.');
+            showToast('통합 독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.', 'warn');
             return;
         }
         _combinedStandaloneWindow = win;
@@ -1907,7 +1883,7 @@
         const sizes = view === 'utility' ? [480,690] : view === 'both' ? [820,740] : [620,690];
         const win = window.open(url.href, view === 'both' ? 'nexusBuilderBothStandalone' : '_blank',
             `popup=yes,width=${sizes[0]},height=${sizes[1]},resizable=yes,scrollbars=yes`);
-        if (!win) window.alert('독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요. 메뉴에서 차단된 창을 다시 실행할 수 있습니다.');
+        if (!win) showToast('독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요. 메뉴에서 차단된 창을 다시 실행할 수 있습니다.', 'warn');
         else {
             if (view === 'both') _builderBothStandaloneWindow = win;
             win.focus();

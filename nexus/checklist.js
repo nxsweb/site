@@ -697,7 +697,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         }
         if (count > 0) {
             const label = getGroupCompleteLabel(level);
-            ctx.showActionFeedback(`${label} · ${count}종 완료됨 ✓`);
+            ctx.showToast(`${label} · ${count}종 완료됨 ✓`);
             ctx.commitNexusStateChange({ clearHighlight: true });
         }
     }
@@ -719,7 +719,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             ctx.resetCompletedMaterialsByLevel(level);
         }
         const label = ctx.GROUP_DEFS.find(group => group.resetLevel === level)?.resetLabel || '완료 복구';
-        ctx.showActionFeedback(`${label} · ${ids.size}종 복구됨 ✓`);
+        ctx.showToast(`${label} · ${ids.size}종 복구됨 ✓`);
         ctx.commitNexusStateChange({ clearHighlight: true });
     }
 

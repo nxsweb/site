@@ -352,7 +352,6 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const achievementRate=Math.max(0,Number(info?.achievementRate)||0);
   const rawPercent=valid ? dpsBaseUnitAchievementPercent(achievementRate) : null;
   const shownPercent=rawPercent===null ? '—' : dpsBaseUnitAchievementText(achievementRate);
-  const achievementTone=rawPercent===null?'unknown':rawPercent<80?'low':rawPercent<100?'near':rawPercent<200?'met':'exceeded';
   const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 / 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml()}</strong></div>`;
   const tower=isTowerDifficulty();
   const planet=isPlanetExplorationDifficulty();
@@ -361,7 +360,7 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const stageHtml=`<div class="unit-summary-stage"><span class="unit-summary-label">${tower||planet?'현재 층':'고행 / 라운드'}</span><strong>${escapeHtml(currentStage)}</strong><small>${escapeHtml(currentRound||' ')}</small></div>`;
   const requiredHtml=`<div class="dps-base-unit-summary-item"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기준</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(requiredDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
   const expectedHtml=`<div class="dps-base-unit-summary-item dps-base-unit-expected"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기대값</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(expectedDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
-  const achievementHtml=`<div class="unit-achievement" data-achievement="${achievementTone}" aria-label="클리어 달성률 ${escapeHtml(shownPercent)}"><div class="unit-achievement-label"><span>클리어 달성률</span></div><b class="dps-num unit-achievement-value">${escapeHtml(shownPercent)}</b></div>`;
+  const achievementHtml=`<div class="unit-achievement" aria-label="클리어 달성률 ${escapeHtml(shownPercent)}"><div class="unit-achievement-label"><span>클리어 달성률</span></div><b class="dps-num unit-achievement-value">${escapeHtml(shownPercent)}</b></div>`;
   const specDpsLabel=($('dpsMainLabel')?.textContent || '스펙 DPS').trim();
   const specDpsValue=($('dpsVal')?.textContent || '—').trim();
   const specDpsHtml=`<div class="dps-base-unit-summary-item dps-base-unit-spec-dps"><span class="dps-feature-heading"><span class="dps-lbl">${escapeHtml(specDpsLabel)}</span></span><b class="dps-num">${escapeHtml(specDpsValue)}</b></div>`;
@@ -1376,7 +1375,7 @@ function syncDpsUnitLinkedBuffs(slots){
   const selected=new Set(slots.filter(Boolean));
   Object.entries(DPS_UNIT_LINKED_BUFF_UNITS).forEach(([id,unitId])=>{
     const checkbox=$(id);
-    if(checkbox) checkbox.checked=selected.has(unitId) && !(id==='prodArtifact' && planetExplorationRestrictionsActive());
+    if(checkbox) checkbox.checked=selected.has(unitId) && !(planetExplorationRestrictionsActive() && (id==='prodArtifact' || !dpsBaseUnitAllowedForCurrentPlanet(unitId)));
   });
   syncBuffChoiceButtons();
 }
@@ -1390,11 +1389,11 @@ function updateDpsUnitFromLinkedBuff(checkbox){
   if(checkbox.checked && existing<0){
     const unit=dpsBaseUnitById(unitId);
     if(!unit || checkbox.disabled || (id==='prodArtifact' && planetExplorationRestrictionsActive()) || !dpsBaseUnitAllowedForCurrentPlanet(unit)){
-      showInlineFeedback(checkbox.closest('.buff-config-group'),'현재 모드에서는 해당 유닛을 선택할 수 없습니다.');
+      showToast('현재 모드에서는 해당 유닛을 선택할 수 없습니다.','warn');
     }else{
       const index=slots.indexOf('');
       if(index<0){
-        showInlineFeedback(checkbox.closest('.buff-config-group'),'유닛 보드의 슬롯 10개가 모두 사용 중입니다.');
+        showToast('유닛 보드의 슬롯 10개가 모두 사용 중입니다.','warn');
       }else{
         changeDpsBaseUnitSlot(index,unitId,{notify:false});
         return;
