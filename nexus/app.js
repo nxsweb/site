@@ -1577,8 +1577,9 @@
     function getUnitCardCopyText(card) {
         const read = element => String(element?.innerText || element?.textContent || '').replace(/\s+/g, ' ').trim();
         const name = read(card.querySelector('.uc-name-row'));
+        const grade = read(card.querySelector('.uc-meta-row .gtag'));
         const notes = [...card.querySelectorAll('.uc-note')].map(read).filter(Boolean)
-            .map(text => text.replace(/^능력\s*:\s*/, '능력: '));
+            .map(text => text.replace(/^([^:]+?)\s*:\s*/, '$1: '));
         const recipe = [...card.querySelectorAll('.uc-recipe-area .recipe-vertical > *')].map(row => {
             const unitName = read(row.querySelector('.recipe-badge-name'));
             if (!unitName) return read(row);
@@ -1587,13 +1588,13 @@
             const conditions = [...row.querySelectorAll('.badge-cond')].map(read).filter(Boolean);
             if (row.querySelector('.badge-special-cond')) conditions.push('특수조건');
             const quantity = read(row.querySelector('.badge-qty')).replace(/^·\s*/, '');
-            return [`${grade ? '[' + grade + '] ' : ''}${unitName}${tool ? ' ' + tool : ''}`,
-                ...conditions, quantity].filter(Boolean).join(' · ');
-        });
+            return [`${grade ? '[' + grade + '] ' : ''}${unitName}${conditions.length ? '(' + conditions.join(' · ') + ')' : ''}`,
+                tool, quantity].filter(Boolean).join(' ');
+        }).filter(Boolean);
         const special = [...card.querySelectorAll('.uc-recipe-area .tsc-item')].map(read).filter(Boolean);
-        return [`유닛명: ${name}`, ...notes,
-            `조합 조건: ${recipe.length ? recipe.join(' / ') : '정보 없음'}`,
-            ...(special.length ? ['특수 조건: ' + special.join(' / ')] : [])].join(' | ');
+        return [`${grade ? '[' + grade + '] ' : ''}${name}`, ...notes,
+            ...(recipe.length ? ['조합: ' + recipe.join(' + ')] : []),
+            ...(special.length ? ['특수 조건: ' + special.join(' / ')] : [])].join(' · ').replace(/⇄/g, '↔');
     }
 
     function copyUnitTextFallback(text) {
