@@ -2345,7 +2345,7 @@ const STAT_KO={
   AD:'공격력', AS:'공격속도', AP:'마법공격력', CRI:'크리 확률', CD:'크리 데미지',
   MC:'다중 크리티컬', TD:'총 데미지', DR:'방어력 감소', PIERCE:'방어력 관통', UA:'유닛 가속',
   SR:'실드 감소', HR:'체력 감소', MD:'멀티 타겟', MP:'멀티 확률', MCP:'멀티 크리 확률',
-  RA:'강화 관련', 특수:'상시 적용', 유틸:'편의/보조', 경험치:'경험치 보너스', 각성석:'각성석 보너스'
+  RA:'강화 관련', 특수:'상시 적용', 유틸:'편의 · 보조', 경험치:'경험치 보너스', 각성석:'각성석 보너스'
 };
 function statKo(type){return STAT_KO[type] || type;}
 function traitEffectText(row,type,rate){return !rate ? statKo(type) : `${statKo(type)} +${rate}${T_UA.has(row)?'%':''}`;}

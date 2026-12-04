@@ -1303,7 +1303,8 @@
             const remainQty = !_buildMaterialsExpanded && id === VOID_RAY_ID ? voidRemaining : (remainingMap[atom] || 0);
             if (nameEl.style.display !== 'block') nameEl.style.display = 'block';
             if (remainQty > 0) {
-                if (valueEl.innerText !== String(remainQty)) valueEl.innerText = String(remainQty);
+                const quantityText = String(remainQty);
+                if (valueEl.innerText !== quantityText) valueEl.innerText = quantityText;
                 container.classList.add('active');
             } else {
                 const emptyValue = id === VOID_RAY_ID ? '-' : '';
@@ -1453,7 +1454,8 @@
             const count = getEl(`categoryCount-${i}`);
             if (count) {
                 count.hidden = selectedCount === 0;
-                if (count.textContent !== String(selectedCount)) count.textContent = String(selectedCount);
+                const countText = String(selectedCount);
+                if (count.textContent !== countText) count.textContent = countText;
             }
             btn.setAttribute('aria-label', selectedCount ? `${c.name} · ${selectedCount}종 선택됨` : c.name);
         });
@@ -1471,7 +1473,8 @@
         const currentTab = SYSTEM_CONFIG.tabs[_activeTabIdx];
         const visibleItems = isFavoriteTab ? favoriteItems : getUnitboardVisibleItems(currentTab?.key);
         const categoryTitle = getEl('archiveCategoryTitle'), archiveCount = getEl('archiveCount'), selectAllBtn = getEl('btnSelectAllTab');
-        if (categoryTitle) categoryTitle.textContent = _unitboardCollection === 'favorites' ? '즐겨찾기' : currentTab?.name || '';
+        const categoryName = isFavoriteTab ? '즐겨찾기' : currentTab?.name || '';
+        if (categoryTitle && categoryTitle.textContent !== categoryName) categoryTitle.textContent = categoryName;
         if (archiveCount && archiveCount.textContent !== `${visibleItems.length} UNITS`) archiveCount.textContent = `${visibleItems.length} UNITS`;
         if (selectAllBtn) {
             const selectable = visibleItems.filter(isSelectableUnitboardUnit);
@@ -1726,7 +1729,8 @@
             });
             (_favoriteBtnElsByUid.get(uid) || []).forEach(btn => {
                 btn.classList.toggle('is-fav', isFav);
-                btn.textContent = isFav ? '★' : '☆';
+                const favoriteGlyph = isFav ? '★' : '☆';
+                if (btn.textContent !== favoriteGlyph) btn.textContent = favoriteGlyph;
                 btn.setAttribute('aria-pressed', String(isFav));
                 btn.setAttribute('aria-label', `${item?.name || uid} 즐겨찾기 ${isFav ? '해제' : '추가'}`);
                 btn.removeAttribute('title');

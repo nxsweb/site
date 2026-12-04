@@ -430,13 +430,16 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
         </nav>
         <div class="gh-right">
             <button type="button" id="btnGlobalPreset" class="gh-tool-btn gh-preset-trigger" data-action="toggleBuilderPreset" aria-label="프리셋" aria-controls="traitPresetManagerOverlay" aria-expanded="false" hidden><svg class="trait-preset-trigger-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-gear"/></svg><span>프리셋</span><i aria-hidden="true"></i></button>
-            <button type="button" id="btnBuildStandalone" class="gh-tool-btn" data-action="toggleIndependentWindowMenu" aria-label="독립창 선택" aria-haspopup="menu" aria-controls="independentWindowMenu" aria-expanded="false" data-nexus-tooltip="독립창 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="15" rx="2"/><rect x="11.5" y="11" width="7.5" height="5.5" rx="1"/></svg></button>
+            <button type="button" id="btnBuildStandalone" class="gh-tool-btn" data-action="toggleIndependentWindowMenu" aria-label="독립창 선택" aria-haspopup="menu" aria-controls="independentWindowMenu" aria-expanded="false" data-nexus-tooltip="독립창 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19H4.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2v3M2.5 7.5H21M5.6 5.3h.2M8.1 5.3h.2"/><rect x="10" y="10" width="11.5" height="11" rx="2"/><path d="M13.5 17.5 18 13m-4.5 0H18v4.5"/></svg></button>
             <div class="gh-fontsize-ctrl">
-                <button type="button" class="gh-tool-btn gh-fontsize-trigger" data-action="toggleFontSizePopup" id="btnFontSizePopup" aria-label="글자 크기 조절" aria-controls="fontSizePopup" aria-expanded="false" data-nexus-tooltip="글자 크기 조절">A</button>
+                <button type="button" class="gh-tool-btn gh-fontsize-trigger" data-action="toggleFontSizePopup" id="btnFontSizePopup" aria-label="글자 크기 조절" aria-controls="fontSizePopup" aria-expanded="false" data-nexus-tooltip="글자 크기 조절"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17 7.5 4 12.5 17M4.3 12.4h6.4M14.8 11.1c1.3-1.2 5.8-1.9 5.8 2.1V17m0-3.4h-3.2a2 2 0 0 0 0 4c1.5 0 3.2-1 3.2-2.4M2.5 21h19"/></svg></button>
                 <div id="fontSizePopup" class="gh-fontsize-popup" role="group" aria-label="글자 크기 조절" hidden>
-                    <button type="button" class="gh-icon-btn" data-action="decreaseFont" aria-label="글씨 축소">A−</button>
-                    <span class="gh-fontsize-val" id="fontSizeLabel" aria-live="polite">100%</span>
-                    <button type="button" class="gh-icon-btn" data-action="increaseFont" aria-label="글씨 확대">A+</button>
+                    <div class="gh-popup-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17 7.5 4 12.5 17M4.3 12.4h6.4M14.8 11.1c1.3-1.2 5.8-1.9 5.8 2.1V17m0-3.4h-3.2a2 2 0 0 0 0 4c1.5 0 3.2-1 3.2-2.4M2.5 21h19"/></svg><span>글자 크기</span></div>
+                    <div class="gh-fontsize-controls">
+                        <button type="button" class="gh-icon-btn" data-action="decreaseFont" aria-label="글씨 축소"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.8 18 8 5l5.2 13M4.7 13h6.6M16 10h6"/></svg></button>
+                        <div class="gh-fontsize-reading"><span class="gh-fontsize-val" id="fontSizeLabel" aria-live="polite">100%</span><span class="gh-fontsize-caption">화면 배율</span></div>
+                        <button type="button" class="gh-icon-btn" data-action="increaseFont" aria-label="글씨 확대"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.8 18 8 5l5.2 13M4.7 13h6.6M16 10h6M19 7v6"/></svg></button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -452,11 +455,13 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
         </div>
     </dialog>
     <div id="independentWindowMenu" class="nexus-independent-menu" role="menu" aria-label="독립창 선택" hidden>
-        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="nexus">넥서스 · 필요 재료</button>
-        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="board">빌더 · 분석 보드</button>
-        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="utility">빌더 · 특성 유틸 관리</button>
-        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="both">빌더 · 분석 보드 + 특성 유틸 관리</button>
-        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="all">넥서스 + 빌더 전체 실행</button>
+        <div class="gh-popup-heading" role="presentation"><span>독립창 실행</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></div>
+        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="nexus"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7 12 2.5 21 7 12 11.5 3 7ZM3 7v10l9 4.5 9-4.5V7M12 11.5v10M7.5 4.8l9 4.5v3.7"/></svg><span>넥서스 · 필요 재료</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="board"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3.5h18v17H3zM3 7.5h18M6.5 17v-3M10 17v-6M13.5 17v-4M17 17V9.5M6.5 5.5h.1M9 5.5h.1"/></svg><span>빌더 · 분석 보드</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="utility"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 3.5h4v5h-4zM7 9.5h4v5H7zM15 15.5h4v5h-4z"/></svg><span>빌더 · 특성 유틸 관리</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="both"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2zM2 7.5h20M12 7.5v12.5M5 16.5v-3M8 16.5v-6M14.5 11h5M14.5 16h5M17.5 9.5v3M16 14.5v3"/></svg><span>빌더 · 분석 보드 + 특성 유틸 관리</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
+        <div class="gh-menu-divider" role="separator"></div>
+        <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="all"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8zM5.5 7h3M7 5.5v3M15.5 8.5l3-3M6 18.5l2-3M16 17h2"/></svg><span>넥서스 + 빌더 전체 실행</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>
     <main id="mainLayout" class="main-layout">
         <section class="panel-left hud-panel" id="panelLeft" aria-label="유닛도감">
@@ -512,14 +517,14 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 
 <section class="basic-info-summary" aria-label="기본 정보 요약">
   <div class="basic-info-metric">
-    <span>모드 / 난이도</span>
+    <span>모드 · 난이도</span>
     <div class="basic-info-summary-stack basic-info-summary-context">
       <b class="basic-info-summary-difficulty" id="basicGoalDifficulty">—</b>
       <small id="basicGoalMode">—</small>
     </div>
   </div>
   <div class="basic-info-metric">
-    <span id="basicGoalStageLabel">고행 / 라운드</span>
+    <span id="basicGoalStageLabel">고행 · 라운드</span>
     <div class="basic-info-summary-stack basic-info-summary-context basic-info-summary-stage">
       <b id="basicGoalStage">—</b>
       <small id="basicGoalRound"></small>
@@ -642,7 +647,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <div class="enhance-summary-card" data-metric="probability"><span>강화 확률</span><b id="enhanceChanceView">—</b></div>
 <div class="enhance-summary-card" data-metric="attempts"><span>강화 횟수</span><b id="enhanceCountView">—</b></div>
 <div class="enhance-summary-card" data-metric="expectation"><span>강화 기대값</span><b id="enhanceValueView">—</b></div>
-<div class="enhance-summary-card rune-impact-card rune-impact-combined-card" data-metric="impact"><span>수량 / 공격력</span><b id="sepRuneImpactView" class="rune-impact-measures"><span class="rune-impact-item rune-impact-quantity"><strong id="sepRuneQuantityView">—</strong><small>마리</small></span><span class="rune-impact-item rune-impact-attack"><strong id="sepRuneAttackView">—</strong><small>공격력</small></span></b></div>
+<div class="enhance-summary-card rune-impact-card rune-impact-combined-card" data-metric="impact"><span>수량 · 공격력</span><b id="sepRuneImpactView" class="rune-impact-measures"><span class="rune-impact-item rune-impact-quantity"><strong id="sepRuneQuantityView">—</strong><small>마리</small></span><span class="rune-impact-item rune-impact-attack"><strong id="sepRuneAttackView">—</strong><small>공격력</small></span></b></div>
 </div>
 <input id="unitGrade" type="hidden" value=""/>
 <input id="unitLevel" type="hidden" value="0"/>
@@ -821,7 +826,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
                       <div class="zero-calc-result-card"><span>현재 승단 점수</span><b class="zero-current-score">0</b></div>
                       <div class="zero-calc-result-card"><span>목표 추가점수</span><b class="zero-total-add">+0</b></div>
                       <div class="zero-calc-result-card"><span>목표 완료</span><b class="zero-target-score">0</b></div>
-                      <div class="zero-calc-result-card zero-rank-result-card zero-rank-same"><span>현재 / 목표 승단</span><b><span class="zero-rank-compare zero-rank-current-wrap" data-rank-tone="novice"><em class="zero-current-rank">입문</em></span><i>→</i><span class="zero-rank-compare zero-rank-target-wrap" data-rank-tone="novice"><em class="zero-target-rank">입문</em></span></b></div>
+                      <div class="zero-calc-result-card zero-rank-result-card zero-rank-same"><span>현재 · 목표 승단</span><b><span class="zero-rank-compare zero-rank-current-wrap" data-rank-tone="novice"><em class="zero-current-rank">입문</em></span><i>→</i><span class="zero-rank-compare zero-rank-target-wrap" data-rank-tone="novice"><em class="zero-target-rank">입문</em></span></b></div>
                     </div>
                     <div class="integrated-tabs" role="tablist" aria-label="더제로 전당 설정">
                       <button type="button" class="integrated-tab is-active" id="zeroSettingsTab" role="tab" aria-selected="true" aria-controls="zeroSettingsPanel" data-integrated-tab="zeroRank" data-integrated-index="0" tabindex="0">승단 설정</button>
@@ -889,7 +894,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
                                     ><span class="zero-rank-score-rate">24스타</span
                                     ><strong class="zero-rank-score-points">2점</strong
                                     ><small class="zero-rank-score-note"
-                                      >한 난이도 개인전/협동전 8별 모두 달성 시</small
+                                      >한 난이도 개인전 · 협동전 8별 모두 달성 시</small
                                     >
                                   </div>
                                   <div class="zero-rank-score-row">
@@ -1134,8 +1139,8 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <section class="analytics-group analytics-summary-group" aria-label="모드 난이도 및 DPS">
 <input id="specDpsSpeedMode" type="hidden" value="OFF"/>
 <div class="dps-card stat-dps-summary right-dps-hero board-context-header" id="statDpsSummary">
-  <div class="right-hero-context"><span class="spec-hero-caption">모드 / 난이도</span><strong class="right-hero-compact-mode" id="rightHeroCompactContext">—</strong><div class="dps-context-summary" id="dpsContextSummary"><strong id="dpsContextMode">—</strong><span class="right-hero-divider">/</span><strong id="dpsContextDiff">—</strong><small id="dpsContextModeDetail" hidden></small><small id="dpsContextDiffDetail" hidden></small></div></div>
-  <div class="right-hero-stage" aria-label="고행 및 라운드"><span class="spec-hero-caption" id="specHeroStageLabel">고행 / 라운드</span><strong id="specHeroStage">—</strong><small id="specHeroRound">—</small></div>
+  <div class="right-hero-context"><span class="spec-hero-caption">모드 · 난이도</span><strong class="right-hero-compact-mode" id="rightHeroCompactContext">—</strong><div class="dps-context-summary" id="dpsContextSummary"><strong id="dpsContextMode">—</strong><span class="right-hero-divider">/</span><strong id="dpsContextDiff">—</strong><small id="dpsContextModeDetail" hidden></small><small id="dpsContextDiffDetail" hidden></small></div></div>
+  <div class="right-hero-stage" aria-label="고행 및 라운드"><span class="spec-hero-caption" id="specHeroStageLabel">고행 · 라운드</span><strong id="specHeroStage">—</strong><small id="specHeroRound">—</small></div>
   <div class="right-hero-metric"><span class="dps-spec-board-dps"><span class="dps-feature-heading"><span class="dps-lbl" id="dpsMainLabel">스펙 DPS</span></span><strong class="dps-num" id="dpsVal">—</strong></span></div>
 </div>
 </section>
@@ -1305,7 +1310,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
             aria-selected="false"
             tabindex="-1"
           >
-            도탑 / 행성
+            도탑 · 행성
           </button>
         </div>
         <div

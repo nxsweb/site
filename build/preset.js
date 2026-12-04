@@ -1715,7 +1715,7 @@ function traitPresetUnitBoardDetailedChanges(beforeBoard,afterBoard,presetId){
   const unitName=id=>dpsBaseUnitById(id)?.label || String(id || '없음');
   const beforeUnits=new Map(oldBoard.units.map(unit=>[unit.slot,unit]));
   const afterUnits=new Map(newBoard.units.map(unit=>[unit.slot,unit]));
-  const fields={quantity:'수량',enhanceExpected:'강화 기대값',limitBreak:'한계 돌파',voidPower:'공허의 힘',legendaryMythicJewel:'전설/신화 쥬얼'};
+  const fields={quantity:'수량',enhanceExpected:'강화 기대값',limitBreak:'한계 돌파',voidPower:'공허의 힘',legendaryMythicJewel:'전설 · 신화 쥬얼'};
   [...new Set([...beforeUnits.keys(),...afterUnits.keys()])].sort((a,b)=>a-b).forEach(slot=>{
     const previous=beforeUnits.get(slot),current=afterUnits.get(slot);
     const prefix=`유닛 보드 · ${slot+1}번 슬롯`;

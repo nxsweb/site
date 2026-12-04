@@ -644,7 +644,7 @@ function renderRightHeroContext(){
   const tower=isTowerDifficulty();
   const planet=isPlanetExplorationDifficulty();
   const floorMode=tower||planet;
-  const stageLabel=floorMode?'현재 층':'고행 / 라운드';
+  const stageLabel=floorMode?'현재 층':'고행 · 라운드';
   const stage=tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`;
   const round=floorMode?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`;
   setTextMap({
@@ -1368,13 +1368,13 @@ const FIELD_REGISTRY={
   addAP:{kind:'에디셔널',name:'마법공격력',save:false},
   addTD:{kind:'에디셔널',name:'총 데미지',save:false},
   addUA:{kind:'에디셔널',name:'유닛 가속',save:false},
-  enchAD:{kind:'인첸트 레벨 / 결과',name:'공격력',save:true},
-  enchCRI:{kind:'인첸트 레벨 / 결과',name:'크리 확률',save:true},
-  enchUA:{kind:'인첸트 레벨 / 결과',name:'유닛 가속',save:true},
-  enchTD:{kind:'인첸트 레벨 / 결과',name:'총 데미지',save:true},
-  enchSR:{kind:'인첸트 레벨 / 결과',name:'실드 감소',save:true},
-  enchHR:{kind:'인첸트 레벨 / 결과',name:'체력 감소',save:true},
-  enchantCode:{kind:'인첸트 레벨 / 결과',name:'인첸트 코드',save:true},
+  enchAD:{kind:'인첸트 레벨 · 결과',name:'공격력',save:true},
+  enchCRI:{kind:'인첸트 레벨 · 결과',name:'크리 확률',save:true},
+  enchUA:{kind:'인첸트 레벨 · 결과',name:'유닛 가속',save:true},
+  enchTD:{kind:'인첸트 레벨 · 결과',name:'총 데미지',save:true},
+  enchSR:{kind:'인첸트 레벨 · 결과',name:'실드 감소',save:true},
+  enchHR:{kind:'인첸트 레벨 · 결과',name:'체력 감소',save:true},
+  enchantCode:{kind:'인첸트 레벨 · 결과',name:'인첸트 코드',save:true},
   optTier:{kind:'특성 보드',name:'특성 최적화',save:true},
   utilOptTier:{kind:'특성 보드',name:'유틸 마스터',save:true},
   traitLimitAD:{kind:'특성 투자 제한',name:'공격력',save:true},
@@ -1392,8 +1392,8 @@ const FIELD_REGISTRY={
   unitLevel:{kind:'룬효과 버프',name:'유닛 레벨'},
 };
 
-/* ── 07 · 유닛 보드 상태·표시: unit.js로 이동 ── */
-/* ── 08 · 유닛 상세·쥬얼·성소: unit.js로 이동 ── */
+/* ── 07 · 유닛 보드 상태·표시 (unit.js) ── */
+/* ── 08 · 유닛 상세·쥬얼·성소 (unit.js) ── */
 /* ── 09 · 통합 헤더·화면 전환 ── */
 /* 탭 공통: Home/End/좌우 화살표의 순환 이동 인덱스 */
 function nextHorizontalTabIndex(key,current,length){
@@ -2302,7 +2302,7 @@ const ACTION_HANDLERS={
   optimizeSP,
   optimizeUtility,
   clearUtility:trigger=>requestConfirmAction('clearUtility','한 번 더 누르면 유틸 초기화',clearUtility,trigger),
-  clearAll:trigger=>requestConfirmAction('clearAll','한 번 더 누르면 편의/보조 제외 공격 특성 초기화',clearAll,trigger),
+  clearAll:trigger=>requestConfirmAction('clearAll','한 번 더 누르면 편의 · 보조 제외 공격 특성 초기화',clearAll,trigger),
   saveTraitPreset:(...args)=>window.DpsPreset.saveCurrent(...args),
   loadTraitPreset:(...args)=>window.DpsPreset.loadSelected(...args),
   updateTraitPreset:(...args)=>window.DpsPreset.updateCurrent(...args),
@@ -2440,8 +2440,7 @@ function bindButtonPressFeedback(){
     setTimeout(()=>btn.classList.remove('is-pressed'), 180);
   }, true);
 }
-/* 월 전환 시 열린 화면·저장 상태까지 현재 행성 테마로 갱신한다. */
-/* 12-C · 행성탐사 날짜·화면 이벤트 */
+/* 12-C · 행성탐사 월 전환·화면 이벤트 */
 function bindPlanetExplorationCalendar(){
   let syncedDifficulty=currentPlanetExplorationDifficulty();
   const checkMonth=()=>{

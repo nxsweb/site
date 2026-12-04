@@ -55,7 +55,7 @@ function traitPresetChangeKeyLabel(key){
     const field=FIELD_REGISTRY[id];
     if(hasOwn(TRAIT_PRESET_RETIRED_VALUE_NAMES,id)) return TRAIT_PRESET_RETIRED_VALUE_NAMES[id];
     if(field?.kind==='에디셔널') return `에디셔널 · ${field.name}`;
-    if(field?.kind==='인첸트 레벨 / 결과') return '룬 인첸트 레벨';
+    if(field?.kind==='인첸트 레벨 · 결과') return '룬 인첸트 레벨';
     if(field?.kind==='룬정보' && /^(rAD|rAS|rCRI|rCD)$/.test(id)) return `룬 ${field.name}`;
     if(field?.kind==='룬정보') return `룬 · ${field.name}`;
     if(field?.kind==='특성 투자 제한') return `특성 투자 제한 ${field.name}`;

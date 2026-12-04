@@ -352,12 +352,12 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const achievementRate=Math.max(0,Number(info?.achievementRate)||0);
   const rawPercent=valid ? dpsBaseUnitAchievementPercent(achievementRate) : null;
   const shownPercent=rawPercent===null ? '—' : dpsBaseUnitAchievementText(achievementRate);
-  const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 / 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml()}</strong></div>`;
+  const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 · 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml()}</strong></div>`;
   const tower=isTowerDifficulty();
   const planet=isPlanetExplorationDifficulty();
   const currentStage=tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`;
   const currentRound=tower||planet?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`;
-  const stageHtml=`<div class="unit-summary-stage"><span class="unit-summary-label">${tower||planet?'현재 층':'고행 / 라운드'}</span><strong>${escapeHtml(currentStage)}</strong><small>${escapeHtml(currentRound||' ')}</small></div>`;
+  const stageHtml=`<div class="unit-summary-stage"><span class="unit-summary-label">${tower||planet?'현재 층':'고행 · 라운드'}</span><strong>${escapeHtml(currentStage)}</strong><small>${escapeHtml(currentRound||' ')}</small></div>`;
   const requiredHtml=`<div class="dps-base-unit-summary-item"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기준</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(requiredDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
   const expectedHtml=`<div class="dps-base-unit-summary-item dps-base-unit-expected"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기대값</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(expectedDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
   const achievementHtml=`<div class="unit-achievement" aria-label="클리어 달성률 ${escapeHtml(shownPercent)}"><div class="unit-achievement-label"><span>클리어 달성률</span></div><b class="dps-num unit-achievement-value">${escapeHtml(shownPercent)}</b></div>`;
@@ -1114,7 +1114,7 @@ function renderDpsSanctuarySummary(info=currentDpsSanctuaryInfo()){
   });
   setHTMLIfChanged(summary,`<table aria-label="설정된 성소 타이밍 요약"><colgroup><col class="sanctuary-summary-slot"><col class="sanctuary-summary-round"><col class="sanctuary-summary-skill"><col class="sanctuary-summary-skill"></colgroup><thead><tr>`+
     `<th scope="col">슬롯 번호</th><th scope="col">${rangeLabel}</th>`+
-    `<th scope="col">1번 스킬 / 사용 횟수</th><th scope="col">2번 스킬 / 사용 횟수</th>`+
+    `<th scope="col">1번 스킬 · 사용 횟수</th><th scope="col">2번 스킬 · 사용 횟수</th>`+
     `</tr></thead><tbody>${rows.join('')||'<tr><td colspan="4" class="unit-basic-empty">선택한 정보가 없습니다</td></tr>'}</tbody></table>`);
 }
 
