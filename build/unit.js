@@ -352,7 +352,7 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const achievementRate=Math.max(0,Number(info?.achievementRate)||0);
   const rawPercent=valid ? dpsBaseUnitAchievementPercent(achievementRate) : null;
   const shownPercent=rawPercent===null ? '—' : dpsBaseUnitAchievementText(achievementRate);
-  const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 · 난이도</span><strong class="right-hero-compact-mode" data-summary-fit>${dpsBoardContextHtml()}</strong></div>`;
+  const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 · 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml()}</strong></div>`;
   const tower=isTowerDifficulty();
   const planet=isPlanetExplorationDifficulty();
   const currentStage=tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`;
@@ -365,8 +365,8 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const specDpsValue=($('dpsVal')?.textContent || '—').trim();
   const specDpsHtml=`<div class="dps-base-unit-summary-item dps-base-unit-spec-dps"><span class="dps-feature-heading"><span class="dps-lbl">${escapeHtml(specDpsLabel)}</span></span><b class="dps-num">${escapeHtml(specDpsValue)}</b></div>`;
   setHTMLIfChanged(el,`<div class="dps-base-unit-summary-row"><div class="dps-base-unit-top board-context-header">${contextHtml}${stageHtml}${specDpsHtml}</div><div class="dps-base-unit-results" aria-label="유닛 클리어 결과">${requiredHtml}${expectedHtml}${achievementHtml}</div></div>`);
-
   el.hidden=false;
+  el.querySelectorAll('[data-summary-fit]').forEach(fitSummaryLine);
 }
 
 /* ── 04 · 쥬얼 표시·설정·배정 ── */

@@ -518,8 +518,9 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <section class="basic-info-summary" aria-label="기본 정보 요약">
   <div class="basic-info-metric">
     <span>모드 · 난이도</span>
-    <div class="basic-info-summary-stack basic-info-summary-mode" data-summary-fit>
-      <span class="summary-fit-value"><span id="basicGoalMode">—</span> · <span id="basicGoalDifficulty">—</span></span>
+    <div class="basic-info-summary-stack basic-info-summary-context">
+      <b class="basic-info-summary-difficulty" data-summary-fit><span class="summary-fit-value" id="basicGoalDifficulty">—</span></b>
+      <small data-summary-fit><span class="summary-fit-value" id="basicGoalMode">—</span></small>
     </div>
   </div>
   <div class="basic-info-metric">
@@ -1138,7 +1139,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <section class="analytics-group analytics-summary-group" aria-label="모드 난이도 및 DPS">
 <input id="specDpsSpeedMode" type="hidden" value="OFF"/>
 <div class="dps-card stat-dps-summary right-dps-hero board-context-header" id="statDpsSummary">
-  <div class="right-hero-context"><span class="spec-hero-caption">모드 · 난이도</span><strong class="right-hero-compact-mode" id="rightHeroCompactContext" data-summary-fit>—</strong><div class="dps-context-summary" id="dpsContextSummary"><strong id="dpsContextMode">—</strong><span class="right-hero-divider">/</span><strong id="dpsContextDiff">—</strong><small id="dpsContextModeDetail" hidden></small><small id="dpsContextDiffDetail" hidden></small></div></div>
+  <div class="right-hero-context"><span class="spec-hero-caption">모드 · 난이도</span><strong class="right-hero-compact-mode" id="rightHeroCompactContext">—</strong><div class="dps-context-summary" id="dpsContextSummary"><strong id="dpsContextMode">—</strong><span class="right-hero-divider">/</span><strong id="dpsContextDiff">—</strong><small id="dpsContextModeDetail" hidden></small><small id="dpsContextDiffDetail" hidden></small></div></div>
   <div class="right-hero-stage" aria-label="고행 및 라운드"><span class="spec-hero-caption" id="specHeroStageLabel">고행 · 라운드</span><strong id="specHeroStage">—</strong><small id="specHeroRound">—</small></div>
   <div class="right-hero-metric"><span class="dps-spec-board-dps"><span class="dps-feature-heading"><span class="dps-lbl" id="dpsMainLabel">스펙 DPS</span></span><strong class="dps-num" id="dpsVal">—</strong></span></div>
 </div>

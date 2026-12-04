@@ -634,7 +634,7 @@ function dpsTargetDifficultyLabel(){
   return isPlanetExplorationDifficulty() ? planetExplorationDisplayName() : selectedControlText($('diff'));
 }
 function dpsBoardContextHtml(mode=getDpsContextValues().modePrimary,difficulty=dpsTargetDifficultyLabel()){
-  return `<span class="summary-fit-value"><span class="spec-board-mode">${escapeHtml(mode)}</span> · <span class="spec-board-difficulty">${escapeHtml(difficulty)}</span></span>`;
+  return `<span class="spec-board-mode" data-summary-fit><span class="summary-fit-value">${escapeHtml(mode)}</span></span><span class="spec-board-difficulty" data-summary-fit><span class="summary-fit-value">${escapeHtml(difficulty)}</span></span>`;
 }
 function renderRightHeroContext(){
   const {modePrimary}=getDpsContextValues();
@@ -657,7 +657,7 @@ function renderRightHeroContext(){
     basicGoalStage:stage,
     basicGoalRound:round
   });
-  fitSummaryLines();
+  qsa('.basic-info-summary-context [data-summary-fit],#rightHeroCompactContext [data-summary-fit]').forEach(fitSummaryLine);
 }
 function renderStatSummary(s){
   renderRightHeroContext();
@@ -686,7 +686,7 @@ function fitSummaryLine(box){
   value.style.removeProperty('font-size');
   const width=value.getBoundingClientRect().width;
   if(width>available){
-    const base=parseFloat(getComputedStyle(value).fontSize);
+    const base=parseFloat(style.fontSize);
     value.style.fontSize=`${Math.floor(base*Math.max(0.5,available-0.5)/width*100)/100}px`;
   }
   summaryFitMeasurements.set(value,signature);
@@ -697,7 +697,7 @@ function fitSummaryLines(){
 function bindSummaryFit(){
   if(typeof ResizeObserver==='function'){
     const observer=new ResizeObserver(fitSummaryLines);
-    qsa('[data-summary-fit],#dpsBaseUnitSummary').forEach(box=>observer.observe(box));
+    qsa('[data-summary-fit],#statDpsSummary,#dpsBaseUnitSummary').forEach(box=>observer.observe(box));
   }else window.addEventListener('resize',fitSummaryLines,{passive:true});
   document.fonts?.addEventListener('loadingdone',()=>{
     summaryFitMeasurements=new WeakMap();
