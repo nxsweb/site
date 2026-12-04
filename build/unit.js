@@ -370,7 +370,7 @@ function renderDpsBaseUnitSummary(s,hidden=false){
 }
 
 /* ── 04 · 쥬얼 표시·설정·배정 ── */
-/* 08-A · 쥬얼 이미지·효과·적용 관리 */
+/* 쥬얼 이미지·효과·적용 관리 */
 const JEWEL_IMAGE_NAMES=Object.freeze({
   '가넷':'garnet',
   '다이아몬드':'diamond',
@@ -788,7 +788,7 @@ function updateDpsBaseUnitExtraSetting(select){
   const unit=dpsBaseUnitById(unitId);
   if(!dpsBaseUnitAllowsSlotExpansion(unit)) return;
   const settings=dpsBaseUnitExtraSettingsObject();
-  const items=Array.from({length:DPS_BASE_UNIT_EXTRA_SLOT_COUNT},(_,slotIndex)=>normalizeDpsBaseUnitExtraSlotSetting(settings[unitId]?.[slotIndex],unit));
+  const items=Array.from({length:DPS_BASE_UNIT_EXTRA_SLOT_COUNT},(_,slotIndex)=>normalizeDpsBaseUnitExtraSlotSetting(settings[unitId]?.[slotIndex]));
   if(select.hasAttribute('data-dps-base-unit-extra-limit-break')){
     items[index].limitBreak=dpsBaseUnitCanUseLimitBreak(unit) ? Number(normalizeDpsBaseUnitLimitBreakValue(select.value))||0 : 0;
     settings[unitId]=items;
@@ -815,7 +815,7 @@ function updateDpsBaseUnitJewelAssignment(select){
 
 /* ── 05 · 공허의 힘 제한·사용량 ── */
 // 사용자가 먼저 선택한 확정 나루드 슬롯만 선행 조건으로 인정한다.
-/* 08-B · 공허의 힘·나루드 제약 */
+/* 공허의 힘·나루드 제약 */
 function dpsBaseUnitNarudReady(){
   const index=currentDpsBaseUnitSlots().indexOf('prodNarud');
   return index>=0 && dpsUnitSlotPending?.index!==index;
@@ -873,7 +873,7 @@ function dpsBaseUnitQuantityControlHtml(unit, slotIndex, idPrefix='dpsBaseUnitSl
 }
 
 // 유닛 카드는 결과와 적용 설정을, 모달은 입력과 자동 계산 결과를 구분한다.
-/* 08-C · 유닛 슬롯·확장 설정 UI */
+/* 유닛 슬롯·확장 설정 UI */
 function dpsBaseUnitCompactFieldsHtml(unit,slotIndex,readOnly=false){
   const result=unit ? dpsBaseUnitResultDisplayMap.get(String(unit.id || '')) || null : null;
   const attack=result ? dpsBaseUnitAttackText(result) : '—';
@@ -1048,7 +1048,7 @@ function dpsBaseUnitSlotsHtml(slots){
 }
 
 /* ── 07 · 성소 정보·스킬·요약 ── */
-/* 08-D · 성소 스킬·횟수·입력 상태 */
+/* 성소 스킬·횟수·입력 상태 */
 function normalizeDpsSanctuaryInfo(value){
   let source=value;
   if(typeof source==='string'){
@@ -1519,7 +1519,7 @@ function dpsUnitVisibleCount(slots){
   return visible;
 }
 
-/* 08-F · 유닛 상세 모달·수량·삭제 이벤트 */
+/* 유닛 상세 모달·수량·삭제 이벤트 */
 function syncDpsUnitSlotModal(slots){
   // 입력 blur/change가 렌더링 도중 다시 호출되어 DOM을 이중 교체하지 않도록 보호
   if(dpsUnitSlotModalSyncing) return;

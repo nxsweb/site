@@ -1292,7 +1292,7 @@
         const { remainingMap } = _buildMaterialsExpanded
             ? calculateExpandedMaterialTotals(activeUnits)
             : (costboardTotals || calculateCostboardAtomTotals());
-        const voidRemaining = Math.max(0, (boardRequirements || calculateBoardRequirements()).reqMap.get(VOID_RAY_ID) || 0);
+        const voidRemaining = _buildMaterialsExpanded ? 0 : Math.max(0, (boardRequirements || calculateBoardRequirements()).reqMap.get(VOID_RAY_ID) || 0);
 
         const displayedAtoms = _buildMaterialsExpanded ? MATERIAL_ALL_ATOMS : COSTBOARD_DISPLAY_ATOMS;
         displayedAtoms.forEach(atom => {
@@ -1301,17 +1301,13 @@
             if (!container || !valueEl || !nameEl) return;
 
             const remainQty = !_buildMaterialsExpanded && id === VOID_RAY_ID ? voidRemaining : (remainingMap[atom] || 0);
-            const splitParent = container.closest('.costboard-slot.is-split-slot');
-            const isSplitItem = !!splitParent;
+            if (nameEl.style.display !== 'block') nameEl.style.display = 'block';
             if (remainQty > 0) {
                 if (valueEl.innerText !== String(remainQty)) valueEl.innerText = String(remainQty);
-                nameEl.style.display = 'block';
                 container.classList.add('active');
-                if (isSplitItem) return;
             } else {
                 const emptyValue = id === VOID_RAY_ID ? '-' : '';
                 if (valueEl.textContent !== emptyValue) valueEl.textContent = emptyValue;
-                nameEl.style.display = 'block';
                 container.classList.remove('active');
             }
         });
@@ -1469,14 +1465,14 @@
             favoriteTab.setAttribute('aria-selected', String(isFavoriteTab));
             favoriteTab.classList.toggle('has-active', favoriteItems.some(item => activeUnits.has(item.id)));
         }
-        if (favoriteCount) favoriteCount.textContent = String(favoriteItems.length);
+        if (favoriteCount && favoriteCount.textContent !== String(favoriteItems.length)) favoriteCount.textContent = String(favoriteItems.length);
         const resetSelectionBtn = getEl('btnResetSelection');
         if (resetSelectionBtn) resetSelectionBtn.disabled = activeUnits.size === 0;
         const currentTab = SYSTEM_CONFIG.tabs[_activeTabIdx];
         const visibleItems = isFavoriteTab ? favoriteItems : getUnitboardVisibleItems(currentTab?.key);
         const categoryTitle = getEl('archiveCategoryTitle'), archiveCount = getEl('archiveCount'), selectAllBtn = getEl('btnSelectAllTab');
         if (categoryTitle) categoryTitle.textContent = _unitboardCollection === 'favorites' ? '즐겨찾기' : currentTab?.name || '';
-        if (archiveCount) archiveCount.textContent = `${visibleItems.length} UNITS`;
+        if (archiveCount && archiveCount.textContent !== `${visibleItems.length} UNITS`) archiveCount.textContent = `${visibleItems.length} UNITS`;
         if (selectAllBtn) {
             const selectable = visibleItems.filter(isSelectableUnitboardUnit);
             selectAllBtn.disabled = selectable.length === 0;

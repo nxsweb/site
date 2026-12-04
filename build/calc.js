@@ -7,10 +7,9 @@
  * - 자원/특성/프리셋: 투자 비용, 잔여 재화, 최적화 보조 계산
  */
 /* ── 01 · 공통 계산 유틸 ── */
-/* 협동전 경험치 컷: 기존 app.js 계산식(입력 SP × 0.8) 그대로 이동 */
+/* 협동전 경험치 컷: 입력 SP × 0.8 */
 function xpCutCoopBase(sp){return Math.max(0,sp)*0.8;}
 
-/* 공통 계산 유틸 */
 function hasOwn(obj,key){
   return !!obj && Object.prototype.hasOwnProperty.call(obj,key);
 }
@@ -148,7 +147,6 @@ function normalizeErosionControlValue(id, value){
   return String(rounded);
 }
 /* ── 02 · 입력·상태 ── */
-/* 입력 상태 */
 function normalizedStoredControlValue(id,dataKey,fallback,normalize){
   const element=$(id);
   return element ? normalize(element.value || element.dataset[dataKey] || fallback) : String(fallback);
@@ -206,7 +204,7 @@ function calculateSkillDamageRows({ap=535,doubleSpace=1,round=1,mode='normal'}={
   // 행성탐사: 33R부터 감소(32R 기준). 감소 계수는 도전의 탑 값으로 임시 추정하며 실측 검증 전이다.
   // 83R 이후 고행 상승 중단은 별도 규칙이므로 스킬 피해 감소 계산에는 상한을 추가하지 않는다.
   const baseRound=isPlanet ? 32 : (isTower ? 30 : 100);
-  const perRound=isPlanet ? 0.016601 : (isTower ? 0.016601 : 0.005);
+  const perRound=(isPlanet || isTower) ? 0.016601 : 0.005;
   const penalty=Math.max(0,Math.min(0.99,(roundValue-baseRound)*perRound));
   return {
     ap:skillAp,
@@ -218,7 +216,6 @@ function calculateSkillDamageRows({ap=535,doubleSpace=1,round=1,mode='normal'}={
 }
 
 /* ── 04 · 인첸트 ── */
-/* 인첸트 */
 function currentEnchantStats(syncInputs=true){
   if(syncInputs) syncEnchantCodeFromInputs(false);
   const code=($('enchantCode')?.value||'999999').padEnd(6,'0').slice(0,6);
@@ -273,7 +270,6 @@ function cumCost(row, investment=INV[row]||0){
 }
 
 /* ── 06 · 난이도·적 데이터 ── */
-/* 난이도·적 데이터 */
 const TOWER_DIFFICULTY_NAME='도전의 탑';
 const PLANET_EXPLORATION_STORAGE_NAME='행성탐사';
 const PLANET_EXPLORATION_MONTHLY_DIFFICULTIES=Object.freeze(['행성탐사-코랄','행성탐사-아이어','행성탐사-제루스']);
@@ -653,7 +649,6 @@ function contentDpsDisplayMultiplier(diffName, round, displayHR, displaySR){
 }
 
 /* ── 07 · 룬·강화 ── */
-/* 룬·강화 */
 function on(id){const el=$(id); return !!(el && el.checked);}
 function clampInt(n,min,max){return Math.max(min,Math.min(max,Math.round(+n||0)));}
 const OVER_ENHANCE_ALLOWED=new Set([0,3,5,6]);
@@ -1097,7 +1092,7 @@ function normalizeDpsBaseUnitExtraSettings(value){
     const unit=dpsBaseUnitById(unitId);
     if(!dpsBaseUnitAllowsSlotExpansion(unit)) return;
     const items=Array.isArray(raw) ? raw : (Array.isArray(raw?.slots) ? raw.slots : []);
-    const slots=Array.from({length:DPS_BASE_UNIT_EXTRA_SLOT_COUNT},(_,index)=>normalizeDpsBaseUnitExtraSlotSetting(items[index],unit));
+    const slots=Array.from({length:DPS_BASE_UNIT_EXTRA_SLOT_COUNT},(_,index)=>normalizeDpsBaseUnitExtraSlotSetting(items[index]));
     if(slots.some(item=>item.limitBreak>0 || item.legendaryMythicJewel)) out[unit.id]=slots;
   });
   return out;
@@ -1110,7 +1105,7 @@ function dpsBaseUnitExtraSettingsObject(){
 function dpsBaseUnitExtraSlotSettings(unitOrId,settings=dpsBaseUnitExtraSettingsObject()){
   const unit=resolveDpsBaseUnit(unitOrId);
   const items=unit ? settings[unit.id] : null;
-  return Array.from({length:DPS_BASE_UNIT_EXTRA_SLOT_COUNT},(_,index)=>normalizeDpsBaseUnitExtraSlotSetting(items?.[index],unit));
+  return Array.from({length:DPS_BASE_UNIT_EXTRA_SLOT_COUNT},(_,index)=>normalizeDpsBaseUnitExtraSlotSetting(items?.[index]));
 }
 function dpsBaseUnitJewelName(unitOrId){
   if(!dpsBaseUnitSupportsAdvancedOptions(unitOrId)) return '';
@@ -1355,7 +1350,7 @@ function dpsBaseUnitRequiredEnemyCount(enemyData){
   return Math.max(0,Number(enemyData?.count)||0);
 }
 function dpsBaseUnitTargetProfiles({enemyData,defenseReduce,displayHR,displaySR,diffName=vs('diff')}){
-  const count=dpsBaseUnitRequiredEnemyCount(enemyData,diffName);
+  const count=dpsBaseUnitRequiredEnemyCount(enemyData);
   const profiles=[{
     player:1,
     count,
@@ -1849,7 +1844,6 @@ function computeLightweightStatsRaw(options={}){
 }
 
 /* ── 10 · 유물 DPS 및 미리보기 ── */
-/* 유물 DPS */
 function floorPenaltyLevelForDifficulty(diffName, targetRound){
   const name=difficultyName(diffName);
   const floor=Math.max(0, Math.round(Number(targetRound)||0));
@@ -2787,7 +2781,6 @@ function restoreTraitRecommendationSaveState(state){
   synchronizeTraitRecommendationCredits();
 }
 /* ── 12 · 승단 계산 ── */
-/* 더제로 승단 */
 function zeroScoreNumber(value, min, max){
   const n=Number(value);
   if(!Number.isFinite(n)) return min;

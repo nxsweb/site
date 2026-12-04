@@ -61,7 +61,8 @@
         };
         window.nexusAssetUrl = function(src){
             var separator = src.indexOf('?') === -1 ? '?' : '&';
-            return src + separator + 'v=' + encodeURIComponent(window.APP_VERSION);
+            var revision = ['build/style.css','build/app.js'].includes(src) ? '&rev=basic-summary-spec' : '';
+            return src + separator + 'v=' + encodeURIComponent(window.APP_VERSION) + revision;
         };
         // 부팅 리소스가 실패한 경우에만 동일 출처의 진입 문서를 확인한다.
         // 404/5xx 또는 통신 실패는 S1001, 진입 문서가 정상이라면 기존 N/B 오류를 사용한다.
@@ -358,7 +359,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
     </script>
     <script>
         (function(){
-            // Brand icons and manifest share the same cache version as app scripts and styles.
+            // 브랜드 아이콘·매니페스트의 캐시 버전은 앱 리소스와 공유한다.
             [
                 ['icon', './asset/brand/favicon.ico', 'image/x-icon', ''],
                 ['icon', './asset/brand/favicon-48.png', 'image/png', '48x48'],
@@ -508,6 +509,35 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 </div>
 <div class="integrated-tabs basic-settings-tabs" role="tablist" aria-label="기본 설정" data-integrated-tabs="basicSettings"><button type="button" class="integrated-tab is-active" role="tab" id="basicSettingsTab0" aria-controls="basicSettingsPanel0" aria-selected="true" data-integrated-tab="basicSettings" data-integrated-index="0" tabindex="0">기본 정보</button><button type="button" class="integrated-tab" role="tab" id="basicSettingsTab1" aria-controls="basicSettingsPanel1" aria-selected="false" data-integrated-tab="basicSettings" data-integrated-index="1" tabindex="-1">룬과 버프</button><button type="button" class="integrated-tab" role="tab" id="basicSettingsTab3" aria-controls="basicSettingsPanel3" aria-selected="false" data-integrated-tab="basicSettings" data-integrated-index="2" tabindex="-1">더제로 전당</button></div>
 <div id="basicSettingsPanel0" class="integrated-content basic-settings-info-panel is-active" role="tabpanel" aria-labelledby="basicSettingsTab0" data-integrated-panel="basicSettings" data-integrated-index="0">
+
+<section class="basic-info-summary" aria-label="기본 정보 요약">
+  <div class="basic-info-metric">
+    <span>모드 / 난이도</span>
+    <div class="basic-info-summary-stack basic-info-summary-context">
+      <b class="basic-info-summary-difficulty" id="basicGoalDifficulty">—</b>
+      <small id="basicGoalMode">—</small>
+    </div>
+  </div>
+  <div class="basic-info-metric">
+    <span id="basicGoalStageLabel">고행 / 라운드</span>
+    <div class="basic-info-summary-stack basic-info-summary-context basic-info-summary-stage">
+      <b id="basicGoalStage">—</b>
+      <small id="basicGoalRound"></small>
+    </div>
+  </div>
+  <div class="basic-info-metric">
+    <span>남은 SP</span>
+    <b id="basicSummarySp">—</b>
+  </div>
+  <div class="basic-info-metric">
+    <span>남은 <span class="basic-info-summary-resource-label">EP · RP · 혼</span></span>
+    <div class="basic-info-summary-stack basic-info-summary-balances">
+      <small>EP</small><b id="basicSummaryEp">—</b>
+      <small>RP</small><b id="basicSummaryRp">—</b>
+      <small title="심연의혼"><span aria-hidden="true">혼</span><span class="basic-info-visually-hidden">심연의혼</span></small><b id="basicSummarySoul">—</b>
+    </div>
+  </div>
+</section>
 
 <div class="basic-settings-info-content">
 
@@ -1404,7 +1434,6 @@ function showToast(message, type='ok', durationMs, title){
 }
     </script>
     <script id="builderDirectIntegration">
-    // 빌더는 같은 문서에서 직접 실행하며, DOM·스타일 적용 범위만 분리한다.
     const DPS_ROOT=document.getElementById('buildDirectPane');
     const DPS_BODY=document.getElementById('buildDirectBody');
     window.DPS_BUILD_VERSION=window.APP_VERSION;

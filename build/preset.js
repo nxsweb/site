@@ -6,7 +6,6 @@
  * - 변경 상태: 업데이트됨/백업 필요 표시
  */
 /* ── 01 · 버전·저장값 정규화 ── */
-/* 버전·상태 정규화 */
 const STORAGE_VERSION=DPS_CONFIG.storage.version;
 const STORAGE_SCOPE=DPS_CONFIG.storage.scope;
 const STORAGE_KEY=DPS_CONFIG.storage.key;
@@ -239,8 +238,6 @@ function makeStateObject(){
       if(id==='skillRound') value=normalizedSkillRoundString(value);
       if(id==='challengeTowerFloor') value=normalizedTowerFloorString(value);
       if(id==='planetExplorationFloor') value=normalizedPlanetExplorationFloorString(value);
-      if(TRAIT_LIMIT_INPUT_IDS.has(id)) value=normalizeTraitLimitStorageValue(value);
-      if(id==='spBankApply') value=normalizeSpBankApplyValue(value);
       values[id]=value;
     }
   });
@@ -372,7 +369,6 @@ function makeTraitPresetStateObject(sourceState=makeStateObject()){
 }
 
 /* ── 02 · 유닛 상태 ── */
-/* 유닛 보드 프리셋 상태 */
 function normalizeTraitPresetUnitBoardState(value){
   const source=value && typeof value==='object' && !Array.isArray(value) ? value : {};
   const usedUnits=new Set();
@@ -501,7 +497,6 @@ function applyTraitPresetUnitBoardState(value,options={}){
   return state;
 }
 /* ── 03 · 쥬얼·보드 설정 ── */
-/* 프리셋 쥬얼 상태 및 유닛 보드 설정 */
 function normalizeTraitPresetJewelSettings(value){
   if(!value || typeof value!=='object' || Array.isArray(value)) return null;
   const legendarySource=value.legendaryMythicJewels;
@@ -568,7 +563,6 @@ function resetTraitPresetUnitBoardValues(values){
   return out;
 }
 /* ── 04 · 상태 병합·적용 ── */
-/* 프리셋 상태 병합·화면 적용 */
 function mergeTraitPresetWithLocalState(presetState, localState, options={}){
   const preset=normalizeTraitPresetState(presetState);
   if(!preset) return null;
@@ -718,7 +712,6 @@ function normalizeTraitPresetStatusData(data){
   return {updatedPresetIds,backupNeeded,lastAction,selectedTraitPresetId,pendingJewelSettings,pendingUnitBoardPresetIds,pendingCommonPresetIds,pendingCommonChangeKeys,pendingSingleChangeKeysByPreset,pendingChangeDetails};
 }
 /* ── 05 · 저장 상태 ── */
-/* 프리셋 상태 */
 function loadTraitPresetStatusData(){
   try{
     const raw=localStorage.getItem(TRAIT_PRESET_STATUS_STORAGE_KEY);
@@ -955,7 +948,6 @@ function loadState(){
   }
 }
 /* ── 06 · 저장소·선택·편집 ── */
-/* 프리셋 저장소·선택·편집 */
 
 function normalizeTraitPresetName(value){
   return String(value ?? '').replace(/\s+/g,' ').trim().slice(0,40);
@@ -2153,7 +2145,6 @@ function updateTraitPreset(options={}){
   }
 }
 /* ── 08 · 임시 변경 ── */
-/* 프리셋 임시 변경 */
 function rememberTraitPresetDraft(id){
   const compatibility=storedTraitPresetCompatibility();
   if(compatibility.error || compatibility.requiresUpdate) return false;
@@ -2285,7 +2276,6 @@ function requestTraitPresetFullReset(trigger){
   return requestConfirmAction('resetAllTraitPresetState','한 번 더 누르면 프리셋 초기화',resetToFirstVisitState,trigger || $('traitPresetResetAllBtn'));
 }
 /* ── 09 · UI 이벤트 ── */
-/* 프리셋 UI 이벤트 바인딩 */
 function toggleTraitPresetManager(){
   const overlay=$('traitPresetManagerOverlay');
   if(!overlay || DPS_ROOT.hidden) return;
@@ -2453,7 +2443,6 @@ function bindTraitPresetEvents(){
 }
 
 /* ── 10 · 공개 API ── */
-/* 공개 API */
 window.DpsPreset=Object.freeze({
   init:function(){
     try{localStorage.removeItem('gbd_dps_calculator:trait_preset_guide');}catch{}

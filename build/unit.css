@@ -39,7 +39,6 @@ div:where(#buildDirectBody) .right-unit-slot-card .right-unit-slot-settings{padd
 div:where(#buildDirectBody) .unit-detail-panel .right-unit-slot-card.dps-base-unit-card{margin:0;padding:0;border:0;background:none;box-shadow:none;}
 div:where(#buildDirectBody) .unit-detail-panel .right-unit-slot-card .dps-base-unit-entry{grid-template-columns:minmax(0,1fr);}
 @media(max-width:780px){
-  div:where(#buildDirectBody) .unit-detail-panel .right-unit-slot-card .dps-base-unit-entry{grid-template-columns:minmax(0,1fr);}
   div:where(#buildDirectBody) .right-analytics-workspace .analytics-group:not(.analytics-unit-slots-group):not(.analytics-detail-group):not(.analytics-summary-group):not(.analytics-unit-summary-group){padding:0 7px 9px;}
   div:where(#buildDirectBody) .right-unit-slot-card.dps-base-unit-card{padding:9px;}
 }
@@ -193,9 +192,6 @@ section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-summary
   section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-top .unit-summary-stage{border-right:1px solid #304158;}
   section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-results{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
-@container (max-width:340px){
-  section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-results{grid-template-columns:repeat(3,minmax(0,1fr));}
-}
 div:where(#buildDirectBody) .unit-basic-summary{min-width:0;margin:0;border:0;border-radius:0;background:transparent;overflow-x:auto;overflow-y:hidden;}
 div:where(#buildDirectBody) .unit-basic-summary table{width:100%;min-width:590px;table-layout:fixed;border-collapse:collapse;font-size:calc(11.25px * var(--app-font-scale));line-height:1.23;text-align:center;color:#dceefa;}
 div:where(#buildDirectBody) .unit-basic-number{width:12%;}
@@ -211,7 +207,7 @@ div:where(#buildDirectBody) .unit-basic-summary td:is(:nth-child(2),:nth-child(5
 div:where(#buildDirectBody) .unit-basic-summary td:nth-child(4){color:#b7e7fa;font-variant-numeric:tabular-nums;}
 div:where(#buildDirectBody) .unit-basic-summary .unit-basic-empty{padding:14px 8px;color:#9ba9be;}
 @media(max-width:520px){
-  div:where(#buildDirectBody) .unit-basic-summary{margin-top:7px;overflow-x:auto;overflow-y:hidden;margin:0;border:0;border-radius:0;background:transparent;}
+  div:where(#buildDirectBody) .unit-basic-summary{overflow-x:auto;overflow-y:hidden;margin:0;border:0;border-radius:0;background:transparent;}
   div:where(#buildDirectBody) .unit-basic-summary table{font-size:calc(10.25px * var(--app-font-scale));color:#dceefa;line-height:1.23;}
   div:where(#buildDirectBody) .unit-basic-summary thead th{font-size:calc(9.75px * var(--app-font-scale));height:36px;padding:8px 1px;background:transparent;color:#afd2e6;border-bottom:1px solid rgba(137,151,160,.38);}
   div:where(#buildDirectBody) .unit-basic-summary th,div:where(#buildDirectBody) .unit-basic-summary td{padding:8px 1px;white-space:nowrap;overflow-wrap:normal;height:33px;border:0;background:transparent;}
@@ -519,7 +515,6 @@ div:where(#buildDirectBody) :is(button,a,[role=button],input,select,textarea,sum
 div:where(#buildDirectBody) .nexus-labelled-control { transition: background-color .12s ease-out !important; }
 div:where(#buildDirectBody) .trait-preset-form-card { box-shadow:none; }
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy,.right-workspace-copy) { min-width:0; }
-/* Keep the V34 palette. Improve the shape and rhythm of the existing controls only. */
 div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) { align-items:center; row-gap:8px; }
 div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) > label { line-height:1.45; }
 div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) :is(input:not([type=checkbox]):not([type=radio]),select) {
@@ -561,7 +556,7 @@ div:where(#buildDirectBody) #battleModeGuideDetails .battle-guide-traits td { co
 @media (prefers-reduced-motion:reduce) {
   :where(#buildDirectPane) *,:where(#buildDirectPane)  *::before,:where(#buildDirectPane)  *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
-/* Shared header grammar, taken from the approved battle-mode guide title. */
+/* 공통 헤더 스타일 */
 .builder-direct-pane {
   --studio-header-height:38px;
   --studio-header-pad:12px;
@@ -645,7 +640,7 @@ div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-main { backgro
 div:where(#buildDirectBody) #basicSettingsPanel2 :is(.bus-cut-card,.final-damage-card) {
   border:0; border-radius:0; box-shadow:none; background:transparent;
 }
-/* Compact header controls without changing content zoom or the original PC columns. */
+/* 헤더 조작부 크기 */
 div:where(#buildDirectBody) :is(.trait-preset-modal-close,.unit-slot-modal-close,.dps-compare-close) {
   width:28px; min-width:28px; height:28px; min-height:28px;
 }

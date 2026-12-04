@@ -25,7 +25,6 @@
   }
 
   /* ── 01 · 반응형 상태·측정·복원 ── */
-  /* 반응형 상태·측정 헬퍼 */
   const TABBED_PAGES = [
     { key: 'basic', label: '기본 설정', selectors: ['.col-left'] },
     { key: 'trait', label: '특성 관리', selectors: ['.trait-board-panel'] },
@@ -74,7 +73,6 @@
     state.traitScrollObserver.observe(panel);
   }
   /* ── 02 · 뷰포트 판정·오프셋 ── */
-  /* 뷰포트 판정 */
   function getViewportSize() {
     const root = DPS_ROOT;
     return {
@@ -144,7 +142,6 @@
     updateMobileOffsets();
   }
   /* ── 03 · 탭 레이아웃·복원 ── */
-  /* 탭 레이아웃 */
   function rememberPosition(el) {
     if (!el || state.restore.has(el)) return;
     const marker = document.createComment(`mobile-restore:${el.className || el.tagName}`);
@@ -309,7 +306,6 @@
     });
   }
   /* ── 04 · 이벤트·초기화 ── */
-  /* 갱신·초기화 */
   function scheduleApply() {
     if(DPS_ROOT.hidden)return;
     if (state.touchScrolling) {

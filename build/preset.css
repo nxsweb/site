@@ -1,4 +1,4 @@
-/* 프리셋 전용 스타일: 기존 기능과 캐스케이드 순서를 유지한다. */
+/* 프리셋 전용 스타일 */
 /* ── 01 · 입력·선택·저장 명령 ── */
 /* 글로벌 헤더에서 여는 독립 프리셋 관리 패널 */
 :where(#buildDirectPane) .trait-preset-manager-overlay{position:fixed;inset:0;z-index:19990;display:flex;justify-content:flex-end;align-items:flex-start;padding:12px 20px;box-sizing:border-box;background:rgba(0,0,0,.36);}

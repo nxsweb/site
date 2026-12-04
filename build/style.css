@@ -209,11 +209,116 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .buff-setting-
   :where(#buildDirectPane) .unit-enhance-main-row{grid-template-columns:minmax(0,1fr);}
   :where(#buildDirectPane) .buff-selection-column{border-left:0;border-top:1px solid var(--ui-accordion-line);}
 }
-/* 룬과 버프·더제로 전당 공통 4열 결과 요약 */
-:where(#buildDirectPane) :is(.unit-enhance-summary-stack,.zero-calc-summary,.dps-jewel-final){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:12px 12px 16px;min-width:0;}
-:where(#buildDirectPane) :is(.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item){box-sizing:border-box;min-width:0;padding:10px 4px;display:grid;grid-template-rows:minmax(calc(30px * var(--app-font-scale)),auto) minmax(0,1fr);align-items:end;justify-items:center;gap:var(--summary-gap);text-align:center;}
-:where(#buildDirectPane) :is(.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>:is(span,em){color:var(--summary-label-color);font-size:var(--summary-label-font);line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
-:where(#buildDirectPane) :is(.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>b{color:var(--summary-value-color);font-size:var(--summary-value-font);line-height:1.2;font-weight:500;align-self:center;text-align:center;max-width:100%;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+/* 기본 정보·룬과 버프·더제로 전당 공통 요약 */
+:where(#buildDirectPane) :is(.basic-info-summary,.unit-enhance-summary-stack,.zero-calc-summary,.dps-jewel-final){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:12px 12px 16px;min-width:0;}
+:where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item){box-sizing:border-box;min-width:0;padding:10px 4px;display:grid;grid-template-rows:minmax(calc(30px * var(--app-font-scale)),auto) minmax(0,1fr);align-items:end;justify-items:center;gap:var(--summary-gap);text-align:center;}
+:where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>:is(span,em){color:var(--summary-label-color);font-size:var(--summary-label-font);line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
+:where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>b{color:var(--summary-value-color);font-size:var(--summary-value-font);line-height:1.2;font-weight:500;align-self:center;text-align:center;max-width:100%;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+/* 기본 정보 요약은 화면 크기에 맞춰 한 줄로 표시한다. */
+:where(#buildDirectPane) .basic-info-summary {
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr) minmax(0,.8fr) minmax(0,1.1fr);
+  border-bottom:1px solid var(--ui-accordion-line);
+}
+:where(#buildDirectPane) .basic-info-summary .basic-info-metric {
+  container-type:inline-size;
+  grid-template-rows:auto minmax(0,1fr);
+  padding:6px;
+  align-items:start;
+}
+:where(#buildDirectPane) .basic-info-metric > b {
+  font-size:clamp(calc(13px * var(--app-font-scale)), 13.5cqi, calc(20px * var(--app-font-scale)));
+  overflow-wrap:normal;
+}
+:where(#buildDirectPane) .basic-info-summary-stack {
+  display:grid;
+  justify-items:center;
+  align-self:center;
+  gap:var(--summary-detail-gap);
+  min-width:0;
+  width:100%;
+  color:var(--summary-value-color);
+}
+:where(#buildDirectPane) .basic-info-summary-context {
+  grid-template-rows:minmax(calc(30px * var(--app-font-scale)),auto) minmax(calc(20px * var(--app-font-scale)),auto);
+  align-items:center;
+  gap:0;
+}
+:where(#buildDirectPane) :is(.basic-info-summary-context b,.basic-info-summary-balances b) {
+  min-width:0;
+  font-weight:500;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+:where(#buildDirectPane) .basic-info-summary-context b {
+  word-break:keep-all;
+}
+:where(#buildDirectPane) .basic-info-summary-difficulty {
+  font-size:var(--summary-text-font);
+}
+:where(#buildDirectPane) .basic-info-summary-stage b {
+  font-size:var(--summary-value-font);
+  letter-spacing:-.04em;
+}
+:where(#buildDirectPane) .basic-info-summary-context small {
+  margin-top:var(--summary-detail-gap);
+  font-size:var(--summary-detail-font);
+  line-height:1.4;
+  word-break:keep-all;
+}
+:where(#buildDirectPane) .basic-info-summary-balances b {
+  font-size:calc(16px * var(--app-font-scale));
+}
+:where(#buildDirectPane) .basic-info-summary-balances small {
+  color:var(--summary-label-color);
+  font-size:var(--summary-detail-font);
+  line-height:1.25;
+}
+:where(#buildDirectPane) .basic-info-summary-resource-label {
+  white-space:nowrap;
+}
+:where(#buildDirectPane) .basic-info-summary-balances {
+  grid-template-columns:auto minmax(0,max-content);
+  column-gap:6px;
+  align-items:baseline;
+  justify-content:center;
+  justify-items:start;
+  text-align:left;
+}
+:where(#buildDirectPane) .basic-info-visually-hidden {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+div:where(#buildDirectBody).is-tabbed .basic-info-summary {
+  padding:8px 6px 10px;
+}
+div:where(#buildDirectBody).is-tabbed .basic-info-summary .basic-info-metric {
+  padding:3px 2px;
+  gap:6px;
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary .basic-info-metric {
+  grid-template-rows:minmax(calc(26px * var(--app-font-scale)),auto) minmax(0,1fr);
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary-context {
+  grid-template-rows:minmax(calc(24px * var(--app-font-scale)),auto) minmax(calc(16px * var(--app-font-scale)),auto);
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary-context b {
+  font-size:clamp(calc(13px * var(--app-font-scale)), 20cqi, calc(17px * var(--app-font-scale)));
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary-stage b {
+  font-size:clamp(calc(14px * var(--app-font-scale)), 27cqi, calc(18px * var(--app-font-scale)));
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary-balances b {
+  font-size:calc(12px * var(--app-font-scale));
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary-balances small {
+  font-size:calc(10px * var(--app-font-scale));
+}
+div:where(#buildDirectBody).is-mobile .basic-info-summary-balances {
+  column-gap:3px;
+}
 :where(#buildDirectPane) .rune-impact-combined-card .rune-impact-measures{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:var(--summary-detail-gap);width:100%;line-height:1.15;}
 :where(#buildDirectPane) .rune-impact-item{display:flex;align-items:baseline;justify-content:center;gap:3px;min-width:0;max-width:100%;white-space:nowrap;}
 :where(#buildDirectPane) .rune-impact-item strong{font-size:calc(20px * var(--app-font-scale));font-weight:500;line-height:1.15;color:inherit;}
@@ -382,9 +487,6 @@ div:where(#buildDirectBody):not(.is-tabbed) .col-right{padding-inline-end:8px;}
 :where(#buildDirectPane) .col-left .ir label,:where(#buildDirectPane) .rune-stat-row label,:where(#buildDirectPane) .rune-option-grid label,:where(#buildDirectPane) .additional-row label,:where(#buildDirectPane) .mini-ir label{min-height:var(--builder-field-height);height:var(--builder-field-height);display:flex;align-items:center;justify-content:center;text-align:center;text-align-last:center;padding:0 9px;font-size:var(--ui-item-label-font);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}
 :where(#buildDirectPane) .clean-rune-card .rune-card-heading.additional-title-row{display:flex;align-items:center;justify-content:space-between;gap:9px;height:auto;font-size:var(--studio-subheader-font);margin:0 0 var(--studio-group-gap);padding:0;min-height:var(--studio-group-height); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line); box-sizing:border-box;}
 :where(#buildDirectPane) .clean-rune-card .rune-card-heading-name{display:inline-flex;align-items:center;gap:8px;min-width:0;color:#eef7ff;white-space:nowrap;}
-@media(max-width:540px){
-  :where(#buildDirectPane) .clean-rune-card .rune-card-heading.additional-title-row{flex-wrap:wrap;}
-}
 :where(#buildDirectPane) .clean-rune-card .rune-panel-title.additional-title-row{display:flex;align-items:center;gap:9px;height:auto;font-size:var(--studio-subheader-font);line-height:var(--studio-subheader-line);margin:0 0 var(--studio-group-gap);padding:0;min-height:var(--studio-group-height); font-weight:var(--studio-subheader-weight);}
 :where(#buildDirectPane) .additional-title-row > span:first-child{min-width:0;color:#eef7ff;white-space:nowrap;}
 /* 에디셔널 · 자동 계산 결과 및 룬 등급 안내 */
@@ -600,7 +702,6 @@ div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-val:l
   div:where(#buildDirectBody) .right-spec-unified-table .stat-row > .sc-name,div:where(#buildDirectBody) .right-spec-unified-table .stat-row > .sc-val{min-height:33px;padding:8px 3px;font-size:calc(10.25px * var(--app-font-scale));}
   div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-name,div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-val{min-height:36px;font-size:calc(9.75px * var(--app-font-scale));}
 }
-/* v0027 슬롯 목록: 유닛명과 수량을 별도 읽기 전용 열로 표시 */
 /* 유닛 슬롯 관리: 섹션 헤더 / 슬롯 테이블 / 모바일 배치 */
 div:where(#buildDirectBody) .unit-list-collection{min-width:0;overflow:hidden;border:0;border-radius:0;background:transparent;}
 div:where(#buildDirectBody) .unit-list-remove:focus-visible{outline:var(--nexus-focus-outline,2px solid #929ea5);outline-offset:2px;}
@@ -609,7 +710,7 @@ div:where(#buildDirectBody) .unit-list-remove:disabled{opacity:.26;cursor:defaul
 @media(max-width:520px){
   div:where(#buildDirectBody) .unit-list-remove{width:24px;height:40px;}
 }
-/* v0027 독립 유닛 슬롯 설정 모달: 패널 내부 스크롤과 분리 */
+/* 독립 유닛 슬롯 설정 모달: 패널 내부 스크롤과 분리 */
 @media(max-width:780px){
   div:where(#buildDirectBody) .right-analytics-workspace .damage-board-tab-shell{--dps-tab-edge:10px;padding:0 10px 10px;}
   div:where(#buildDirectBody) .right-workspace-head{padding:8px;height:auto;min-height:var(--ui-integrated-head-height);max-height:none;background:var(--builder-header-bg);border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);}
@@ -768,7 +869,7 @@ div:where(#buildDirectBody).is-mobile #optTier,div:where(#buildDirectBody).is-mo
 div:where(#buildDirectBody).is-tabbed .trait-dashboard-tools{margin:0;}
 div:where(#buildDirectBody).is-tablet .stat-dps-card .stat-compare-grid{display:block;width:100%;max-width:100%;border:0;border-radius:0;background:transparent;overflow:visible;}
 div:where(#buildDirectBody).is-mobile :is(.unit-enhance-summary-stack,.zero-calc-summary){padding:10px 9px 12px;}
-div:where(#buildDirectBody).is-mobile :is(.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item){padding:8px 2px;grid-template-rows:minmax(calc(28px * var(--app-font-scale)),auto) minmax(0,1fr);}
+div:where(#buildDirectBody).is-mobile :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item){padding:8px 2px;grid-template-rows:minmax(calc(28px * var(--app-font-scale)),auto) minmax(0,1fr);}
 div:where(#buildDirectBody).is-mobile{--summary-label-font:calc(11px * var(--app-font-scale));--summary-value-font:clamp(calc(16px * var(--app-font-scale)),calc(5.2vw * var(--app-font-scale)),calc(22px * var(--app-font-scale)));--summary-text-font:calc(20px * var(--app-font-scale));--summary-detail-font:calc(11px * var(--app-font-scale));--summary-gap:10px;}
 div:where(#buildDirectBody).is-mobile .rune-impact-item strong{font-size:calc(18px * var(--app-font-scale));}
 div:where(#buildDirectBody).is-tablet .col-left > .sg,div:where(#buildDirectBody).is-pc-portrait .col-left > .sg{margin-bottom:var(--layout-card-gap);}
@@ -781,7 +882,6 @@ div:where(#buildDirectBody).is-tablet label,div:where(#buildDirectBody).is-table
 div:where(#buildDirectBody).is-tablet input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),div:where(#buildDirectBody).is-tablet select,div:where(#buildDirectBody).is-tablet textarea,div:where(#buildDirectBody).is-tablet .enchant-combined-row b,div:where(#buildDirectBody).is-tablet .additional-row b{min-height:var(--builder-field-height);border-width:1px;border-style:solid;border-radius:8px;box-shadow:none;}
 div:where(#buildDirectBody).is-tablet .ui-action-btn,div:where(#buildDirectBody).is-tablet .ui-choice-btn,div:where(#buildDirectBody).is-tablet .ui-toggle-btn,div:where(#buildDirectBody).is-tablet .ui-step-btn,div:where(#buildDirectBody).is-tablet .ui-toolbar-btn,div:where(#buildDirectBody).is-tablet .ui-icon-btn,div:where(#buildDirectBody).is-tablet .btn,div:where(#buildDirectBody).is-tablet .seg-btns button,div:where(#buildDirectBody).is-tablet .mini-btn,div:where(#buildDirectBody).is-tablet .trait-group .tr-ctrl button,div:where(#buildDirectBody).is-tablet .unit-enhance-card .buff-choice-item{border-width:1px;}
 /* ── 07 · 테마·상태 ── */
-/* 테마·상태 */
 section:where(#buildDirectPane),div:where(#buildDirectBody){background:var(--ui-layout-bg);color:var(--ui-text);}
 :where(#buildDirectPane) .col-mid .dps-card,:where(#buildDirectPane) .stat-dps-card .stat-grid{background:transparent;border-color:var(--ui-line);border-radius:0;box-shadow:none;}
 :where(#buildDirectPane) .col-left .sg > .sg-title::after{content:none;}

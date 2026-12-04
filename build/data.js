@@ -392,7 +392,7 @@ window.DPS_DATA=Object.freeze({
   ARTIFACT_DPS_CONFIG
 });
 
-/* 빌더 화면·룬·특성·승단 고정 데이터 (기존 app.js에서 이전; 수치 변경 없음) */
+/* 빌더 화면·룬·특성·승단 고정 데이터 */
 const DPS_TABLE_UI_RULES={
     difficulties:['Practice','Very Easy','Easy','Normal','Hard','Very Hard','Hell','Inferno','Lunatic','Holic','Epic','Ultimate','Impossible','The Final','Hall Of Fame','Abyss road','Deep Abyss'],
     tower:{minFloor:1,maxFloor:90},

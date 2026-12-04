@@ -630,19 +630,33 @@ const STAT_COMPARE_ROWS=[
   ['MP', s=>fmt(s.M17,0), s=>fmt(s.M17,0)],
   ['MCP', s=>fmt(s.M18,0), s=>fmt(s.M18,0)]
 ];
-function dpsBoardContextHtml(){
-  const context=getDpsContextValues();
-  const difficulty=isPlanetExplorationDifficulty() ? planetExplorationDisplayName() : selectedControlText($('diff'));
-  return `<span class="spec-board-mode">${escapeHtml(context.modePrimary)}</span><span class="spec-board-difficulty">${escapeHtml(difficulty)}</span>`;
+function dpsTargetDifficultyLabel(){
+  return isPlanetExplorationDifficulty() ? planetExplorationDisplayName() : selectedControlText($('diff'));
+}
+function dpsBoardContextHtml(mode=getDpsContextValues().modePrimary,difficulty=dpsTargetDifficultyLabel()){
+  return `<span class="spec-board-mode">${escapeHtml(mode)}</span><span class="spec-board-difficulty">${escapeHtml(difficulty)}</span>`;
 }
 function renderRightHeroContext(){
+  const {modePrimary}=getDpsContextValues();
+  const difficulty=dpsTargetDifficultyLabel();
   const target=$('rightHeroCompactContext');
-  if(target) setHTMLIfChanged(target,dpsBoardContextHtml());
+  if(target) setHTMLIfChanged(target,dpsBoardContextHtml(modePrimary,difficulty));
   const tower=isTowerDifficulty();
   const planet=isPlanetExplorationDifficulty();
-  setText('specHeroStageLabel',tower||planet?'현재 층':'고행 / 라운드');
-  setText('specHeroStage',tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`);
-  setText('specHeroRound',tower||planet?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`);
+  const floorMode=tower||planet;
+  const stageLabel=floorMode?'현재 층':'고행 / 라운드';
+  const stage=tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`;
+  const round=floorMode?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`;
+  setTextMap({
+    specHeroStageLabel:stageLabel,
+    specHeroStage:stage,
+    specHeroRound:round,
+    basicGoalMode:modePrimary,
+    basicGoalDifficulty:difficulty,
+    basicGoalStageLabel:stageLabel,
+    basicGoalStage:stage,
+    basicGoalRound:round
+  });
 }
 function renderStatSummary(s){
   renderRightHeroContext();
@@ -663,18 +677,22 @@ function renderStatSummary(s){
 function renderResourceSummary(s){
   const totalSp=s.effectiveSP ?? effectiveSP();
   const usedSp=s.spUsedTotal ?? ((s.spO||0)+(s.spU||0));
-  const spRemain=totalSp-usedSp;
-  const epOwned=v('ep');
-  const epRemain=epOwned-s.epU;
-  const rpRemain=v('rp')-s.rpU;
-  const soulRemain=v('soul')-s.soulU;
+  const spRemain=fullNumber(totalSp-usedSp);
+  const epRemain=fullNumber(v('ep')-s.epU);
+  const rpRemain=fullNumber(v('rp')-s.rpU);
+  const soulRemain=fullNumber(v('soul')-s.soulU);
   setTextMap({
     spTotalBasicView:fullNumber(totalSp),
-    spAttackView:fullNumber(s.spO), spUtilityView:fullNumber(s.spU), spRemainBasicView:fullNumber(spRemain),
-    epUsedBasicView:fullNumber(s.epU), epRemainBasicView:fullNumber(epRemain),
-    rpUsedBasicView:fullNumber(s.rpU), rpRemainBasicView:fullNumber(rpRemain),
-    soulUsedBasicView:fullNumber(s.soulU), soulRemainBasicView:fullNumber(soulRemain)
+    spAttackView:fullNumber(s.spO), spUtilityView:fullNumber(s.spU), spRemainBasicView:spRemain,
+    epUsedBasicView:fullNumber(s.epU), epRemainBasicView:epRemain,
+    rpUsedBasicView:fullNumber(s.rpU), rpRemainBasicView:rpRemain,
+    soulUsedBasicView:fullNumber(s.soulU), soulRemainBasicView:soulRemain
   });
+  // 좁은 화면에서는 자릿수를 그대로 두고 쉼표 뒤에서 줄을 나눈다.
+  Object.entries({
+    basicSummarySp:spRemain, basicSummaryEp:epRemain,
+    basicSummaryRp:rpRemain, basicSummarySoul:soulRemain
+  }).forEach(([id,value])=>setHTMLIfChanged($(id),escapeHtml(value).replaceAll(',',',<wbr>')));
   syncSpBankDisplay();
 }
 function syncControlDisplays(){
@@ -1207,7 +1225,6 @@ function createDpsClearReport(){
     {label:'사용한 RP',value:($('rpUsedBasicView')?.textContent || '—').trim()},
     {label:'사용한 심연의혼',value:($('soulUsedBasicView')?.textContent || '—').trim()}
   ];
-  // 빌드 기본 설정은 항목별로 한 줄씩 출력한다.
   const buildRows=[{label:'룬',value:`${runeName} · 각성 ${asc}`},{label:'종족업',value:race},{label:'10강',value:opt10},{label:'15강',value:opt15},{label:'초월',value:trans},{label:'인첸트',value:enchants}];
   const activeNumber=(id,label)=>{
     const value=Number($(id)?.value || 0);
@@ -1238,7 +1255,6 @@ function createDpsClearReport(){
   const flowerBuffs=buffNames(selectedBuffs.filter(({id})=>id.startsWith('flower')));
   const buffLines=[unitBuffs && `유닛 버프: ${unitBuffs}`,flowerBuffs && `꽃 버프: ${flowerBuffs}`].filter(Boolean);
   if(!buffLines.length) buffLines.push('없음');
-  // 현재 선택된 버프만 종류별 한 줄로 보존한다.
   const effects=[
     {title:'이달의 룬 효과',lines:monthRuneLines},
     {title:'강화 효과',lines:enhanceLines},
@@ -1660,7 +1676,6 @@ function updateTraits(){
     if(!group.list.getAnimations?.().some(animation=>animation.id==='dpsAccordion') && group.list.hidden===expanded) group.list.hidden=!expanded;
   }
 }
-/* 수동 특성 입력·반복 투자 이벤트 */
 let traitKeyNavGuardUntil=0;
 /* 10-B · 수동 투자·반복 입력 */
 function commitTraitInput(el){
@@ -1829,7 +1844,6 @@ function resetTier(tier){
   forEachTraitInTier(tier,(_,row)=>{ INV[row]=0; });
   commitTraitInvestmentChange();
 }
-/* 특성 초기화·유틸 최적화 */
 const UTILITY_OPT_TYPES=new Set(['유틸','경험치','AP','RA']);
 const UTILITY_OPT_TIERS=OPTIMIZATION_TIERS;
 /* 10-C · 재화별 투자 초기화·최적화 */
