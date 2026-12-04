@@ -214,7 +214,14 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .buff-setting-
 :where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item){box-sizing:border-box;min-width:0;padding:10px 4px;display:grid;grid-template-rows:minmax(calc(30px * var(--app-font-scale)),auto) minmax(0,1fr);align-items:end;justify-items:center;gap:var(--summary-gap);text-align:center;}
 :where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>:is(span,em){color:var(--summary-label-color);font-size:var(--summary-label-font);line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
 :where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>b{color:var(--summary-value-color);font-size:var(--summary-value-font);line-height:1.2;font-weight:500;align-self:center;text-align:center;max-width:100%;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-/* 기본 정보 요약은 화면 크기에 맞춰 한 줄로 표시한다. */
+/* 기본 정보와 분석 보드의 한 줄 요약값 */
+:where(#buildDirectPane) [data-summary-fit] {
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-width:0;white-space:nowrap;word-break:normal;overflow-wrap:normal;
+}
+:where(#buildDirectPane) .summary-fit-value {
+  display:inline-block;flex:none;font:inherit;font-variant-numeric:inherit;white-space:nowrap;
+}
 :where(#buildDirectPane) .basic-info-summary {
   grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr) minmax(0,.8fr) minmax(0,1.1fr);
   border-bottom:1px solid var(--ui-accordion-line);
@@ -228,6 +235,9 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .buff-setting-
 :where(#buildDirectPane) .basic-info-metric > b {
   font-size:clamp(calc(13px * var(--app-font-scale)), 13.5cqi, calc(20px * var(--app-font-scale)));
   overflow-wrap:normal;
+}
+:where(#buildDirectPane) #basicSummarySp {
+  height:1.2em;
 }
 :where(#buildDirectPane) .basic-info-summary-stack {
   display:grid;
@@ -252,8 +262,10 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .buff-setting-
 :where(#buildDirectPane) .basic-info-summary-context b {
   word-break:keep-all;
 }
-:where(#buildDirectPane) .basic-info-summary-difficulty {
-  font-size:var(--summary-text-font);
+:where(#buildDirectPane) .basic-info-summary-mode {
+  display:flex;align-items:center;justify-content:center;
+  min-height:calc(50px * var(--app-font-scale));
+  font-size:var(--summary-text-font);font-weight:500;line-height:1.2;
 }
 :where(#buildDirectPane) .basic-info-summary-stage b {
   font-size:var(--summary-value-font);
@@ -304,7 +316,10 @@ div:where(#buildDirectBody).is-mobile .basic-info-summary .basic-info-metric {
 div:where(#buildDirectBody).is-mobile .basic-info-summary-context {
   grid-template-rows:minmax(calc(24px * var(--app-font-scale)),auto) minmax(calc(16px * var(--app-font-scale)),auto);
 }
-div:where(#buildDirectBody).is-mobile .basic-info-summary-context b {
+div:where(#buildDirectBody).is-mobile .basic-info-summary-mode {
+  min-height:calc(40px * var(--app-font-scale));
+}
+div:where(#buildDirectBody).is-mobile :is(.basic-info-summary-context b,.basic-info-summary-mode) {
   font-size:clamp(calc(13px * var(--app-font-scale)), 20cqi, calc(17px * var(--app-font-scale)));
 }
 div:where(#buildDirectBody).is-mobile .basic-info-summary-stage b {
@@ -670,9 +685,7 @@ div:where(#buildDirectBody) .right-dps-hero .right-hero-context,div:where(#build
 div:where(#buildDirectBody) .right-dps-hero .right-hero-metric{background:transparent;}
 div:where(#buildDirectBody) .right-hero-context .dps-context-summary{display:none;}
 div:where(#buildDirectBody) .spec-hero-caption,div:where(#buildDirectBody) .right-dps-hero .dps-lbl{color:#a4b8d0;font-size:calc(11px * var(--app-font-scale));line-height:1.25;}
-div:where(#buildDirectBody) .right-dps-hero .right-hero-compact-mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;width:100%;color:#f1f7ff;font-size:calc(12px * var(--app-font-scale));text-align:center;}
-div:where(#buildDirectBody) .spec-board-mode{max-width:100%;white-space:normal;word-break:keep-all;}
-div:where(#buildDirectBody) .spec-board-difficulty{display:block;min-width:0;width:100%;padding:0;border:0;border-radius:0;background:transparent;color:#f1f7ff;box-sizing:border-box;white-space:normal;word-break:keep-all;}
+div:where(#buildDirectBody) .right-dps-hero .right-hero-compact-mode{color:var(--summary-value-color);font-size:var(--summary-text-font);text-align:center;}
 div:where(#buildDirectBody) .right-hero-stage .spec-hero-caption{word-break:keep-all;white-space:normal;}
 div:where(#buildDirectBody) .right-hero-stage strong{color:#edf5ff;font-size:calc(30px * var(--app-font-scale));line-height:1;white-space:nowrap;}
 div:where(#buildDirectBody) .right-hero-stage small{color:#bed0e3;font-size:calc(12px * var(--app-font-scale));line-height:1.2;}

@@ -634,7 +634,7 @@ function dpsTargetDifficultyLabel(){
   return isPlanetExplorationDifficulty() ? planetExplorationDisplayName() : selectedControlText($('diff'));
 }
 function dpsBoardContextHtml(mode=getDpsContextValues().modePrimary,difficulty=dpsTargetDifficultyLabel()){
-  return `<span class="spec-board-mode">${escapeHtml(mode)}</span><span class="spec-board-difficulty">${escapeHtml(difficulty)}</span>`;
+  return `<span class="summary-fit-value"><span class="spec-board-mode">${escapeHtml(mode)}</span> · <span class="spec-board-difficulty">${escapeHtml(difficulty)}</span></span>`;
 }
 function renderRightHeroContext(){
   const {modePrimary}=getDpsContextValues();
@@ -657,6 +657,7 @@ function renderRightHeroContext(){
     basicGoalStage:stage,
     basicGoalRound:round
   });
+  fitSummaryLines();
 }
 function renderStatSummary(s){
   renderRightHeroContext();
@@ -674,6 +675,35 @@ function renderStatSummary(s){
     setText('s'+key+'Actual', actualText);
   });
 }
+let summaryFitMeasurements=new WeakMap();
+function fitSummaryLine(box){
+  const value=box?.firstElementChild;
+  const available=box?.clientWidth;
+  if(!value || !available) return;
+  const style=getComputedStyle(box);
+  const signature=JSON.stringify([available,value.textContent,style.fontSize,style.fontFamily,style.fontWeight,style.fontStyle,style.fontStretch,style.fontVariantNumeric,style.letterSpacing,style.wordSpacing]);
+  if(summaryFitMeasurements.get(value)===signature) return;
+  value.style.removeProperty('font-size');
+  const width=value.getBoundingClientRect().width;
+  if(width>available){
+    const base=parseFloat(getComputedStyle(value).fontSize);
+    value.style.fontSize=`${Math.floor(base*Math.max(0.5,available-0.5)/width*100)/100}px`;
+  }
+  summaryFitMeasurements.set(value,signature);
+}
+function fitSummaryLines(){
+  qsa('[data-summary-fit]').forEach(fitSummaryLine);
+}
+function bindSummaryFit(){
+  if(typeof ResizeObserver==='function'){
+    const observer=new ResizeObserver(fitSummaryLines);
+    qsa('[data-summary-fit],#dpsBaseUnitSummary').forEach(box=>observer.observe(box));
+  }else window.addEventListener('resize',fitSummaryLines,{passive:true});
+  document.fonts?.addEventListener('loadingdone',()=>{
+    summaryFitMeasurements=new WeakMap();
+    fitSummaryLines();
+  });
+}
 function renderResourceSummary(s){
   const totalSp=s.effectiveSP ?? effectiveSP();
   const usedSp=s.spUsedTotal ?? ((s.spO||0)+(s.spU||0));
@@ -688,10 +718,13 @@ function renderResourceSummary(s){
     rpUsedBasicView:fullNumber(s.rpU), rpRemainBasicView:rpRemain,
     soulUsedBasicView:fullNumber(s.soulU), soulRemainBasicView:soulRemain
   });
-  // 좁은 화면에서는 자릿수를 그대로 두고 쉼표 뒤에서 줄을 나눈다.
+  const spValue=$('basicSummarySpValue');
+  if(spValue && spValue.textContent!==spRemain){
+    spValue.textContent=spRemain;
+    fitSummaryLine($('basicSummarySp'));
+  }
   Object.entries({
-    basicSummarySp:spRemain, basicSummaryEp:epRemain,
-    basicSummaryRp:rpRemain, basicSummarySoul:soulRemain
+    basicSummaryEp:epRemain, basicSummaryRp:rpRemain, basicSummarySoul:soulRemain
   }).forEach(([id,value])=>setHTMLIfChanged($(id),escapeHtml(value).replaceAll(',',',<wbr>')));
   syncSpBankDisplay();
 }
@@ -1928,6 +1961,7 @@ function applyFontScale(scale,options={}){
   const next=Math.max(DPS_CONFIG.ui.fontScaleMin,Math.min(DPS_CONFIG.ui.fontScaleMax,Number(scale)||DPS_CONFIG.ui.fontScaleDefault));
   DPS_ROOT.style.setProperty('--app-font-scale',next.toFixed(2));
   document.getElementById('toastRoot').style.setProperty('--app-font-scale',next.toFixed(2));
+  fitSummaryLines();
   if(!options.fromHost){
     try{localStorage.setItem(DPS_CONFIG.storage.fontKey,String(next));}catch(error){rememberAppIssue('warn','글씨 크기 저장',error);}
   }
@@ -2466,7 +2500,7 @@ function bindAppEvents(){
     bindActionEvents, bindTraitHoldEvents, bindTraitInputEvents,
     bindIntegratedTabEvents, ()=>window.DpsPreset.bindEvents(), bindJewelImageEvents,
     bindZeroScoreCalculator, bindTraitLimitDisplayEvents, bindTraitLimitChoiceEvents, bindAdditionalRuneEvents, bindDpsBaseUnitControlEvents, bindDpsSanctuaryEvents, bindReactiveInputs,
-    bindButtonPressFeedback, bindDamageBoardTabEvents, bindDpsCompareEvents, bindDamageBoardSwitchEvents, bindPlanetExplorationCalendar
+    bindButtonPressFeedback, bindDamageBoardTabEvents, bindDpsCompareEvents, bindDamageBoardSwitchEvents, bindPlanetExplorationCalendar, bindSummaryFit
   ].forEach(fn=>fn());
 }
 /* ── 13 · 선택 목록 UI 및 동기화 ── */
