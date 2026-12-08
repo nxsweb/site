@@ -512,12 +512,11 @@ section:where(#buildDirectPane),div:where(#buildDirectBody) { overflow-x: clip; 
 div:where(#buildDirectBody) :is(button,a,[role=button],input,select,textarea,summary,[tabindex]):focus-visible {
   outline:var(--nexus-focus-outline,2px solid var(--btn-action-border-hover)); outline-offset: -2px; transition: none !important;
 }
-div:where(#buildDirectBody) .nexus-labelled-control { transition: background-color .12s ease-out !important; }
 div:where(#buildDirectBody) .trait-preset-form-card { box-shadow:none; }
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy,.right-workspace-copy) { min-width:0; }
-div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) { align-items:center; row-gap:8px; }
-div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) > label { line-height:1.45; }
-div:where(#buildDirectBody) .settings-polish :is(.ir,.mini-ir) :is(input:not([type=checkbox]):not([type=radio]),select) {
+div:where(#buildDirectBody) .settings-polish :is(.ir) { align-items:center; row-gap:8px; }
+div:where(#buildDirectBody) .settings-polish :is(.ir) > label { line-height:1.45; }
+div:where(#buildDirectBody) .settings-polish :is(.ir) :is(input:not([type=checkbox]):not([type=radio]),select) {
   min-height:var(--builder-field-height); border-radius:6px; padding-inline:8px;
   font-variant-numeric:tabular-nums;
 }
@@ -568,7 +567,7 @@ div:where(#buildDirectBody) #battleModeGuideDetails .battle-guide-traits td { co
   --studio-group-gap:8px;
 }
 div:where(#buildDirectBody).is-tabbed { --studio-header-height:44px; --ui-integrated-head-height:44px; }
-div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head,.trait-utility-section-head,
+div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head,
   .trait-preset-modal-head,.unit-slot-modal-header,.dps-compare-header,.additional-rune-dialog-head) {
   display:flex; align-items:center; gap:8px; box-sizing:border-box;
   height:auto !important; min-height:var(--studio-header-height) !important; max-height:none !important;
@@ -584,16 +583,14 @@ div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.rig
   padding-block:4px !important;
 }
 div:where(#buildDirectBody).is-tabbed :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head) { --workspace-header-height:44px; }
-div:where(#buildDirectBody) :is(.basic-goal-brand-mark,.right-workspace-mark,.trait-utility-section-mark) { display:none; }
+div:where(#buildDirectBody) :is(.basic-goal-brand-mark,.right-workspace-mark) { display:none; }
 div:where(#buildDirectBody) :is(.basic-goal-brand,.right-workspace-copy,.trait-preset-modal-heading) { gap:8px; min-width:0; }
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy strong,.right-workspace-copy strong,.optimizer-head-title,
-  .trait-utility-section-label strong,.trait-preset-modal-head h2,.unit-slot-modal-heading strong,.dps-compare-header h2,.additional-rune-dialog-head h2) {
+  .trait-preset-modal-head h2,.unit-slot-modal-heading strong,.dps-compare-header h2,.additional-rune-dialog-head h2) {
   min-width:0; margin:0; font-family:var(--font-main); font-size:var(--studio-header-font) !important;
   font-weight:600 !important; line-height:1.4 !important; letter-spacing:0; color:var(--ui-integrated-head-text); text-shadow:none;
 }
 div:where(#buildDirectBody) .trait-build-merged-panel > .integrated-build-heading .optimizer-head-title::before,div:where(#buildDirectBody) .integrated-build-heading::before { display:none; }
-div:where(#buildDirectBody) .hdr.app-header { background:var(--builder-header-bg); min-height:44px; padding:6px var(--studio-header-pad); border-bottom:0; box-shadow:none; }
-div:where(#buildDirectBody) .hdr-title-wrap h1 { font-size:var(--studio-header-font); font-weight:600; line-height:1.4; letter-spacing:0; }
 div:where(#buildDirectBody) :is(.rune-card-heading,.buff-config-heading,
   .unit-sanctuary-heading) {
   min-height:var(--studio-group-height); height:auto; max-height:none; display:flex; align-items:center; gap:8px;
@@ -641,7 +638,7 @@ div:where(#buildDirectBody) #basicSettingsPanel2 :is(.bus-cut-card,.final-damage
   border:0; border-radius:0; box-shadow:none; background:transparent;
 }
 /* 헤더 조작부 크기 */
-div:where(#buildDirectBody) :is(.trait-preset-modal-close,.unit-slot-modal-close,.dps-compare-close) {
+div:where(#buildDirectBody) :is(.trait-preset-modal-close,.dps-compare-close) {
   width:28px; min-width:28px; height:28px; min-height:28px;
 }
 
@@ -756,9 +753,6 @@ div:where(#buildDirectBody) .right-analytics-workspace :is(#dpsBaseUnitSlotStack
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-main { box-sizing:border-box; width:100%; padding:12px; border:0; border-radius:0; }
 div:where(#buildDirectBody) #unitSanctuaryPanel .unit-sanctuary-slots { gap:12px; }
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-overview-card.is-selected { border-color:var(--ui-button-active-border); }
-/* 글로벌 헤더 아래 선만 제거한다. 전환 탭의 선택 밑줄은 유지한다. */
-div:where(#buildDirectBody) .hdr.app-header { border-bottom:0 !important; box-shadow:none !important; }
-div:where(#buildDirectBody) .hdr.app-header::after { content:none !important; display:none !important; }
 /* 검정 배경·원본 열 비율을 유지하는 기능별 구획. */
 div:where(#buildDirectBody) .workspace-section-title {
   min-width:0; min-height:var(--studio-group-height); box-sizing:border-box; display:flex; align-items:center; margin:0; padding:0 var(--studio-header-pad);
@@ -780,14 +774,14 @@ div:where(#buildDirectBody) {
   --studio-head-accent:#7196c4;
   --studio-control-bg:var(--ui-button-bg);
 }
-div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head,.trait-utility-section-head,
+div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head,
   .trait-preset-modal-head,.unit-slot-modal-header,.dps-compare-header,.additional-rune-dialog-head),div:where(#buildDirectBody) #dpsCompareModal > .dps-compare-header {
   background:var(--builder-header-bg) !important;
   border-bottom-color:var(--studio-head-line) !important;
   box-shadow:none;
 }
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy strong,.right-workspace-copy strong,.optimizer-head-title,
-  .trait-utility-section-label strong,.trait-preset-modal-head h2,.unit-slot-modal-heading strong,.dps-compare-header h2,.additional-rune-dialog-head h2) {
+  .trait-preset-modal-head h2,.unit-slot-modal-heading strong,.dps-compare-header h2,.additional-rune-dialog-head h2) {
   color:#dbe4ef;
 }
 div:where(#buildDirectBody) :is(.rune-card-heading,.buff-config-heading,
@@ -819,11 +813,11 @@ div:where(#buildDirectBody) :is(.hdr.app-header,.right-workspace-head,.trait-pre
   border-color:var(--ui-button-border); border-radius:6px; background:var(--studio-control-bg);
   color:#b9c9dc; box-shadow:none; text-shadow:none;
 }
-div:where(#buildDirectBody) :is(.trait-preset-modal-close,.unit-slot-modal-close,.dps-compare-close) {
+div:where(#buildDirectBody) :is(.trait-preset-modal-close,.dps-compare-close) {
   border:1px solid var(--ui-button-border); background:var(--studio-control-bg); color:#b9c9dc;
   border-radius:6px; box-shadow:none; font-weight:400;
 }
-div:where(#buildDirectBody) :is(.trait-preset-modal-close,.unit-slot-modal-close,.dps-compare-close,
+div:where(#buildDirectBody) :is(.trait-preset-modal-close,.dps-compare-close,
   .inline-guide-trigger):focus-visible {
   outline:var(--nexus-focus-outline,2px solid #84a8d5); outline-offset:-3px;
 }

@@ -1310,7 +1310,7 @@ async function copyDpsClearRecord(){
       await navigator.clipboard.writeText(text);
       copied=true;
     }
-  }catch(error){ /* 클립보드 API 미지원 환경에서는 로컬 선택 복사로 처리 */ }
+  }catch{ /* 클립보드 API 미지원 환경에서는 로컬 선택 복사로 처리 */ }
   if(!copied){
     const selection=document.activeElement;
     const input=document.createElement('textarea');
@@ -1318,7 +1318,7 @@ async function copyDpsClearRecord(){
     input.setAttribute('readonly','');
     input.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
     DPS_BODY.append(input);
-    try{input.select();copied=document.execCommand('copy');}catch(error){copied=false;}
+    try{input.select();copied=document.execCommand('copy');}catch{copied=false;}
     finally{input.remove();if(selection?.isConnected) selection.focus({preventScroll:true});}
   }
   showTraitPresetFeedback(copied?'클리어 기록 복사 완료':'클리어 기록 복사 실패',copied?context:'클리어 기록을 복사할 수 없습니다.',copied?'ok':'err',{localOnly:true,durationMs:5000,glyph:copied?'copy':'',share:copied?'나만의 클리어 기록을 다른 유저들과 공유해 보세요!':''});

@@ -883,7 +883,7 @@ function traitPresetClearRecordContext(){
     return hasChanges
       ? `${preset.name} 프리셋의 미저장 변경사항을 포함하여 복사되었습니다.`
       : `${preset.name} 프리셋의 클리어 기록이 복사되었습니다.`;
-  }catch(error){return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';}
+  }catch{return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';}
 }
 function notifyStorageAction(message, type='ok', options={}){
   if(type==='ok'&&options.statusAction&&!options.skipHeaderStatus){

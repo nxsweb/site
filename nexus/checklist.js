@@ -33,7 +33,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         grid._pageKey = key;
     }
 
-    /* ── 02 · 보드 생성·작업 버튼 배치 ── */
+    /* ── 02 · 보드 생성 ── */
 
     function renderChecklist() {
         if (ctx._isChecklistRendered) return;
@@ -44,7 +44,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             const unit = ctx.unitMap.get(id);
             const essenceText = ctx.getUnitUnitboardEssenceText(unit);
             const noticeHtml = ctx.getUnitCardNotesHtml(unit);
-            return `<div class="checklist-slot" id="d-slot-wrap-${id}" data-uid="${id}" data-detail-view="usage"><div class="d-slot-main"><div class="d-name"><div class="d-grade-row"><div class="d-grade-left"><span class="gtag grade-${g}">${g}</span></div><div class="d-grade-actions"><button type="button" class="d-target-badge" data-action="toggleHighlight" data-uid="${id}" aria-pressed="false" hidden>조합추적</button><span class="d-material-ready" hidden><span class="d-material-ready-star" aria-hidden="true">✦</span>완료 준비됨</span></div></div><div class="d-name-line"><span class="d-name-inline">${n}${ctx.CLEAN_SPECIAL_CONDITIONS[id]?`<span class="badge-special-cond recipe-cond-offset">특수조건</span>`:''}</span></div>${noticeHtml}${essenceText}</div></div><div id="d-cond-${id}" class="d-cond-inline"></div><div class="d-detail-wrap"><div class="d-detail-toolbar"><div class="d-detail-tabs" role="group" aria-label="${n} 표시 정보"><button type="button" class="d-detail-tab is-active" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="usage" aria-pressed="true" aria-controls="d-reason-${id}">상위조합</button><button type="button" class="d-detail-tab" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="recipe" aria-pressed="false" aria-controls="d-recipe-${id}">조합법</button></div><span class="d-detail-meta d-usage-hint" title="상위조합의 유닛명을 선택하면 해당 조합을 추적합니다">선택 시 추적 ↗</span><span class="d-detail-meta d-recipe-meta"></span></div><div class="d-detail-panels"><div class="d-reason-wrap" id="d-reason-${id}" aria-hidden="false"></div><div class="d-recipe-wrap" id="d-recipe-${id}" aria-hidden="true" inert></div></div></div><div class="d-goal-recipe-wrap" id="d-goal-recipe-${id}"></div><div id="craft-wrap-${id}" class="craft-wrap"></div></div>`;
+            return `<div class="checklist-slot" id="d-slot-wrap-${id}" data-uid="${id}" data-detail-view="usage"><div class="d-slot-main"><div class="d-name"><div class="d-grade-row"><div class="d-grade-left"><span class="gtag grade-${g}">${g}</span></div><div class="d-grade-actions"><button type="button" class="d-target-badge" data-action="toggleHighlight" data-uid="${id}" aria-pressed="false" hidden>조합추적</button><span class="d-material-ready" hidden><span class="d-material-ready-star" aria-hidden="true">✦</span>완료 준비됨</span></div></div><div class="d-name-line"><span class="d-name-inline">${n}${ctx.CLEAN_SPECIAL_CONDITIONS[id]?`<span class="badge-special-cond recipe-cond-offset">특수조건</span>`:''}</span></div>${noticeHtml}${essenceText}</div></div><div id="d-cond-${id}" class="d-cond-inline"></div><div class="d-detail-wrap"><div class="d-detail-toolbar"><div class="d-detail-tabs" role="group" aria-label="${n} 표시 정보"><button type="button" class="d-detail-tab is-active" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="usage" aria-pressed="true" aria-controls="d-reason-${id}">상위조합</button><button type="button" class="d-detail-tab" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="recipe" aria-pressed="false" aria-controls="d-recipe-${id}">조합법</button></div><span class="d-detail-meta d-recipe-meta"></span></div><div class="d-detail-panels"><div class="d-reason-wrap" id="d-reason-${id}" aria-hidden="false"></div><div class="d-recipe-wrap" id="d-recipe-${id}" aria-hidden="true" inert></div></div></div><div class="d-goal-recipe-wrap" id="d-goal-recipe-${id}"></div><div id="craft-wrap-${id}" class="craft-wrap"></div></div>`;
         };
         const getGrp = (id, pid, title, resetLevel, isCol, alwaysShow, alwaysOpen, resetLabel) => `
             <div class="checklist-group" id="${id}" style="${alwaysShow ? '' : 'display:none;'}" ${alwaysShow ? 'data-always-show="true"' : ''} ${alwaysOpen ? 'data-always-open="true"' : ''}>
@@ -67,39 +67,11 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
 
         const _exIds = new Set((ctx.SYSTEM_CONFIG.policy.hideCompletedExcludeGroups || []).map(t => ctx.titleToGridId[t]).filter(Boolean));
 
-        returnChecklistControlsToHeader();
         boardEl.innerHTML = `<div id="checklist-empty-msg" class="empty-msg"></div><div id="checklist-slot-pool" class="checklist-slot-pool">${unitSlots}</div>` + ctx.GROUP_DEFS.map(g => getGrp(g.id, g.pid, g.title, g.resetLevel, g.isCol, g.alwaysShow, g.alwaysOpen, g.resetLabel)).join('');
         boardEl.dataset.excludeGridIds = JSON.stringify([..._exIds]);
         ctx._checklistSlotElsByUid.clear();
         boardEl.querySelectorAll('.checklist-slot[data-uid]').forEach(el => ctx._checklistSlotElsByUid.set(el.dataset.uid, el));
         ctx._isChecklistRendered = true;
-        placeChecklistControls();
-    }
-
-    function mountChecklistControls(actions, host, inGroup) {
-        if (actions.parentElement !== host) {
-            if (inGroup) host.insertBefore(actions, host.firstChild);
-            else host.appendChild(actions);
-        }
-        actions.classList.toggle('checklist-actions-in-group', inGroup);
-        actions.classList.toggle('checklist-actions-in-header', !inGroup);
-    }
-
-    function returnChecklistControlsToHeader() {
-        const actions = ctx.getEl('checklistGlobalActions');
-        const header = ctx.getEl('checklistMobileHeader');
-        if (actions && header) mountChecklistControls(actions, header, false);
-    }
-
-    function placeChecklistControls() {
-        const actions = ctx.getEl('checklistGlobalActions');
-        const header = ctx.getEl('checklistMobileHeader');
-        const desktopHost = ctx.getEl('group-target-actions');
-        const targetGroup = ctx.getEl('group-target');
-        if (!actions || !header) return;
-        const inGroup = !CHECKLIST_MOBILE_PAGING.matches && !!desktopHost && targetGroup?.style.display !== 'none';
-        mountChecklistControls(actions, inGroup ? desktopHost : header, inGroup);
-        header.classList.toggle('checklist-ph-no-target', !inGroup && !CHECKLIST_MOBILE_PAGING.matches);
     }
 
     /* ── 03 · 조합법·상위조합·조건 표시 ── */
@@ -132,7 +104,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         if (isGoal) {
             recipeEl.innerHTML = `<div class="uc-recipe-area"><span class="recipe-label">조합 조건<span class="d-recipe-count">${multi}개 기준</span></span>${ctx.formatRecipe(unit, multi)}</div>`;
         } else {
-            slotEl.querySelector(".d-recipe-meta").textContent = `${unit.name} · ${countLabel}`;
+            slotEl.querySelector(".d-recipe-meta").textContent = countLabel;
             recipeEl.innerHTML = `<div class="d-recipe-content">${ctx.formatRecipe(unit, multi, true)}</div>`;
         }
         recipeEl._renderKey = renderKey;
@@ -199,7 +171,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             return [
                 `<span class="d-reason-grade">${ctx.escapeHtml(info.reasonGrade || '')}</span>`,
                 `<span class="d-reason-main">${info.reasonCenterHtml}</span>`,
-                `<span class="d-reason-qty">×${info.displayQty}</span>`
+                `<span class="d-reason-qty">×${info.displayQty}</span><span class="d-reason-arrow" aria-hidden="true">↗</span>`
             ].join('');
         };
         
@@ -222,17 +194,14 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
                         (a[1].reasonGradeRank ?? ctx.REASON_GRADE_ORDER.length) - (b[1].reasonGradeRank ?? ctx.REASON_GRADE_ORDER.length) ||
                         (a[1]._reasonOrder || 0) - (b[1]._reasonOrder || 0)
                     );
-                    rCon.classList.toggle('is-target-only', sorted.every(([, info]) => info.depth === 0));
                     setHTMLIfChanged(rCon, sorted.map(([rId, info]) => {
                         const splitTagClass = isSplitReason(info) ? ' is-split-reason' : '';
-                        return `<button type="button" class="d-reason-tag ${getReasonTagClass(info)}${splitTagClass}" data-action="toggleHighlight" data-uid="${rId.replace(/^(TARGET_|MAT_|TOOL_|AUTO_)/,'')}">${renderReasonTagContent(info)}</button>`;
+                        return `<button type="button" class="d-reason-tag ${getReasonTagClass(info)}${splitTagClass}" title="상위조합 추적" data-action="toggleHighlight" data-uid="${rId.replace(/^(TARGET_|MAT_|TOOL_|AUTO_)/,'')}">${renderReasonTagContent(info)}</button>`;
                     }).join(''));
                 } else {
-                    rCon.classList.remove('is-target-only');
                     setHTMLIfChanged(rCon, '');
                 }
             } else {
-                rCon.classList.remove('is-target-only');
                 setHTMLIfChanged(rCon, '');
             }
         }
@@ -257,7 +226,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
 
             if (condMap.size > 0) {
                 cEl.style.display = 'flex';
-                setHTMLIfChanged(cEl, '<span class="recipe-label">조합 조건</span>' + Array.from(condMap, ([condStr, qty]) => `<div class="d-condition-row"><span class="d-cond-text">${ctx.escapeHtml(condStr)}</span><span class="d-cond-qty">${qty}개</span></div>`).join(''));
+                setHTMLIfChanged(cEl, '<span class="recipe-label">조합 조건</span>' + Array.from(condMap, ([condStr, qty]) => `<div class="d-condition-row"><span class="d-cond-text">${ctx.escapeHtml(condStr)}</span><span class="d-cond-qty">×${qty}</span></div>`).join(''));
             } else {
                 cEl.style.display = 'none';
                 setHTMLIfChanged(cEl, '');
@@ -562,7 +531,6 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         updateChecklistGroupVisibility(grids, targetHighlight, excludeGridIds);
 
         restoreChecklistGroupState(targetHighlight);
-        placeChecklistControls();
 
         ctx._checklistSlotElsByUid.forEach((el, cleanId) => {
             el.classList.toggle('highlighted-tree', !!ctx._currentHighlight && highlightDeps?.has(cleanId));
@@ -760,6 +728,6 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
 
     /* ── 공개 API ── */
 
-    return { completeGroup, completeUnit, placeChecklistControls, renderChecklist, resetGroupCompleted, returnChecklistControlsToHeader, switchChecklistDetail, updateChecklist };
+    return { completeGroup, completeUnit, renderChecklist, resetGroupCompleted, switchChecklistDetail, updateChecklist };
 
 };

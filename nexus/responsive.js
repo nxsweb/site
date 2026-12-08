@@ -23,7 +23,6 @@ window.NEXUS_RESPONSIVE = function createResponsive(ctx) {
             updatePivotColumns();
             ctx.hideRecipeTooltip();
             ctx.closeFontSizePopup();
-            ctx.placeChecklistControls();
             ctx.updateBoardHeader();
         });
     };

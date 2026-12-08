@@ -803,7 +803,7 @@
     const formatConditionText = (raw) => String(raw || '').split(',').map(part => part.trim()).filter(Boolean).join(' · ');
     function renderStackedRecipeRow(name, conditions, qty = null, color = '', grade = '') {
         const style = color ? ` style="color:${color};"` : '';
-        const quantity = qty === null ? '' : `<span class="badge-qty">· ${qty}개</span>`;
+        const quantity = qty === null ? '' : `<span class="badge-qty">×${qty}</span>`;
         const lines = conditions.map(text => text.trim()).filter(Boolean).map(text => `<span class="badge-cond">${escapeHtml(text)}</span>`).join('');
         const gradeBadge = grade ? `<span class="d-reason-grade">${escapeHtml(grade)}</span>` : '';
         return `<div class="recipe-badge recipe-badge-stacked ${getReasonTagClassByGrade(grade)}"${style}><span class="recipe-badge-identity">${gradeBadge}<span class="recipe-badge-name">${escapeHtml(name)}</span></span><div class="recipe-badge-main"><div class="recipe-badge-conditions">${lines}</div>${quantity}</div></div>`;
@@ -832,9 +832,9 @@
                     return renderStackedRecipeRow(m[1].trim(), conditions, qtyNum, color, grade);
                 }
                 if (useChecklistRows) {
-                    return `<div class="d-recipe-row ${gradeClass}">${gradeBadge}<span class="d-reason-main">${escapeHtml(m[1].trim())}${toolHtml}${condHtml}</span><span class="d-reason-qty">· ${qtyNum}개</span></div>`;
+                    return `<div class="d-recipe-row ${gradeClass}">${gradeBadge}<span class="d-reason-main">${escapeHtml(m[1].trim())}${toolHtml}${condHtml}</span><span class="d-reason-qty">×${qtyNum}</span></div>`;
                 }
-                return `<div class="recipe-badge ${gradeClass}" style="color:${color};">${grade ? gradeBadge : ''}<span class="recipe-badge-name">${escapeHtml(m[1].trim())}</span>${toolHtml}<span class="badge-qty-wrap">${condHtml}<span class="badge-qty">· ${qtyNum}개</span></span></div>`;
+                return `<div class="recipe-badge ${gradeClass}" style="color:${color};">${grade ? gradeBadge : ''}<span class="recipe-badge-name">${escapeHtml(m[1].trim())}</span>${toolHtml}<span class="badge-qty-wrap">${condHtml}<span class="badge-qty">×${qtyNum}</span></span></div>`;
             }
             return `<div class="recipe-token-muted">${p}</div>`;
         }).join('');
@@ -1084,8 +1084,6 @@
         return releaseCompletedTarget(uid);
     }
 
-    let completeUnit;
-
     function restoreUnit(uid) {
         if (!restoreCompletedTarget(uid)) return;
         commitNexusStateChange();
@@ -1146,8 +1144,6 @@
             _selectionResetRetainedCompleted.delete(uid);
         });
     }
-
-    let resetGroupCompleted;
 
     function resetUnitboard() {
         if (activeUnits.size === 0) return;
@@ -1386,7 +1382,6 @@
         get getUnitsFromIds() { return getUnitsFromIds; },
         get hideRecipeTooltip() { return hideRecipeTooltip; },
         get isOneTime() { return isOneTime; },
-        get placeChecklistControls() { return placeChecklistControls; },
         get resetCompletedMaterialsByLevel() { return resetCompletedMaterialsByLevel; },
         get selectTab() { return selectTab; },
         get setActiveUnitQty() { return setActiveUnitQty; },
@@ -1397,7 +1392,7 @@
         get updateBoardHeader() { return updateBoardHeader; },
         get updatePresetBtns() { return updatePresetBtns; }
     };
-    let completeGroup, renderChecklist, switchChecklistDetail, placeChecklistControls, updateChecklist;
+    let completeGroup, completeUnit, renderChecklist, resetGroupCompleted, switchChecklistDetail, updateChecklist;
 
     /* ==========================================================================
        09. 체크리스트 재료 충족 판정
@@ -1562,7 +1557,7 @@
             const tool = read(row.querySelector('.tool-badge'));
             const conditions = [...row.querySelectorAll('.badge-cond')].map(read).filter(Boolean);
             if (row.querySelector('.badge-special-cond')) conditions.push('특수조건');
-            const quantity = read(row.querySelector('.badge-qty')).replace(/^·\s*/, '');
+            const quantity = read(row.querySelector('.badge-qty'));
             return [`${grade ? '[' + grade + '] ' : ''}${unitName}${conditions.length ? '(' + conditions.join(' · ') + ')' : ''}`,
                 tool, quantity].filter(Boolean).join(' ');
         }).filter(Boolean);
@@ -2087,14 +2082,14 @@
         const checklistActions = getEl('checklistGlobalActions');
         if (checklistActions) checklistActions.hidden = _currentViewMode !== 'checklist';
         let trackingStatus = getEl('checklistTrackingStatus');
-        const board = getEl('checklistContent');
-        if (!trackingStatus && board) {
+        const header = getEl('checklistMobileHeader');
+        if (!trackingStatus && header) {
             trackingStatus = document.createElement('div');
             trackingStatus.id = 'checklistTrackingStatus';
             trackingStatus.className = 'checklist-tracking-status';
             trackingStatus.hidden = true;
             trackingStatus.innerHTML = '<div class="tracking-status-main" role="status" aria-live="polite" aria-atomic="true"><span class="tracking-status-label">추적 중</span><span id="checklistTrackingName" class="tracking-status-name"></span></div><span class="tracking-status-hint">Esc 또는 빈 공간 클릭으로 추적 해제</span><button type="button" class="tracking-status-close" data-action="toggleHighlight" aria-label="추적 해제" title="추적 해제">×</button>';
-            board.before(trackingStatus);
+            header.prepend(trackingStatus);
         }
         if (trackingStatus) {
             trackingStatus.hidden = _currentViewMode !== 'checklist' || !_currentHighlight;
@@ -2479,7 +2474,7 @@
     /* ==========================================================================
        14. 앱 초기화
        ========================================================================== */
-    ({ completeGroup, completeUnit, placeChecklistControls, renderChecklist, resetGroupCompleted, switchChecklistDetail, updateChecklist } = window.NEXUS_CHECKLIST(checklistModuleContext));
+    ({ completeGroup, completeUnit, renderChecklist, resetGroupCompleted, switchChecklistDetail, updateChecklist } = window.NEXUS_CHECKLIST(checklistModuleContext));
     ({ bindSwipeEvents, updatePivotColumns } = window.NEXUS_RESPONSIVE(checklistModuleContext));
 
     /* 부팅 상태 전달 */
