@@ -903,7 +903,7 @@ function dpsBaseUnitCompactFieldsHtml(unit,slotIndex,readOnly=false){
     const setting=(title,value)=>`<div class="ub-setting"><span>${escapeHtml(title)}</span><b>${escapeHtml(String(value))}</b></div>`;
     const expanded=dpsBaseUnitSlotExpanded(unit);
     const opened=expanded && dpsUnitExpandedCardIds.has(unit.id);
-    const expansion=expanded ? `<div class="ub-setting"><span>슬롯 확장</span><button type="button" class="unit-slot-expansion-toggle" data-unit-slot-expansion-toggle="${unitId}" aria-expanded="${opened}" aria-controls="unit-expanded-settings-${unitId}" aria-label="${label} 추가 유닛 설정 ${opened?'접기':'펼치기'}"><b>ON</b><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="${opened?'M4 10l4-4 4 4':'M4 6l4 4 4-4'}"/></svg></button></div>` : setting('슬롯 확장',unit && dpsBaseUnitAllowsSlotExpansion(unit) && dpsBaseUnitHasQuantity(unit)?'OFF':'사용 불가');
+    const expansion=expanded ? `<div class="ub-setting"><span>슬롯 확장</span><button type="button" class="unit-slot-expansion-toggle" data-unit-slot-expansion-toggle="${unitId}" aria-expanded="${opened}" aria-controls="unit-expanded-settings-${unitId}" aria-label="${label} 추가 유닛 설정 ${opened?'접기':'펼치기'}"><b>ON</b><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"${opened?' style="transform:rotate(180deg)"':''}><use href="#uiChevronGlyph"/></svg></button></div>` : setting('슬롯 확장',unit && dpsBaseUnitAllowsSlotExpansion(unit) && dpsBaseUnitHasQuantity(unit)?'OFF':'사용 불가');
     return `<div class="ub-card-data">${automatic}<div class="ub-applied"><div class="ub-settings-list">${setting('강화 기대값',canUseEnhance?enhance:'0')}${setting('마리수',dpsBaseUnitQuantityText(unit))}${setting('한계 돌파',canUseLimitBreak?limitBreak:'사용 불가')}${setting('공허의 힘',advanced && unit.id!=='prodNarud' ? (voidPower==='ON'?'ON':'OFF'):'사용 불가')}${setting('전설·신화 쥬얼',advanced?(jewelName||'없음'):'사용 불가')}${expansion}</div></div></div>`;
   }
   const emptyOption=unit ? '사용 불가' : '유닛 선택 후 사용';
@@ -1014,22 +1014,23 @@ function dpsUnitSummaryEntry(unit,index,jewelSettings){
   return {slot:String(index+1).padStart(2,'0'),name:dpsBaseUnitDisplayLabel(unit),quantity:dpsBaseUnitHasQuantity(unit)?dpsBaseUnitQuantityText(unit):'1',enhance:String(dpsBaseUnitEnhanceValue(unit)),limitBreak:String(limitBreak),jewel,extras};
 }
 
-function dpsBaseUnitSlotsHtml(slots){
-  dpsUnitSelectedSlot=Math.max(0,Math.min(slots.length-1,dpsUnitSelectedSlot));
-  const visibleCount=dpsUnitVisibleCount(slots);
-  const counter=$('unitCompositionCount');
-  if(counter){
-    counter.hidden=visibleCount===0;
-    if(counter.textContent!==`${visibleCount} / 10`) counter.textContent=`${visibleCount} / 10`;
-  }
+function renderDpsUnitCompositionSummary(slots){
+  const summary=$('unitCompositionSummary');
+  if(!summary || dpsUnitSlotDraft) return;
   const jewelSettings=dpsJewelSettingsObject();
-  const entries=slots.slice(0,visibleCount).flatMap((id,index)=>{const unit=dpsBaseUnitById(id);return unit?[dpsUnitSummaryEntry(unit,index,jewelSettings)]:[];});
+  const entries=slots.flatMap((id,index)=>{const unit=dpsBaseUnitById(id);return unit?[dpsUnitSummaryEntry(unit,index,jewelSettings)]:[];});
   const expanded=entries.some(entry=>entry.extras.length);
   const basicRows=entries.map(entry=>{
     const members=[{number:1,limitBreak:entry.limitBreak,jewel:entry.jewel},...entry.extras];
     const span=members.length>1 ? ` rowspan="${members.length}"` : '';
     return members.map((member,i)=>`<tr>${i===0?`<th scope="row"${span}>${entry.slot}</th><td${span}>${escapeHtml(entry.name)}</td><td${span}>${escapeHtml(entry.quantity)}</td>`:''}${expanded?`<td class="unit-basic-member">${entry.extras.length?`${member.number}기`:Number(entry.quantity)>1?'공통':'1기'}</td>`:''}<td>${escapeHtml(member.limitBreak)}</td><td>${escapeHtml(member.jewel)}</td></tr>`).join('');
   });
+  setHTMLIfChanged(summary,`<table class="${expanded?'has-expanded-units':''}" aria-label="설정된 유닛 기본정보"><colgroup><col class="unit-basic-number"><col class="unit-basic-name"><col class="unit-basic-quantity">${expanded?'<col class="unit-basic-member-col">':''}<col class="unit-basic-limit-break"><col class="unit-basic-jewel"></colgroup><thead><tr><th scope="col">슬롯 번호</th><th scope="col">유닛명</th><th scope="col">마리수</th>${expanded?'<th scope="col">개체</th>':''}<th scope="col">한계 돌파</th><th scope="col">전설·신화 쥬얼</th></tr></thead><tbody>${basicRows.join('') || `<tr><td colspan="${expanded?6:5}" class="unit-basic-empty">유닛을 설정하면 기본정보가 표시됩니다.</td></tr>`}</tbody></table>`);
+}
+
+function dpsBaseUnitSlotsHtml(slots){
+  dpsUnitSelectedSlot=Math.max(0,Math.min(slots.length-1,dpsUnitSelectedSlot));
+  const visibleCount=dpsUnitVisibleCount(slots);
   const rows=slots.slice(0,visibleCount).map((unitId,index)=>{
     const unit=dpsBaseUnitById(unitId);
     const unitName=dpsBaseUnitDisplayLabel(unit);
@@ -1037,14 +1038,13 @@ function dpsBaseUnitSlotsHtml(slots){
     const race=String(unit.raceGroup || '').trim();
     const selected=index===dpsUnitSelectedSlot && dpsUnitDetailOpen;
     return `<article class="unit-slot-overview-card${selected?' is-selected':''}" aria-label="${index+1}번 유닛 슬롯">
-      <div class="unit-slot-card-head"><div class="unit-slot-heading"><span class="unit-slot-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="ub-card-title"><span class="unit-slot-grade">${escapeHtml(grade)}</span>${race ? `<span class="unit-slot-grade">${escapeHtml(race)}</span>` : ''}<strong>${escapeHtml(unitName)}</strong></span></div><div class="unit-slot-card-actions"><button type="button" class="unit-list-remove" data-unit-list-remove="${index}" aria-label="${index+1}번 슬롯 삭제">×</button></div></div>
+      <div class="unit-slot-card-head"><div class="unit-slot-heading"><span class="unit-slot-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="ub-card-title"><span class="ub-card-meta"><span class="unit-slot-grade" data-unit-grade="${escapeHtml(grade)}">${escapeHtml(grade)}</span>${race ? `<span>${escapeHtml(race)}</span>` : ''}</span><strong>${escapeHtml(unitName)}</strong></span></div><div class="unit-slot-card-actions"><button type="button" class="unit-list-remove ui-x-button" data-unit-list-remove="${index}" aria-label="${index+1}번 슬롯 삭제"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></div></div>
       <div class="unit-slot-card-main"><button type="button" class="unit-slot-edit-target" data-unit-list-select="${index}" aria-label="${index+1}번 유닛 상세 설정 열기" aria-haspopup="dialog" aria-expanded="${selected}" aria-controls="dpsUnitSlotModal"></button>${dpsBaseUnitCompactFieldsHtml(unit,index,true)}</div>
       ${dpsUnitExpandedSettingsHtml(unit)}</article>`;
   }).join('');
-  const basicInfo=`<div class="unit-basic-summary"><table class="${expanded?'has-expanded-units':''}" aria-label="설정된 유닛 기본정보"><colgroup><col class="unit-basic-number"><col class="unit-basic-name"><col class="unit-basic-quantity">${expanded?'<col class="unit-basic-member-col">':''}<col class="unit-basic-limit-break"><col class="unit-basic-jewel"></colgroup><thead><tr><th scope="col">슬롯 번호</th><th scope="col">유닛명</th><th scope="col">마리수</th>${expanded?'<th scope="col">개체</th>':''}<th scope="col">한계 돌파</th><th scope="col">전설·신화 쥬얼</th></tr></thead><tbody>${basicRows.join('') || `<tr><td colspan="${expanded?6:5}" class="unit-basic-empty">유닛을 설정하면 기본정보가 표시됩니다.</td></tr>`}</tbody></table></div>`;
   const next=visibleCount<slots.length
     ? `<button class="unit-slot-add-card" type="button" data-unit-slot-add="${visibleCount}" aria-label="${visibleCount+1}번 유닛 슬롯 추가"><span class="unit-slot-add-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M12 5v14"/></svg></span><span class="unit-slot-add-copy"><strong>유닛 슬롯 추가</strong><small>${visibleCount+1}번 슬롯 · 최대 10개</small></span></button>` : '';
-  return `<section class="unit-list-collection" aria-label="유닛 슬롯 관리">${basicInfo}<div class="unit-slot-cards-grid" aria-label="유닛 슬롯 카드 목록">${rows}${next}</div></section>`;
+  return `<section class="unit-list-collection" aria-label="유닛 슬롯 관리"><div class="unit-slot-cards-grid" aria-label="유닛 슬롯 카드 목록">${rows}${next}</div></section>`;
 }
 
 /* ── 07 · 성소 정보·스킬·요약 ── */
@@ -1104,14 +1104,10 @@ function renderDpsSanctuarySummary(info=currentDpsSanctuaryInfo()){
   const summary=$('unitSanctuarySummary');
   if(!summary) return;
   const rangeLabel=dpsSanctuaryRangeLabels()[0].replace("시작 ","")+" 구간";
-  // 이전 버전에서 저장한 미완료 슬롯도 요약에서 확인할 수 있다.
-  const rows=info.slots.flatMap((slot,index)=>{
-    if(!(slot.start || slot.end || slot.skill1 || slot.skill2 || slot.count1 || slot.count2)) return [];
-    return [`<tr><th scope="row">${String(index+1).padStart(2,'0')}</th>`+
-      `<td>${slot.start} ~ ${slot.end}</td>`+
-      `<td>${slot.skill1 ? `${slot.skill1} ${slot.count1}회` : ''}</td>`+
-      `<td>${slot.skill2 ? `${slot.skill2} ${slot.count2}회` : ''}</td></tr>`];
-  });
+  const rows=dpsSanctuaryValidRows(info).map(slot=>`<tr><th scope="row">${slot.number}</th>`+
+    `<td>${slot.start} ~ ${slot.end}</td>`+
+    `<td>${slot.skill1 ? `${slot.skill1} ${slot.count1}회` : ''}</td>`+
+    `<td>${slot.skill2 ? `${slot.skill2} ${slot.count2}회` : ''}</td></tr>`);
   setHTMLIfChanged(summary,`<table aria-label="설정된 성소 타이밍 요약"><colgroup><col class="sanctuary-summary-slot"><col class="sanctuary-summary-round"><col class="sanctuary-summary-skill"><col class="sanctuary-summary-skill"></colgroup><thead><tr>`+
     `<th scope="col">슬롯 번호</th><th scope="col">${rangeLabel}</th>`+
     `<th scope="col">1번 스킬 · 사용 횟수</th><th scope="col">2번 스킬 · 사용 횟수</th>`+
@@ -1130,13 +1126,8 @@ function renderDpsSanctuaryInfo(){
     const valid=slot.start>0 && slot.end>=slot.start && slot.end<=maximum && (slot.skill1 || slot.skill2);
     const skills=[1,2].filter(n=>slot['skill'+n]).map(n=>`<b>${escapeHtml(`${slot['skill'+n]} · ${slot['count'+n]}회`)}</b>`).join('');
     const skillMetric=skills ? `<div class="unit-sanctuary-metric"><span>사용 스킬</span><div class="unit-sanctuary-skill-list">${skills}</div></div>` : '';
-    return `<article class="unit-sanctuary-card${valid?'':' is-invalid'}" aria-label="${index+1}번 성소 슬롯"><header class="unit-sanctuary-card-head"><span class="unit-slot-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><strong>성소${valid?'':' · 설정 확인 필요'}</strong><button type="button" class="unit-list-remove" data-sanctuary-remove="${index}" aria-label="${index+1}번 성소 슬롯 삭제">×</button></header><button type="button" class="unit-slot-card-main unit-sanctuary-card-main" data-sanctuary-edit="${index}" aria-haspopup="dialog" aria-controls="dpsSanctuarySlotModal" aria-label="${index+1}번 성소 상세 설정 열기">${metric(rangeLabel,`${slot.start} ~ ${slot.end}`)}${skillMetric}</button></article>`;
+    return `<article class="unit-sanctuary-card${valid?'':' is-invalid'}" aria-label="${index+1}번 성소 슬롯"><header class="unit-sanctuary-card-head"><span class="unit-slot-number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><strong>성소${valid?'':' · 설정 확인 필요'}</strong><button type="button" class="unit-list-remove ui-x-button" data-sanctuary-remove="${index}" aria-label="${index+1}번 성소 슬롯 삭제"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header><button type="button" class="unit-slot-card-main unit-sanctuary-card-main" data-sanctuary-edit="${index}" aria-haspopup="dialog" aria-controls="dpsSanctuarySlotModal" aria-label="${index+1}번 성소 상세 설정 열기">${metric(rangeLabel,`${slot.start} ~ ${slot.end}`)}${skillMetric}</button></article>`;
   }).join(''));
-  const counter=$('unitSanctuaryCount');
-  if(counter){
-    counter.hidden=info.slots.length===0;
-    if(counter.textContent!==`${info.slots.length} / 10`) counter.textContent=`${info.slots.length} / 10`;
-  }
   const add=$('unitSanctuaryAdd');
   if(add){
     add.disabled=info.slots.length>=10;
@@ -1157,7 +1148,7 @@ function openDpsSanctuaryModal(index,trigger){
   const slot={...(info.slots[index] || DPS_SANCTUARY_BLANK_SLOT())};
   dpsSanctuaryDraft={index,slot,original:$('dpsSanctuaryInfo').value,trigger};
   const maximum=dpsSanctuaryRoundLimit(), [startLabel,endLabel]=dpsSanctuaryRangeLabels();
-  const options=selected=>`<option value="">선택 안함</option>${DPS_SANCTUARY_SKILLS.map(name=>`<option value="${escapeHtml(name)}"${name===selected?' selected':''}>${escapeHtml(name)}</option>`).join('')}`;
+  const options=selected=>`<option value="">선택 안 함</option>${DPS_SANCTUARY_SKILLS.map(name=>`<option value="${escapeHtml(name)}"${name===selected?' selected':''}>${escapeHtml(name)}</option>`).join('')}`;
   const field=(label,control)=>`<label class="dps-base-unit-field ub-editor-field"><span class="dps-base-unit-field-label">${label}</span>${control}</label>`;
   const round=(label,name)=>field(label,`<input class="dps-base-unit-setting-input" type="number" min="0" max="${maximum}" inputmode="numeric" value="${slot[name]}" data-sanctuary-field="${name}" aria-label="${label}">`);
   const skill=n=>field(`${n}번 스킬`,`<select class="dps-base-unit-setting-select" data-sanctuary-field="skill${n}" aria-label="${n}번 스킬">${options(slot['skill'+n])}</select>`);
@@ -1223,8 +1214,7 @@ function setUnitSanctuaryGuideVisible(visible){
   const guide=$('unitSanctuaryGuideDetails'), trigger=$('unitSanctuaryGuideOpen');
   if(!guide || !trigger || guide.hidden===!visible) return;
   guide.hidden=!visible;
-  ['unitSanctuarySummary','unitSanctuaryRows','unitSanctuaryFooter'].forEach(id=>$(id).hidden=visible);
-  $('unitSanctuaryReset').disabled=visible;
+  ['unitSanctuaryRows','unitSanctuaryFooter'].forEach(id=>$(id).hidden=visible);
   $('unitSanctuaryGuideTitle').hidden=!visible;
   trigger.setAttribute('aria-expanded',String(visible));
   trigger.querySelector('span').textContent=visible?'뒤로가기':'사용 방법';
@@ -1245,12 +1235,6 @@ function bindDpsSanctuaryEvents(){
     const index=Number(remove.dataset.sanctuaryRemove);
     if(!Number.isInteger(index) || index<0 || index>=info.slots.length) return;
     info.slots.splice(index,1);
-    $('dpsSanctuaryInfo').value=JSON.stringify(info);
-    renderDpsSanctuaryInfo();
-    scheduleAutoSave();
-  });
-  $('unitSanctuaryReset')?.addEventListener('click',()=>{
-    const info={slots:[]};
     $('dpsSanctuaryInfo').value=JSON.stringify(info);
     renderDpsSanctuaryInfo();
     scheduleAutoSave();
@@ -1698,6 +1682,7 @@ function syncDpsBaseUnitControl(options={}){
   if(!sameSelection) slots=reconcileDpsBaseUnitSlots(slots,selectedIds);
   writeDpsBaseUnitSelection(input,slotInput,slots);
   normalizeAllDpsBaseUnitQuantityInputs();
+  renderDpsUnitCompositionSummary(slots);
   const stack=$('dpsBaseUnitSlotStack');
   if(stack){
     const html=dpsBaseUnitSlotsHtml(slots);

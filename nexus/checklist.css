@@ -7,7 +7,7 @@
 .checklist-group:not(:where(#buildDirectBody, #buildDirectBody *)) { margin-bottom:20px; }
 .checklist-group-title:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; justify-content:space-between; gap:9px; min-height:46px; border-bottom:1px solid #303139; padding:0 0 12px; cursor:pointer; }
 .grp-title-main:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; gap:7px; font-size:calc(14px * var(--fs-scale)); }
-.grp-toggle-icon:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:7px; color:#bfc5d1; transition:transform .18s; }
+.grp-toggle-icon:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; color:#bfc5d1; transition:transform .18s; }
 .grp-count-badge:not(:where(#buildDirectBody, #buildDirectBody *)) { padding:3px 7px; border:1px solid #ffffff24; border-radius:6px; font:10px var(--font-mono); background:#101115; color:#e4e9f0; }
 .grp-title-actions:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; gap:12px; }
 .btn-text-link:not(:where(#buildDirectBody, #buildDirectBody *)) { border:0; background:transparent; color:#bfc5d1; padding:5px 0; font-size:9px; }
@@ -70,14 +70,10 @@
 .tracking-status-label:not(:where(#buildDirectBody, #buildDirectBody *))::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; }
 .tracking-status-name:not(:where(#buildDirectBody, #buildDirectBody *)) { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:600; }
 .tracking-status-hint:not(:where(#buildDirectBody, #buildDirectBody *)) { margin-left:auto; font-size:11px; color:#a9c7b9; }
-.tracking-status-close:not(:where(#buildDirectBody, #buildDirectBody *)) { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:28px; height:28px; border:1px solid #91f4cb33; border-radius:5px; background:transparent; color:#c7ebdc; font-size:19px; cursor:pointer; }
-.tracking-status-close:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#91f4cb18; }
-.tracking-status-close:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:var(--nexus-focus-outline,2px solid #91f4cb); outline-offset:2px; }
 @media (max-width:767px) {
     .checklist-tracking-status:not(:where(#buildDirectBody, #buildDirectBody *)) { flex-wrap:wrap; gap:4px 8px; padding:7px 10px; }
     .tracking-status-main:not(:where(#buildDirectBody, #buildDirectBody *)) { flex:1; }
     .tracking-status-hint:not(:where(#buildDirectBody, #buildDirectBody *)) { order:3; width:100%; margin-left:0; font-size:10px; }
-    .tracking-status-close:not(:where(#buildDirectBody, #buildDirectBody *)) { width:32px; height:32px; }
 }
 
 /* 03. 재료 상위조합·조합법 표시 */
@@ -174,7 +170,6 @@
 .pc-btn:active:not(:disabled):not(:where(#buildDirectBody, #buildDirectBody *)) { background:#ffffff18; }
 .pc-btn:disabled:not(:where(#buildDirectBody, #buildDirectBody *)) { opacity:.3; }
 .btn-complete:not(:where(#buildDirectBody, #buildDirectBody *)) { border:1px solid #526a85; background:#29394c; color:#edf3fa; }
-.btn-complete svg:not(:where(#buildDirectBody, #buildDirectBody *)) { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .btn-complete:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { border-color:#839bb5; background:#354b63; }
 .btn-complete:active:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#223246; }
 .complete-done-label:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:10px; color:#bfc5d1; }

@@ -116,7 +116,7 @@ function traitPresetBackupDisplayValue(key,value){
   if(text==='sld_dps_total_preset') return '통합 프리셋 파일';
   if(text==='ON/OFF') return '개인전';
   if(text==='OFF/ON') return '협동전';
-  const fixed={ON:'사용',OFF:'미사용','ON+':'강화 적용',none:'선택 안함',normal:'일반',
+  const fixed={ON:'사용',OFF:'미사용','ON+':'강화 적용',none:'선택 안 함',normal:'일반',
     artifact:'유물',tower:'도전의 탑',planet:'행성탐사',harmony:'하모니룬',
     cosmos:'코스모스룬',chaos:'카오스룬',final:'파이널룬',winners:'위너스룬'};
   if(hasOwn(fixed,text)) return fixed[text];
@@ -316,7 +316,7 @@ function traitPresetBackupTargetsHtml(plan){
     const repair=recovery.rows.filter(row=>!row.error && (common.length || conflicting || row.individualChanges?.length)).length;
     return `<section class="trait-preset-backup-targets"><header class="trait-preset-backup-list-head"><h3>${escapeHtml(recovery.fileName)}</h3><span>전체 ${recovery.rows.length}개</span></header>
       ${traitPresetReviewStats([[recovery.rows.length-invalid-repair,'변경 없음'],[repair,'최신화 대상','is-warn'],[invalid,'데이터 오류','is-error']])}
-      ${error}${choice}<h4 class="trait-preset-preview-heading">변경사항 미리보기</h4>${commonHtml}${conflicting?'<div id="traitPresetImportSyncPreview" class="trait-preset-backup-common"><p>기준 프리셋을 선택하면 달라지는 설정을 확인할 수 있습니다.</p></div>':''}${rows ? `<h4 class="trait-preset-preview-heading is-individual">프리셋별 적용</h4><div class="trait-preset-backup-cards">${rows}</div>` : ''}</section>`;
+      ${error}${choice}<h4 class="trait-preset-preview-heading">변경 사항 미리보기</h4>${commonHtml}${conflicting?'<div id="traitPresetImportSyncPreview" class="trait-preset-backup-common"><p>기준 프리셋을 선택하면 달라지는 설정을 확인할 수 있습니다.</p></div>':''}${rows ? `<h4 class="trait-preset-preview-heading is-individual">프리셋별 적용</h4><div class="trait-preset-backup-cards">${rows}</div>` : ''}</section>`;
   }
   const rows=Array.isArray(plan?.presetRows) ? plan.presetRows : [];
   const updatedRows=rows.filter(row=>row.changed);
@@ -346,11 +346,11 @@ function traitPresetBackupTargetsHtml(plan){
   }).filter(Boolean).join('');
   const changedIds=new Set([...updatedRows.map(row=>row.id),...[...(migration?.byPreset?.keys() || [])]]);
   if(visibleCommonKeys.length) rows.forEach(row=>changedIds.add(row.id));
-  const empty='<p class="trait-preset-backup-no-change">변경사항 없음</p>';
+  const empty='<p class="trait-preset-backup-no-change">변경 사항 없음</p>';
   const singleLabel=plan.mode==='update'?'현재 프리셋에 적용':'프리셋별 적용';
   const singleHtml=cards?`<h4 class="trait-preset-preview-heading is-individual">${singleLabel}</h4><div class="trait-preset-backup-cards">${cards}</div>`:'';
-  if(plan.mode==='update') return `<section class="trait-preset-backup-targets"><header class="trait-preset-backup-list-head"><h3>${escapeHtml(plan.selectedPreset?.name || '')}</h3></header>${traitPresetReviewStats([[visibleCommonKeys.length,'모든 프리셋에 적용','is-warn'],[(singleChanges.get(plan.selectedId)||[]).length,'현재 프리셋에 적용']])}<h4 class="trait-preset-preview-heading">변경사항 미리보기</h4>${commonSummary}${singleHtml}${!commonSummary&&!singleHtml?empty:''}</section>`;
-  return `<section class="trait-preset-backup-targets">${traitPresetReviewStats([[rows.length,'전체 프리셋'],[changedIds.size,'최신화 대상','is-warn'],[0,'데이터 오류']])}<h4 class="trait-preset-preview-heading">변경사항 미리보기</h4>${plan.unclassifiedImport?'<p class="trait-preset-backup-included">이전 변경 기록은 상세 구분할 수 없습니다.</p>':''}${commonSummary}${singleHtml}${!commonSummary&&!singleHtml?empty:''}</section>`;
+  if(plan.mode==='update') return `<section class="trait-preset-backup-targets"><header class="trait-preset-backup-list-head"><h3>${escapeHtml(plan.selectedPreset?.name || '')}</h3></header>${traitPresetReviewStats([[visibleCommonKeys.length,'모든 프리셋에 적용','is-warn'],[(singleChanges.get(plan.selectedId)||[]).length,'현재 프리셋에 적용']])}<h4 class="trait-preset-preview-heading">변경 사항 미리보기</h4>${commonSummary}${singleHtml}${!commonSummary&&!singleHtml?empty:''}</section>`;
+  return `<section class="trait-preset-backup-targets">${traitPresetReviewStats([[rows.length,'전체 프리셋'],[changedIds.size,'최신화 대상','is-warn'],[0,'데이터 오류']])}<h4 class="trait-preset-preview-heading">변경 사항 미리보기</h4>${plan.unclassifiedImport?'<p class="trait-preset-backup-included">이전 변경 기록은 상세 구분할 수 없습니다.</p>':''}${commonSummary}${singleHtml}${!commonSummary&&!singleHtml?empty:''}</section>`;
 
 }
 let traitPresetBackupPanelPlan=null;
@@ -373,7 +373,7 @@ function traitPresetBackupFileNameControlHtml(plan){
   return `<section class="trait-preset-backup-file-box">
     ${notice?`<div class="trait-preset-backup-notices"><p class="trait-preset-backup-included">${notice}</p>${replacement?`<p class="trait-preset-backup-included">${replacement}</p>`:''}</div>`:''}
     ${fileNeeded?`<label class="trait-preset-modal-field"><span>백업 파일명</span><input id="traitPresetBackupName" type="text" maxlength="80" autocomplete="off" placeholder="파일명을 입력하세요" value="${escapeHtml(traitPresetBackupDefaultFileName())}"/></label>`:''}
-    <div class="trait-preset-backup-actions"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1">취소</button><button class="btn pri ui-action-btn" type="button" data-trait-preset-backup-run="apply" ${plan.mode==='import' && (plan.recovery.sharedError || plan.recovery.rows.some(row=>row.error)) ? 'disabled' : ''}>${action}</button></div>
+    <div class="trait-preset-backup-actions"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button><button class="btn pri ui-action-btn" type="button" data-trait-preset-backup-run="apply" ${plan.mode==='import' && (plan.recovery.sharedError || plan.recovery.rows.some(row=>row.error)) ? 'disabled' : ''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>${action}</span></button></div>
   </section>`;
 }
 function renderTraitPresetBackupPanel(plan){
@@ -408,7 +408,7 @@ function renderTraitPresetBackupPanel(plan){
             const changes=traitPresetChangeDetailsForStores({presets:[item],unitBoard:row.candidate.unitBoard,jewelSettings:row.candidate.jewelSettings},{presets:[{...item,state:after}],unitBoard:row.candidate.unitBoard,jewelSettings:row.candidate.jewelSettings}).filter(change=>change.scope==='common');
             return changes.length?`<h4>${escapeHtml(row.name)}</h4>${traitPresetBackupChangeListHtml(changes.map(item=>item.key),changes)}`:'';
           }).join('');
-          preview.innerHTML=`<h4>기준 설정에 맞춰 변경되는 값</h4>${changed || '<p>변경사항 없음</p>'}`;
+          preview.innerHTML=`<h4>기준 설정에 맞춰 변경되는 값</h4>${changed || '<p>변경 사항 없음</p>'}`;
         }catch(error){preview.textContent='변경값을 확인할 수 없습니다. '+error.message;if(run) run.disabled=true;}
       };
       select.addEventListener('change',update);
@@ -432,7 +432,7 @@ function renderTraitPresetBackupError(error=''){
   const body=$('traitPresetBackupBody');
   if(!body) return;
   body.closest('.trait-preset-backup-panel')?.classList.remove('has-pending-change');
-  body.innerHTML=`<section class="trait-preset-backup-error"><h3>프리셋 작업을 완료하지 못했습니다.</h3><p>${escapeHtml(error)}</p><button type="button" class="trait-preset-support" data-trait-preset-error-copy>오류 정보 복사</button></section><div class="trait-preset-backup-file-box"><div class="trait-preset-backup-actions is-single-action"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1">닫기</button></div></div>`;
+  body.innerHTML=`<section class="trait-preset-backup-error"><h3>프리셋 작업을 완료하지 못했습니다.</h3><p>${escapeHtml(error)}</p><button type="button" class="trait-preset-support" data-trait-preset-error-copy><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCopyGlyph"/></svg><span>오류 정보 복사</span></button></section><div class="trait-preset-backup-file-box"><div class="trait-preset-backup-actions is-single-action"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>닫기</span></button></div></div>`;
 }
 function notifyTraitPresetBackupFileComplete(fileName){
   const normalized=String(fileName || '').trim() || makeTraitPresetFileName('');
@@ -540,7 +540,7 @@ function runTraitPresetBackup(){
       return imported;
     }
     if(plan.mode==='update'){
-      if(!updateTraitPreset()) throw new Error('프리셋 변경사항을 적용하지 못했습니다.');
+      if(!updateTraitPreset()) throw new Error('프리셋 변경 사항을 적용하지 못했습니다.');
       hideTraitPresetBackupPanel();return true;
     }
     if(plan.migration){

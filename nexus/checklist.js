@@ -44,18 +44,18 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             const unit = ctx.unitMap.get(id);
             const essenceText = ctx.getUnitUnitboardEssenceText(unit);
             const noticeHtml = ctx.getUnitCardNotesHtml(unit);
-            return `<div class="checklist-slot" id="d-slot-wrap-${id}" data-uid="${id}" data-detail-view="usage"><div class="d-slot-main"><div class="d-name"><div class="d-grade-row"><div class="d-grade-left"><span class="gtag grade-${g}">${g}</span></div><div class="d-grade-actions"><button type="button" class="d-target-badge" data-action="toggleHighlight" data-uid="${id}" aria-pressed="false" hidden>조합추적</button><span class="d-material-ready" hidden><span class="d-material-ready-star" aria-hidden="true">✦</span>완료 준비됨</span></div></div><div class="d-name-line"><span class="d-name-inline">${n}${ctx.CLEAN_SPECIAL_CONDITIONS[id]?`<span class="badge-special-cond recipe-cond-offset">특수조건</span>`:''}</span></div>${noticeHtml}${essenceText}</div></div><div id="d-cond-${id}" class="d-cond-inline"></div><div class="d-detail-wrap"><div class="d-detail-toolbar"><div class="d-detail-tabs" role="group" aria-label="${n} 표시 정보"><button type="button" class="d-detail-tab is-active" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="usage" aria-pressed="true" aria-controls="d-reason-${id}">상위조합</button><button type="button" class="d-detail-tab" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="recipe" aria-pressed="false" aria-controls="d-recipe-${id}">조합법</button></div><span class="d-detail-meta d-recipe-meta"></span></div><div class="d-detail-panels"><div class="d-reason-wrap" id="d-reason-${id}" aria-hidden="false"></div><div class="d-recipe-wrap" id="d-recipe-${id}" aria-hidden="true" inert></div></div></div><div class="d-goal-recipe-wrap" id="d-goal-recipe-${id}"></div><div id="craft-wrap-${id}" class="craft-wrap"></div></div>`;
+            return `<div class="checklist-slot" id="d-slot-wrap-${id}" data-uid="${id}" data-detail-view="usage"><div class="d-slot-main"><div class="d-name"><div class="d-grade-row"><div class="d-grade-left"><span class="gtag grade-${g}">${g}</span></div><div class="d-grade-actions"><button type="button" class="d-target-badge" data-action="toggleHighlight" data-uid="${id}" aria-pressed="false" hidden>조합 추적</button><span class="d-material-ready" hidden><span class="d-material-ready-star" aria-hidden="true">✦</span>완료 준비됨</span></div></div><div class="d-name-line"><span class="d-name-inline">${n}${ctx.CLEAN_SPECIAL_CONDITIONS[id]?`<span class="badge-special-cond recipe-cond-offset">특수조건</span>`:''}</span></div>${noticeHtml}${essenceText}</div></div><div id="d-cond-${id}" class="d-cond-inline"></div><div class="d-detail-wrap"><div class="d-detail-toolbar"><div class="d-detail-tabs" role="group" aria-label="${n} 표시 정보"><button type="button" class="d-detail-tab is-active" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="usage" aria-pressed="true" aria-controls="d-reason-${id}">상위조합</button><button type="button" class="d-detail-tab" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="recipe" aria-pressed="false" aria-controls="d-recipe-${id}">조합법</button></div><span class="d-detail-meta d-recipe-meta"></span></div><div class="d-detail-panels"><div class="d-reason-wrap" id="d-reason-${id}" aria-hidden="false"></div><div class="d-recipe-wrap" id="d-recipe-${id}" aria-hidden="true" inert></div></div></div><div class="d-goal-recipe-wrap" id="d-goal-recipe-${id}"></div><div id="craft-wrap-${id}" class="craft-wrap"></div></div>`;
         };
         const getGrp = (id, pid, title, resetLevel, isCol, alwaysShow, alwaysOpen, resetLabel) => `
             <div class="checklist-group" id="${id}" style="${alwaysShow ? '' : 'display:none;'}" ${alwaysShow ? 'data-always-show="true"' : ''} ${alwaysOpen ? 'data-always-open="true"' : ''}>
                 <div class="checklist-group-title" data-action="toggleGroup" data-grid-id="${pid}">
                     <div class="grp-title-main">
-                        <span class="grp-toggle-icon" style="transform:${isCol?'rotate(-90deg)':'rotate(0deg)'};">▼</span>
+                        <span class="grp-toggle-icon" style="transform:${isCol?'rotate(-90deg)':'rotate(0deg)'};"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiChevronGlyph"/></svg></span>
                         <span>${title}</span>
                         ${resetLevel > 0 ? `<span class="grp-count-badge" id="grp-count-${pid}"></span>` : ''}
                     </div>
                     <div class="grp-title-actions" id="${id}-actions">
-                        ${resetLevel > 0 ? `<button type="button" class="btn-text-link" data-action="completeGroup" data-level="${resetLevel}" title="${getGroupCompleteDescription(resetLevel)}" disabled><span class="group-complete-label">${resetLabel.replace(/복구$/, '완료')}</span><span class="action-icon" aria-hidden="true">✓</span></button><button type="button" class="btn-text-link" data-action="resetGroup" data-level="${resetLevel}" title="${getGroupRestoreDescription(resetLevel)}" disabled><span>${resetLabel}</span><span class="action-icon" aria-hidden="true">↺</span></button>` : ''}
+                        ${resetLevel > 0 ? `<button type="button" class="btn-text-link" data-action="completeGroup" data-level="${resetLevel}" title="${getGroupCompleteDescription(resetLevel)}" disabled><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span class="group-complete-label">${resetLabel.replace(/복구$/, '완료')}</span></button><button type="button" class="btn-text-link" data-action="resetGroup" data-level="${resetLevel}" title="${getGroupRestoreDescription(resetLevel)}" disabled><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>${resetLabel}</span></button>` : ''}
                     </div>
                 </div>
                 <div class="checklist-grid" id="${pid}" ${isCol?'style="display:none;"':''}></div>
@@ -373,7 +373,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         ctx.activeUnits.forEach((_, uid) => ctx.unitMap.get(uid)?.parsedRecipe?.forEach(pr => pr.id && ctx.activeUnits.has(pr.id) && mergedSlots.add(pr.id)));
         const directMaterials = new Set();
         ctx.activeUnits.forEach((_, uid) => { if (mergedSlots.has(uid)) return; ctx.unitMap.get(uid)?.parsedRecipe?.forEach(pr => pr.id && !ctx.activeUnits.has(pr.id) && directMaterials.add(pr.id)); });
-        const excludeGridIds = (() => { try { return JSON.parse(ctx.getEl('checklistContent')?.dataset.excludeGridIds || '[]'); } catch { return []; } })();
+        const excludeGridIds = (() => { try { return JSON.parse(board?.dataset.excludeGridIds || '[]'); } catch { return []; } })();
         const pool = ctx.getEl('checklist-slot-pool');
         
         const grids = {
@@ -475,7 +475,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
                     const isTracking = targetHighlight === id;
                     targetButton.classList.toggle('is-tracking', isTracking);
                     targetButton.setAttribute('aria-pressed', String(isTracking));
-                    targetButton.textContent = isTracking ? '추적 해제' : '조합추적';
+                    targetButton.textContent = isTracking ? '추적 해제' : '조합 추적';
                 }
             }
             if (isFinalGoal) renderChecklistRecipe(slotEl, calcResult);
@@ -486,7 +486,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
                     const oneDisabled = needed === 1 ? ' disabled' : '';
                     const tenDisabled = needed >= 10 ? '' : ' disabled';
                     const qtyButtons = isFinalGoal ? '' : `<button type="button" class="pc-btn" data-action="addComplete" data-uid="${id}" data-batch="1"${oneDisabled}><span class="batch-plus" aria-hidden="true">+</span>1개</button><button type="button" class="pc-btn" data-action="addComplete" data-uid="${id}" data-batch="10"${tenDisabled}><span class="batch-plus" aria-hidden="true">+</span>10개</button>`;
-                    setHTMLIfChanged(cWrap, `<div class="craft-wrap-left"><span class="req-text">${needed}</span><span class="req-label">개</span></div><div class="craft-wrap-right">${qtyButtons}<button type="button" class="btn-complete" data-action="completeUnit" data-uid="${id}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4 10-10"/></svg>완료</button></div>`);
+                    setHTMLIfChanged(cWrap, `<div class="craft-wrap-left"><span class="req-text">${needed}</span><span class="req-label">개</span></div><div class="craft-wrap-right">${qtyButtons}<button type="button" class="btn-complete" data-action="completeUnit" data-uid="${id}"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg>완료</button></div>`);
                 } else setHTMLIfChanged(cWrap, `<div class="craft-wrap-left"><span class="req-text">0</span><span class="req-label">개</span></div><div class="craft-wrap-right"><span class="complete-done-label">완료됨</span></div>`);
             }
 

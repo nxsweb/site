@@ -1097,11 +1097,11 @@
             : isPending ? '2초 후 전체 초기화 · 지금 다시 누르면 취소'
                 : '전체 선택·보류·완료 내역 초기화 · 2초 내 다시 누르면 취소';
         const labelText = isDone ? cfg.labelDone : isPending ? '초기화 대기' : cfg.labelDefault;
-        const stateText = isDone ? '완료' : isPending ? '취소' : '↺';
+        const stateText = isDone ? '완료' : isPending ? '취소' : '<svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg>';
         const btn = getEl(cfg.idBtn), label = getEl(cfg.idLabel), state = getEl('btnRestoreAllState');
         if (!btn) return;
         if (label) label.textContent = labelText;
-        if (state) state.textContent = stateText;
+        if (state) setHTMLIfChanged(state, stateText);
         btn.title = title;
         btn.classList.toggle('reset-btn-pending', isPending);
         btn.classList.toggle(cfg.classDone, isDone);
@@ -1430,7 +1430,7 @@
     function renderTabs() {
         const t = getEl('unitboardTabs');
         if (!t) return;
-        t.innerHTML = '<button type="button" id="tab-btn-favorites" role="tab" aria-controls="cat-group-favorites" aria-selected="false" class="tab-btn collection-tab" data-action="showUnitCollection" data-collection="favorites"><span aria-hidden="true">☆</span><span>즐겨찾기</span><span id="favoritesCount" class="collection-count">0</span></button>' +
+        t.innerHTML = '<button type="button" id="tab-btn-favorites" role="tab" aria-controls="cat-group-favorites" aria-selected="false" class="tab-btn collection-tab" data-action="showUnitCollection" data-collection="favorites"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiStarGlyph"/></svg><span>즐겨찾기</span><span id="favoritesCount" class="collection-count">0</span></button>' +
             SYSTEM_CONFIG.tabs.map((c, i) => `<button type="button" id="tab-btn-${i}" role="tab" aria-controls="cat-group-${c.key}" aria-selected="false" class="tab-btn" data-action="selectTab" data-tab-idx="${i}"><span>${c.name}</span><span id="categoryCount-${i}" class="collection-count category-count" hidden>0</span></button>`).join('');
         updateTabsUI();
     }
@@ -1483,7 +1483,7 @@
     /* ── 10-B · 카드 정보·즐겨찾기·선택 UI 생성 ── */
     function starBtnHtml(id) {
         const isFav = _favorites.has(id), name = unitMap.get(id)?.name || id;
-        return `<button type="button" class="uc-fav-btn${isFav ? ' is-fav' : ''}" data-action="toggleFavorite" data-uid="${id}" aria-pressed="${isFav}" aria-label="${escapeHtml(name)} 즐겨찾기 ${isFav ? '해제' : '추가'}" data-nexus-tooltip="즐겨찾기 ${isFav ? '해제' : '추가'}">${isFav ? '★' : '☆'}</button>`;
+        return `<button type="button" class="uc-fav-btn${isFav ? ' is-fav' : ''}" data-action="toggleFavorite" data-uid="${id}" aria-pressed="${isFav}" aria-label="${escapeHtml(name)} 즐겨찾기 ${isFav ? '해제' : '추가'}" data-nexus-tooltip="즐겨찾기 ${isFav ? '해제' : '추가'}"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiStarGlyph"/></svg></button>`;
     }
     function buildCardControl(item, prefix, isRestricted, isOT) {
         const selection = `<span class="uc-selection-state"><span class="selection-check" aria-hidden="true">✓</span><span class="selection-status-label">목표 선택</span></span>`;
@@ -1541,7 +1541,7 @@
 
     /* ── 10-C · 유닛 정보 복사 ── */
     function copyUnitButtonHtml(item) {
-        return `<button type="button" class="uc-copy-btn" data-action="copyUnitCard" data-uid="${item.id}" aria-label="${escapeHtml(item.name)} 정보 복사" data-nexus-tooltip="유닛 정보 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>`;
+        return `<button type="button" class="uc-copy-btn" data-action="copyUnitCard" data-uid="${item.id}" aria-label="${escapeHtml(item.name)} 정보 복사" data-nexus-tooltip="유닛 정보 복사"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCopyGlyph"/></svg></button>`;
     }
 
     function getUnitCardCopyText(card) {
@@ -1724,8 +1724,6 @@
             });
             (_favoriteBtnElsByUid.get(uid) || []).forEach(btn => {
                 btn.classList.toggle('is-fav', isFav);
-                const favoriteGlyph = isFav ? '★' : '☆';
-                if (btn.textContent !== favoriteGlyph) btn.textContent = favoriteGlyph;
                 btn.setAttribute('aria-pressed', String(isFav));
                 btn.setAttribute('aria-label', `${item?.name || uid} 즐겨찾기 ${isFav ? '해제' : '추가'}`);
                 btn.removeAttribute('title');
@@ -1894,7 +1892,8 @@
             const closeHost = document.querySelector('.inspector-window-controls');
             if (closeHost) closeHost.appendChild(button);
             button.classList.remove('gh-tool-btn');
-            button.classList.add('inspector-standalone-btn');
+            button.classList.add('ui-x-button');
+            button.innerHTML = '<svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg>';
             button.dataset.action = 'closeBuildStandaloneWindow';
             button.setAttribute('aria-label', '독립 창 닫기');
             button.title = '독립 창 닫기';
@@ -2043,9 +2042,9 @@
                 : ['restoreAllCompletedUnits', '완료 복구', '완료된 유닛이 없습니다.', '목표 완료 시 이곳으로 이동됩니다.', 'd', ' cart-item-done'];
         const disabled = source.size === 0 ? 'disabled' : '';
         const actionIcon = active
-            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/></svg>'
-            : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7"/><path d="M3 4v7h7"/></svg>';
-        const removeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>';
+            ? '<svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiPauseGlyph"/></svg>'
+            : '<svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg>';
+        const removeIcon = '<svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiTrashGlyph"/></svg>';
         const actions = `<div class="cart-tab-action-row"><button type="button" class="cart-tab-action-btn" data-action="${meta[0]}" ${disabled}>${actionIcon}<span>${meta[1]}</span></button><button type="button" class="cart-tab-action-btn is-danger" data-action="clearCartItems" ${disabled}>${removeIcon}<span>전체 제거</span></button></div>`;
         const rows = getUnitsFromMap(source).map(item => {
             const qty = source.get(item.id) || 1, oneTime = isOneTime(item);
@@ -2053,9 +2052,9 @@
                 ? `<div class="cart-item-stepper"><button type="button" data-action="smartChange" data-uid="${item.id}" data-delta="-1">-</button><span class="ci-val" id="${prefix}-val-${item.id}">${qty}</span><button type="button" data-action="smartChange" data-uid="${item.id}" data-delta="1">+</button></div>`
                 : paused && oneTime ? '' : `<span class="ci-onetime">×${qty}</span>`;
             const control = active
-                ? `<button type="button" class="cart-item-pause-btn" data-action="pauseCartItem" data-uid="${item.id}">보류</button>`
-                : `<button type="button" class="cart-done-restore-hint" data-action="${paused ? 'restorePausedUnit' : 'restoreUnit'}" data-uid="${item.id}">복구</button>`;
-            return `<div class="cart-item${meta[5]}" id="${prefix}${meta[4]}-${item.id}"><div class="cart-unit-info"><span class="cart-item-grade"><span class="gtag grade-${item.grade}">${item.grade}</span></span><span class="cart-item-name${!active && !paused ? ' done-name' : ''}" ${getUnitNameStyle(item)}>${item.name}</span></div>${quantity}${control}<button type="button" class="cart-item-del" data-action="${active ? 'removeActiveUnit' : paused ? 'removePausedUnit' : 'removeCompletedUnit'}" data-uid="${item.id}">제거</button></div>`;
+                ? `<button type="button" class="cart-item-pause-btn" data-action="pauseCartItem" data-uid="${item.id}" aria-label="보류" title="보류">${actionIcon}</button>`
+                : `<button type="button" class="cart-done-restore-hint" data-action="${paused ? 'restorePausedUnit' : 'restoreUnit'}" data-uid="${item.id}" aria-label="복구" title="복구">${actionIcon}</button>`;
+            return `<div class="cart-item${meta[5]}" id="${prefix}${meta[4]}-${item.id}"><div class="cart-unit-info"><span class="cart-item-grade"><span class="gtag grade-${item.grade}">${item.grade}</span></span><span class="cart-item-name${!active && !paused ? ' done-name' : ''}" ${getUnitNameStyle(item)}>${item.name}</span></div>${quantity}${control}<button type="button" class="cart-item-del" data-action="${active ? 'removeActiveUnit' : paused ? 'removePausedUnit' : 'removeCompletedUnit'}" data-uid="${item.id}" aria-label="제거" title="제거">${removeIcon}</button></div>`;
         }).join('');
         const headerActions = getEl('cartHeaderActions');
         if (headerActions) setHTMLIfChanged(headerActions, actions);
@@ -2088,7 +2087,7 @@
             trackingStatus.id = 'checklistTrackingStatus';
             trackingStatus.className = 'checklist-tracking-status';
             trackingStatus.hidden = true;
-            trackingStatus.innerHTML = '<div class="tracking-status-main" role="status" aria-live="polite" aria-atomic="true"><span class="tracking-status-label">추적 중</span><span id="checklistTrackingName" class="tracking-status-name"></span></div><span class="tracking-status-hint">Esc 또는 빈 공간 클릭으로 추적 해제</span><button type="button" class="tracking-status-close" data-action="toggleHighlight" aria-label="추적 해제" title="추적 해제">×</button>';
+            trackingStatus.innerHTML = '<div class="tracking-status-main" role="status" aria-live="polite" aria-atomic="true"><span class="tracking-status-label">추적 중</span><span id="checklistTrackingName" class="tracking-status-name"></span></div><span class="tracking-status-hint">Esc 또는 빈 공간 클릭으로 추적 해제</span><button type="button" class="tracking-status-close ui-x-button" data-action="toggleHighlight" aria-label="추적 해제" title="추적 해제"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button>';
             header.prepend(trackingStatus);
         }
         if (trackingStatus) {
@@ -2491,13 +2490,13 @@
             return;
         }
         try { window.NEXUS_LAST_INIT_ERROR = { code, error, time: Date.now() }; } catch {}
-        try { alert("초기화 중 치명적인 오류가 발생했습니다.\n\n" + (error?.stack || error)); } catch {}
+        console.error("[NEXUS " + code + "]", error);
     };
     /* 앱 초기화 */
     function startNexusApp(){
         try {
             document.documentElement.lang = 'ko';
-            if (typeof UNIT_DATABASE === 'undefined' || !Array.isArray(UNIT_DATABASE)) { markNexusAppError("N1003", new Error("UNIT_DATABASE load failed")); return; }
+            if (typeof UNIT_DATABASE === 'undefined' || !Array.isArray(UNIT_DATABASE)) { markNexusAppError("E1003", new Error("UNIT_DATABASE load failed")); return; }
             // 예비 슬롯은 데이터만 보관한다. 일반 유닛명 중복은 등록 전에 검출해 덮어쓰기를 방지한다.
             const unitNames = new Map();
             UNIT_DATABASE.forEach((kArr, index) => {
@@ -2511,7 +2510,7 @@
                 const error = new Error('nexus/data.js에 중복된 유닛명이 있습니다.');
                 error.file = 'nexus/data.js';
                 error.duplicates = duplicates;
-                markNexusAppError('N1005', error);
+                markNexusAppError('E1005', error);
                 return;
             }
             updatePivotColumns();
@@ -2542,7 +2541,7 @@
             bindSwipeEvents();
             markNexusAppReady();
         } catch (err) {
-            markNexusAppError("N1001", err);
+            markNexusAppError("E1001", err);
         }
     }
 

@@ -27,6 +27,17 @@ svg:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:20p
 *:not(:where(#buildDirectBody, #buildDirectBody *)) { scrollbar-width:none; -ms-overflow-style:none; }
 *:not(:where(#buildDirectBody, #buildDirectBody *))::-webkit-scrollbar { display:none; width:0; height:0; }
 
+/* 공통 X 버튼: 넥서스·빌더의 삭제, 닫기 및 추적 해제 */
+:root { --ui-x-size:28px; --ui-command-size:14px; --ui-status-ok:#9fc9b4; --ui-status-warn:#e9b96e; --ui-status-error:#e3949b; }
+svg.ui-command-glyph { display:block; width:var(--ui-command-size); height:var(--ui-command-size); flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.ui-x-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+button.ui-x-button { box-sizing:border-box; display:grid; place-items:center; flex:none; width:var(--ui-x-size); min-width:var(--ui-x-size); height:var(--ui-x-size); min-height:var(--ui-x-size); padding:0; border:1px solid transparent; border-radius:5px; background:transparent; color:#8795ac; box-shadow:none; cursor:pointer; }
+button.ui-x-button:hover:not(:disabled) { background:rgba(135,149,172,.14); }
+button.ui-x-button:focus-visible { outline:var(--nexus-focus-outline,2px solid #a9c8ff); outline-offset:1px; }
+button.ui-x-button:disabled { opacity:.42; cursor:default; }
+svg.ui-x-glyph { display:block; width:12px; height:12px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+@media(max-width:767px), (pointer:coarse) { :root { --ui-x-size:32px; } }
+
 /* 탐색 메뉴 — 모든 화면에서 상단에 표시 */
 :root {
     --gh-title:#f4ead1; --gh-muted:#c4ac7f; --gh-accent:#e6c89e; --gh-text:#eee3c7;
@@ -68,9 +79,7 @@ html.nexus-builder-active {
 .gh-creator-discord:not(:where(#buildDirectBody, #buildDirectBody *)) { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:8px 12px; border:1px solid #575757; border-radius:9px; color:#dedede; font-size:12px; text-decoration:none; white-space:nowrap; }
 html.nexus-builder-active .gh-creator-discord{background:var(--builder-control-bg);}
 html:not(.nexus-builder-active) .gh-creator-discord:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#202020; border-color:#a0a0a0; }
-.gh-creator-close:not(:where(#buildDirectBody, #buildDirectBody *)) { position:absolute; top:10px; right:12px; display:grid; place-items:center; width:30px; height:30px; border:0; border-radius:8px; background:transparent; color:#bdbdbd; font-size:24px; }
-html.nexus-builder-active .gh-creator-close{background:var(--builder-control-bg);}
-html:not(.nexus-builder-active) .gh-creator-close:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#252525; color:#fff; }
+.gh-creator-close:not(:where(#buildDirectBody, #buildDirectBody *)) { position:absolute; top:10px; right:12px; }
 .gh-center:not(:where(#buildDirectBody, #buildDirectBody *)) { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:row; justify-content:center; gap:0; }
 .gh-nav-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; gap:8px; width:auto; min-height:40px; padding:10px 14px; border:0; border-radius:9px; background:transparent; color:#bbc2cf; text-align:left; transition:background .18s,color .18s; }
 .gh-nav-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { background:var(--gh-hover-bg); color:var(--gh-text); }
@@ -229,8 +238,6 @@ html.nexus-standalone-build:not(:where(#buildDirectBody, #buildDirectBody *)),ht
 .nexus-standalone-build .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:100%; min-height:0; max-height:none; overflow:visible; background:transparent; border:0; border-radius:0; }
 .nexus-standalone-build .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#111216; border:1px solid #b59a67; border-radius:13px; }
 .nexus-standalone-build .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; }
-.nexus-standalone-build .inspector-standalone-btn svg:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
-.nexus-standalone-build .inspector-standalone-btn:not(:where(#buildDirectBody, #buildDirectBody *))::after { content:"×"; font-size:21px; line-height:1; }
 /* 전체 통합 독립창: 넥서스 필요 재료와 빌더를 하나의 세로 스크롤 문서로 배치. */
 html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-combined-standalone body:not(:where(#buildDirectBody, #buildDirectBody *)){height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden;}
 .nexus-combined-standalone .global-header:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-left:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-right:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .recipe-tooltip:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
@@ -238,8 +245,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 .nexus-combined-standalone .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)){display:block;width:100%;min-height:0;max-height:none;overflow:visible;background:transparent;border:0;border-radius:0;}
 .nexus-combined-standalone .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)){background:#111216;border:1px solid #b59a67;border-radius:13px;}
 .nexus-combined-standalone .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)){display:block;}
-.nexus-combined-standalone .inspector-standalone-btn svg:not(:where(#buildDirectBody, #buildDirectBody *)){display:none;}
-.nexus-combined-standalone .inspector-standalone-btn:not(:where(#buildDirectBody, #buildDirectBody *))::after{content:"×";font-size:21px;line-height:1;}
 .nexus-combined-standalone .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *)){font-size:0;}
 .nexus-combined-standalone .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *))::after{content:'필요 재료';font-size:14px;}
 .nexus-combined-standalone .builder-direct-pane:not(:where(#buildDirectBody, #buildDirectBody *)){position:relative;contain:none;width:calc(100% - 20px);height:auto;margin:0 10px 10px;overflow:visible;background:transparent;}
@@ -443,12 +448,13 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 .unit-card .uc-head:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative;min-height:76px;padding-right:46px; }
 .unit-card .uc-meta-row:not(:where(#buildDirectBody, #buildDirectBody *)) { padding-right:0;flex-wrap:wrap; }
 .uc-card-actions:not(:where(#buildDirectBody, #buildDirectBody *)) { position:absolute;top:7px;right:7px;display:flex;flex-direction:column;align-items:center;gap:3px; }
-.unit-card .uc-card-actions .uc-fav-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative;transform:none;margin:0;width:28px;height:28px;display:grid;place-items:center; }
-.uc-copy-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative;display:grid;place-items:center;width:28px;height:28px;padding:5px;border:0;border-radius:5px;background:transparent;color:#aeb5c4;cursor:pointer; }
-.uc-copy-btn svg:not(:where(#buildDirectBody, #buildDirectBody *)) { width:17px;height:17px; }
-.uc-copy-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { color:#f4ddba;background:#ffffff08; }
-.uc-copy-btn:active:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#efd3a414; }
-.uc-copy-btn:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:var(--nexus-focus-outline,2px solid var(--accent));outline-offset:1px; }
+.uc-card-actions :is(.uc-fav-btn,.uc-copy-btn):not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative;transform:none;margin:0;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:5px;background:transparent;color:#aeb5c4;cursor:pointer; }
+.uc-card-actions .uc-fav-btn.is-fav:not(:where(#buildDirectBody, #buildDirectBody *)) { color:#f4ddba; }
+.uc-card-actions :is(.uc-fav-btn,.uc-copy-btn) svg:not(:where(#buildDirectBody, #buildDirectBody *)) { width:17px;height:17px; }
+.uc-fav-btn.is-fav svg:not(:where(#buildDirectBody, #buildDirectBody *)) { fill:currentColor; }
+.uc-card-actions :is(.uc-fav-btn,.uc-copy-btn):hover:not(:where(#buildDirectBody, #buildDirectBody *)) { color:#f4ddba;background:#ffffff08; }
+.uc-card-actions :is(.uc-fav-btn,.uc-copy-btn):active:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#efd3a414; }
+.uc-card-actions :is(.uc-fav-btn,.uc-copy-btn):focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:var(--nexus-focus-outline,2px solid var(--accent));outline-offset:1px; }
 .uc-name-row:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:calc(17px * var(--fs-scale)); color:#f0f1f5; line-height:1.45; letter-spacing:-.65px; word-break:keep-all; overflow-wrap:anywhere; }
 .uc-notes:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-direction:column; gap:4px; margin-top:8px; }
 .uc-note:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:flex-start; gap:6px; color:var(--text-sub); font-size:calc(10px * var(--fs-scale)); line-height:1.5; overflow-wrap:anywhere; word-break:keep-all; }
@@ -561,9 +567,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 .inspector-heading:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:16px 18px 10px; flex-shrink:0; }
 .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:calc(15px * var(--fs-scale)); letter-spacing:-.5px;  color:#ead7ad; }
 .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative; flex-shrink:0; }
-.inspector-standalone-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:30px; height:30px; padding:0; border:1px solid #8d7755; border-radius:7px; background:#211e19; color:#e6c89e; }
-.inspector-standalone-btn svg:not(:where(#buildDirectBody, #buildDirectBody *)) { width:17px; height:17px; }
-.inspector-standalone-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *)),.inspector-standalone-btn.is-active:not(:where(#buildDirectBody, #buildDirectBody *)) { border-color:#e6c89e; background:#30271b; color:#f6dfb4; }
 @media (max-width:1024px), (min-width:1025px) and (max-aspect-ratio:11/10), (hover:none) and (pointer:coarse) {
     html:not(.nexus-standalone-build) .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
 }
@@ -614,8 +617,8 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 .ci-val:not(:where(#buildDirectBody, #buildDirectBody *)) { flex:1; min-width:22px; font:600 12px var(--font-mono); text-align:center; color:var(--accent); }
 .ci-onetime:not(:where(#buildDirectBody, #buildDirectBody *)) { justify-self:center; color:var(--accent); font:600 12px var(--font-mono); }
 .cart-item-pause-btn:not(:where(#buildDirectBody, #buildDirectBody *)),.cart-item-del:not(:where(#buildDirectBody, #buildDirectBody *)),.cart-done-restore-hint:not(:where(#buildDirectBody, #buildDirectBody *)) {
-    grid-column:3; align-self:center; min-width:34px; min-height:32px; padding:0 7px; border:1px solid #65543a;
-    border-radius:7px; background:#30271d; color:#f0d3a2; font-size:10px; font-weight:600; white-space:nowrap;
+    grid-column:3; align-self:center; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; min-width:32px; min-height:32px; padding:0; border:1px solid #65543a;
+    border-radius:7px; background:#30271d; color:#f0d3a2;
 }
 .cart-item-del:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-column:4; background:#352226; color:#ffc0b7; border-color:#71444a; }
 .cart-item-pause-btn:hover:not(:disabled):not(:where(#buildDirectBody, #buildDirectBody *)),.cart-done-restore-hint:hover:not(:disabled):not(:where(#buildDirectBody, #buildDirectBody *)) { background:#463521; border-color:#9a794b; }
@@ -703,17 +706,15 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 
 /* 공통 토스트 알림 · 빌더/넥서스/독립 창 */
 #toastRoot{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(420px,calc(100% - 32px));box-sizing:border-box;font-family:inherit;}
-#toastRoot .toast{box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) 28px;align-items:start;gap:10px;width:100%;max-width:100%;padding:12px 10px 12px 14px;border:1px solid #405163;border-radius:10px;background:#141b20;color:#aabfd5;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:calc(13px * var(--app-font-scale,var(--fs-scale,1)));line-height:1.45;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;overflow-wrap:anywhere;text-shadow:none;pointer-events:auto;}
+#toastRoot .toast{box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) var(--ui-x-size);align-items:start;gap:10px;width:100%;max-width:100%;padding:12px 10px 12px 14px;border:1px solid #405163;border-radius:10px;background:#141b20;color:#aabfd5;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:calc(13px * var(--app-font-scale,var(--fs-scale,1)));line-height:1.45;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;overflow-wrap:anywhere;text-shadow:none;pointer-events:auto;}
 #toastRoot .toast.show{opacity:1;transform:translateY(0);}
-#toastRoot .toast.ok{border-color:#34483e;color:#9fc9b4;}
-#toastRoot .toast.warn{border-color:#55482f;background:#1b1915;color:#d8b575;}
-#toastRoot .toast.err{border-color:#593b43;background:#1e1619;color:#dc939e;}
+#toastRoot .toast.ok{border-color:#34483e;color:var(--ui-status-ok);}
+#toastRoot .toast.warn{border-color:#55482f;background:#1b1915;color:var(--ui-status-warn);}
+#toastRoot .toast.err{border-color:#593b43;background:#1e1619;color:var(--ui-status-error);}
 #toastRoot .toast-icon{width:24px;height:24px;}
 #toastRoot .toast-copy{display:grid;gap:3px;min-width:0;text-align:left;}
 #toastRoot .toast-copy strong{font-weight:650;color:inherit;}
 #toastRoot .toast-copy span{font-size:calc(12px * var(--app-font-scale,var(--fs-scale,1)));color:#c4cdd6;white-space:pre-line;}
-#toastRoot .toast-close{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:5px;background:transparent;color:#a3b1c0;font-size:22px;line-height:1;cursor:pointer;}
-#toastRoot .toast-close:focus-visible{outline:var(--nexus-focus-outline,2px solid #a9c8ff);outline-offset:1px;}
 @media(max-width:600px){#toastRoot{width:calc(100% - 24px);bottom:calc(14px + env(safe-area-inset-bottom,0px));}}
 @media(prefers-reduced-motion:reduce){#toastRoot .toast{transition:none;transform:none;}}
 @media (max-width:767px),(pointer:coarse) {

@@ -881,7 +881,7 @@ function traitPresetClearRecordContext(){
     const {preset,hasChanges}=traitPresetUpdateStatus(store);
     if(!preset) return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';
     return hasChanges
-      ? `${preset.name} 프리셋의 미저장 변경사항을 포함하여 복사되었습니다.`
+      ? `${preset.name} 프리셋의 미저장 변경 사항을 포함하여 복사되었습니다.`
       : `${preset.name} 프리셋의 클리어 기록이 복사되었습니다.`;
   }catch{return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';}
 }
@@ -1316,7 +1316,7 @@ function appendTraitPresetCustomOption(menu, select, option){
     remove.className='trait-preset-custom-delete';
     remove.dataset.traitPresetCustomDelete=option.value;
     remove.setAttribute('aria-label',`${traitPresetOptionLabel(option)} 프리셋 삭제 (두 번 누르면 삭제)`);
-    remove.innerHTML='<span class="trait-preset-delete-confirm-text" aria-hidden="true">삭제 확인</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>';
+    remove.innerHTML='<span class="trait-preset-delete-confirm-text" aria-hidden="true">삭제 확인</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#uiTrashGlyph"/></svg>';
     row.appendChild(remove);
     menu.appendChild(row);
   }else menu.appendChild(item);
@@ -1777,7 +1777,7 @@ function traitPresetZeroScoreDetailedChanges(beforeValue,afterValue,presetId){
   return rows;
 }
 function traitPresetSanctuaryValueText(field,value){
-  if(field==='skill1' || field==='skill2') return value || '선택 안함';
+  if(field==='skill1' || field==='skill2') return value || '선택 안 함';
   return String(value ?? 0);
 }
 // 변경되는 순간의 값만 보관한다. 이전 버전에서 기록되지 않은 과거 값은 추정하지 않는다.
@@ -1990,7 +1990,7 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
     empty:['저장된 프리셋이 없습니다.','가져오거나 새로 저장해 주세요.'],
     unloaded:['적용된 프리셋이 없습니다.','목록에서 프리셋을 선택하고 적용해 주세요.'],
     normal:['프리셋 정상 상태','저장된 설정과 현재 설정이 일치합니다.'],
-    changed:['프리셋 업데이트 감지됨','변경사항을 반영하거나 되돌릴 수 있습니다.'],
+    changed:['프리셋 업데이트 감지됨','변경 사항을 반영하거나 되돌릴 수 있습니다.'],
     backup:['프리셋 백업 필요','변경된 프리셋을 파일로 백업해 주세요.'],
     migration:['프리셋 최신화 필요','백업 버튼을 눌러 최신화해 주세요.'],
     error:['프리셋 데이터 오류','제작자 문의를 통해 확인해 주세요.']
@@ -2026,7 +2026,7 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
   qsa('[data-action="updateTraitPreset"]').forEach(btn=>{
     btn.classList.toggle('is-change-ready',updateReady);
     btn.disabled=!current.preset || !!compatibility.error || compatibility.requiresUpdate;
-    btn.title=hasChanges?`프리셋 업데이트 감지됨 · ${detected}`:'현재 변경사항 반영';
+    btn.title=hasChanges?`프리셋 업데이트 감지됨 · ${detected}`:'현재 변경 사항 반영';
     btn.setAttribute('aria-label',btn.title);
   });
   qsa('[data-action="loadTraitPreset"]').forEach(btn=>{
@@ -2041,7 +2041,7 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
   qsa('[data-action="backupTraitPresets"]').forEach(btn=>{
     btn.classList.toggle('is-backup-needed',backup);
     btn.classList.toggle('is-migration-needed',compatibility.requiresUpdate);
-    btn.title=compatibility.requiresUpdate?'프리셋 최신화 필요':backup?'변경사항 백업 필요':'프리셋 최신화 및 백업';
+    btn.title=compatibility.requiresUpdate?'프리셋 최신화 필요':backup?'변경 사항 백업 필요':'프리셋 최신화 및 백업';
     btn.setAttribute('aria-label',btn.title);
     const mark=btn.querySelector('.preset-command-indicator');if(mark) mark.textContent=compatibility.requiresUpdate?'!':'';
   });
@@ -2057,7 +2057,7 @@ function requestTraitPresetUpdate(){
   const current=traitPresetUpdateStatus(store);
   if(!current.hasChanges || !current.sharedCount){
     const ok=updateTraitPreset();
-    if(current.hasChanges && !ok) renderTraitPresetOperationError('업데이트','변경사항을 적용하지 못했습니다. 기존 프리셋 상태를 확인해 주세요.');
+    if(current.hasChanges && !ok) renderTraitPresetOperationError('업데이트','변경 사항을 적용하지 못했습니다. 기존 프리셋 상태를 확인해 주세요.');
     return ok;
   }
   try{
@@ -2102,7 +2102,7 @@ function updateTraitPreset(options={}){
     if(!stateChanged && !unitBoardChanged && !jewelChanged){
 
       if(options.refresh!==false) renderTraitPresetUpdateStatus(store);
-      if(options.silent!==true) notifyStorageAction('프리셋 변경사항 없음','warn');
+      if(options.silent!==true) notifyStorageAction('프리셋 변경 사항 없음','warn');
       return false;
     }
     snapshot=captureTraitPresetMutationSnapshot();

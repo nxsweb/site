@@ -2738,7 +2738,7 @@ function optimizeSP(){
   }catch(error){
     Object.keys(INV).forEach(row=>{INV[row]=before[row] ?? 0;});
     rememberAppIssue('error','특성 최적화 계산',error);
-    showToast('계산 중 오류가 발생해 변경사항을 되돌렸습니다.','err',5600,'특성 최적화 실패');
+    showToast('계산 중 오류가 발생해 변경 사항을 되돌렸습니다.','err',5600,'특성 최적화 실패');
     commitAppUpdate({recalculate:'now'});
     return false;
   }

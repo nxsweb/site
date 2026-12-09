@@ -65,7 +65,7 @@ div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel.is-expanded>h4,
 /* 설정·특성 공통 포커스·숫자 정렬 */
 div:where(#buildDirectBody) :is(.settings-polish,.build-polish) :is(button,input,select){font-variant-numeric:tabular-nums;}
 div:where(#buildDirectBody) :is(.settings-polish,.build-polish) button:focus-visible{outline:var(--nexus-focus-outline,2px solid #a9c8ff);outline-offset:-3px;}
-div:where(#buildDirectBody) .settings-polish .basic-goal-brand-copy strong,div:where(#buildDirectBody) .build-polish :is(.optimizer-head-title,.trait-utility-section-label strong){font-weight:500;letter-spacing:.01em;}
+div:where(#buildDirectBody) .settings-polish .basic-goal-brand-copy strong,div:where(#buildDirectBody) .build-polish span.optimizer-head-title{font-weight:500;letter-spacing:.01em;}
 div:where(#buildDirectBody) .settings-polish .basic-settings-tabs .integrated-tab{min-width:0;padding-inline:5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;text-shadow:none;box-shadow:none;}
 :where(#buildDirectPane) .col-left,:where(#buildDirectPane) .col-mid,:where(#buildDirectPane) .col-right{padding:8px;height:calc(calc(var(--dps-vh,1vh) * 100) - 50px);overflow:auto;background:transparent;border-color:var(--ui-line);border-right:0;}
 /* ── 03 · 입력·룬·강화 ── */
@@ -365,8 +365,6 @@ div:where(#buildDirectBody).dps-compare-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .dps-compare-modal{display:flex;flex-direction:column;width:min(1520px,100%);height:auto;max-height:min(770px,calc(calc(var(--dps-vh,1dvh) * 100) - 24px));min-height:0;overflow:hidden;border:1px solid var(--ui-modal-border);border-radius:var(--ui-panel-radius);background:var(--ui-panel-body-bg);color:var(--ui-text);box-shadow:var(--ui-modal-shadow);}
 :where(#buildDirectPane) .dps-compare-header{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;height:auto;min-height:var(--studio-header-height);padding:2px 8px;border-bottom:1px solid var(--ui-integrated-head-line);background:var(--ui-integrated-head-bg);box-sizing:border-box;}
 :where(#buildDirectPane) .dps-compare-header h2{display:flex;align-items:center;gap:7px;margin:0;color:var(--ui-integrated-head-text);font-size:calc(14px * var(--app-font-scale));font-weight:var(--ui-main-title-weight);line-height:1.25;}
-:where(#buildDirectPane) .dps-compare-close{display:grid;place-items:center;width:31px;height:31px;padding:0;border:1px solid var(--ui-button-border);border-radius:var(--ui-control-radius);background:var(--ui-button-bg);color:var(--ui-button-text);font-size:20px;cursor:pointer;}
-:where(#buildDirectPane) .dps-compare-close:focus-visible{outline:var(--nexus-focus-outline,2px solid #83b5ff);outline-offset:-3px;}
 :where(#buildDirectPane) .dps-compare-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;flex:0 0 auto;border-bottom:1px solid var(--ui-line);background:var(--ui-integrated-subhead-bg);}
 :where(#buildDirectPane) .dps-compare-tab{min-width:0;height:var(--workspace-tab-height,36px);min-height:var(--workspace-tab-height,36px);padding:5px 8px;font:inherit;font-size:var(--ui-primary-tab-font);white-space:nowrap;}
 :where(#buildDirectPane) .dps-compare-content{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;min-width:0;gap:0;padding:0;overflow:hidden;}
@@ -509,17 +507,17 @@ div:where(#buildDirectBody).additional-rune-open{overflow:hidden;}
 :where(#buildDirectPane) .additional-rune-dialog-head h2{margin:0;color:var(--ui-integrated-head-text);font-size:var(--ui-main-title-font);font-weight:var(--ui-main-title-weight);}
 :where(#buildDirectPane) .additional-rune-reset-all{min-height:32px;padding:0 9px;font-size:12px;font-weight:650;}
 :where(#buildDirectPane) .additional-rune-header-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:6px;}
-:where(#buildDirectPane) .additional-rune-done{border:1px solid var(--ui-button-active-border);border-radius:var(--ui-control-radius);background:var(--ui-button-active-bg);color:var(--ui-button-active-text);font-size:12px;font-weight:650;min-height:32px;padding:0 12px;cursor:pointer;white-space:nowrap;}
-:where(#buildDirectPane) .additional-rune-close{font-size:22px;line-height:1;min-width:32px;width:32px;height:32px;padding:0;color:var(--ui-button-text);background:var(--ui-button-bg);border:1px solid var(--ui-button-border);border-radius:var(--ui-control-radius);cursor:pointer;}
+:where(#buildDirectPane) .additional-rune-done{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ui-button-active-border);border-radius:var(--ui-control-radius);background:var(--ui-button-active-bg);color:var(--ui-button-active-text);font-size:12px;font-weight:650;min-height:32px;padding:0 12px;cursor:pointer;white-space:nowrap;}
 :where(#buildDirectPane) .additional-rune-modal-content{overflow-y:auto;overscroll-behavior:contain;padding:13px 16px 10px;min-height:0;}
 :where(#buildDirectPane) .additional-rune-grid-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px;}
 :where(#buildDirectPane) .additional-rune-grid{display:grid;grid-template-columns:repeat(5,minmax(215px,1fr));gap:10px;min-width:1100px;}
+:where(#buildDirectPane) .additional-rune-pagination{display:none;}
 :where(#buildDirectPane) .additional-rune-card{--rune-grade-text:var(--ui-modal-border);background:var(--ui-panel-body-bg);border:2px solid var(--ui-modal-border);border-radius:var(--ui-control-radius);padding:9px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;}
 :where(#buildDirectPane) .additional-rune-card[data-rune-grade="final"]{--rune-grade-text:#8696aa;}
 :where(#buildDirectPane) .additional-rune-card[data-rune-grade="winner"]{--rune-grade-text:#bf7e49;}
 :where(#buildDirectPane) .additional-rune-card[data-rune-grade="cosmos"],:where(#buildDirectPane) .additional-rune-card[data-rune-grade="chaos"]{--rune-grade-text:#cbd5e1;}
 :where(#buildDirectPane) .additional-rune-card[data-rune-grade="harmony"]{--rune-grade-text:#e4b943;}
-:where(#buildDirectPane) .additional-rune-card-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:3px;padding-bottom:var(--studio-group-gap);color:var(--ui-text);font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line); min-height:var(--studio-group-height); box-sizing:border-box;}
+:where(#buildDirectPane) .additional-rune-card-title{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:3px;padding-bottom:var(--studio-group-gap);color:var(--ui-text);font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line); min-height:var(--studio-group-height); box-sizing:border-box;}
 :where(#buildDirectPane) .additional-rune-card-title > strong{font-weight:inherit;}
 :where(#buildDirectPane) .additional-rune-card-title [data-additional-rune-grade]{color:var(--rune-grade-text);font-weight:750;justify-self:center;text-align:center;white-space:nowrap;}
 :where(#buildDirectPane) .additional-rune-stat-heading,:where(#buildDirectPane) .additional-rune-stat-line{display:grid;grid-template-columns:minmax(66px,1.1fr) minmax(0,.85fr) minmax(0,.85fr);gap:4px;align-items:center;}
@@ -529,7 +527,7 @@ div:where(#buildDirectBody).additional-rune-open{overflow:hidden;}
 :where(#buildDirectPane) .additional-rune-stat-line>input,:where(#buildDirectPane) .additional-rune-stat-line>select,:where(#buildDirectPane) .additional-rune-special-value input{min-width:0;width:100%;height:var(--builder-field-height);min-height:var(--builder-field-height);box-sizing:border-box;background:var(--role-manual-input-bg,var(--ui-input));border:1px solid var(--ui-field-border);border-radius:var(--ui-control-radius);color:var(--ui-text);text-align:center;font-size:11px;}
 :where(#buildDirectPane) .additional-rune-special-value{position:relative;display:block;min-width:0;}
 :where(#buildDirectPane) .additional-rune-stat-line>.app-select-trigger{min-width:0;width:100%;height:var(--builder-field-height);min-height:var(--builder-field-height);font-size:10px;padding:0 14px 0 3px;}
-:where(#buildDirectPane) .additional-rune-stat-line>.app-select-trigger .app-select-button-chevron{right:5px;width:5px;height:5px;}
+:where(#buildDirectPane) .additional-rune-stat-line>.app-select-trigger .app-select-button-chevron{right:5px;width:8px;height:8px;}
 :where(#buildDirectPane) .additional-rune-main-label{justify-self:end;color:var(--ui-sub);font-size:calc(11px * var(--app-font-scale));white-space:nowrap;}
 :where(#buildDirectPane) .additional-rune-card input:disabled{caret-color:transparent;}
 :where(#buildDirectPane) .additional-rune-special-value input:disabled,:where(#buildDirectPane) .additional-rune-stat-line>input:disabled{background:var(--role-readonly-bg);border-color:var(--role-readonly-bd);color:var(--ui-sub);cursor:not-allowed;}
@@ -537,14 +535,32 @@ div:where(#buildDirectBody) .additional-rune-card[data-additional-rune-card="0"]
 :where(#buildDirectPane) .additional-rune-bottom-row{margin-top:2px;}
 :where(#buildDirectPane) .additional-rune-bottom-row>select{height:var(--builder-field-height);background:var(--role-manual-select-bg,var(--ui-input));color:var(--ui-text);border:1px solid var(--ui-field-border);border-radius:var(--ui-control-radius);text-align:center;}
 :where(#buildDirectPane) .additional-rune-empty{display:block;min-width:0;}
-:where(#buildDirectPane) .additional-rune-reset{justify-self:end;width:28px;height:28px;padding:0;}
-@media(max-width:700px){
+:where(#buildDirectPane) .additional-rune-reset{justify-self:end;width:auto;min-height:28px;padding:0 5px;font-size:calc(10px * var(--app-font-scale));gap:4px;}
+@media(max-width:1200px), (max-width:1430px) and (pointer:coarse){
+ :where(#buildDirectPane) .additional-rune-pagination{display:grid;gap:4px;margin-bottom:8px;}
+ :where(#buildDirectPane) .additional-rune-page-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;}
+ :where(#buildDirectPane) .additional-rune-page-row button{width:32px;height:32px;min-height:32px;padding:0;}
+ :where(#buildDirectPane) [data-additional-step="-1"] svg{transform:rotate(90deg);}
+ :where(#buildDirectPane) [data-additional-step="1"] svg{transform:rotate(-90deg);}
+ :where(#buildDirectPane) .additional-rune-page-dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:280px;width:100%;justify-self:center;}
+ :where(#buildDirectPane) .additional-rune-page-dots button{display:grid;place-items:center;min-width:0;height:28px;padding:0;border:0;background:transparent;cursor:pointer;}
+ :where(#buildDirectPane) .additional-rune-page-dots button[hidden]{display:none;}
+ :where(#buildDirectPane) .additional-rune-page-dots button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ui-line-strong);}
+ :where(#buildDirectPane) .additional-rune-page-dots button[aria-current="true"]::before{width:8px;height:8px;background:var(--ui-button-active-border);}
+ :where(#buildDirectPane) .additional-rune-page-dots button:focus-visible{outline:var(--nexus-focus-outline,2px solid #91b6dc);}
+ :where(#buildDirectPane) .additional-rune-grid-scroll{scroll-snap-type:x mandatory;overflow-anchor:none;}
+ :where(#buildDirectPane) .additional-rune-grid{--additional-page-size:2;grid-template-columns:repeat(10,calc((100% - 10px)/2));grid-template-rows:auto;gap:10px;min-width:0;}
+ :where(#buildDirectPane) .additional-rune-card:nth-child(odd){scroll-snap-align:start;scroll-snap-stop:always;}
+}
+@media(max-width:700px), (max-width:1000px) and (max-height:500px){
+ :where(#buildDirectPane) .additional-rune-grid{--additional-page-size:1;grid-template-columns:repeat(10,100%);gap:0;}
+ :where(#buildDirectPane) .additional-rune-card:nth-child(n){scroll-snap-align:start;scroll-snap-stop:always;}
+ :where(#buildDirectPane) .additional-rune-page-dots{grid-template-columns:repeat(10,minmax(0,1fr));}
  :where(#buildDirectPane) .additional-rune-modal{padding:6px;}
  :where(#buildDirectPane) .additional-rune-dialog{max-height:calc(calc(var(--dps-vh,1dvh) * 100) - 12px);border-radius:10px;}
  :where(#buildDirectPane) .additional-rune-dialog-head{padding:10px 12px;gap:6px;flex-wrap:wrap;}
  :where(#buildDirectPane) .additional-rune-dialog-head h2{font-size:15px;}
  :where(#buildDirectPane) .additional-rune-modal-content{padding:10px 8px;}
- :where(#buildDirectPane) .additional-rune-grid{gap:7px;}
 }
 :where(#buildDirectPane) .clean-rune-card .enchant-combined-grid,:where(#buildDirectPane) .clean-rune-card .enchant-combined-row{background:transparent;border:0;border-radius:0;box-shadow:none;}
 :where(#buildDirectPane) .clean-rune-card .enchant-combined-grid{display:grid;grid-template-columns:1fr;padding:0;gap:7px;}
@@ -695,12 +711,6 @@ div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-val:l
 }
 /* 유닛 슬롯 관리: 섹션 헤더 / 슬롯 테이블 / 모바일 배치 */
 div:where(#buildDirectBody) .unit-list-collection{min-width:0;overflow:hidden;border:0;border-radius:0;background:transparent;}
-div:where(#buildDirectBody) .unit-list-remove:focus-visible{outline:var(--nexus-focus-outline,2px solid #929ea5);outline-offset:2px;}
-div:where(#buildDirectBody) .unit-list-remove{display:grid;place-items:center;flex:none;width:26px;height:40px;padding:0;border:1px solid #9b6571;border-radius:7px;background:var(--ui-button-bg);color:#ffccd4;font-size:18.25px;line-height:1;cursor:pointer;}
-div:where(#buildDirectBody) .unit-list-remove:disabled{opacity:.26;cursor:default;}
-@media(max-width:520px){
-  div:where(#buildDirectBody) .unit-list-remove{width:24px;height:40px;}
-}
 /* 독립 유닛 슬롯 설정 모달: 패널 내부 스크롤과 분리 */
 @media(max-width:780px){
   div:where(#buildDirectBody) .right-analytics-workspace .damage-board-tab-shell{--dps-tab-edge:10px;padding:0 10px 10px;}
@@ -729,7 +739,6 @@ div:where(#buildDirectBody):not(.is-mobile) .trait-board-panel .trait-dashboard-
 :where(#buildDirectPane) button.ui-reset-btn:disabled{opacity:.42;cursor:not-allowed;}
 :where(#buildDirectPane) button.ui-reset-btn:active:not(:disabled){transform:none;filter:none;box-shadow:none;}
 :where(#buildDirectPane) button.ui-reset-btn:focus-visible{outline:var(--nexus-focus-outline,2px solid #a9c8ff);outline-offset:2px;}
-:where(#buildDirectPane) .ui-command-glyph{display:block;width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 :where(#buildDirectPane) button,:where(#buildDirectPane) select{touch-action:manipulation;}
 div:where(#buildDirectBody).is-pc-landscape .wrap,div:where(#buildDirectBody):not(.is-mobile):not(.is-tablet):not(.is-pc-portrait) .wrap{grid-template-columns:minmax(0,35fr) minmax(0,30fr) minmax(0,35fr);min-width:0;background:var(--ui-layout-bg);}
 div:where(#buildDirectBody).is-pc-landscape .col-left,div:where(#buildDirectBody).is-pc-landscape .col-mid,div:where(#buildDirectBody).is-pc-landscape .col-right,div:where(#buildDirectBody):not(.is-mobile):not(.is-tablet):not(.is-pc-portrait) .col-left,div:where(#buildDirectBody):not(.is-mobile):not(.is-tablet):not(.is-pc-portrait) .col-mid,div:where(#buildDirectBody):not(.is-mobile):not(.is-tablet):not(.is-pc-portrait) .col-right{min-width:0;width:auto;}
@@ -933,7 +942,6 @@ div:where(#buildDirectBody) .trait-optimizer-panel .trait-dashboard-tools .trait
   div:where(#buildDirectBody) .trait-optimizer-panel .trait-dashboard-tools .trait-scope-reset{height:36px;min-height:36px;}
 }
 div:where(#buildDirectBody) .trait-utility-panel{width:100%;min-width:0;margin:0 0 var(--trait-card-gap,12px);padding:0;overflow:hidden;}
-/* 투자 보조 버튼은 아래 단일 PIP 공통 스타일을 사용합니다. */
 div:where(#buildDirectBody) .trait-utility-panel .tp-body{min-width:0;padding:0;}
 div:where(#buildDirectBody) .clean-rune-card > .sg-title > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15;}
 div:where(#buildDirectBody).is-tabbed .mobile-page > .clean-rune-card > .sg-title{max-height:none;overflow:visible;line-height:1.15;}
@@ -985,7 +993,8 @@ div:where(#buildDirectBody) button.app-select-trigger:disabled{border-color:var(
 div:where(#buildDirectBody) button.app-select-trigger.is-open,div:where(#buildDirectBody) .xp-sp-card .basic-info-row > button.app-select-trigger.is-open{outline:2px solid var(--role-manual-active-bd,#85b4f5);outline-offset:1px;border-color:var(--role-manual-active-bd,#85b4f5);background:#304b70;color:#fff;box-shadow:0 0 0 3px rgba(120,180,255,.17),0 0 15px rgba(93,158,236,.24);}
 div:where(#buildDirectBody) button.app-select-trigger:focus,div:where(#buildDirectBody) .xp-sp-card .basic-info-row > button.app-select-trigger:focus{outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd,#85b4f5));outline-offset:1px;border-color:var(--role-manual-active-bd,#85b4f5);box-shadow:var(--nexus-focus-shadow,0 0 0 3px rgba(120,180,255,.17),0 0 15px rgba(93,158,236,.24));}
 div:where(#buildDirectBody) .app-select-button-value{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-div:where(#buildDirectBody) .app-select-button-chevron{position:absolute;right:10px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-65%) rotate(45deg);pointer-events:none;opacity:.8;}
+div:where(#buildDirectBody) .app-select-button-chevron{position:absolute;right:10px;top:50%;width:12px;height:12px;transform:translateY(-50%);pointer-events:none;opacity:.8;}
+div:where(#buildDirectBody) .app-select-button-chevron .ui-command-glyph{width:100%;height:100%;}
 div:where(#buildDirectBody) .app-select-menu{position:fixed;z-index:100002;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:7px;border:1px solid #4c5664;border-radius:10px;background:var(--ui-button-bg);color:#eaf2ff;box-shadow:0 16px 34px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.08);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;}
 div:where(#buildDirectBody) .app-select-menu[hidden]{display:none;}
 div:where(#buildDirectBody) .app-select-group-label{padding:8px 9px 3px;color:#8fa0b6;font-size:calc(11px * var(--app-font-scale));text-align:center;}
@@ -1000,13 +1009,9 @@ div:where(#buildDirectBody) .app-select-option:disabled{color:#718096;opacity:.6
 div:where(#buildDirectBody) button.app-select-trigger:not(:disabled):active,div:where(#buildDirectBody) .app-select-option:not(:disabled):active{background:var(--select-press-bg);color:#fff;}
 @media (prefers-reduced-motion:reduce){div:where(#buildDirectBody) :is(.app-select-trigger,.app-select-option){transition:none;}}
 div:where(#buildDirectBody) .app-select-option-text{display:block;min-width:0;width:100%;overflow-wrap:anywhere;}
-/* 열린 목록이 하단 관리 버튼 카드보다 항상 위에 렌더링되도록 상위 stacking context를 승격 */
 /* ── 08 · 프리셋 UI ── */
-/* 프리셋 목록: 항목 선택과 개별 삭제를 별도 조작으로 제공합니다. */
-/* 여섯 핵심 조작은 같은 버튼 체계를 사용하고, 필수 업데이트만 밝게 강조한다. */
 :where(#buildDirectPane) .ui-header-glyph-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;}
 :where(#buildDirectPane) .ui-header-glyph{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-/* 프리셋 최신화: 가져오기·구조 정리·백업 목록 및 고정 실행 영역 */
 div:where(#buildDirectBody) .trait-subgroup-body{padding:0;}
 div:where(#buildDirectBody) .trait-board-integrated-section{width:100%;min-width:0;justify-self:start;margin:0 0 12px;padding:0;border:1px solid var(--ui-panel-border);border-radius:var(--ui-panel-radius);background:var(--ui-panel-body-bg);box-shadow:var(--ui-panel-shadow);overflow:hidden;}
 div:where(#buildDirectBody) .trait-limit-section > .optimizer-head{justify-content:space-between;gap:10px;}
@@ -1077,7 +1082,6 @@ div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > inpu
 div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > input:not([type="hidden"]):disabled,div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > select:disabled{border-color:#31373d;background:#0b0c0f;color:#dbe7f5;box-shadow:inset 0 1px 3px rgba(0,0,0,.24);}
 div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > label{border:0;border-radius:0;background:transparent;color:var(--field-label-text);}
 div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > b,div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > select{min-height:var(--builder-field-height);height:var(--builder-field-height);}
-/* 유닛 요약: 스펙 보드와 동일한 상단 3칸(모드·고행·스펙 DPS), 하단 3칸 */
 /* 모바일 스펙·유닛 요약: 상단 동일한 3칸, 유닛 결과 3칸 크기 축소 */
 div:where(#buildDirectBody).is-mobile .right-analytics-workspace .right-dps-hero,div:where(#buildDirectBody).is-mobile .dps-base-unit-summary-row{min-width:0;max-width:100%;}
 @container (max-width:425px){
@@ -1086,7 +1090,6 @@ div:where(#buildDirectBody).is-mobile .right-analytics-workspace .right-dps-hero
 div:where(#buildDirectBody).is-mobile .spec-dps-speed-switch-wrap,div:where(#buildDirectBody).is-mobile .artifact-dps-switch-wrap,div:where(#buildDirectBody).is-narrow-mobile .spec-dps-speed-switch-wrap,div:where(#buildDirectBody).is-narrow-mobile .artifact-dps-switch-wrap{gap:4px;}
 div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > button,div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > b,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > button,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > b{min-height:var(--builder-field-height);height:var(--builder-field-height);font-size:calc(11.25px * var(--app-font-scale));}
 div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > label,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > label{min-height:28px;height:auto;font-size:var(--ui-item-label-font);}
-/* 프리셋의 원래 2행 관리 메뉴와 입력 배치 보존 */
 /* ── 09 · 더제로·유닛 모달 ── */
 /* 더제로 승단·확장 패널·모달 */
 :where(#buildDirectPane) .basic-settings-zero-panel.zero-rank-card{display:block;min-width:0;margin:0;padding:0;background:var(--ui-panel-body-bg);border:0;border-radius:0;box-shadow:none;overflow:hidden;}
@@ -1198,7 +1201,7 @@ div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 :is(.bus-cut-stag
 div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 .skill-damage-list :is(th,td){border-color:var(--ui-accordion-line);}
 div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 .skill-damage-list thead{background:rgba(23,35,47,.3);}
 /* ── 10 · 공통 레이아웃·모바일 ── */
-/* 입력·설정 항목 라벨 공통: v22 4월 일반과 동일하게 배경·테두리 없는 텍스트 */
+/* 입력·설정 항목 라벨 */
 div:where(#buildDirectBody) .xp-sp-card .basic-info-row > label,div:where(#buildDirectBody) .col-left .ir > label,div:where(#buildDirectBody) .clean-rune-card .rune-stat-row > label,div:where(#buildDirectBody) .clean-rune-card .rune-option-grid > label,div:where(#buildDirectBody) .clean-rune-card .additional-row > label,div:where(#buildDirectBody) .clean-rune-card .enchant-result-label > span,div:where(#buildDirectBody) .skill-setting-panel .skill-ir > label,div:where(#buildDirectBody) .final-damage-card .skill-ir > label{border:0;border-radius:0;background:transparent;background-image:none;color:var(--field-label-text,#e5f3ff);box-shadow:none;text-shadow:none;}
 div:where(#buildDirectBody) .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody) .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody) .xp-sp-card .basic-info-row > button:not(.app-select-trigger),div:where(#buildDirectBody) .trait-limit-grid input,div:where(#buildDirectBody) .trait-limit-grid select,div:where(#buildDirectBody) .clean-rune-card .rune-stat-row input:not([type="hidden"]),div:where(#buildDirectBody) .clean-rune-card .rune-stat-row select:not(:disabled),div:where(#buildDirectBody) .clean-rune-card .rune-option-grid select:not(:disabled),div:where(#buildDirectBody) .clean-rune-card .enchant-combined-row input:not([type="hidden"]),div:where(#buildDirectBody) .final-damage-card .skill-ir input:not([type="hidden"]),div:where(#buildDirectBody) .final-damage-card .skill-ir select:not(:disabled){border:1px solid var(--role-interactive-bd,#47566a);border-radius:var(--ui-control-radius);background:var(--role-manual-input-bg,var(--role-interactive-bg,#0d0e11));color:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.035);text-shadow:none;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;}
 div:where(#buildDirectBody) .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody) .trait-limit-grid select,div:where(#buildDirectBody) .clean-rune-card .rune-stat-row select:not(:disabled),div:where(#buildDirectBody) .clean-rune-card .rune-option-grid select:not(:disabled),div:where(#buildDirectBody) .final-damage-card .skill-ir select:not(:disabled){background:var(--role-manual-select-bg,var(--role-interactive-bg,#0d0e11));}
@@ -1291,11 +1294,7 @@ div:where(#buildDirectBody) .build-polish .trait-cost-chip{white-space:normal;ov
 }
 /* ── 11 · 헤더·독립 창·유닛 보드 ── */
 /* 11-A · 글로벌 헤더·독립 창 */
-/* 글로벌 헤더 넥서스 이동: 링크 동작은 유지하고 N 아이콘 하나로 공간을 절약한다. */
-/* PC 글로벌 헤더 전체 버튼: 펼침 여부와 관계없이 인접 클릭 영역 사이 10px 유지 */
 /* 11-B · 공통 보조 조작 */
-/* 단일 PIP 버튼을 기준으로 분석 보드·투자 보조·버스 성소·승단 점수 아이콘의 테두리, 배경, 크기, 상태를 통일합니다. */
-/* 모바일·태블릿 화면에서는 헤더의 독립 창 메뉴를 표시하지 않는다. */
 /* 독립 창: 스크립트를 자체 실행하고 화면에 해당 패널만 표시한다. 원본 탭 종료와 무관하다. */
 section:where(#buildDirectPane)[data-dps-standalone-view] div:where(#buildDirectBody){min-width:0!important;width:100%;height:auto!important;min-height:calc(var(--dps-vh,1vh) * 100);overflow:auto!important;background:#080b10;}
 section:where(#buildDirectPane)[data-dps-standalone-view] .hdr,section:where(#buildDirectPane)[data-dps-standalone-view] .mobile-section-tabs{display:none!important;}
@@ -1330,15 +1329,12 @@ div:where(#buildDirectBody) :is(.basic-goal-brand-mark,.right-workspace-mark){bo
 }
 /* 11-C · 유닛 슬롯·분석 보드 */
 /* 유닛 보드 · 1~10번 슬롯·요약 카드·상세 설정 */
-/* 작은 영문 부제를 없앤 뒤 모든 주요 헤더의 제목을 한 줄로 강조 */
-/* 모바일도 '기본정보 / 목표설정' 헤더를 다른 섹션과 같은 1행 규격으로 */
 @media(max-width:700px){
   div:where(#buildDirectBody) .col-left>.basic-goal-cards>.basic-goal-title,div:where(#buildDirectBody).is-mobile .basic-goal-title{flex-wrap:nowrap;gap:6px;}
   div:where(#buildDirectBody).is-mobile .basic-goal-brand,div:where(#buildDirectBody) .basic-goal-brand{flex:1 1 auto;min-width:0;gap:6px;}
   div:where(#buildDirectBody) .basic-goal-brand-copy{min-width:0;}
   div:where(#buildDirectBody) .basic-goal-brand-copy strong{white-space:nowrap;overflow-wrap:anywhere;word-break:keep-all;line-height:1.25;font-size:var(--v0030-head-font); }
 }
-/* 헤더 버튼 표시 및 레이아웃 */
 /* 11-D · 특성 목록·승단 상태 */
 div:where(#buildDirectBody) .trait-expansion-toggle{margin-left:auto;position:relative;width:30px;min-width:30px;height:28px;padding:0;display:grid;place-items:center;overflow:visible;}
 :where(#buildDirectPane) .trait-expansion-toggle[aria-pressed="true"]{color:var(--studio-head-accent,#7196c4);border-color:currentColor;}

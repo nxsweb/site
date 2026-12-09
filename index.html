@@ -4,30 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>개복디 넥서스 by VAERON</title>
-    <meta name="description" content="개복디의 히든조합법, 조합추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
+    <meta name="description" content="개복디의 히든조합법, 조합 추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
     <link rel="canonical" href="https://nxsweb.github.io/site/">
     <link rel="icon" type="image/png" sizes="96x96" href="./asset/brand/favicon-96.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://nxsweb.github.io/site/">
     <meta property="og:title" content="개복디 넥서스 by VAERON">
-    <meta property="og:description" content="개복디의 히든조합법, 조합추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
-    <meta property="og:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V12">
-    <meta property="og:image:secure_url" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V12">
+    <meta property="og:description" content="개복디의 히든조합법, 조합 추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
+    <meta property="og:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V13">
+    <meta property="og:image:secure_url" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V13">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="개복디 넥서스 by VAERON">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="개복디 넥서스 by VAERON">
-    <meta name="twitter:description" content="개복디의 히든조합법, 조합추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
-    <meta name="twitter:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V12">
+    <meta name="twitter:description" content="개복디의 히든조합법, 조합 추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
+    <meta name="twitter:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NXSBuild-V13">
     <meta name="twitter:image:alt" content="개복디 넥서스 by VAERON">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <meta name="theme-color" content="#090c12">
     <script>
-        window.APP_VERSION = "NXSBuild-V12";
+        window.APP_VERSION = "NXSBuild-V13";
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -65,7 +65,7 @@
             return src + separator + 'v=' + encodeURIComponent(window.APP_VERSION) + revision;
         };
         // 부팅 리소스가 실패한 경우에만 동일 출처의 진입 문서를 확인한다.
-        // 404/5xx 또는 통신 실패는 S1001, 진입 문서가 정상이라면 기존 N/B 오류를 사용한다.
+        // 진입 문서 연결 실패만 S1001로 분류한다.
         window.nexusDiagnoseServiceFailure = function(fallbackCode, onResolved){
             if(!/^https?:$/.test(location.protocol) || !window.fetch || window.NEXUS_ANDROID_APP){
                 onResolved(fallbackCode);
@@ -137,224 +137,165 @@
     </script>
 
     <style>
-        html.nexus-booting body{margin:0;background:#000000;color:#e7c57b;overflow:hidden;}
+        html.nexus-booting body{margin:0;background:#050505;color:#e4cfaa;overflow:hidden;}
         html.nexus-booting .global-header,html.nexus-booting .main-layout,html.nexus-booting .recipe-tooltip{visibility:hidden;}
-        #nexusBootScreen{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:#000000;font-family:system-ui,-apple-system,sans-serif;}
-        #nexusBootScreen .boot-card{box-sizing:border-box;width:min(360px,calc(100vw - 48px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:32px;border:1px solid #51432b;border-radius:20px;background:#15161a;text-align:center;box-shadow:0 16px 60px #00000040;}
-        #nexusBootScreen .boot-title{font-size:19px;margin-bottom:10px;color:#e7c57b;}
-        #nexusBootScreen .boot-desc{font-size:13px;line-height:1.7;color:#b2ac9f;}
-        #nexusBootScreen .boot-error-code{display:inline-flex;margin:16px 0 4px;padding:8px 16px;border-radius:8px;background:#33211d;color:#e1a38d;}
-        #nexusBootScreen .boot-error-info{margin-top:12px;padding:12px;border:1px solid #51432b;border-radius:10px;background:#202125;text-align:left;}
-        #nexusBootScreen .boot-error-label{margin-bottom:5px;font-size:12px;font-weight:700;color:#e7c57b;}
-        #nexusBootScreen .boot-error-reason{font-size:13px;line-height:1.6;color:#eee7dc;white-space:pre-wrap;overflow-wrap:anywhere;}
-        #nexusBootScreen .boot-error-file{margin-top:8px;font-size:12px;color:#b2ac9f;overflow-wrap:anywhere;}
-        #nexusBootScreen .boot-duplicate-list{margin-top:12px;max-height:35vh;overflow-y:auto;text-align:left;}
-        #nexusBootScreen .boot-duplicate-item{padding:10px 0;border-top:1px solid #51432b;font-size:13px;color:#eee7dc;overflow-wrap:anywhere;}
-        #nexusBootScreen .boot-duplicate-position{margin-top:4px;font-size:12px;color:#b2ac9f;}
-        #nexusBootScreen .boot-actions{display:flex;justify-content:center;gap:8px;margin-top:16px;}
-        #nexusBootScreen .boot-action-btn{height:38px;padding:0 14px;border:1px solid #51432b;border-radius:8px;background:#15161a;color:#e7c57b;cursor:pointer;}
-        #nexusBootScreen .boot-action-btn.primary{border-color:#e7c57b;background:#e7c57b;color:#211c12;}
-        #nexusBootScreen .boot-service-contact a{color:#e7c57b;overflow-wrap:anywhere;}
-        html.nexus-boot-error #nexusBootScreen .boot-card{border-color:#855d48;}
-        html:not(.nexus-booting) #nexusBootScreen{display:none;}
-    </style>
-    <style id="builderBootStyle">
-
-section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background:#000000;color:#e6edf7;overflow:hidden}
-#buildDirectPane.dps-booting .wrap{visibility:hidden}
-#dpsBootScreen{--btn-action-bg:#141518;--btn-action-border-hover:#8795a4;--btn-action-text:#f8fbff;position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:#0b0c0f;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-#dpsBootScreen .boot-card{box-sizing:border-box;width:min(320px,calc(calc(var(--dps-vw,1vw) * 100) - 48px));max-height:calc(calc(var(--dps-vh,1dvh) * 100) - 24px);overflow-y:auto;padding:22px 20px;border:1px solid #272c32;border-radius:18px;background:#0c0d10;box-shadow:0 16px 44px rgba(0,0,0,.34);text-align:center}
-#dpsBootScreen .boot-title{font-size:18px;margin-bottom:8px;color:#cfe0ff}
-#dpsBootScreen .boot-desc{font-size:13px;line-height:1.5;color:#aebdd1}
-#dpsBootScreen .boot-error-code{display:inline-flex;align-items:center;justify-content:center;margin:12px 0 10px;padding:7px 12px;border:1px solid #7f1d2d;border-radius:999px;background:#0c0d10;color:#ff9aaa;letter-spacing:.4px;font-variant-numeric:tabular-nums}
-#dpsBootScreen .boot-error-info{margin-top:10px;padding:12px;border:1px solid #394558;border-radius:10px;background:#14171c;text-align:left}
-#dpsBootScreen .boot-error-label{margin-bottom:5px;font-size:12px;font-weight:700;color:#cfe0ff}
-#dpsBootScreen .boot-error-reason{font-size:13px;line-height:1.6;color:#e6edf7;white-space:pre-wrap;overflow-wrap:anywhere}
-#dpsBootScreen .boot-error-file{margin-top:8px;font-size:12px;color:#aebdd1;overflow-wrap:anywhere}
-#dpsBootScreen .boot-actions{display:flex;justify-content:center;gap:8px;margin-top:12px}
-#dpsBootScreen .boot-action-btn{height:34px;padding:0 12px;border:1px solid #394558;border-radius:10px;background:#0d0e11;color:#a9c8ff;cursor:pointer}
-#dpsBootScreen .boot-action-btn.primary{border-color:var(--btn-action-border-hover);background:var(--btn-action-bg);color:var(--btn-action-text)}
-#dpsBootScreen .boot-service-contact a{color:#a9c8ff;overflow-wrap:anywhere}
-#buildDirectPane.dps-boot-error #dpsBootScreen .boot-card{border-color:#7f1d2d;background:#0c0d10}
-#buildDirectPane.dps-boot-error #dpsBootScreen .boot-title{color:#ff9aaa}
-#buildDirectPane:not(.dps-booting) #dpsBootScreen{display:none}
-
+        section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background:#050505;overflow:hidden;}
+        #buildDirectPane.dps-booting .wrap{visibility:hidden;}
+        :is(#nexusBootScreen,#dpsBootScreen){position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:#050505;font:14px/1.5 system-ui,-apple-system,sans-serif;color:#a0a0a0;text-align:center;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-card{display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;width:min(320px,100%);max-height:100%;overflow:auto;padding:20px;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-title{font-size:22px;font-weight:600;color:#e4cfaa;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-desc{font-size:13px;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-credit{font-size:11px;color:#958b7b;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-line{width:120px;height:2px;overflow:hidden;background:#29251e;border-radius:1px;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-line::after{content:"";display:block;width:45px;height:2px;background:#cdb88e;animation:nexusBootLine 1.4s ease-in-out infinite alternate;}
+        @keyframes nexusBootLine{from{transform:translateX(0)}to{transform:translateX(75px)}}
+        @media(prefers-reduced-motion:reduce){:is(#nexusBootScreen,#dpsBootScreen) .boot-line::after{animation:none;transform:translateX(37px);}}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid #504638;border-radius:7px;background:#181510;color:#e4cfaa;font:inherit;font-size:12px;cursor:pointer;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-action-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+        :is(#nexusBootScreen,#dpsBootScreen) .boot-action-btn:focus-visible{outline:2px solid #e4cfaa;outline-offset:2px;}
+        :is(#nexusBootScreen,#dpsBootScreen) [hidden]{display:none!important;}
+        :is(#nexusBootScreen,#dpsBootScreen)[data-error] .boot-desc{color:#d99b9b;}
+        html:not(.nexus-booting) #nexusBootScreen,#buildDirectPane:not(.dps-booting) #dpsBootScreen{display:none;}
     </style>
     <script>
         (function(){
-            function copyTextFallback(text){
-                var area=document.createElement('textarea');
-                area.value=text;
-                area.setAttribute('readonly','');
-                area.style.position='fixed';
-                area.style.left='-9999px';
-                document.body.appendChild(area);
-                area.select();
-                try{document.execCommand('copy');}catch{}
-                area.remove();
-            }
-            window.nexusCopyBootErrorCode=function(code, btn){
-                var done=function(){ if(btn){ var old=btn.textContent; btn.textContent='복사됨'; setTimeout(function(){btn.textContent=old;},1200); } };
-                if(navigator.clipboard && window.isSecureContext){
-                    navigator.clipboard.writeText(code).then(done).catch(function(){ copyTextFallback(code); done(); });
-                }else{
-                    copyTextFallback(code); done();
-                }
+            var states={
+                nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:2,loading:window.NEXUS_WINDOW_MODE!=='builder'},
+                builder:{root:function(){return document.getElementById('buildDirectPane');},screen:'dpsBootScreen',prefix:'dps',record:'DPS_LAST_BOOT_ERROR',styles:'link[data-dps-boot-style]',styleCount:3,loading:false}
             };
-            window.nexusShowBootError=function(code, err){
-                if(window.__nexusBootError && window.NEXUS_LAST_BOOT_ERROR && window.NEXUS_LAST_BOOT_ERROR.code!==code) return;
-                window.__nexusBootError=true;
-                try{window.NEXUS_LAST_BOOT_ERROR={code:code,error:err||'unknown',time:Date.now()};}catch{}
-                if(document.readyState==='loading' && !document.getElementById('nexusBootScreen')){
-                    document.addEventListener('DOMContentLoaded',function(){window.nexusShowBootError(code,err);},{once:true});
+            // Resource failures precede dependent initialization errors.
+            var priority={E1002:0,E1004:1,E1003:2,E1005:3,E1001:4,S1001:5};
+            function copyCode(code,button){
+                function fallback(){
+                    var area=document.createElement('textarea');
+                    area.value=code;area.readOnly=true;area.style.position='fixed';area.style.left='-9999px';
+                    document.body.appendChild(area);area.select();
+                    try{return document.execCommand('copy');}catch{return false;}finally{area.remove();}
+                }
+                var label=button.querySelector('span');
+                button.disabled=true;
+                var copy;
+                try{copy=navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(code).then(function(){return true;},fallback) : Promise.resolve(fallback());}
+                catch{copy=Promise.resolve(fallback());}
+                copy.then(function(ok){
+                    label.textContent=ok?'복사 완료':'복사 실패';
+                    setTimeout(function(){label.textContent='오류 코드 복사';button.disabled=false;},1200);
+                });
+            }
+            function show(state,code,error){
+                if(state.failed)return;
+                state.failed=true;
+                window['__'+state.prefix+'BootError']=true;
+                window[state.record]={code:code,error:error,time:Date.now()};
+                function render(){
+                    var boot=document.getElementById(state.screen),root=state.root();
+                    if(!boot || !root)return;
+                    root.classList.add(state.prefix+'-booting',state.prefix+'-boot-error');
+                    boot.removeAttribute('aria-hidden');boot.dataset.error=code;
+                    boot.querySelector('.boot-line').hidden=true;
+                    boot.querySelector('.boot-desc').textContent=(code==='S1001'?'연결 오류':'실행 오류')+' · '+code;
+                    var button=boot.querySelector('.boot-action-btn');
+                    button.hidden=false;button.onclick=function(){copyCode(code,button);};
+                }
+                if(!document.getElementById(state.screen) && document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});
+                else render();
+            }
+            function settle(state){
+                if(state.loading || state.failed || state.resolving)return;
+                if(state.error){
+                    var error=state.error;
+                    state.resolving=true;
+                    if(error.resource)window.nexusDiagnoseServiceFailure(error.code,function(code){show(state,code,error.error);});
+                    else show(state,error.code,error.error);
                     return;
                 }
-                try{
-                    var types={
-                        N1001:{title:'넥서스 실행 오류',guide:'초기화 중 오류가 발생했습니다. 아래 상세 원인을 확인하세요.'},
-                        N1002:{title:'스크립트 파일 로드 실패',guide:'표시된 JavaScript 파일의 경로와 배포 여부를 확인하세요.'},
-                        N1003:{title:'유닛 데이터 로드 실패',guide:'nexus/data.js와 UNIT_DATABASE 선언을 확인하세요.'},
-                        N1004:{title:'필수 리소스 로드 실패',guide:'표시된 CSS·이미지 파일이 정상적으로 제공되는지 확인하세요.'},
-                        N1005:{title:'중복 유닛명 확인 필요',guide:'nexus/data.js에서 중복 유닛명을 수정한 뒤 새로고침하세요.'},
-                        S1001:{title:'서비스가 중지됨',guide:'서비스가 중지됨, 제작자에게 문의해주세요'}
-                    };
-                    var info=types[code]||{title:'넥서스 초기화 오류',guide:'오류 정보를 확인하세요.'};
-                    var reason=err && err.message ? String(err.message) : String(err || '상세 원인 정보가 없습니다.');
-                    var matched=(reason + "\n" + (err && err.stack || "")).match(/((?:(?:build|nexus)\/)?[\w.-]+\.(?:js|css|png|jpe?g|webp|svg))(?:\?[^\s]*)?/i);
-                    var file=err && (err.file || err.fileName) || (matched && matched[1]) || (code==='N1003' || code==='N1005'?'nexus/data.js':'');
-                    var duplicates=err && Array.isArray(err.duplicates) ? err.duplicates : [];
-                    document.documentElement.classList.add('nexus-booting','nexus-boot-error');
-                    var boot=document.getElementById('nexusBootScreen');
-                    if(boot){
-                        boot.removeAttribute('aria-hidden');
-                        boot.innerHTML='<div class="boot-card"><div class="boot-title" id="nexusBootTitle"></div><div class="boot-desc" id="nexusBootDesc"></div><div class="boot-error-code" id="nexusBootCode" aria-label="오류코드"></div><div class="boot-error-info"><div class="boot-error-label">상세 원인</div><div class="boot-error-reason" id="nexusBootReason"></div><div class="boot-error-file" id="nexusBootFile" hidden></div><div class="boot-duplicate-list" id="nexusBootDuplicateList" hidden></div></div><div class="boot-actions"><button class="boot-action-btn" id="nexusBootCopyBtn" type="button">오류 정보 복사</button><button class="boot-action-btn primary" id="nexusBootReloadBtn" type="button">새로고침</button></div></div>';
-                        if(code==='S1001'){
-                            boot.querySelector('.boot-error-info').hidden=true;
-                            var contact=document.createElement('div');
-                            contact.className='boot-error-info boot-service-contact';
-                            contact.innerHTML='<div class="boot-error-label">제작자 배틀태그</div><div class="boot-error-reason">VAERON#3787</div><div class="boot-error-label" style="margin-top:12px">디스코드</div><a href="https://discord.gg/z7DwqvGeB5" target="_blank" rel="noopener noreferrer">https://discord.gg/z7DwqvGeB5</a>';
-                            boot.querySelector('.boot-actions').before(contact);
-                        }
-                        document.getElementById('nexusBootTitle').textContent=info.title;
-                        document.getElementById('nexusBootDesc').textContent=info.guide;
-                        document.getElementById('nexusBootCode').textContent=code;
-                        document.getElementById('nexusBootReason').textContent=reason;
-                        var fileElement=document.getElementById('nexusBootFile');
-                        if(file){fileElement.textContent='관련 파일: '+file;fileElement.hidden=false;}
-                        var list=document.getElementById('nexusBootDuplicateList');
-                        if(duplicates.length){
-                            list.hidden=false;
-                            duplicates.forEach(function(item){
-                                var row=document.createElement('div');
-                                row.className='boot-duplicate-item';
-                                var heading=document.createElement('div');
-                                heading.textContent='유닛명: '+item.name+' (중복 '+item.positions.length+'개)';
-                                var location=document.createElement('div');
-                                location.className='boot-duplicate-position';
-                                location.textContent='UNIT_DATABASE 데이터 순서: '+item.positions.join(', ');
-                                row.appendChild(heading);
-                                row.appendChild(location);
-                                list.appendChild(row);
-                            });
-                        }
-                        var copyBtn=document.getElementById('nexusBootCopyBtn');
-                        var reloadBtn=document.getElementById('nexusBootReloadBtn');
-                        if(copyBtn) copyBtn.onclick=function(){
-                            var report=code==='S1001'
-                                ? [code,info.title,info.guide,'제작자 배틀태그: VAERON#3787','디스코드: https://discord.gg/z7DwqvGeB5']
-                                : [code,info.title,reason,file?'관련 파일: '+file:''];
-                            duplicates.forEach(function(item){report.push('유닛명: '+item.name+' / 중복 '+item.positions.length+'개 / UNIT_DATABASE 데이터 순서: '+item.positions.join(', '));});
-                            window.nexusCopyBootErrorCode(report.filter(Boolean).join('\n'),copyBtn);
-                        };
-                        if(reloadBtn) reloadBtn.onclick=function(){window.location.reload();};
-                    }
-                }catch(e){window.NEXUS_BOOT_RENDER_ERROR=e;}
-            };
-            window.nexusReportBootResourceError=function(code,error){
-                if(window.__nexusBootErrorPending || window.__nexusBootError) return;
-                window.__nexusBootErrorPending=true;
-                window.nexusDiagnoseServiceFailure(code,function(resolved){
-                    window.__nexusBootErrorPending=false;
-                    window.nexusShowBootError(resolved,error);
-                });
-            };
-            window.addEventListener('error',function(event){
-                if(event.error && !/(?:^|\/)build\/[^/]+\.js(?:\?|$)/.test(event.filename||'') && !window.__nexusAppReady && !window.__nexusBootError && !window.__nexusBootErrorPending){
-                    window.nexusShowBootError('N1001',event.error);
-                }
-            });
-            window.addEventListener('error',function(event){
-                var link=event.target;
-                if(link && link.matches && link.matches('link[data-boot-style]')){
-                    link.dataset.loadFailed='1';
-                    window.nexusReportBootResourceError('N1004',new Error((link.getAttribute('href') || 'stylesheet') + ' load failed'));
-                }
-            },true);
-            function waitForEssentialResources(){
-                function waitForDocument(){
-                    if(document.readyState!=='loading') return Promise.resolve();
-                    return new Promise(function(resolve){document.addEventListener('DOMContentLoaded',resolve,{once:true});});
-                }
-                function waitForStyle(){
-                    var links=Array.from(document.querySelectorAll('link[data-boot-style]'));
-                    if(links.length!==2) return Promise.reject(new Error('required stylesheet missing'));
-                    return Promise.all(links.map(function(link){
-                        if(link.dataset.loadFailed==='1') return Promise.reject(new Error((link.getAttribute('href') || 'stylesheet') + ' load failed'));
-                        if(link.sheet) return Promise.resolve();
-                        return new Promise(function(resolve,reject){
-                            link.addEventListener('load',resolve,{once:true});
-                            link.addEventListener('error',function(){reject(new Error((link.getAttribute('href') || 'stylesheet') + ' load failed'));},{once:true});
-                        });
-                    }));
-                }
-                function waitForPageLoad(){
-                    if(document.readyState==='complete') return Promise.resolve();
-                    return new Promise(function(resolve){window.addEventListener('load',resolve,{once:true});});
-                }
-                function waitForImages(){
-
-                    var images=Array.from(document.images).filter(function(img){
-                        return img.src && img.loading!=='lazy' && !img.closest('[hidden],#buildDirectPane');
+                if(!state.ready || (state.prefix==='dps' && !state.layoutReady) || state.releasing)return;
+                state.releasing=true;
+                waitForResources(state).then(function(){
+                    if(state.error || state.failed)return;
+                    state.root().classList.remove(state.prefix+'-booting',state.prefix+'-boot-error');
+                    document.getElementById(state.screen).setAttribute('aria-hidden','true');
+                }).catch(function(error){report(state,'E1004',error,true);});
+            }
+            function report(state,code,error,resource){
+                if(state.failed)return;
+                code=code.replace(/^[NB](?=100[1-5]$)/,'E');
+                console.error('[NEXUS '+state.prefix+' '+code+']',error);
+                if(!state.error || priority[code]<priority[state.error.code])state.error={code:code,error:error,resource:resource};
+                settle(state);
+            }
+            function waitForStyles(selector,count){
+                var links=Array.from(document.querySelectorAll(selector));
+                if(links.length!==count)return Promise.reject(new Error('required stylesheet missing'));
+                return Promise.allSettled(links.map(function(link){
+                    if(link.dataset.loadFailed==='1')return Promise.reject(new Error(link.href+' load failed'));
+                    if(link.sheet)return Promise.resolve();
+                    return new Promise(function(resolve,reject){
+                        link.addEventListener('load',resolve,{once:true});
+                        link.addEventListener('error',function(){reject(new Error(link.href+' load failed'));},{once:true});
                     });
-                    return Promise.all(images.map(function(img){
-                        function check(){
-                            if(img.naturalWidth>0) return;
-                            throw new Error('required image failed: '+(img.currentSrc || img.src));
-                        }
-                        if(img.complete){try{check();return Promise.resolve();}catch(error){return Promise.reject(error);}}
+                })).then(function(results){
+                    var failed=results.filter(function(result){return result.status==='rejected';});
+                    if(failed.length)throw new Error(failed.map(function(result){return result.reason.message;}).join('\n'));
+                });
+            }
+            function waitForResources(state){
+                var documentReady=document.readyState!=='loading'?Promise.resolve():new Promise(function(resolve){document.addEventListener('DOMContentLoaded',resolve,{once:true});});
+                return documentReady.then(function(){
+                    var images=Array.from(document.images).filter(function(img){
+                        return img.src && img.loading!=='lazy' && !img.closest('[hidden]') && (state.prefix==='dps'?!!img.closest('#buildDirectBody'):!img.closest('#buildDirectPane'));
+                    });
+                    var pageReady=document.readyState==='complete'?Promise.resolve():new Promise(function(resolve){window.addEventListener('load',resolve,{once:true});});
+                    return Promise.all([pageReady,document.fonts?document.fonts.ready:null,Promise.all(images.map(function(img){
+                        function check(){if(!img.naturalWidth)throw new Error('required image failed: '+(img.currentSrc||img.src));}
+                        if(img.complete)return Promise.resolve().then(check);
                         return new Promise(function(resolve,reject){
                             img.addEventListener('load',resolve,{once:true});
-                            img.addEventListener('error',function(){reject(new Error('required image failed: '+(img.currentSrc || img.src)));},{once:true});
+                            img.addEventListener('error',function(){reject(new Error('required image failed: '+(img.currentSrc||img.src)));},{once:true});
                         });
-                    }));
-                }
-                function waitForPaint(){
+                    }))]);
+                }).then(function(){return new Promise(function(resolve){requestAnimationFrame(function(){requestAnimationFrame(resolve);});});});
+            }
+            function loadScripts(state,files){
+                return Promise.all(files.map(function(src){
                     return new Promise(function(resolve){
-                        requestAnimationFrame(function(){requestAnimationFrame(resolve);});
+                        var script=document.createElement('script');
+                        script.src=window.nexusAssetUrl(src);script.charset='UTF-8';script.async=false;
+                        script.addEventListener('load',resolve,{once:true});
+                        script.addEventListener('error',function(){report(state,'E1002',new Error(src+' load failed'),true);resolve();},{once:true});
+                        document.head.appendChild(script);
                     });
-                }
-                // 서로 독립적인 파일·글꼴·이미지 대기를 병렬 처리한다.
-                return waitForDocument().then(function(){
-                    return Promise.all([
-                        waitForStyle(),waitForPageLoad(),
-                        document.fonts ? document.fonts.ready : null,
-                        waitForImages()
-                    ]);
-                }).then(waitForPaint);
+                }));
             }
-            function releaseBootScreen(){
-                if(window.__nexusBootError) return;
-                document.documentElement.classList.remove('nexus-booting','nexus-boot-error');
-                var boot=document.getElementById('nexusBootScreen');
-                if(boot) boot.setAttribute('aria-hidden','true');
-            }
-            window.nexusMarkAppReady=function(){
-                if(window.__nexusAppReady || window.__nexusBootError) return;
-                window.__nexusAppReady=true;
-                waitForEssentialResources().then(releaseBootScreen).catch(function(error){
-                    window.nexusReportBootResourceError('N1004',error);
+            window.nexusStartBoot=function(area,files,onComplete){
+                var state=states[area];state.loading=true;
+                var styles=waitForStyles(state.styles,state.styleCount).catch(function(error){report(state,'E1004',error,true);});
+                if(area==='builder' && window.NEXUS_WINDOW_MODE==='builder')styles=Promise.all([styles,waitForStyles(states.nexus.styles,states.nexus.styleCount).catch(function(error){report(state,'E1004',error,true);})]);
+                var scripts=area==='builder'?styles.then(function(){if(!state.error)return loadScripts(state,files);}):loadScripts(state,files);
+                Promise.all([styles,scripts]).then(function(){
+                    function finish(){
+                        if(!state.error && onComplete){try{onComplete();}catch(error){report(state,'E1001',error,false);}}
+                        if(!state.error && (!state.ready || (area==='builder' && !state.layoutReady)))report(state,'E1003',new Error('required initialization function did not complete'),false);
+                        state.loading=false;settle(state);
+                    }
+                    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finish,{once:true});
+                    else finish();
                 });
             };
+            window.nexusShowBootError=function(code,error){report(states.nexus,code,error,false);};
+            window.dpsShowBootError=function(code,error){report(states.builder,code,error,false);};
+            window.nexusMarkAppReady=function(){window.__nexusAppReady=true;states.nexus.ready=true;settle(states.nexus);};
+            window.dpsMarkAppReady=function(){window.__dpsAppReady=true;states.builder.ready=true;settle(states.builder);};
+            window.dpsMarkResponsiveLayoutReady=function(){window.__dpsResponsiveLayoutReady=true;states.builder.layoutReady=true;settle(states.builder);};
+            window.addEventListener('error',function(event){
+                var link=event.target;
+                if(link && link.matches && link.matches('link[data-boot-style],link[data-dps-boot-style]'))link.dataset.loadFailed='1';
+                if(!event.error)return;
+                var builder=/(?:^|\/)build\/[^/]+\.js(?:\?|$)/.test(event.filename||'');
+                var state=builder?states.builder:states.nexus;
+                if(!builder && window.NEXUS_WINDOW_MODE==='builder')return;
+                if(!state.ready && !state.failed)report(state,'E1001',event.error,false);
+            },true);
         })();
     </script>
     <script>
@@ -408,7 +349,8 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
     </script>
 </head>
 <body>
-<div id="nexusBootScreen" aria-live="polite"><div class="boot-card"><div class="boot-title">개복디 넥서스 적용 중</div><div class="boot-desc">최신 빌드와 설정을 불러오는 중입니다.</div></div></div>
+<svg class="ui-x-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="uiCloseGlyph" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="dpsUiResetGlyph" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></symbol><symbol id="uiCheckGlyph" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol><symbol id="uiCopyGlyph" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="uiStarGlyph" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol><symbol id="uiTrashGlyph" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></symbol><symbol id="uiPauseGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/></symbol><symbol id="uiChevronGlyph" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></svg>
+<div id="nexusBootScreen" aria-live="polite"><div class="boot-card"><div class="boot-title">개복디 넥서스</div><div class="boot-line" aria-hidden="true"></div><div class="boot-desc">준비 중입니다.</div><button class="boot-action-btn" type="button" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCopyGlyph"/></svg><span>오류 코드 복사</span></button><div class="boot-credit">by VAERON</div></div></div>
     <header id="globalHeader" class="global-header">
         <div class="gh-left">
             <div class="gh-logo-text" id="ghLogoText">
@@ -446,7 +388,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
     </header>
     <dialog id="creatorInfoDialog" class="gh-creator-dialog" aria-labelledby="creatorInfoTitle" aria-describedby="creatorInfoDescription">
         <div class="gh-creator-card">
-            <button type="button" class="gh-creator-close" data-action="closeCreatorInfo" aria-label="제작자 정보 닫기">×</button>
+            <button type="button" class="gh-creator-close ui-x-button" data-action="closeCreatorInfo" aria-label="제작자 정보 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button>
             <div class="gh-creator-profile">
                 <img class="gh-creator-icon" data-nexus-asset="./asset/brand/vaeron.png" src="./asset/brand/vaeron.png" loading="lazy" width="76" height="76" alt="VAERON 로고" decoding="async">
                 <div class="gh-creator-identity"><span class="gh-creator-overline">CREATOR &amp; DEVELOPER</span><h2 id="creatorInfoTitle">VAERON</h2><p id="creatorInfoDescription">NEXUS · BUILD 제작 및 관리</p></div>
@@ -473,7 +415,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
                     <div id="presetInlineWrap" class="preset-inline-wrap" role="group" aria-label="프리셋 목록"><div class="preset-panel-title" aria-hidden="true">프리셋 선택</div><div id="presetInlineTabBar" class="preset-inline-tab-bar"></div><div id="presetInlineBtnList" class="preset-inline-btn-list"></div></div>
                 </details>
             </div>
-            <div class="archive-list-heading"><div><h2 id="archiveCategoryTitle">테바</h2><span class="archive-count" id="archiveCount"></span></div><div class="left-tab-actions"><button type="button" id="btnSelectAllTab" class="btn-tab-action" data-action="toggleSelectAllTab"><span>전체 선택</span><span class="action-icon" aria-hidden="true">+</span></button><button type="button" id="btnResetSelection" class="btn-tab-action btn-reset-action" data-action="resetUnitboard" title="현재 선택만 해제합니다. 보류·완료 내역과 재료 진행도는 유지합니다."><span>선택 초기화</span><span class="action-icon" aria-hidden="true">↺</span></button></div></div>
+            <div class="archive-list-heading"><div><h2 id="archiveCategoryTitle">테바</h2><span class="archive-count" id="archiveCount"></span></div><div class="left-tab-actions"><button type="button" id="btnSelectAllTab" class="btn-tab-action" data-action="toggleSelectAllTab"><span>전체 선택</span><span class="action-icon" aria-hidden="true">+</span></button><button type="button" id="btnResetSelection" class="btn-tab-action btn-reset-action" data-action="resetUnitboard" title="현재 선택만 해제합니다. 보류·완료 내역과 재료 진행도는 유지합니다."><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>선택 초기화</span></button></div></div>
             <div class="panel-unitboard-inner"><div id="tabContent" class="panel-body panel-unitboard-body"></div></div>
         </section>
         <aside class="build-inspector hud-panel" aria-label="나의 조합">
@@ -493,7 +435,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
             </section>
         </aside>
         <section class="panel-right hud-panel" id="colRightPanel" aria-label="체크리스트">
-            <div class="panel-header checklist-ph" id="checklistMobileHeader"><div class="checklist-ph-btns" id="checklistGlobalActions"><button type="button" id="btnHideCompleted" class="ctrl-btn" data-action="toggleHideCompleted" aria-pressed="false" title="완료된 재료를 표시하고 있습니다"><span id="btnHideCompletedLabel">완료 숨기기</span><span class="action-state" id="btnHideCompletedState" aria-hidden="true">OFF</span></button><button type="button" id="btnRestoreAll" class="ctrl-btn reset-btn" data-action="restoreAllCompleted" title="전체 선택·보류·완료 내역 초기화 · 2초 내 다시 누르면 취소"><span id="btnRestoreAllLabel" aria-live="polite">전체 초기화</span><span class="reset-action-state" id="btnRestoreAllState" aria-hidden="true">↺</span></button></div></div>
+            <div class="panel-header checklist-ph" id="checklistMobileHeader"><div class="checklist-ph-btns" id="checklistGlobalActions"><button type="button" id="btnHideCompleted" class="ctrl-btn" data-action="toggleHideCompleted" aria-pressed="false" title="완료된 재료를 표시하고 있습니다"><span id="btnHideCompletedLabel">완료 숨기기</span><span class="action-state" id="btnHideCompletedState" aria-hidden="true">OFF</span></button><button type="button" id="btnRestoreAll" class="ctrl-btn reset-btn" data-action="restoreAllCompleted" title="전체 선택·보류·완료 내역 초기화 · 2초 내 다시 누르면 취소"><span class="reset-action-state" id="btnRestoreAllState" aria-hidden="true"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg></span><span id="btnRestoreAllLabel" aria-live="polite">전체 초기화</span></button></div></div>
             <div id="checklistContent" class="panel-body"></div>
         </section>
     </main>
@@ -502,9 +444,9 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
     <section id="buildDirectPane" class="builder-direct-pane" aria-label="개복디 빌더" hidden>
     <div id="buildDirectBody" class="builder-direct-body">
 
-<svg class="ui-header-glyph-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="dpsUiSparklesGlyph" viewBox="0 0 24 24"><path d="m12 3 1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></symbol><symbol id="dpsUiResetGlyph" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></symbol><symbol id="dpsUiRunGlyph" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol><symbol id="dpsUiInfoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="dpsUiBackGlyph" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="dpsUiWarningGlyph" viewBox="0 0 24 24"><path d="m10.29 3.86-8.18 14.1A2 2 0 0 0 3.84 21h16.32a2 2 0 0 0 1.73-3.04l-8.18-14.1a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="traitPresetGlyph-gear" viewBox="0 0 24 24"><path d="M8.00 5.07L9.53 4.39L9.64 1.77L14.36 1.77L14.47 4.39L16.00 5.07L17.35 6.05L19.68 4.84L22.04 8.93L19.83 10.34L20.00 12.00L19.83 13.66L22.04 15.07L19.68 19.16L17.35 17.95L16.00 18.93L14.47 19.61L14.36 22.23L9.64 22.23L9.53 19.61L8.00 18.93L6.65 17.95L4.32 19.16L1.96 15.07L4.17 13.66L4.00 12.00L4.17 10.34L1.96 8.93L4.32 4.84L6.65 6.05Z"/><circle cx="12" cy="12" r="3.4"/></symbol><symbol id="traitPresetGlyph-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="traitPresetGlyph-empty" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v3M3 7h7l2 4h10l-2 9H3Z M9 15h6"/></symbol><symbol id="traitPresetGlyph-unloaded" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol><symbol id="traitPresetGlyph-copy" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/></symbol><symbol id="traitPresetGlyph-normal" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z M8 12l3 3 5-6"/></symbol><symbol id="traitPresetGlyph-changed" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0 1 13-4l3 4M4 14l3 4a8 8 0 0 0 13-4"/></symbol><symbol id="traitPresetGlyph-backup" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5"/></symbol><symbol id="traitPresetGlyph-migration" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 9v5M12 17h.01"/></symbol><symbol id="traitPresetGlyph-error" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6ZM9 9l6 6m0-6-6 6"/></symbol></svg>
+<svg class="ui-header-glyph-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="dpsUiSparklesGlyph" viewBox="0 0 24 24"><path d="m12 3 1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></symbol><symbol id="dpsUiRunGlyph" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol><symbol id="dpsUiInfoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="dpsUiBackGlyph" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="dpsUiWarningGlyph" viewBox="0 0 24 24"><path d="m10.29 3.86-8.18 14.1A2 2 0 0 0 3.84 21h16.32a2 2 0 0 0 1.73-3.04l-8.18-14.1a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="traitPresetGlyph-gear" viewBox="0 0 24 24"><path d="M8.00 5.07L9.53 4.39L9.64 1.77L14.36 1.77L14.47 4.39L16.00 5.07L17.35 6.05L19.68 4.84L22.04 8.93L19.83 10.34L20.00 12.00L19.83 13.66L22.04 15.07L19.68 19.16L17.35 17.95L16.00 18.93L14.47 19.61L14.36 22.23L9.64 22.23L9.53 19.61L8.00 18.93L6.65 17.95L4.32 19.16L1.96 15.07L4.17 13.66L4.00 12.00L4.17 10.34L1.96 8.93L4.32 4.84L6.65 6.05Z"/><circle cx="12" cy="12" r="3.4"/></symbol><symbol id="traitPresetGlyph-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="traitPresetGlyph-empty" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v3M3 7h7l2 4h10l-2 9H3Z M9 15h6"/></symbol><symbol id="traitPresetGlyph-unloaded" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol><symbol id="traitPresetGlyph-copy" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/></symbol><symbol id="traitPresetGlyph-normal" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z M8 12l3 3 5-6"/></symbol><symbol id="traitPresetGlyph-changed" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0 1 13-4l3 4M4 14l3 4a8 8 0 0 0 13-4"/></symbol><symbol id="traitPresetGlyph-backup" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5"/></symbol><symbol id="traitPresetGlyph-migration" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 9v5M12 17h.01"/></symbol><symbol id="traitPresetGlyph-error" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6ZM9 9l6 6m0-6-6 6"/></symbol></svg>
 
-<div id="dpsBootScreen" aria-live="polite"><div class="boot-card"><div class="boot-title">개복디 빌더 적용 중</div><div class="boot-desc">최신 빌드와 스타일을 불러오는 중입니다.</div></div></div>
+<div id="dpsBootScreen" aria-live="polite"><div class="boot-card"><div class="boot-title">개복디 넥서스</div><div class="boot-line" aria-hidden="true"></div><div class="boot-desc">준비 중입니다.</div><button class="boot-action-btn" type="button" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCopyGlyph"/></svg><span>오류 코드 복사</span></button><div class="boot-credit">by VAERON</div></div></div>
 <div class="wrap">
 <div class="col-work">
 <div class="col-left">
@@ -608,7 +550,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <option>Hall Of Fame</option><option>Abyss road</option><option>Deep Abyss</option><option>도전의 탑</option>
 <option value="행성탐사-코랄">행성탐사</option>
 </select></div>
-<div class="basic-info-row" data-basic-row="penance"><label for="penance">고행 단계</label><select id="penance"><option selected="" value="0">선택 안함</option><option value="1">1 고행</option><option value="2">2 고행</option><option value="3">3 고행</option><option value="4">4 고행</option><option value="5">5 고행</option><option value="6">6 고행</option><option value="7">7 고행</option><option value="8">8 고행</option><option value="9">9 고행</option><option value="10">10 고행</option><option value="11">11 고행</option><option value="12">12 고행</option><option value="13">13 고행</option><option value="14">14 고행</option><option value="15">15 고행</option><option value="16">16 고행</option><option value="17">17 고행</option><option value="18">18 고행</option><option value="19">19 고행</option><option value="20">20 고행</option></select></div>
+<div class="basic-info-row" data-basic-row="penance"><label for="penance">고행 단계</label><select id="penance"><option selected="" value="0">선택 안 함</option><option value="1">1 고행</option><option value="2">2 고행</option><option value="3">3 고행</option><option value="4">4 고행</option><option value="5">5 고행</option><option value="6">6 고행</option><option value="7">7 고행</option><option value="8">8 고행</option><option value="9">9 고행</option><option value="10">10 고행</option><option value="11">11 고행</option><option value="12">12 고행</option><option value="13">13 고행</option><option value="14">14 고행</option><option value="15">15 고행</option><option value="16">16 고행</option><option value="17">17 고행</option><option value="18">18 고행</option><option value="19">19 고행</option><option value="20">20 고행</option></select></div>
 </div>
 </section>
 <section class="basic-info-lane is-secondary" aria-label="목표와 버프 및 파편">
@@ -618,8 +560,8 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <div class="basic-info-row" data-basic-row="planet-exploration-floor"><label for="planetExplorationFloor">행성탐사 층</label><input id="planetExplorationFloor" type="text" value="1" inputmode="numeric" min="1" max="100" data-planet-exploration-floor-value="1"/></div>
 </div>
 <div class="basic-info-lane-group is-bonus" aria-label="타이틀과 파워 블레스 및 협동전 방어력 감소">
-<div class="basic-info-row title-td-row" data-basic-row="title-total-damage"><label for="titleTdBonus">타이틀 총 데미지</label><select id="titleTdBonus"><option selected="" value="0">선택 안함</option><option value="2">전문 · +2%</option><option value="4">장인 · +4%</option><option value="6">명장 · +6%</option><option value="8">도인 · +8%</option><option value="10">지존 · +10%</option><option value="12">패왕 · +12%</option><option value="13">패왕+ · +13%</option><option value="14">제왕 · +14%</option><option value="15">제왕+ · +15%</option><option value="16">신황 · +16%</option><option value="17">신황+ · +17%</option></select></div>
-<div class="basic-info-row" data-basic-row="power-bless"><label for="pbless">파워 블레스</label><select id="pbless"><option selected="" value="0">선택 안함</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="60">60</option><option value="90">90</option></select></div>
+<div class="basic-info-row title-td-row" data-basic-row="title-total-damage"><label for="titleTdBonus">타이틀 총 데미지</label><select id="titleTdBonus"><option selected="" value="0">선택 안 함</option><option value="2">전문 · +2%</option><option value="4">장인 · +4%</option><option value="6">명장 · +6%</option><option value="8">도인 · +8%</option><option value="10">지존 · +10%</option><option value="12">패왕 · +12%</option><option value="13">패왕+ · +13%</option><option value="14">제왕 · +14%</option><option value="15">제왕+ · +15%</option><option value="16">신황 · +16%</option><option value="17">신황+ · +17%</option></select></div>
+<div class="basic-info-row" data-basic-row="power-bless"><label for="pbless">파워 블레스</label><select id="pbless"><option selected="" value="0">선택 안 함</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="60">60</option><option value="90">90</option></select></div>
 <div class="basic-info-row" data-basic-row="coop-passenger-2-defense-reduce"><label for="coopPassenger2Dr">협동전 2P 방어력 감소</label><select id="coopPassenger2Dr"><option selected="" value="0">0</option><option value="15">15</option><option value="25">25</option><option value="50">50</option><option value="60">60</option></select></div>
 <div class="basic-info-row" data-basic-row="coop-passenger-3-defense-reduce"><label for="coopPassenger3Dr">협동전 3P 방어력 감소</label><select id="coopPassenger3Dr"><option selected="" value="0">0</option><option value="15">15</option><option value="25">25</option><option value="50">50</option><option value="60">60</option></select></div>
 </div>
@@ -659,17 +601,17 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <div class="rune-panel-title rune-card-heading">룬 옵션 설정</div>
 <div class="rune-option-grid">
 <label>룬 강화 수</label>
-<select id="rReinf"><option selected="" value="0">선택 안함</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
+<select id="rReinf"><option selected="" value="0">선택 안 함</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
 <label>룬 각성</label>
-<select id="rAsc"><option selected="" value="없음">선택 안함</option><option>a</option><option>b</option><option>c</option><option>d</option><option>e</option><option>f</option><option value="g">g</option></select>
+<select id="rAsc"><option selected="" value="없음">선택 안 함</option><option>a</option><option>b</option><option>c</option><option>d</option><option>e</option><option>f</option><option value="g">g</option></select>
 <label>종족업</label>
-<select class="choice-input" id="raceOpt"><option selected="" value="없음">선택 안함</option><option>테란 바이오닉</option><option>테란 메카닉</option><option value="플토 바이오닉">토스 바이오닉</option><option value="플토 메카닉">토스 메카닉</option><option>저그</option><option>중립</option></select>
+<select class="choice-input" id="raceOpt"><option selected="" value="없음">선택 안 함</option><option>테란 바이오닉</option><option>테란 메카닉</option><option value="플토 바이오닉">토스 바이오닉</option><option value="플토 메카닉">토스 메카닉</option><option>저그</option><option>중립</option></select>
 <label>룬 10강 옵션</label>
-<select class="choice-input" id="opt10"><option selected="" value="none">선택 안함</option><option value="cd50">크리티컬 피해량 +50%</option><option value="ua15">유닛 가속 +15%</option><option value="cri22">크리 확률 +22%</option><option value="dr25">적 방어력 감소 25%</option><option value="mc3">다중 크리티컬 +3</option><option value="reinf5">유닛 최대 강화수 +5</option><option value="removeBuff">적버프 50% 확률로 제거</option><option value="raceAll1">모든 종족업 +1(최대21)</option><option value="ad15">공격력 +15%</option><option value="td2">총 데미지 2배</option><option value="shieldImmune">슈퍼쉴드 면역</option></select>
+<select class="choice-input" id="opt10"><option selected="" value="none">선택 안 함</option><option value="cd50">크리티컬 피해량 +50%</option><option value="ua15">유닛 가속 +15%</option><option value="cri22">크리 확률 +22%</option><option value="dr25">적 방어력 감소 25%</option><option value="mc3">다중 크리티컬 +3</option><option value="reinf5">유닛 최대 강화수 +5</option><option value="removeBuff">적버프 50% 확률로 제거</option><option value="raceAll1">모든 종족업 +1(최대21)</option><option value="ad15">공격력 +15%</option><option value="td2">총 데미지 2배</option><option value="shieldImmune">슈퍼쉴드 면역</option></select>
 <label>룬 15강 옵션</label>
-<select class="choice-input" id="opt15"><option selected="" value="none">선택 안함</option><option value="cd50">크리티컬 피해량 +50%</option><option value="ua15">유닛 가속 +15%</option><option value="cri22">크리 확률 +22%</option><option value="dr25">적 방어력 감소 25%</option><option value="mc3">다중 크리티컬 +3</option><option value="reinf5">유닛 최대 강화수 +5</option><option value="removeBuff">적버프 50% 확률로 제거</option><option value="raceAll1">모든 종족업 +1(최대21)</option><option value="ad15">공격력 +15%</option></select>
+<select class="choice-input" id="opt15"><option selected="" value="none">선택 안 함</option><option value="cd50">크리티컬 피해량 +50%</option><option value="ua15">유닛 가속 +15%</option><option value="cri22">크리 확률 +22%</option><option value="dr25">적 방어력 감소 25%</option><option value="mc3">다중 크리티컬 +3</option><option value="reinf5">유닛 최대 강화수 +5</option><option value="removeBuff">적버프 50% 확률로 제거</option><option value="raceAll1">모든 종족업 +1(최대21)</option><option value="ad15">공격력 +15%</option></select>
 <label>룬 초월 옵션</label>
-<select class="choice-input" id="transOpt"><option selected="" value="none">선택 안함</option><option value="cd50">크리티컬 피해량 +50%</option><option value="ua15">유닛 가속 +15%</option><option value="cri22">크리 확률 +22%</option><option value="dr25">적 방어력 감소 25%</option><option value="mc3">다중 크리티컬 +3</option><option value="reinf5">유닛 최대 강화수 +5</option><option value="removeBuff">적버프 50% 확률로 제거</option><option value="raceAll1">모든 종족업 +1(최대21)</option><option value="ad15">공격력 +15%</option></select>
+<select class="choice-input" id="transOpt"><option selected="" value="none">선택 안 함</option><option value="cd50">크리티컬 피해량 +50%</option><option value="ua15">유닛 가속 +15%</option><option value="cri22">크리 확률 +22%</option><option value="dr25">적 방어력 감소 25%</option><option value="mc3">다중 크리티컬 +3</option><option value="reinf5">유닛 최대 강화수 +5</option><option value="removeBuff">적버프 50% 확률로 제거</option><option value="raceAll1">모든 종족업 +1(최대21)</option><option value="ad15">공격력 +15%</option></select>
 </div>
 </div>
 <div class="rune-basic-card">
@@ -684,7 +626,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 </div>
 <div class="rune-stat-row">
 <select id="runeChoiceType">
-<option selected="" value="none">선택 안함</option>
+<option selected="" value="none">선택 안 함</option>
 <option value="ap">룬 마법공격력</option>
 <option value="ua">룬 유닛 가속</option>
 <option value="td">룬 총 데미지</option>
@@ -768,17 +710,17 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 </section>
 <section class="buff-config-group is-season" aria-label="이달의 룬 효과">
 <div class="buff-config-heading"><strong>이달의 룬 효과</strong></div>
-<div class="buff-setting-row"><label for="aprRuneNormal">4월 일반</label><select id="aprRuneNormal"><option selected value="0">선택 안함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
-<div class="buff-setting-row"><label for="aprRunePlus">4월 강화+</label><select id="aprRunePlus"><option selected value="0">선택 안함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
-<div class="buff-setting-row"><label for="sepRuneNormal">9월 일반</label><select id="sepRuneNormal"><option selected value="0">선택 안함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
-<div class="buff-setting-row"><label for="sepRunePlus">9월 강화+</label><select id="sepRunePlus"><option selected value="0">선택 안함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+<div class="buff-setting-row"><label for="aprRuneNormal">4월 일반</label><select id="aprRuneNormal"><option selected value="0">선택 안 함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+<div class="buff-setting-row"><label for="aprRunePlus">4월 강화+</label><select id="aprRunePlus"><option selected value="0">선택 안 함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+<div class="buff-setting-row"><label for="sepRuneNormal">9월 일반</label><select id="sepRuneNormal"><option selected value="0">선택 안 함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+<div class="buff-setting-row"><label for="sepRunePlus">9월 강화+</label><select id="sepRunePlus"><option selected value="0">선택 안 함</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
 </section>
 <section class="buff-config-group is-enhance" aria-label="강화 효과">
 <div class="buff-config-heading"><strong>강화 효과</strong></div>
-<div class="buff-setting-row"><label for="overEnhance">오버핸스</label><select id="overEnhance"><option selected value="0">선택 안함</option><option value="3">3</option><option value="5">5</option><option value="6">6</option></select></div>
-<div class="buff-setting-row"><label for="repairEnhance">리페핸스</label><select id="repairEnhance"><option selected value="OFF">선택 안함</option><option value="ON">리페핸스</option><option value="ON+">리페핸스+</option></select></div>
-<div class="buff-setting-row"><label for="enhanceMaster">강화의 달인</label><select id="enhanceMaster"><option selected value="OFF">선택 안함</option><option value="ON">전체활성화</option><option value="ON+">선택 강화</option></select></div>
-<div class="buff-setting-row"><label for="specBoardPierce">방어력 관통</label><select id="specBoardPierce"><option selected value="0">선택 안함</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option></select></div>
+<div class="buff-setting-row"><label for="overEnhance">오버핸스</label><select id="overEnhance"><option selected value="0">선택 안 함</option><option value="3">3</option><option value="5">5</option><option value="6">6</option></select></div>
+<div class="buff-setting-row"><label for="repairEnhance">리페핸스</label><select id="repairEnhance"><option selected value="OFF">선택 안 함</option><option value="ON">리페핸스</option><option value="ON+">리페핸스+</option></select></div>
+<div class="buff-setting-row"><label for="enhanceMaster">강화의 달인</label><select id="enhanceMaster"><option selected value="OFF">선택 안 함</option><option value="ON">전체활성화</option><option value="ON+">선택 강화</option></select></div>
+<div class="buff-setting-row"><label for="specBoardPierce">방어력 관통</label><select id="specBoardPierce"><option selected value="0">선택 안 함</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option></select></div>
 </section>
 </div>
 <div class="buff-selection-column">
@@ -1191,20 +1133,25 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 
 </div>
 <div class="integrated-tabs" role="tablist" aria-label="유닛 보드 설정">
-  <button type="button" class="integrated-tab is-active" id="unitCompositionTab" role="tab" aria-selected="true" aria-controls="damageBoardUnitSlotsPanel" data-integrated-tab="unitBoard" data-integrated-index="0">유닛 편성 <span class="unit-board-slot-count" id="unitCompositionCount" hidden>0 / 10</span></button>
-  <button type="button" class="integrated-tab" id="unitSanctuaryTab" role="tab" aria-selected="false" aria-controls="unitSanctuaryPanel" data-integrated-tab="unitBoard" data-integrated-index="1" tabindex="-1">성소 타이밍 <span class="unit-board-slot-count" id="unitSanctuaryCount" hidden>0 / 10</span></button>
+  <button type="button" class="integrated-tab is-active" id="unitSettingsInfoTab" role="tab" aria-selected="true" aria-controls="unitSettingsInfoPanel" data-integrated-tab="unitBoard" data-integrated-index="0">설정 정보</button>
+  <button type="button" class="integrated-tab" id="unitCompositionTab" role="tab" aria-selected="false" aria-controls="damageBoardUnitSlotsPanel" data-integrated-tab="unitBoard" data-integrated-index="1" tabindex="-1">유닛 편성</button>
+  <button type="button" class="integrated-tab" id="unitSanctuaryTab" role="tab" aria-selected="false" aria-controls="unitSanctuaryPanel" data-integrated-tab="unitBoard" data-integrated-index="2" tabindex="-1">성소 타이밍</button>
 </div>
-<section class="analytics-group analytics-unit-slots-group integrated-content is-active" aria-label="유닛 슬롯 관리" id="damageBoardUnitSlotsPanel" role="tabpanel" aria-labelledby="unitCompositionTab" data-integrated-panel="unitBoard" data-integrated-index="0" data-dps-base-unit-control>
+<section id="unitSettingsInfoPanel" class="integrated-content is-active" role="tabpanel" aria-labelledby="unitSettingsInfoTab" data-integrated-panel="unitBoard" data-integrated-index="0">
+  <h3 class="workspace-section-title">유닛 편성 정보</h3>
+  <div id="unitCompositionSummary" class="unit-basic-summary" aria-label="설정된 유닛 기본정보"></div>
+  <h3 class="workspace-section-title">성소 타이밍 정보</h3>
+  <div id="unitSanctuarySummary" class="unit-basic-summary unit-sanctuary-summary" aria-label="설정된 성소 타이밍 요약"></div>
+</section>
+<section class="analytics-group analytics-unit-slots-group integrated-content" aria-label="유닛 슬롯 관리" id="damageBoardUnitSlotsPanel" role="tabpanel" aria-labelledby="unitCompositionTab" data-integrated-panel="unitBoard" data-integrated-index="1" data-dps-base-unit-control hidden>
 <div class="dps-base-unit-slot-stack" id="dpsBaseUnitSlotStack" aria-label="유닛 보드"></div>
 </section>
 
-<section id="unitSanctuaryPanel" class="unit-sanctuary-panel integrated-content" role="tabpanel" aria-labelledby="unitSanctuaryTab" data-integrated-panel="unitBoard" data-integrated-index="1" hidden>
+<section id="unitSanctuaryPanel" class="unit-sanctuary-panel integrated-content" role="tabpanel" aria-labelledby="unitSanctuaryTab" data-integrated-panel="unitBoard" data-integrated-index="2" hidden>
   <header class="unit-sanctuary-heading">
     <h3 id="unitSanctuaryGuideTitle" hidden>사용 방법</h3>
     <button type="button" class="unit-sanctuary-guide-trigger inline-guide-trigger additional-settings-button" id="unitSanctuaryGuideOpen" aria-expanded="false" aria-controls="unitSanctuaryGuideDetails"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiInfoGlyph"/></svg><span>사용 방법</span></button>
-    <button type="button" class="unit-sanctuary-reset ui-reset-btn" id="unitSanctuaryReset" aria-label="전체 초기화"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg></button>
   </header>
-  <div id="unitSanctuarySummary" class="unit-basic-summary unit-sanctuary-summary" aria-label="설정된 성소 타이밍 요약"></div>
   <div id="unitSanctuaryRows" class="unit-sanctuary-slots" role="group" aria-label="성소 타이밍 슬롯 목록"></div>
   <div class="unit-sanctuary-footer" id="unitSanctuaryFooter">
     <button type="button" class="unit-slot-add-card" id="unitSanctuaryAdd"><span class="unit-slot-add-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M12 5v14"/></svg></span><span class="unit-slot-add-copy"><strong>성소 슬롯 추가</strong><small>1번 슬롯 · 최대 10개</small></span></button>
@@ -1252,8 +1199,12 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 <div id="additionalRuneModal" class="additional-rune-modal" hidden>
   <div class="additional-rune-backdrop" data-additional-close aria-hidden="true"></div>
   <section class="additional-rune-dialog" role="dialog" aria-modal="true" aria-labelledby="additionalRuneTitle" tabindex="-1">
-    <header class="additional-rune-dialog-head"><div><h2 id="additionalRuneTitle">에디셔널 설정</h2></div><div class="additional-rune-header-actions"><button type="button" class="additional-rune-reset-all ui-reset-btn" data-additional-reset-all><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>전체 초기화</span></button><button type="button" class="additional-rune-done" data-additional-close>설정완료</button><button type="button" class="additional-rune-close" data-additional-close aria-label="닫기">×</button></div></header>
+    <header class="additional-rune-dialog-head"><div><h2 id="additionalRuneTitle">에디셔널 설정</h2></div><div class="additional-rune-header-actions"><button type="button" class="additional-rune-reset-all ui-reset-btn" data-additional-reset-all><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>전체 초기화</span></button><button type="button" class="additional-rune-done" data-additional-close><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>설정 완료</span></button><button type="button" class="additional-rune-close ui-x-button" data-additional-close aria-label="닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></div></header>
     <div class="additional-rune-modal-content">
+      <nav class="additional-rune-pagination" aria-label="룬 슬롯 이동">
+        <div class="additional-rune-page-row"><button type="button" class="ui-icon-btn" data-additional-step="-1" aria-label="이전 슬롯"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiChevronGlyph"/></svg></button><span id="additionalRunePage" aria-live="polite">1 / 10</span><button type="button" class="ui-icon-btn" data-additional-step="1" aria-label="다음 슬롯"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiChevronGlyph"/></svg></button></div>
+        <div class="additional-rune-page-dots"><button type="button" data-additional-page="0" aria-label="룬 1번" aria-current="true"></button><button type="button" data-additional-page="1" aria-label="룬 2번"></button><button type="button" data-additional-page="2" aria-label="룬 3번"></button><button type="button" data-additional-page="3" aria-label="룬 4번"></button><button type="button" data-additional-page="4" aria-label="룬 5번"></button><button type="button" data-additional-page="5" aria-label="룬 6번"></button><button type="button" data-additional-page="6" aria-label="룬 7번"></button><button type="button" data-additional-page="7" aria-label="룬 8번"></button><button type="button" data-additional-page="8" aria-label="룬 9번"></button><button type="button" data-additional-page="9" aria-label="룬 10번"></button></div>
+      </nav>
       <div class="additional-rune-grid-scroll"><div id="additionalRuneGrid" class="additional-rune-grid" aria-label="룬 1번부터 10번까지"></div></div>
     </div>
   </section>
@@ -1271,9 +1222,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
           <h2 id="dpsCompareModalTitle">
             <span id="dpsCompareModalLabel">DPS표</span>
           </h2>
-          <button type="button" class="dps-compare-close" data-dps-compare-close aria-label="DPS표 닫기">
-            ×
-          </button>
+          <button type="button" class="dps-compare-close ui-x-button" data-dps-compare-close aria-label="DPS표 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button>
         </header>
         <div class="dps-compare-tabs" role="tablist" aria-label="DPS표 기준">
           <button
@@ -1330,7 +1279,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
       <span class="unit-slot-modal-heading" id="dpsUnitSlotDetailTitle"><span class="unit-slot-modal-icon" id="dpsUnitSlotDetailNumber">01</span><strong>유닛 상세 설정</strong></span>
     </header>
     <div class="unit-slot-modal-scroll"><div class="unit-detail-panel" id="dpsUnitSlotDetail"></div></div>
-    <footer class="unit-slot-modal-footer"><button type="button" class="unit-slot-modal-cancel" id="unitSlotModalClose" data-unit-detail-close><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg><span>취소</span></button><button type="button" class="unit-slot-modal-done" data-unit-detail-confirm><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>설정 완료</span></button></footer>
+    <footer class="unit-slot-modal-footer"><button type="button" class="unit-slot-modal-cancel" id="unitSlotModalClose" data-unit-detail-close><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button><button type="button" class="unit-slot-modal-done" data-unit-detail-confirm><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>설정 완료</span></button></footer>
   </section>
 </div>
 <div id="dpsSanctuarySlotModal" class="unit-slot-modal-shell" hidden>
@@ -1340,7 +1289,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
       <span class="unit-slot-modal-heading" id="dpsSanctuarySlotDetailTitle"><span class="unit-slot-modal-icon" id="dpsSanctuarySlotDetailNumber">01</span><strong>성소 상세 설정</strong></span>
     </header>
     <div class="unit-slot-modal-scroll"><div class="unit-detail-panel" id="dpsSanctuarySlotDetail"></div><p id="sanctuarySlotValidation" class="unit-slot-empty-guidance" role="alert" hidden></p></div>
-    <footer class="unit-slot-modal-footer"><button type="button" class="unit-slot-modal-cancel" id="sanctuarySlotModalClose" data-sanctuary-detail-close><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg><span>취소</span></button><button type="button" class="unit-slot-modal-done" data-sanctuary-detail-confirm><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span>설정 완료</span></button></footer>
+    <footer class="unit-slot-modal-footer"><button type="button" class="unit-slot-modal-cancel" id="sanctuarySlotModalClose" data-sanctuary-detail-close><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button><button type="button" class="unit-slot-modal-done" data-sanctuary-detail-confirm><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>설정 완료</span></button></footer>
   </section>
 </div>
 <dialog id="dpsUnitSlotRemoveDialog" class="unit-slot-remove-dialog" aria-labelledby="dpsUnitSlotRemoveTitle" aria-describedby="dpsUnitSlotRemoveDescription">
@@ -1348,13 +1297,13 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
     <h2 id="dpsUnitSlotRemoveTitle">슬롯 삭제</h2>
     <p id="dpsUnitSlotRemoveDescription">슬롯의 설정을 초기화하시겠습니까?</p>
     <div class="unit-slot-remove-dialog-actions">
-      <button type="button" class="unit-slot-remove-cancel" data-unit-slot-remove-cancel>취소</button>
-      <button type="button" class="unit-slot-remove-confirm" data-unit-slot-remove-confirm>슬롯 삭제</button>
+      <button type="button" class="unit-slot-remove-cancel" data-unit-slot-remove-cancel><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button>
+      <button type="button" class="unit-slot-remove-confirm" data-unit-slot-remove-confirm><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiTrashGlyph"/></svg><span>슬롯 삭제</span></button>
     </div>
   </div>
 </dialog>
 
-<div id="traitPresetManagerOverlay" class="trait-preset-manager-overlay" hidden><div class="trait-preset-panel" role="dialog" aria-modal="true" aria-labelledby="traitPresetManagerTitle" tabindex="-1"><header class="trait-preset-modal-head"><div class="trait-preset-modal-heading"><h2 id="traitPresetManagerTitle">프리셋 관리</h2></div><button type="button" class="trait-preset-modal-close" data-trait-preset-manager-close aria-label="프리셋 닫기">×</button></header>
+<div id="traitPresetManagerOverlay" class="trait-preset-manager-overlay" hidden><div class="trait-preset-panel" role="dialog" aria-modal="true" aria-labelledby="traitPresetManagerTitle" tabindex="-1"><header class="trait-preset-modal-head"><div class="trait-preset-modal-heading"><h2 id="traitPresetManagerTitle">프리셋 관리</h2></div><button type="button" class="trait-preset-modal-close ui-x-button" data-trait-preset-manager-close aria-label="프리셋 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
 <div class="trait-preset-body trait-subgroup-body">
 
 <div class="trait-preset-management">
@@ -1376,11 +1325,11 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 </div>
 <div class="trait-preset-actions" aria-label="프리셋 관리 메뉴">
 <button class="btn subtle ui-action-btn preset-command is-import" data-action="importTraitPresets" data-state="idle" aria-label="프리셋 가져오기" type="button"><i class="preset-command-indicator" aria-hidden="true"></i><svg aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4"></path><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg><span class="preset-command-main"><strong>가져오기</strong><small class="preset-command-hint">파일 불러오기</small></span></button>
-<button class="btn subtle ui-action-btn preset-command is-update" data-action="updateTraitPreset" aria-label="프리셋 업데이트" type="button"><i class="preset-command-indicator" aria-hidden="true"></i><svg aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5M4 13a8 8 0 0 0 14 5l2-2m0 5v-5h-5"></path></svg><span class="preset-command-main"><strong>업데이트</strong><small class="preset-command-hint">변경사항 반영</small></span></button>
+<button class="btn subtle ui-action-btn preset-command is-update" data-action="updateTraitPreset" aria-label="프리셋 업데이트" type="button"><i class="preset-command-indicator" aria-hidden="true"></i><svg aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5M4 13a8 8 0 0 0 14 5l2-2m0 5v-5h-5"></path></svg><span class="preset-command-main"><strong>업데이트</strong><small class="preset-command-hint">변경 사항 반영</small></span></button>
 <button class="btn subtle ui-action-btn preset-command is-backup" data-action="backupTraitPresets" data-state="idle" aria-label="프리셋 백업" type="button"><i class="preset-command-indicator" aria-hidden="true"></i><svg aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4"></path><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg><span class="preset-command-main"><strong>백업</strong><small class="preset-command-hint">프리셋 최신화</small></span></button>
 <button class="btn subtle ui-action-btn preset-command is-reset-command ui-reset-btn" data-action="resetAllTraitPresetState" disabled="" id="traitPresetResetAllBtn" aria-label="프리셋 초기화" type="button"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span class="preset-command-main"><strong>초기화</strong><small class="preset-command-hint">설정 초기화</small></span></button>
 <button type="button" class="btn subtle ui-action-btn preset-command is-support-command" data-trait-preset-support><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-chat"/></svg><span class="preset-command-main"><strong>제작자 문의</strong><small class="preset-command-hint">by VAERON</small></span></button>
-<button type="button" class="btn subtle ui-action-btn preset-command is-copy-command" aria-label="클리어 기록 복사" data-action="copyDpsClearRecord"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="preset-command-main"><strong>기록 복사</strong><small class="preset-command-hint">클리어 기록</small></span></button>
+<button type="button" class="btn subtle ui-action-btn preset-command is-copy-command" aria-label="클리어 기록 복사" data-action="copyDpsClearRecord"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCopyGlyph"/></svg><span class="preset-command-main"><strong>기록 복사</strong><small class="preset-command-hint">클리어 기록</small></span></button>
 </div>
 
 </div>
@@ -1389,7 +1338,7 @@ section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background
 </div>
 </div>
 </div></div>
-<div id="traitPresetBackupOverlay" class="trait-preset-backup-overlay" hidden><section id="traitPresetBackupPanel" class="trait-preset-backup-panel" role="dialog" aria-modal="true" aria-labelledby="traitPresetBackupTitle" tabindex="-1"><header class="trait-preset-modal-head"><div class="trait-preset-modal-heading"><h2 id="traitPresetBackupTitle">프리셋 최신화</h2></div><button type="button" class="ui-icon-btn trait-preset-modal-close" data-trait-preset-backup-close="1" aria-label="프리셋 최신화 닫기">×</button></header><div class="trait-preset-modal-body trait-preset-backup-body" id="traitPresetBackupBody"></div></section></div>
+<div id="traitPresetBackupOverlay" class="trait-preset-backup-overlay" hidden><section id="traitPresetBackupPanel" class="trait-preset-backup-panel" role="dialog" aria-modal="true" aria-labelledby="traitPresetBackupTitle" tabindex="-1"><header class="trait-preset-modal-head"><div class="trait-preset-modal-heading"><h2 id="traitPresetBackupTitle">프리셋 최신화</h2></div><button type="button" class="trait-preset-modal-close ui-x-button" data-trait-preset-backup-close="1" aria-label="프리셋 최신화 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header><div class="trait-preset-modal-body trait-preset-backup-body" id="traitPresetBackupBody"></div></section></div>
 
     
     </div>
@@ -1417,7 +1366,7 @@ function showToast(message, type='ok', durationMs, title){
     el.dataset.toastKey=toastKey;
     const glyph=({ok:'normal',warn:'migration',err:'error'}[type] || 'unloaded');
     const glyphMarkup=document.getElementById('traitPresetGlyph-'+glyph)?.innerHTML || '';
-    el.innerHTML=`<svg class="toast-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyphMarkup}</svg><div class="toast-copy" role="status"><strong></strong><span></span></div><button type="button" class="toast-close" aria-label="알림 닫기">×</button>`;
+    el.innerHTML=`<svg class="toast-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyphMarkup}</svg><div class="toast-copy" role="status"><strong></strong><span></span></div><button type="button" class="toast-close ui-x-button" aria-label="알림 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button>`;
     el.querySelector('strong').textContent=heading;
     el.querySelector('.toast-copy span').textContent=text;
     root.appendChild(el);
@@ -1445,194 +1394,11 @@ function showToast(message, type='ok', durationMs, title){
     window.DPS_STANDALONE_VIEW=['board','utility','both'].includes(dpsWindowView) ? dpsWindowView : '';
     if(window.DPS_STANDALONE_VIEW) DPS_ROOT.dataset.dpsStandaloneView=window.DPS_STANDALONE_VIEW;
 
-(function(){
-  function copyTextFallback(text){
-    var area=document.createElement('textarea');
-    area.value=text;
-    area.setAttribute('readonly','');
-    area.style.position='fixed';
-    area.style.left='-9999px';
-    DPS_BODY.appendChild(area);
-    area.select();
-    try{document.execCommand('copy');}catch(e){ window.DPS_LAST_BOOT_COPY_ERROR=e; }
-    area.remove();
-  }
-  function copyBootErrorCode(code,btn){
-    var done=function(){ if(btn){ var old=btn.textContent; btn.textContent='복사됨'; setTimeout(function(){btn.textContent=old;},1200); } };
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(code).then(done).catch(function(){ copyTextFallback(code); done(); });
-    }else{
-      copyTextFallback(code); done();
-    }
-  }
-  window.dpsShowBootError=function(code, err){
-    if(window.__dpsBootError && window.DPS_LAST_BOOT_ERROR && window.DPS_LAST_BOOT_ERROR.code!==code) return;
-    window.__dpsBootError=true;
-    try{window.DPS_LAST_BOOT_ERROR={code:code,error:err||'unknown',time:Date.now()};}catch(e){window.__dpsBootErrorRecordFailed=e;}
-    if(document.readyState==='loading' && !document.getElementById('dpsBootScreen')){
-      document.addEventListener('DOMContentLoaded',function(){window.dpsShowBootError(code,err);},{once:true});
-      return;
-    }
-    try{
-      var types={
-        B1001:{title:'빌더 실행 오류',guide:'초기화 중 오류가 발생했습니다. 아래 상세 원인을 확인하세요.'},
-        B1002:{title:'스크립트 파일 로드 실패',guide:'표시된 JavaScript 파일의 경로와 배포 여부를 확인하세요.'},
-        B1003:{title:'앱 시작 함수 확인 실패',guide:'build/app.js 로드 및 dpsStartApp 함수 정의를 확인하세요.'},
-        B1004:{title:'필수 리소스 로드 실패',guide:'표시된 CSS·이미지 파일이 정상적으로 제공되는지 확인하세요.'},
-        S1001:{title:'서비스가 중지됨',guide:'서비스가 중지됨, 제작자에게 문의해주세요'}
-      };
-      var info=types[code]||{title:'빌더 초기화 오류',guide:'오류 정보를 확인하세요.'};
-      var reason=err && err.message ? String(err.message) : String(err || '상세 원인 정보가 없습니다.');
-      var matched=(reason + "\n" + (err && err.stack || "")).match(/((?:(?:build|nexus)\/)?[\w.-]+\.(?:js|css|png|jpe?g|webp|svg))(?:\?[^\s]*)?/i);
-      var file=err && (err.file || err.fileName) || (matched && matched[1]) || (code==='B1003'?'build/app.js':'');
-      DPS_ROOT.classList.add('dps-booting','dps-boot-error');
-      var boot=document.getElementById('dpsBootScreen');
-      if(boot){
-        boot.removeAttribute('aria-hidden');
-        boot.innerHTML='<div class="boot-card"><div class="boot-title" id="dpsBootTitle"></div><div class="boot-desc" id="dpsBootDesc"></div><div class="boot-error-code" id="dpsBootCode" aria-label="오류코드"></div><div class="boot-error-info"><div class="boot-error-label">상세 원인</div><div class="boot-error-reason" id="dpsBootReason"></div><div class="boot-error-file" id="dpsBootFile" hidden></div></div><div class="boot-actions"><button class="boot-action-btn" id="dpsBootCopyBtn" type="button">오류 정보 복사</button><button class="boot-action-btn primary" id="dpsBootReloadBtn" type="button">새로고침</button></div></div>';
-        if(code==='S1001'){
-          boot.querySelector('.boot-error-info').hidden=true;
-          var contact=document.createElement('div');
-          contact.className='boot-error-info boot-service-contact';
-          contact.innerHTML='<div class="boot-error-label">제작자 배틀태그</div><div class="boot-error-reason">VAERON#3787</div><div class="boot-error-label" style="margin-top:12px">디스코드</div><a href="https://discord.gg/z7DwqvGeB5" target="_blank" rel="noopener noreferrer">https://discord.gg/z7DwqvGeB5</a>';
-          boot.querySelector('.boot-actions').before(contact);
-        }
-        document.getElementById('dpsBootTitle').textContent=info.title;
-        document.getElementById('dpsBootDesc').textContent=info.guide;
-        document.getElementById('dpsBootCode').textContent=code;
-        document.getElementById('dpsBootReason').textContent=reason;
-        var fileElement=document.getElementById('dpsBootFile');
-        if(file){fileElement.textContent='관련 파일: '+file;fileElement.hidden=false;}
-        var copyBtn=document.getElementById('dpsBootCopyBtn');
-        var reloadBtn=document.getElementById('dpsBootReloadBtn');
-        if(copyBtn) copyBtn.addEventListener('click',function(){
-          var report=code==='S1001'
-            ? [code,info.title,info.guide,'제작자 배틀태그: VAERON#3787','디스코드: https://discord.gg/z7DwqvGeB5']
-            : [code,info.title,reason,file?'관련 파일: '+file:''];
-          copyBootErrorCode(report.filter(Boolean).join('\n'),copyBtn);
-        });
-        if(reloadBtn) reloadBtn.addEventListener('click',function(){window.location.reload();});
-      }
-    }catch(e){window.__dpsBootRenderError=e;}
-  };
-  window.dpsReportBootResourceError=function(code,error){
-    if(window.__dpsBootErrorPending || window.__dpsBootError)return;
-    window.__dpsBootErrorPending=true;
-    var complete=function(resolved){
-      window.__dpsBootErrorPending=false;
-      window.dpsShowBootError(resolved,error);
-    };
-    if(typeof window.nexusDiagnoseServiceFailure==='function'){
-      window.nexusDiagnoseServiceFailure(code,complete);
-    }else complete(code);
-  };
-  window.addEventListener('error',function(event){
-    if(event.error && /(?:^|\/)build\/[^/]+\.js(?:\?|$)/.test(event.filename||'') && !window.__dpsAppReady && !window.__dpsBootError && !window.__dpsBootErrorPending){
-      window.dpsShowBootError('B1001',event.error);
-    }
-  });
-  function waitForEssentialResources(){
-    function waitForDocument(){
-      if(document.readyState!=='loading') return Promise.resolve();
-      return new Promise(function(resolve){document.addEventListener('DOMContentLoaded',resolve,{once:true});});
-    }
-    function waitForStyle(){
-      var links=Array.from(document.querySelectorAll('link[data-dps-boot-style]'));
-      if(links.length!==3) return Promise.reject(new Error('required builder stylesheet missing'));
-      return Promise.all(links.map(function(link){
-        if(link.dataset.loadFailed==='1') return Promise.reject(new Error('required stylesheet failed'));
-        if(link.sheet) return Promise.resolve();
-        return new Promise(function(resolve,reject){
-          link.addEventListener('load',resolve,{once:true});
-          link.addEventListener('error',function(){reject(new Error('required stylesheet failed'));},{once:true});
-        });
-      }));
-    }
-    function waitForPageLoad(){
-      if(document.readyState==='complete') return Promise.resolve();
-      return new Promise(function(resolve){window.addEventListener('load',resolve,{once:true});});
-    }
-    function waitForImages(){
-      // 지연 로딩·숨겨진 상세 화면은 첫 화면 필수 리소스가 아닙니다.
-      var images=Array.from(DPS_BODY.querySelectorAll('img')).filter(function(img){
-        return img.src && img.loading!=='lazy' && !img.closest('[hidden]');
-      });
-      return Promise.all(images.map(function(img){
-        function check(){
-          if(img.naturalWidth>0) return;
-          throw new Error('required image failed: '+(img.currentSrc || img.src));
-        }
-        if(img.complete){try{check();return Promise.resolve();}catch(error){return Promise.reject(error);}}
-        return new Promise(function(resolve,reject){
-          img.addEventListener('load',resolve,{once:true});
-          img.addEventListener('error',function(){reject(new Error('required image failed: '+(img.currentSrc || img.src)));},{once:true});
-        });
-      }));
-    }
-    function waitForPaint(){
-      return new Promise(function(resolve){
-        requestAnimationFrame(function(){requestAnimationFrame(resolve);});
-      });
-    }
-    // 준비 완료 조건은 유지하고 독립 리소스 대기만 병렬화한다.
-    return waitForDocument().then(function(){
-      return Promise.all([
-        waitForStyle(),waitForPageLoad(),
-        document.fonts ? document.fonts.ready : null,
-        waitForImages()
-      ]);
-    }).then(waitForPaint);
-  }
-  function dpsReleaseBootScreen(){
-    if(window.__dpsBootError || !window.__dpsAppReady || !window.__dpsResponsiveLayoutReady || window.__dpsBootReleaseStarted) return;
-    window.__dpsBootReleaseStarted=true;
-    waitForEssentialResources().then(function(){
-      if(window.__dpsBootError) return;
-      finishRelease();
-    }).catch(function(error){window.dpsReportBootResourceError('B1004',error);});
-  }
-  function finishRelease(){
-    if(window.__dpsBootError) return;
-    DPS_ROOT.classList.remove('dps-booting','dps-boot-error');
-    var boot=document.getElementById('dpsBootScreen');
-    if(boot) boot.setAttribute('aria-hidden','true');
-  }
-  window.dpsMarkAppReady=function(){
-    window.__dpsAppReady=true;
-    dpsReleaseBootScreen();
-  };
-  window.dpsMarkResponsiveLayoutReady=function(){
-    window.__dpsResponsiveLayoutReady=true;
-    dpsReleaseBootScreen();
-  };
-})();
-
     (function(){
         'use strict';
         var initialized=false;
         var standalone=window.NEXUS_WINDOW_MODE==='builder';
         var combined=window.NEXUS_WINDOW_MODE==='combined';
-
-function loadScriptSequence(files, onComplete){
-  var remaining=files.length,failed=false;
-  if(!remaining){if(typeof onComplete==='function')onComplete();return;}
-  files.forEach(function(fileName){
-    var script=document.createElement('script');
-    script.src=window.nexusAssetUrl(fileName);
-    script.charset='UTF-8';
-    script.async=false; // 파일 다운로드는 병렬, 실행은 기존 배열 순서 그대로
-    script.addEventListener('load',function(){
-      if(--remaining===0 && !failed && typeof onComplete==='function')onComplete();
-    },{once:true});
-    script.addEventListener('error',function(){
-      failed=true;
-      --remaining;
-      if(typeof window.dpsReportBootResourceError==='function')
-        window.dpsReportBootResourceError('B1002',new Error(fileName+' load failed'));
-    },{once:true});
-    document.head.appendChild(script);
-  });
-}
 
         function ensureBuilder(){
             if(initialized)return;
@@ -1644,21 +1410,16 @@ function loadScriptSequence(files, onComplete){
             font.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';
             document.head.appendChild(font);
             var styles=['build/style.css','build/preset.css','build/unit.css'];
-            Promise.all(styles.map(function(src){
-                return new Promise(function(resolve,reject){
-                    var link=document.createElement('link');
-                    link.rel='stylesheet';link.dataset.dpsBootStyle='1';
-                    link.href=window.nexusAssetUrl(src);
-                    link.addEventListener('load',resolve,{once:true});
-                    link.addEventListener('error',function(){link.dataset.loadFailed='1';reject(new Error(src+' load failed'));},{once:true});
-                    document.head.appendChild(link);
-                });
-            })).then(function(){
-                loadScriptSequence(['build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js'],function(){
-                    if(typeof window.dpsStartApp==='function')window.dpsStartApp();
-                    else window.dpsShowBootError('B1003',new Error('app start function missing'));
-                });
-            }).catch(function(error){window.dpsReportBootResourceError('B1004',error);});
+            styles.forEach(function(src){
+                var link=document.createElement('link');
+                link.rel='stylesheet';link.dataset.dpsBootStyle='1';
+                link.href=window.nexusAssetUrl(src);
+                document.head.appendChild(link);
+            });
+            window.nexusStartBoot('builder',['build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js'],function(){
+                if(typeof window.dpsStartApp==='function')window.dpsStartApp();
+                else window.dpsShowBootError('E1003',new Error('app start function missing'));
+            });
         }
         window.NEXUS_ACTIVATE_BUILDER=function(active){
             var main=document.getElementById('mainLayout');if(!main)return;
@@ -1684,21 +1445,7 @@ function loadScriptSequence(files, onComplete){
     </script>
 
     <script>
-        (function(){
-            var files = ['nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js'];
-            function loadScripts(){
-                files.forEach(function(src){
-                    var script=document.createElement('script');
-                    script.src=window.nexusAssetUrl(src);
-                    script.async=false; // 다운로드는 병렬, 실행은 기존 넥서스 의존성 순서대로
-                    script.onerror=function(){
-                        window.nexusReportBootResourceError('N1002',new Error(src+' load failed'));
-                    };
-                    document.body.appendChild(script);
-                });
-            }
-            if (window.NEXUS_WINDOW_MODE !== 'builder') loadScripts();
-        })();
+        if(window.NEXUS_WINDOW_MODE!=='builder')window.nexusStartBoot('nexus',['nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js']);
     </script>
 </body>
 </html>

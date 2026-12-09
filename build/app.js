@@ -278,26 +278,49 @@ function additionalRuneCardHtml(rune,index){
   const input=(key,mod=false)=>`<input data-additional-rune-index="${index}" data-additional-rune-field="${key}" type="text" inputmode="${mod?'decimal':'numeric'}" aria-label="룬 ${index+1} ${fieldNames[key]}" value="${escapeHtml(mod && Number(rune[key])===0 ? '' : rune[key])}" ${readonly?'disabled':''}>`;
   const statLine=(label,base,mod)=>`<div class="additional-rune-stat-line"><label>${label}</label>${input(base)}${input(mod,true)}</div>`;
   const option=(value,label,selected)=>`<option value="${escapeHtml(value)}" ${value===selected?'selected':''}>${escapeHtml(label)}</option>`;
-  const kinds=[['none','선택 안함'],['ap','마법공격력'],['ua','유닛 가속'],['td','총 데미지'],['harmony','총 데미지 + 유닛 가속']];
+  const kinds=[['none','선택 안 함'],['ap','마법공격력'],['ua','유닛 가속'],['td','총 데미지'],['harmony','총 데미지 + 유닛 가속']];
   const awakening=['없음','a','b','c','d','e','f','g'];
   return `<article class="additional-rune-card" data-additional-rune-card="${index}" data-rune-grade="${grade}">
-    <header class="additional-rune-card-title"><strong>룬 ${index+1}</strong><span data-additional-rune-grade>${RUNE_GRADE_NAMES[grade]}</span>${readonly?'<span class="additional-rune-main-label">메인룬</span>':`<button type="button" class="additional-rune-reset ui-reset-btn" data-additional-rune-reset="${index}" aria-label="룬 ${index+1} 초기화" title="룬 ${index+1} 초기화" ${!rune.registered?'disabled':''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg></button>`}</header>
+    <header class="additional-rune-card-title"><strong>룬 ${index+1}</strong><span data-additional-rune-grade>${RUNE_GRADE_NAMES[grade]}</span>${readonly?'<span class="additional-rune-main-label">메인룬</span>':`<button type="button" class="additional-rune-reset ui-reset-btn" data-additional-rune-reset="${index}" aria-label="룬 ${index+1} 초기화" title="룬 ${index+1} 초기화" ${!rune.registered?'disabled':''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>초기화</span></button>`}</header>
     <div class="additional-rune-stat-heading"><span aria-hidden="true"></span><span>기본 스텟</span><span>개조 스텟</span></div>
     ${statLine('공격력','ad','modAD')}
     <div class="additional-rune-stat-line"><select data-additional-rune-index="${index}" data-additional-rune-field="specialType" aria-label="룬 ${index+1} 특수 스탯" ${readonly?'disabled':''}>${kinds.map(([key,label])=>option(key,label,rune.specialType)).join('')}</select><span class="additional-rune-special-value">${input('specialValue')}</span><i aria-hidden="true"></i></div>
     ${statLine('공격속도','as','modAS')}
     ${statLine('크리 데미지','cd','modCD')}
     ${statLine('크리 확률','cri','modCRI')}
-    <div class="additional-rune-stat-line additional-rune-bottom-row"><label>룬 강화수</label><select data-additional-rune-index="${index}" data-additional-rune-field="reinf" aria-label="룬 ${index+1} 강화수" ${readonly?'disabled':''}>${(readonly ? [Number(rune.reinf)] : Array.from({length:16},(_,n)=>n)).map(n=>option(String(n),n===0?'선택 안함':String(n),rune.reinf)).join('')}</select><span class="additional-rune-empty" aria-hidden="true"></span></div>
-    <div class="additional-rune-stat-line additional-rune-bottom-row"><label>룬 각성</label><select data-additional-rune-index="${index}" data-additional-rune-field="asc" aria-label="룬 ${index+1} 각성" ${readonly?'disabled':''}>${awakening.map(key=>option(key,key==='없음'?'선택 안함':key,rune.asc)).join('')}</select><span class="additional-rune-empty" aria-hidden="true"></span></div>
+    <div class="additional-rune-stat-line additional-rune-bottom-row"><label>룬 강화수</label><select data-additional-rune-index="${index}" data-additional-rune-field="reinf" aria-label="룬 ${index+1} 강화수" ${readonly?'disabled':''}>${(readonly ? [Number(rune.reinf)] : Array.from({length:16},(_,n)=>n)).map(n=>option(String(n),n===0?'선택 안 함':String(n),rune.reinf)).join('')}</select><span class="additional-rune-empty" aria-hidden="true"></span></div>
+    <div class="additional-rune-stat-line additional-rune-bottom-row"><label>룬 각성</label><select data-additional-rune-index="${index}" data-additional-rune-field="asc" aria-label="룬 ${index+1} 각성" ${readonly?'disabled':''}>${awakening.map(key=>option(key,key==='없음'?'선택 안 함':key,rune.asc)).join('')}</select><span class="additional-rune-empty" aria-hidden="true"></span></div>
   </article>`;
 }
 function renderAdditionalRuneGrid(){
   const grid=$('additionalRuneGrid');
   if(!grid) return;
+  const scroll=grid.parentElement, left=scroll.scrollLeft;
   const slots=additionalRuneSlotsWithMain();
   grid.innerHTML=slots.map(additionalRuneCardHtml).join('');
   slots.forEach((rune,index)=>syncAdditionalRuneCard(index,rune));
+  scroll.scrollLeft=left;
+  syncAdditionalRunePage();
+}
+function syncAdditionalRunePage(){
+  const grid=$('additionalRuneGrid'), scroll=grid.parentElement;
+  const pageSize=Number(getComputedStyle(grid).getPropertyValue('--additional-page-size'));
+  if(!pageSize || !scroll.clientWidth || !grid.children[pageSize]) return null;
+  const count=grid.children.length/pageSize;
+  const stride=grid.children[pageSize].getBoundingClientRect().left-grid.firstElementChild.getBoundingClientRect().left;
+  const index=Math.max(0,Math.min(count-1,Math.round(scroll.scrollLeft/stride)));
+  $('additionalRunePage').textContent=`${index+1} / ${count}`;
+  const nav=$('additionalRunePage').closest('.additional-rune-pagination');
+  nav.querySelector('[data-additional-step="-1"]').disabled=index===0;
+  nav.querySelector('[data-additional-step="1"]').disabled=index===count-1;
+  nav.querySelectorAll('[data-additional-page]').forEach(button=>{
+    const page=Number(button.dataset.additionalPage), first=page*pageSize+1;
+    button.hidden=page>=count;
+    if(!button.hidden) button.setAttribute('aria-label',pageSize===1?`룬 ${first}번`:`룬 ${first}~${first+pageSize-1}번`);
+    if(page===index) button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  });
+  return {index,count,stride};
 }
 function syncAdditionalRuneCard(index,rune){
   const card=qs(`[data-additional-rune-card="${index}"]`);
@@ -324,7 +347,9 @@ function openAdditionalRuneModal(){
   const modal=$('additionalRuneModal');
   if(modal) modal.hidden=false;
   DPS_BODY.classList.add('additional-rune-open');
-  modal?.querySelector('[data-additional-close]')?.focus();
+  $('additionalRuneGrid').parentElement.scrollLeft=0;
+  syncAdditionalRunePage();
+  modal?.querySelector('.additional-rune-done')?.focus({preventScroll:true});
 }
 function bindAdditionalRuneEvents(){
   DPS_BODY.addEventListener('click',event=>{
@@ -378,8 +403,20 @@ function bindAdditionalRuneEvents(){
     syncAdditionalRuneCard(index,rune);
     commitAppUpdate();
   };
-  $('additionalRuneGrid')?.addEventListener('input',handleRuneChange);
-  $('additionalRuneGrid')?.addEventListener('change',handleRuneChange);
+  const grid=$('additionalRuneGrid'), scroll=grid.parentElement;
+  scroll.addEventListener('scroll',syncAdditionalRunePage,{passive:true});
+  $('additionalRunePage').closest('.additional-rune-pagination').addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button || button.disabled) return;
+    const page=syncAdditionalRunePage();
+    if(!page) return;
+    const index=button.hasAttribute('data-additional-page') ? Number(button.dataset.additionalPage) : page.index+Number(button.dataset.additionalStep);
+    scroll.scrollTo({left:Math.max(0,Math.min(page.count-1,index))*page.stride,behavior:'instant'});
+    syncAdditionalRunePage();
+  });
+  window.addEventListener('resize',syncAdditionalRunePage);
+  grid.addEventListener('input',handleRuneChange);
+  grid.addEventListener('change',handleRuneChange);
 }
 function syncRuneChoice(){
   const type=normalizeRuneChoiceType(vs('runeChoiceType'));
@@ -446,7 +483,7 @@ function syncDifficultyOptions({restoreAll=false}={}){
   el.value=next;
   if(!restoreAll) lastValidDifficultyByMode.set(key,next);
 }
-function penanceOptionLabel(value){return value>0 ? `${value} 고행` : '선택 안함';}
+function penanceOptionLabel(value){return value>0 ? `${value} 고행` : '선택 안 함';}
 function syncPenanceOptions(){
   const el=$('penance');
   if(!el) return;
@@ -464,7 +501,7 @@ function syncPenanceOptions(){
   el.dataset.penanceValue=current;
   el.disabled=ignored;
 }
-function powerBlessOptionLabel(value){return Number(value)>0 ? String(value) : '선택 안함';}
+function powerBlessOptionLabel(value){return Number(value)>0 ? String(value) : '선택 안 함';}
 function syncPowerBlessOptions(){
   const el=$('pbless');
   if(!el) return;
@@ -760,7 +797,6 @@ function syncPreCalculationViews(){
       syncAdditionalRuneCard(0,rune);
     }
   }
-  syncDonationBuffControl();
   syncEnchantInputs();
   syncControlDisplays();
   syncTraitLimitInputs();
@@ -1210,7 +1246,7 @@ function formatDpsClearReport(report){
 function createDpsClearReport(){
   const artifactView=isArtifactDpsViewEnabled();
   const summary=$('dpsBaseUnitSummary');
-  const table=$('dpsBaseUnitSlotStack')?.querySelector('.unit-basic-summary table');
+  const table=$('unitCompositionSummary')?.querySelector('table');
   // 유물 DPS의 스펙 보드 값은 유닛 보드 요약의 표시 여부와 무관하게 읽는다.
   if(!artifactView && (!summary || summary.hidden || !table?.tHead || !table.tBodies.length)){
     return {error:'현재 복사할 유닛 분석 결과가 없습니다.'};
@@ -1425,8 +1461,7 @@ const FIELD_REGISTRY={
   unitLevel:{kind:'룬효과 버프',name:'유닛 레벨'},
 };
 
-/* ── 07 · 유닛 보드 상태·표시 (unit.js) ── */
-/* ── 08 · 유닛 상세·쥬얼·성소 (unit.js) ── */
+/* ── 07~08 · 유닛·쥬얼·성소 (unit.js) ── */
 /* ── 09 · 통합 헤더·화면 전환 ── */
 /* 탭 공통: Home/End/좌우 화살표의 순환 이동 인덱스 */
 function nextHorizontalTabIndex(key,current,length){
@@ -1448,7 +1483,7 @@ function activateIntegratedTab(group,index){
     panel.classList.toggle('is-active',active);
     panel.hidden=!active;
   });
-  if(group==='unitBoard' && index!==1) setUnitSanctuaryGuideVisible(false);
+  if(group==='unitBoard' && index!==2) setUnitSanctuaryGuideVisible(false);
   if(group==='traitWorkspace'){
     const expansionToggle=$('traitExpansionToggle');
     if(expansionToggle) expansionToggle.hidden=index!==1;
@@ -2526,7 +2561,7 @@ function initAppSelectDropdowns(){
   function syncButton(select,button){
     if(!select.isConnected || !button.isConnected) return;
     const option=select.selectedOptions?.[0];
-    const value=option?.textContent.trim() || '선택 안함';
+    const value=option?.textContent.trim() || '선택 안 함';
     const valueNode=button.querySelector('.app-select-button-value');
     if(valueNode.textContent!==value) valueNode.textContent=value;
     // 옵션 배열 전체를 만들지 않고 실제 선택 가능 항목을 찾는 즉시 중단한다.
@@ -2557,7 +2592,7 @@ function initAppSelectDropdowns(){
     button.setAttribute('aria-haspopup','listbox');
     button.setAttribute('aria-expanded','false');
     button.setAttribute('aria-controls','appSelectMenu');
-    button.innerHTML='<span class="app-select-button-value"></span><span class="app-select-button-chevron" aria-hidden="true"></span>';
+    button.innerHTML='<span class="app-select-button-value"></span><span class="app-select-button-chevron" aria-hidden="true"><svg class="ui-command-glyph" focusable="false" viewBox="0 0 24 24"><use href="#uiChevronGlyph"/></svg></span>';
     button.style.setProperty('--app-select-control-height',computed.height);
     button.style.setProperty('--app-select-control-font-size',computed.fontSize);
     button.style.setProperty('--app-select-control-font-family',computed.fontFamily);
@@ -2840,6 +2875,6 @@ window.dpsStartApp=function(){
     initApp();
     markAppReady();
   }catch(e){
-    markAppError('B1001', e);
+    markAppError('E1001', e);
   }
 };
