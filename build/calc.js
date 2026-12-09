@@ -113,6 +113,7 @@ const EROSION_CONTROL_DEFAULTS={erosionStack:'500',jewelErosionRes:'30'};
 const EROSION_CONTROL_IDS=new Set(Object.keys(EROSION_CONTROL_DEFAULTS));
 const SOLO_PENANCE_MAX=20;
 const COOP_PENANCE_MAX=13;
+const HONOR_PENANCE_LEVELS=Object.freeze([0,10,17,19,20]);
 function normalizeOnOffValue(value, fallback='OFF'){
   const text=String(value??'').trim().toUpperCase();
   return text==='ON' ? 'ON' : text==='OFF' ? 'OFF' : fallback;
@@ -545,7 +546,16 @@ function specDpsRoundTimeDpsMultiplier(round,diffName=vs('diff')){
   const parts=specDpsRoundTimeParts(round,diffName);
   return parts.timeLoss>0 ? parts.speedAdjustedTime/parts.finalTime : 1;
 }
-function battleModeLabel(diffName=vs('diff')){return isCoopActive(diffName) ? '협동전' : '개인전';}
+function honorModeSupported(diffName=vs('diff'),coop=isCoopMode()){
+  return !coop && !isTowerDifficulty(diffName) && !isPlanetExplorationDifficulty(diffName);
+}
+function honorModeEnabled(diffName=vs('diff')){
+  return honorModeSupported(diffName) && vs('honorMode')==='ON';
+}
+function battleModeLabel(diffName=vs('diff')){
+  if(isCoopActive(diffName)) return '협동전';
+  return honorModeSupported(diffName) ? `개인전 (${honorModeEnabled(diffName)?'명예':'일반'})` : '개인전';
+}
 function dpsContextModeValues(diffName=vs('diff')){
   const players=isCoopActive(diffName) ? ` · ${effectiveTeamCount(diffName)}인` : '';
   const displayMode=(isTowerDifficulty(diffName) || isPlanetExplorationDifficulty(diffName)) ? '클래식' : enemyDisplayModeLabel(diffName);
@@ -2304,19 +2314,18 @@ function selectedControlText(el){
 }
 function getDpsContextValues(){
   const diff=isPlanetExplorationDifficulty() ? planetExplorationDisplayName() : selectedControlText($('diff'));
-  const penValue=effectivePenanceValue();
-  const roundInt=normalizedRoundNumber(targetRoundStoredValue());
-  const floorInt=normalizedTowerFloorNumber(challengeTowerFloorStoredValue());
-  const planetFloorInt=normalizedPlanetExplorationFloorNumber(planetExplorationFloorStoredValue());
   const towerActive=isTowerDifficulty();
   const planetActive=isPlanetExplorationDifficulty();
+  const floorMode=towerActive || planetActive;
   const mode=dpsContextModeValues();
-  const difficultyDetail=towerActive
-    ? `${floorInt}층`
-    : planetActive
-      ? `${planetFloorInt}층`
-      : `${penValue} 고행 · ${roundInt} 라운드`;
-  return {modePrimary:`${mode.primary} · ${mode.secondary}`,modeSecondary:'',diff:`${diff} · ${difficultyDetail}`,difficultyDetail:''};
+  const penValue=floorMode ? 0 : effectivePenanceValue();
+  const stage=towerActive ? `${challengeTowerFloorStoredValue()}층`
+    : planetActive ? `${planetExplorationFloorStoredValue()}층`
+    : honorModeEnabled() ? penanceOptionLabel(penValue,true) : `${penValue} 고행`;
+  const round=floorMode ? '' : `${normalizedRoundNumber(targetRoundStoredValue())} 라운드`;
+  const stageLabel=floorMode ? '현재 층' : '고행 · 라운드';
+  const difficultyDetail=round ? `${stage} · ${round}` : stage;
+  return {modePrimary:`${mode.primary} · ${mode.secondary}`,modeSecondary:'',diff:`${diff} · ${difficultyDetail}`,difficultyDetail:'',stageLabel,stage,round};
 }
 function updateDpsContextSummary(){
   const ctx=getDpsContextValues();

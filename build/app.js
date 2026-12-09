@@ -483,22 +483,31 @@ function syncDifficultyOptions({restoreAll=false}={}){
   el.value=next;
   if(!restoreAll) lastValidDifficultyByMode.set(key,next);
 }
-function penanceOptionLabel(value){return value>0 ? `${value} 고행` : '선택 안 함';}
+function penanceOptionLabel(value, honor=false){
+  return honor ? `${['B','A','S','X','XD'][HONOR_PENANCE_LEVELS.indexOf(Number(value))]} · ${value} 고행` : value>0 ? `${value} 고행` : '선택 안 함';
+}
 function syncPenanceOptions(){
   const el=$('penance');
   if(!el) return;
   const diff=vs('diff');
   const ignored=shouldIgnorePenanceForDifficulty(diff);
   const max=ignored ? 0 : diff==='Abyss road' ? DPS_CONFIG.dpsTable.abyssRoadPenanceMax : currentPenanceMax();
-  const current=normalizePenanceValue(el.value || el.dataset.penanceValue || '0', max);
-  syncSelectOptionsBySignature(
-    el,
-    String(max),
-    Array.from({length:max+1}, (_,value)=>({value,label:penanceOptionLabel(value)})),
-    'penanceMax'
-  );
+  let current=normalizePenanceValue(el.value || el.dataset.penanceValue || '0', max);
+  const honor=$('honorMode');
+  const supported=honorModeSupported();
+  if(honor && !supported) honor.value='OFF';
+  const active=honorModeEnabled();
+  if(active && !HONOR_PENANCE_LEVELS.includes(Number(current))) current='0';
+  const signature=`${max}:${active?'honor':'normal'}`;
+  if(el.dataset.penanceMax!==signature){
+    const levels=active ? HONOR_PENANCE_LEVELS.filter(value=>value<=max) : Array.from({length:max+1},(_,value)=>value);
+    syncSelectOptionsBySignature(el,signature,levels.map(value=>({value,label:penanceOptionLabel(value,active)})),'penanceMax');
+  }
   el.value=current;
   el.dataset.penanceValue=current;
+  const row=$('honorModeToggle')?.closest('[data-basic-row="honor-mode"]');
+  if(row) row.hidden=!supported;
+  syncOnOffSwitch($('honorModeToggle'),{active,disabled:!supported,label:'명예 모드'});
   el.disabled=ignored;
 }
 function powerBlessOptionLabel(value){return Number(value)>0 ? String(value) : '선택 안 함';}
@@ -674,16 +683,10 @@ function dpsBoardContextHtml(mode=getDpsContextValues().modePrimary,difficulty=d
   return `<span class="spec-board-mode" data-summary-fit><span class="summary-fit-value">${escapeHtml(mode)}</span></span><span class="spec-board-difficulty" data-summary-fit><span class="summary-fit-value">${escapeHtml(difficulty)}</span></span>`;
 }
 function renderRightHeroContext(){
-  const {modePrimary}=getDpsContextValues();
+  const {modePrimary,stageLabel,stage,round}=getDpsContextValues();
   const difficulty=dpsTargetDifficultyLabel();
   const target=$('rightHeroCompactContext');
   if(target) setHTMLIfChanged(target,dpsBoardContextHtml(modePrimary,difficulty));
-  const tower=isTowerDifficulty();
-  const planet=isPlanetExplorationDifficulty();
-  const floorMode=tower||planet;
-  const stageLabel=floorMode?'현재 층':'고행 · 라운드';
-  const stage=tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`;
-  const round=floorMode?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`;
   setTextMap({
     specHeroStageLabel:stageLabel,
     specHeroStage:stage,
@@ -1242,7 +1245,7 @@ function formatDpsClearReport(report){
   return lines.join('\n');
 }
 
-// 기존 상세 기록 생성 규칙만 재사용한다. 외부 등록·전송 없이 현재 화면의 기록을 읽는다.
+// 현재 화면의 계산 결과를 읽어 클립보드용 기록을 생성한다.
 function createDpsClearReport(){
   const artifactView=isArtifactDpsViewEnabled();
   const summary=$('dpsBaseUnitSummary');
@@ -1263,7 +1266,7 @@ function createDpsClearReport(){
   const context=artifactView
     ? [...($('rightHeroCompactContext')?.querySelectorAll('.spec-board-mode,.spec-board-difficulty') || [])].map(el=>el.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · ') || '—'
     : [readText('.dps-base-unit-context .spec-board-mode'),readText('.dps-base-unit-context .spec-board-difficulty')].filter(value=>value!=='—').join(' · ') || '—';
-  const stageMain=artifactView ? readSpecText('specHeroStage') : readText('.unit-summary-stage strong');
+  const stageMain=honorModeEnabled() ? `${effectivePenanceValue()} 고행` : artifactView ? readSpecText('specHeroStage') : readText('.unit-summary-stage strong');
   const stageRound=artifactView ? readSpecText('specHeroRound') : readText('.unit-summary-stage small');
   const summaryItems=summary?.querySelectorAll('.dps-base-unit-results > .dps-base-unit-summary-item') || [];
   const metricText=item=>item?.querySelector('.dps-num')?.textContent.replace(/\s+/g,' ').trim() || '—';
@@ -1330,7 +1333,7 @@ function createDpsClearReport(){
     {title:'선택 버프',lines:buffLines}
   ];
   const report={context,stageMain,stageRound,achievement,specDps,dpsLabel,required,expected,resourceRows,buildRows,effects,units:unitEntries,sanctuaryRows:dpsSanctuaryValidRows()};
-  return {plainText:formatDpsClearReport(report),unitCount:unitEntries.length,report};
+  return {plainText:formatDpsClearReport(report)};
 }
 async function copyDpsClearRecord(){
   const report=createDpsClearReport();
@@ -1375,6 +1378,7 @@ const FIELD_REGISTRY={
   planetExplorationFloor:{kind:'목표설정',name:'행성탐사 층',save:true},
   soloMode:{kind:'목표설정',name:'개인전',save:true},
   coopMode:{kind:'목표설정',name:'협동전',save:true},
+  honorMode:{kind:'목표설정',name:'명예 모드',save:true},
   coopPassenger2Dr:{kind:'목표설정',name:'협동전 2P 방어력 감소',save:true},
   coopPassenger3Dr:{kind:'목표설정',name:'협동전 3P 방어력 감소',save:true},
   team:{kind:'목표설정',name:'출발 지원 인원수',save:true},
@@ -1575,6 +1579,21 @@ function bindDamageBoardSwitchEvents(){
     if(speedToggle){
       e.preventDefault();
       toggleSpecDpsSpeedMode();
+      return;
+    }
+    const honorToggle=e.target?.closest?.('#honorModeToggle');
+    if(honorToggle){
+      e.preventDefault();
+      if(honorToggle.disabled || !honorModeSupported()) return;
+      const active=honorModeEnabled();
+      if(!active){
+        const penance=$('penance');
+        penance.value='0';
+        penance.dataset.penanceValue='0';
+      }
+      $('honorMode').value=active?'OFF':'ON';
+      syncPenanceOptions();
+      commitAppUpdate();
       return;
     }
     const artifactToggle=e.target?.closest?.('#artifactDpsViewToggle');

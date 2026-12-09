@@ -679,7 +679,7 @@ function inspectTraitPresetImportCompatibility(parsed,options={}){
       // 유닛 보드에 별도 저장되는 칸 수는 과거 프리셋의 필수 항목이 아니다.
       if(!hasOwn(values,id)){
         // 이전 버전 프리셋에는 전투 모드가 없으며, 해당 경우 '일반'이 기본값이다.
-        if(id!=='dpsBaseUnitVisibleSlotCount' && id!==PRESET_BATTLE_MODE_VALUE_ID) issues.push(`${path}.${id}`);
+        if(id!=='dpsBaseUnitVisibleSlotCount' && id!==PRESET_BATTLE_MODE_VALUE_ID && id!=='honorMode') issues.push(`${path}.${id}`);
         return;
       }
       const value=values[id];

@@ -352,12 +352,9 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const achievementRate=Math.max(0,Number(info?.achievementRate)||0);
   const rawPercent=valid ? dpsBaseUnitAchievementPercent(achievementRate) : null;
   const shownPercent=rawPercent===null ? '—' : dpsBaseUnitAchievementText(achievementRate);
-  const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 · 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml()}</strong></div>`;
-  const tower=isTowerDifficulty();
-  const planet=isPlanetExplorationDifficulty();
-  const currentStage=tower?`${challengeTowerFloorStoredValue()}층`:planet?`${planetExplorationFloorStoredValue()}층`:`${effectivePenanceValue()} 고행`;
-  const currentRound=tower||planet?'':`${normalizedRoundNumber(targetRoundStoredValue())} 라운드`;
-  const stageHtml=`<div class="unit-summary-stage"><span class="unit-summary-label">${tower||planet?'현재 층':'고행 · 라운드'}</span><strong>${escapeHtml(currentStage)}</strong><small>${escapeHtml(currentRound||' ')}</small></div>`;
+  const {modePrimary,stageLabel,stage,round}=getDpsContextValues();
+  const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 · 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml(modePrimary)}</strong></div>`;
+  const stageHtml=`<div class="unit-summary-stage"><span class="unit-summary-label">${stageLabel}</span><strong>${escapeHtml(stage)}</strong><small>${escapeHtml(round||' ')}</small></div>`;
   const requiredHtml=`<div class="dps-base-unit-summary-item"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기준</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(requiredDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
   const expectedHtml=`<div class="dps-base-unit-summary-item dps-base-unit-expected"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기대값</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(expectedDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
   const achievementHtml=`<div class="unit-achievement" aria-label="클리어 달성률 ${escapeHtml(shownPercent)}"><div class="unit-achievement-label"><span>클리어 달성률</span></div><b class="dps-num unit-achievement-value">${escapeHtml(shownPercent)}</b></div>`;

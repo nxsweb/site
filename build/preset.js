@@ -31,7 +31,7 @@ function isTraitPresetExcludedValueId(id){
 const TRAIT_PRESET_NAME_PLACEHOLDER='프리셋 이름 입력';
 const TRAIT_PRESET_INVALID_FILE_MESSAGE='특성 프리셋 파일 형식이 아닙니다.';
 const TRAIT_PRESET_SINGLE_UPDATE_VALUE_IDS=new Set([
-  'diff','penance','round','soloMode','coopMode','coopPassenger2Dr','coopPassenger3Dr','team','pbless','spBankApply',
+  'diff','penance','round','soloMode','coopMode','honorMode','coopPassenger2Dr','coopPassenger3Dr','team','pbless','spBankApply',
   'specDpsSpeedMode','dpsBaseUnitSpeedMode',PRESET_BATTLE_MODE_VALUE_ID,
   'overEnhance','repairEnhance','enhanceMaster',
   'prodArtifact','prodNova','prodTeratron','prodAmon','prodAdun','prodKerrigan','prodOvermind','prodNarud',
@@ -111,7 +111,7 @@ function normalizeStoredElementValue(id, value){
   if(id==='dpsJewelSettings') return serializeDpsJewelSettings(value);
   if(id==='dpsBaseUnitExtraSettings') return serializeDpsBaseUnitExtraSettings(value);
   if(id==='dpsBaseUnitSlotExpansions') return serializeDpsBaseUnitSlotExpansions(value);
-  if(id==='specDpsSpeedMode' || id==='dpsBaseUnitSpeedMode') return normalizeOnOffValue(value,'OFF');
+  if(id==='specDpsSpeedMode' || id==='dpsBaseUnitSpeedMode' || id==='honorMode') return normalizeOnOffValue(value,'OFF');
   if(id==='specBoardPierce') return normalizeSpecBoardPierceValue(value);
   if(id==='additionalRuneSlots') return normalizeAdditionalRuneSlotsValue(value);
   if(id==='donationBuffType') return normalizeDonationBuffType(value);
@@ -283,6 +283,7 @@ function sanitizeSavedValues(values){
   out.coopPassenger3Dr=normalizeCoopPassengerDefenseReduceValue(out.coopPassenger3Dr);
   if(hasOwn(out,'team')) out.team=normalizeTeamCountValue(out.team);
   if(hasOwn(out,'penance')) out.penance=normalizePenanceValue(out.penance, SOLO_PENANCE_MAX);
+  out.honorMode=honorModeSupported(out.diff,coopMode) && HONOR_PENANCE_LEVELS.includes(Number(out.penance ?? 0)) ? normalizeOnOffValue(out.honorMode,'OFF') : 'OFF';
   if(hasOwn(out,'round')) out.round=normalizedRoundString(out.round);
   if(hasOwn(out,'skillRound')) out.skillRound=normalizedSkillRoundString(out.skillRound,out.skillMode ?? 'normal');
   if(hasOwn(out,'challengeTowerFloor')) out.challengeTowerFloor=normalizedTowerFloorString(out.challengeTowerFloor);
@@ -575,6 +576,7 @@ function mergeTraitPresetWithLocalState(presetState, localState, options={}){
   values.additionalRuneSlots=preset.values.additionalRuneSlots ?? '[]';
   // 전투 모드는 공통 설정 유지 여부와 무관하게 해당 프리셋의 값으로 복원한다.
   values[PRESET_BATTLE_MODE_VALUE_ID]=normalizePresetBattleMode(preset.values[PRESET_BATTLE_MODE_VALUE_ID]);
+  values.honorMode=preset.values.honorMode;
   return makeStorageEnvelope({
     values,
     inv:{...preset.inv,116:options.preserveSharedValues===true ? local.inv[116] : preset.inv[116]},
