@@ -97,7 +97,7 @@ html:not(.nexus-builder-active) .gh-creator-discord:hover:not(:where(#buildDirec
 .gh-preset-trigger .trait-preset-trigger-glyph{width:18px;height:18px;flex:none;}
 .gh-right .gh-preset-trigger:hover:is([data-status="normal"],:not([data-status])){background:var(--gh-hover-bg);border-color:var(--gh-hover-border);}
 .gh-right .gh-preset-trigger[aria-expanded="true"]:is([data-status="normal"],:not([data-status])){background:var(--gh-nav-active-bg);border-color:var(--gh-active-border);color:var(--gh-active-text);}
-.gh-preset-trigger[hidden]{display:none!important;}
+.gh-tool-btn[hidden]{display:none!important;}
 .gh-preset-trigger i{position:absolute;top:3px;right:3px;width:14px;height:14px;display:grid;place-items:center;border-radius:50%;font:700 11px/1 sans-serif;font-style:normal;visibility:hidden;}
 .gh-right .gh-preset-trigger:is([data-status="changed"],[data-status="backup"],[data-status="empty"]){color:#f2f8ff;border-color:#b4dafa;background:linear-gradient(180deg,#376fa6,#214d7d);}
 .gh-preset-trigger:is([data-status="changed"],[data-status="backup"],[data-status="empty"]) i{visibility:visible;background:#b4dafa;width:6px;height:6px;top:6px;right:6px;}

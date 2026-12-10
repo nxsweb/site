@@ -173,6 +173,7 @@ function writeElementValue(el, value){
   if(TRAIT_LIMIT_INPUT_IDS.has(el.id)) syncTraitLimitInputDisplay(el);
 }
 function getClientId(){
+  if(calculationControlRoot) return storageState.factoryState.clientId;
   try{
     let id=localStorage.getItem(CLIENT_KEY);
     if(id) return id;
@@ -202,7 +203,23 @@ function makePublicDefaultState(){
     scope:'public_default'
   });
 }
-function captureFactoryState(){ storageState.factoryState=makePublicDefaultState(); }
+let presetCalculationControls=null;
+function captureFactoryState(){
+  storageState.factoryState=makePublicDefaultState();
+  presetCalculationControls=document.createElement('div');
+  qsa('input[id],select[id],textarea[id],#artifactDpsViewToggle,[data-spec-dps-speed-toggle]').forEach(el=>{
+    if(el.type==='file') return;
+    const clone=el.cloneNode(true);
+    if('value' in el) clone.value=el.value;
+    if('checked' in el) clone.checked=el.checked;
+    const label=el.type==='checkbox' ? el.closest('label') : null;
+    if(label){
+      const wrapper=document.createElement('label');
+      const text=document.createElement('span');text.textContent=label.querySelector('span')?.textContent||'';
+      wrapper.append(clone,text);presetCalculationControls.append(wrapper);
+    }else presetCalculationControls.append(clone);
+  });
+}
 function canonicalDonationState(values,inv){
   const nextValues={...(values || {})};
   const nextInv={...(inv || {})};
@@ -472,8 +489,6 @@ function writeTraitPresetUnitBoardStoreValues(unit,values={}){
 }
 function applyTraitPresetUnitBoardState(value,options={}){
   const state=normalizeTraitPresetUnitBoardState(value);
-  // 저장된 프리셋에는 자동 생성 직후의 임시 UI 안내를 넘기지 않는다.
-  if(typeof dpsUnitAutoNarudReviewSlot!=='undefined') dpsUnitAutoNarudReviewSlot=-1;
   ensureDpsBaseUnitStore();
   const extraStore=$('dpsBaseUnitExtraSettings');
   const expansionStore=$('dpsBaseUnitSlotExpansions');
@@ -493,7 +508,7 @@ function applyTraitPresetUnitBoardState(value,options={}){
   const visibleCountInput=$('dpsBaseUnitVisibleSlotCount');
   if(visibleCountInput) visibleCountInput.value=String(state.visibleSlotCount);
   setDpsBaseUnitStoredValue(slots.filter(Boolean),false,{slots});
-  renderDpsSanctuaryInfo();
+  if(!calculationControlRoot) renderDpsSanctuaryInfo();
   if(options.recalculate!==false) recalc({save:options.save});
   return state;
 }
@@ -515,7 +530,7 @@ function applyTraitPresetJewelSettings(value){
   const legendaryStore=$('dpsJewelSettings');
   if(legendaryStore) legendaryStore.value=serializeDpsJewelSettings(settings.legendaryMythicJewels);
   sanitizeDpsJewelSelections();
-  renderDpsJewelConfigGrids();
+  if(!calculationControlRoot) renderDpsJewelConfigGrids();
   return settings;
 }
 function emptyTraitPresetUnitBoardStore(){
@@ -593,7 +608,8 @@ function buildTraitPresetApplyState(preset, options={}){
 }
 function applyStateObject(data, options={}){
   if(!data) return;
-  storageState.isLoading=true;
+  const isolated=!!calculationControlRoot;
+  if(!isolated) storageState.isLoading=true;
   try{
     // 프리셋 복원 시 공통 넥서스 글씨 크기 설정은 변경하지 않는다.
     const donation=canonicalDonationState(data.values,data.inv);
@@ -638,15 +654,44 @@ function applyStateObject(data, options={}){
       INV[r]=Math.max(0, Math.min(TMAX[r]||999, Math.round(+val||0)));
     });
     // 프리셋에는 보유 재화보다 큰 투자값도 그대로 보존한다. 잔여량은 음수로 표시한다.
-    restoreTraitRecommendationSaveState(data.recommendations);
+    if(!isolated) restoreTraitRecommendationSaveState(data.recommendations);
     if(hasOwn(sanitizedValues,'runeChoiceType') || hasOwn(sanitizedValues,'runeChoiceValue')) syncRuneChoice();
     else hydrateRuneChoiceFromHidden();
-    applyZeroScoreState(data.zeroScore ? normalizeZeroScoreState(data.zeroScore) : data.zeroScore);
+    if(!isolated) applyZeroScoreState(data.zeroScore ? normalizeZeroScoreState(data.zeroScore) : data.zeroScore);
     syncEnchantCodeFromInputs(true);
     syncControlDisplays();
     syncDpsBaseUnitControl();
     if(options.recalculate!==false) recalc({save:options.save});
-  }finally{ storageState.isLoading=false; }
+  }finally{ if(!isolated) storageState.isLoading=false; }
+}
+// 입력·특성 데이터만 격리한다. 실제 화면, 저장소, UI 이벤트는 사용하지 않는다.
+function withPresetCalculation(preset,jewels,board,callback){
+  const previousRoot=calculationControlRoot,previousInv=INV,previousDifficulty=lastValidDifficultyByMode;
+  const root=presetCalculationControls.cloneNode(true);
+  // SELECT의 현재 선택 및 체크 상태는 복제 시 명시적으로 전달한다.
+  const originals=presetCalculationControls.querySelectorAll('input,select,textarea');
+  root.querySelectorAll('input,select,textarea').forEach((el,index)=>{
+    el.value=originals[index].value;
+    if('checked' in el) el.checked=originals[index].checked;
+  });
+  calculationControlRoot=root;INV=Object.fromEntries(TRAITS.map(t=>[t[0],0]));lastValidDifficultyByMode=new Map();
+  try{
+    applyStateObject(storageState.factoryState,{recalculate:false});
+    const state=mergeTraitPresetWithLocalState(preset.state,storageState.factoryState);
+    if(!state) throw Error('프리셋 데이터가 올바르지 않습니다.');
+    applyStateObject(state,{recalculate:false});
+    applyTraitPresetJewelSettings(jewels);
+    applyTraitPresetUnitBoardState(board,{recalculate:false});
+    syncPreCalculationViews();
+    const {stats,artifactDps}=withArtifactDpsViewBuffApplied(()=>{
+      const stats=computeStatsRaw();
+      syncDpsBaseUnitControl();
+      const artifactDps=isArtifactDpsViewEnabled() ? currentArtifactDpsResult().dps : null;
+      syncPlanetExplorationRestrictedControls();
+      return {stats,artifactDps};
+    });
+    return callback(stats,artifactDps);
+  }finally{calculationControlRoot=previousRoot;INV=previousInv;lastValidDifficultyByMode=previousDifficulty;}
 }
 function resetToFactoryState(){
   if(!storageState.factoryState) captureFactoryState();
@@ -867,25 +912,13 @@ function clearTraitPresetFeedback(){
 }
 function showTraitPresetFeedback(title,message,type='ok',options={}){
   if($('traitPresetManagerOverlay')?.hidden!==false){
-    if(!options.localOnly) showToast(message,type,options.durationMs,title);
+    showToast(message,type,options.durationMs,title);
     return;
   }
   clearTraitPresetFeedback();
-  traitPresetFeedback={title,message:String(message),type,share:options.share||'',glyph:options.glyph||''};
+  traitPresetFeedback={title,message:String(message),type};
   renderTraitPresetUpdateStatus();
   traitPresetFeedbackTimer=setTimeout(()=>{clearTraitPresetFeedback();renderTraitPresetUpdateStatus();},options.durationMs || 4000);
-}
-function traitPresetClearRecordContext(){
-  try{
-    const store=loadTraitPresetStore();
-    const id=loadTraitPresetStatusData().selectedTraitPresetId;
-    if(selectedTraitPresetId()!==id) return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';
-    const {preset,hasChanges}=traitPresetUpdateStatus(store);
-    if(!preset) return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';
-    return hasChanges
-      ? `${preset.name} 프리셋의 미저장 변경 사항을 포함하여 복사되었습니다.`
-      : `${preset.name} 프리셋의 클리어 기록이 복사되었습니다.`;
-  }catch{return '현재 빌드 설정의 클리어 기록이 복사되었습니다.';}
 }
 function notifyStorageAction(message, type='ok', options={}){
   if(type==='ok'&&options.statusAction&&!options.skipHeaderStatus){
@@ -2001,18 +2034,15 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
   if(statusView){
     const feedback=traitPresetFeedback;
     const visualType=feedback?`feedback-${feedback.type}`:displayType;
-    const glyph=feedback?(feedback.glyph||({ok:'normal',warn:'migration',err:'error'}[feedback.type])):displayType;
+    const glyph=feedback?({ok:'normal',warn:'migration',err:'error'}[feedback.type]):displayType;
     const title=feedback?feedback.title:statusCopy[0];
     const detail=feedback?feedback.message:statusCopy[1];
-    const share=feedback?.share||'';
     if(statusView.dataset.status!==visualType) statusView.dataset.status=visualType;
     const use=statusView.querySelector('use');
     if(use?.getAttribute('href')!==`#traitPresetGlyph-${glyph}`) use?.setAttribute('href',`#traitPresetGlyph-${glyph}`);
-    const heading=statusView.querySelector('strong'), description=statusView.querySelector('small'), shareView=statusView.querySelector('.trait-preset-status-share');
+    const heading=statusView.querySelector('strong'), description=statusView.querySelector('small');
     if(heading.textContent!==title) heading.textContent=title;
     if(description.textContent!==detail) description.textContent=detail;
-    if(shareView.textContent!==share) shareView.textContent=share;
-    shareView.hidden=!share;
   }
   const message=compatibility.error || statusCopy[0];
   const detected=hasChanges?traitPresetDisplayTime(traitPresetDetectedAt):'';

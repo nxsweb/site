@@ -14,8 +14,8 @@
         <meta property="og:url" content="https://nxsweb.github.io/site/">
         <meta property="og:title" content="개복디 넥서스 by VAERON">
         <meta property="og:description" content="개복디의 히든조합법, 조합 추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
-        <meta property="og:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=1.0.15">
-        <meta property="og:image:secure_url" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=1.0.15">
+        <meta property="og:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NEXUS-V1.17">
+        <meta property="og:image:secure_url" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NEXUS-V1.17">
         <meta property="og:image:type" content="image/png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="개복디 넥서스 by VAERON">
         <meta name="twitter:description" content="개복디의 히든조합법, 조합 추적, 체크리스트, 유저 스펙 계산, 빌더, 더제로 승단점수 및 혜택 정보 종합 HUB">
-        <meta name="twitter:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=1.0.15">
+        <meta name="twitter:image" content="https://nxsweb.github.io/site/asset/brand/og-image-1200x630.png?v=NEXUS-V1.17">
         <meta name="twitter:image:alt" content="개복디 넥서스 by VAERON">
         <!-- 04 · 버전·캐시·실행 환경 -->
         <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -31,7 +31,7 @@
         <meta http-equiv="Expires" content="0">
         <meta name="theme-color" content="#090c12">
         <script>
-        window.APP_VERSION = "1.0.15";
+        window.APP_VERSION = "NEXUS-V1.17";
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -166,7 +166,7 @@
         (function(){
             var states={
                 nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:2,loading:window.NEXUS_WINDOW_MODE!=='builder'},
-                builder:{root:function(){return document.getElementById('buildDirectPane');},screen:'dpsBootScreen',prefix:'dps',record:'DPS_LAST_BOOT_ERROR',styles:'link[data-dps-boot-style]',styleCount:3,loading:false}
+                builder:{root:function(){return document.getElementById('buildDirectPane');},screen:'dpsBootScreen',prefix:'dps',record:'DPS_LAST_BOOT_ERROR',styles:'link[data-dps-boot-style]',styleCount:4,loading:false}
             };
             // Resource failures precede dependent initialization errors.
             var priority={E1002:0,E1004:1,E1003:2,E1005:3,E1001:4,S1001:5};
@@ -386,6 +386,7 @@
                 <button type="button" id="btnViewBuilder" class="gh-nav-btn" data-action="switchMainView" data-view="builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg><span class="gh-nav-label">빌더</span></button>
             </nav>
             <div class="gh-right">
+                <button class="gh-tool-btn gh-hof-trigger" id="hofOpen" type="button" aria-label="명예의 전당" aria-haspopup="dialog" aria-controls="hofDialog" hidden>명예의 전당</button>
                 <button type="button" id="btnGlobalPreset" class="gh-tool-btn gh-preset-trigger" data-action="toggleBuilderPreset" aria-label="프리셋" aria-controls="traitPresetManagerOverlay" aria-expanded="false" hidden><svg class="trait-preset-trigger-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-gear"/></svg><span>프리셋</span><i aria-hidden="true"></i></button>
                 <button type="button" id="btnBuildStandalone" class="gh-tool-btn" data-action="toggleIndependentWindowMenu" aria-label="독립창 선택" aria-haspopup="menu" aria-controls="independentWindowMenu" aria-expanded="false" data-nexus-tooltip="독립창 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19H4.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2v3M2.5 7.5H21M5.6 5.3h.2M8.1 5.3h.2"/><rect x="10" y="10" width="11.5" height="11" rx="2"/><path d="M13.5 17.5 18 13m-4.5 0H18v4.5"/></svg></button>
                 <div class="gh-fontsize-ctrl">
@@ -488,7 +489,7 @@
         <section id="buildDirectPane" class="builder-direct-pane" aria-label="개복디 빌더" hidden>
             <div id="buildDirectBody" class="builder-direct-body">
 
-                <svg class="ui-header-glyph-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="dpsUiSparklesGlyph" viewBox="0 0 24 24"><path d="m12 3 1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></symbol><symbol id="dpsUiRunGlyph" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol><symbol id="dpsUiInfoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="dpsUiBackGlyph" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="dpsUiWarningGlyph" viewBox="0 0 24 24"><path d="m10.29 3.86-8.18 14.1A2 2 0 0 0 3.84 21h16.32a2 2 0 0 0 1.73-3.04l-8.18-14.1a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="traitPresetGlyph-gear" viewBox="0 0 24 24"><path d="M8.00 5.07L9.53 4.39L9.64 1.77L14.36 1.77L14.47 4.39L16.00 5.07L17.35 6.05L19.68 4.84L22.04 8.93L19.83 10.34L20.00 12.00L19.83 13.66L22.04 15.07L19.68 19.16L17.35 17.95L16.00 18.93L14.47 19.61L14.36 22.23L9.64 22.23L9.53 19.61L8.00 18.93L6.65 17.95L4.32 19.16L1.96 15.07L4.17 13.66L4.00 12.00L4.17 10.34L1.96 8.93L4.32 4.84L6.65 6.05Z"/><circle cx="12" cy="12" r="3.4"/></symbol><symbol id="traitPresetGlyph-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="traitPresetGlyph-empty" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v3M3 7h7l2 4h10l-2 9H3Z M9 15h6"/></symbol><symbol id="traitPresetGlyph-unloaded" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol><symbol id="traitPresetGlyph-copy" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 14 3 3 5-6"/></symbol><symbol id="traitPresetGlyph-normal" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z M8 12l3 3 5-6"/></symbol><symbol id="traitPresetGlyph-changed" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0 1 13-4l3 4M4 14l3 4a8 8 0 0 0 13-4"/></symbol><symbol id="traitPresetGlyph-backup" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5"/></symbol><symbol id="traitPresetGlyph-migration" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 9v5M12 17h.01"/></symbol><symbol id="traitPresetGlyph-error" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6ZM9 9l6 6m0-6-6 6"/></symbol></svg>
+                <svg class="ui-header-glyph-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="dpsUiSparklesGlyph" viewBox="0 0 24 24"><path d="m12 3 1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></symbol><symbol id="dpsUiRunGlyph" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol><symbol id="dpsUiInfoGlyph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="dpsUiBackGlyph" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol><symbol id="dpsUiWarningGlyph" viewBox="0 0 24 24"><path d="m10.29 3.86-8.18 14.1A2 2 0 0 0 3.84 21h16.32a2 2 0 0 0 1.73-3.04l-8.18-14.1a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="traitPresetGlyph-gear" viewBox="0 0 24 24"><path d="M8.00 5.07L9.53 4.39L9.64 1.77L14.36 1.77L14.47 4.39L16.00 5.07L17.35 6.05L19.68 4.84L22.04 8.93L19.83 10.34L20.00 12.00L19.83 13.66L22.04 15.07L19.68 19.16L17.35 17.95L16.00 18.93L14.47 19.61L14.36 22.23L9.64 22.23L9.53 19.61L8.00 18.93L6.65 17.95L4.32 19.16L1.96 15.07L4.17 13.66L4.00 12.00L4.17 10.34L1.96 8.93L4.32 4.84L6.65 6.05Z"/><circle cx="12" cy="12" r="3.4"/></symbol><symbol id="traitPresetGlyph-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="traitPresetGlyph-empty" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v3M3 7h7l2 4h10l-2 9H3Z M9 15h6"/></symbol><symbol id="traitPresetGlyph-unloaded" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol><symbol id="traitPresetGlyph-normal" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z M8 12l3 3 5-6"/></symbol><symbol id="traitPresetGlyph-changed" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M4 10a8 8 0 0 1 13-4l3 4M4 14l3 4a8 8 0 0 0 13-4"/></symbol><symbol id="traitPresetGlyph-backup" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5"/></symbol><symbol id="traitPresetGlyph-migration" viewBox="0 0 24 24"><path d="M12 3 2 21h20ZM12 9v5M12 17h.01"/></symbol><symbol id="traitPresetGlyph-error" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6ZM9 9l6 6m0-6-6 6"/></symbol></svg>
 
                 <div id="dpsBootScreen" aria-live="polite">
                     <div class="boot-card">
@@ -1349,7 +1350,7 @@
                                                                     <li class="guide-step"><h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">01</span><span>성소 슬롯 추가</span></h3><p>성소 슬롯 추가 버튼으로 상세 설정을 엽니다. 기존 성소 카드를 누르면 해당 슬롯을 수정할 수 있습니다. 최대 10개까지 추가할 수 있습니다.</p></li>
                                                                     <li class="guide-step"><h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">02</span><span>사용 구간 설정</span></h3><p>스킬을 사용한 시작·종료 라운드 또는 층을 입력합니다. 종료 구간은 시작 구간 이상이어야 합니다.</p></li>
                                                                     <li class="guide-step"><h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">03</span><span>스킬 및 사용 횟수 설정</span></h3><p>스킬을 하나 이상 선택하고 각각의 사용 횟수를 설정합니다. 사용하지 않는 스킬은 선택하지 않아도 됩니다.</p><p class="guide-emphasis">선택한 스킬은 최소 1회, 두 스킬의 사용 횟수 합계는 최대 4회입니다.</p></li>
-                                                                    <li class="guide-step"><h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">04</span><span>설정 완료 및 기록 공유</span></h3><p>설정 완료를 누르면 카드와 요약표에 반영됩니다. 프리셋을 저장하여 설정을 보관하고 클리어 기록 복사로 공유할 수 있습니다.</p></li>
+                                                                    <li class="guide-step"><h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">04</span><span>설정 완료 및 기록 공유</span></h3><p>설정 완료를 누르면 카드와 요약표에 반영됩니다. 프리셋을 저장하여 설정을 보관하고 명예의 전당에서 기록을 등록할 수 있습니다.</p></li>
                                                                 </ol>
                                                                 <table class="sanctuary-guide-ranges">
                                                                     <caption>입력 가능 구간</caption>
@@ -1405,6 +1406,45 @@
                                 </nav>
                                 <div class="additional-rune-grid-scroll">
                                     <div id="additionalRuneGrid" class="additional-rune-grid" aria-label="룬 1번부터 10번까지"></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div id="hofOverlay" class="hof-overlay" hidden>
+                        <section id="hofDialog" class="hof-dialog" role="dialog" aria-modal="true" aria-labelledby="hofTitle" tabindex="-1">
+                            <header class="hof-header"><h2 id="hofTitle" data-hof-heading>명예의 전당</h2><p class="hof-status" data-hof-status role="status" aria-live="polite" aria-atomic="true"></p><span class="hof-admin" data-hof-admin></span><button class="ui-x-button" type="button" data-hof-close aria-label="명예의 전당 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
+                            <div class="hof-workspace">
+                                <aside class="hof-sidebar" aria-label="기록 탐색">
+                                    <div class="hof-sidebar-scroll">
+                                        <button class="hof-sidebar-upload" type="button" data-hof-tab="upload" aria-pressed="false">기록 업로드</button>
+                                        <div class="hof-list-tools" data-hof-list-tools hidden><input data-hof-search maxlength="40" placeholder="플레이어명 검색" aria-label="플레이어명 검색" autocomplete="off"></div>
+                                        <nav class="hof-main-tabs" data-hof-main aria-label="기록 메뉴"></nav>
+                                        <nav class="hof-search-tabs" data-hof-search-tabs aria-label="검색 방식" hidden><button type="button" data-hof-search-tab="group" aria-pressed="true">그룹 검색</button><button type="button" data-hof-search-tab="detail" aria-pressed="false">상세 검색</button></nav>
+                                        <div class="hof-categories" data-hof-classify role="group" aria-label="기록 분류"></div>
+                                        <nav class="hof-subtabs" data-hof-sub aria-label="세부 분류" hidden></nav>
+                                        <section class="hof-filters" data-hof-filters hidden aria-label="상세 검색">
+                                            <div class="hof-filter-section">
+                                                <div class="hof-filter-heading"><h4>검색 대상</h4><button type="button" data-hof-filter-reset>초기화</button></div>
+                                                <label class="hof-filter-wide">검색 범위<select data-hof-scope aria-label="검색 범위"><option value="all">전체</option><option value="solo">개인전</option><option value="coop">협동전</option><option value="tower">도전의 탑</option><option value="planet">행성탐사</option></select></label>
+                                            </div>
+                                            <div class="hof-filter-section">
+                                                <h4>게임 모드</h4>
+                                                <label data-hof-combat-filter>모드<select data-hof-filter="mode" aria-label="모드"><option value="">전체</option><option value="classic">클래식</option><option value="eternal">이터널</option></select></label>
+                                                <label data-hof-combat-filter>스피드 모드<select data-hof-filter="speed" aria-label="스피드 모드"><option value="">전체</option><option value="normal">일반</option><option value="speed">스피드</option></select></label>
+                                                <label data-hof-combat-filter>전투 모드<select data-hof-filter="battle" aria-label="전투 모드"><option value="">전체</option><option value="normal">일반</option><option value="artifact">유물</option></select></label>
+                                                <label data-hof-honor-filter>명예 모드<select data-hof-filter="honor" aria-label="명예 모드"><option value="">전체</option><option value="normal">일반</option><option value="honor">명예</option></select></label>
+                                            </div>
+                                            <div class="hof-filter-section">
+                                                <h4>클리어 조건</h4>
+                                                <label class="hof-filter-wide">난이도<select data-hof-filter="difficulty" aria-label="난이도"></select></label>
+                                                <label data-hof-combat-filter>고행<select data-hof-filter="penance" aria-label="고행"></select></label>
+                                                <label class="hof-filter-wide"><span data-hof-stage-label>라운드</span><input type="number" data-hof-filter="stage" aria-label="라운드" min="1" max="300" step="1" placeholder="전체"></label>
+                                            </div>
+                                        </section>
+                                    </div>
+                                </aside>
+                                <div class="hof-content">
+                                    <div class="hof-body" data-hof-body></div>
                                 </div>
                             </div>
                         </section>
@@ -1513,7 +1553,7 @@
                             <div class="trait-preset-body trait-subgroup-body">
 
                                 <div class="trait-preset-management">
-                                    <div class="trait-preset-status" id="traitPresetFirstUse" role="status" aria-live="polite" aria-atomic="true" data-status="empty"><span class="trait-preset-status-icon"><svg class="trait-preset-status-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-empty"/></svg></span><div class="trait-preset-status-copy"><strong>저장된 프리셋이 없습니다.</strong><small>가져오거나 새로 저장해 주세요.</small><small class="trait-preset-status-share" hidden></small></div>
+                                    <div class="trait-preset-status" id="traitPresetFirstUse" role="status" aria-live="polite" aria-atomic="true" data-status="empty"><span class="trait-preset-status-icon"><svg class="trait-preset-status-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-empty"/></svg></span><div class="trait-preset-status-copy"><strong>저장된 프리셋이 없습니다.</strong><small>가져오거나 새로 저장해 주세요.</small></div>
                                     </div>
                                     <div class="trait-preset-work-grid">
                                         <div class="trait-preset-form-grid" aria-label="프리셋 저장과 적용">
@@ -1536,7 +1576,6 @@
                                             <button class="btn subtle ui-action-btn preset-command is-backup" data-action="backupTraitPresets" data-state="idle" aria-label="프리셋 백업" type="button"><i class="preset-command-indicator" aria-hidden="true"></i><svg aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4"></path><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg><span class="preset-command-main"><strong>백업</strong><small class="preset-command-hint">프리셋 최신화</small></span></button>
                                             <button class="btn subtle ui-action-btn preset-command is-reset-command ui-reset-btn" data-action="resetAllTraitPresetState" disabled="" id="traitPresetResetAllBtn" aria-label="프리셋 초기화" type="button"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span class="preset-command-main"><strong>초기화</strong><small class="preset-command-hint">설정 초기화</small></span></button>
                                             <button type="button" class="btn subtle ui-action-btn preset-command is-support-command" data-trait-preset-support><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-chat"/></svg><span class="preset-command-main"><strong>제작자 문의</strong><small class="preset-command-hint">by VAERON</small></span></button>
-                                            <button type="button" class="btn subtle ui-action-btn preset-command is-copy-command" aria-label="클리어 기록 복사" data-action="copyDpsClearRecord"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCopyGlyph"/></svg><span class="preset-command-main"><strong>기록 복사</strong><small class="preset-command-hint">클리어 기록</small></span></button>
                                         </div>
 
                                     </div>
@@ -1625,14 +1664,14 @@ function showToast(message, type='ok', durationMs, title){
             font.crossOrigin='anonymous';
             font.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';
             document.head.appendChild(font);
-            var styles=['build/style.css','build/preset.css','build/unit.css'];
+            var styles=['build/style.css','build/preset.css','build/unit.css','build/hall.css'];
             styles.forEach(function(src){
                 var link=document.createElement('link');
                 link.rel='stylesheet';link.dataset.dpsBootStyle='1';
                 link.href=window.nexusAssetUrl(src);
                 document.head.appendChild(link);
             });
-            window.nexusStartBoot('builder',['build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js'],function(){
+            window.nexusStartBoot('builder',['build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js','build/hall.js'],function(){
                 if(typeof window.dpsStartApp==='function')window.dpsStartApp();
                 else window.dpsShowBootError('E1003',new Error('app start function missing'));
             });
@@ -1643,6 +1682,7 @@ function showToast(message, type='ok', durationMs, title){
             DPS_ROOT.hidden=combined ? false : !active;
             main.hidden=combined ? false : active;
             document.documentElement.classList.toggle('nexus-builder-active',!!active && !combined);
+            window.DpsHall?.sync();
             if(active || combined){
                 ensureBuilder();
                 window.dpsSyncResponsiveLayout?.();

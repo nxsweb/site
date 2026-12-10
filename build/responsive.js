@@ -14,6 +14,7 @@
         el.classList.remove(...MODES);
         el.classList.add('is-pc-landscape');
       }
+      window.DpsHall?.sync();
       window.__dpsResponsiveLayoutReady=true;
       window.dpsMarkResponsiveLayoutReady?.();
     };
@@ -113,6 +114,7 @@
     const usableHeight = keyboardVisible ? Math.min(h, Math.round(visualHeight)) : h;
     setViewportProperty('--mobile-vh', `${usableHeight}px`);
     scheduleTraitScrollClamp();
+    window.DpsHall?.sync();
   }
   function applyMode() {
     const { w, h } = getViewportSize();

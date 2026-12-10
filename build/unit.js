@@ -176,6 +176,7 @@ function appendDpsBaseUnitStoreInput(store,id,value,dataName,unitId){
 let readyDpsBaseUnitStore=null;
 let readyDpsBaseUnitStoreCount=0;
 function ensureDpsBaseUnitStore(){
+  if(calculationControlRoot) return; // 독립 계산에는 초기화된 저장 입력만 복제한다.
   const store=$('dpsBaseUnitQuantityStore');
   if(!store) return;
   if(store===readyDpsBaseUnitStore && store.childElementCount===readyDpsBaseUnitStoreCount) return;
@@ -331,6 +332,16 @@ function dpsBaseUnitAchievementText(value){
   return percent===null ? '—' : `${dpsBaseUnitNumberText(percent,{trillion:true})}%`;
 }
 
+function dpsBaseUnitClearMetrics(s){
+  const info=s?.dpsBaseUnit;
+  const requiredDps=Number(info?.requiredDps);
+  const valid=Number.isFinite(requiredDps) && requiredDps>0;
+  return {
+    required:valid ? dpsBaseUnitNumberText(requiredDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—',
+    expected:valid ? dpsBaseUnitNumberText(Math.max(0,Number(info?.expectedDps)||0),DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—',
+    achievement:valid ? dpsBaseUnitAchievementText(Math.max(0,Number(info?.achievementRate)||0)) : '—'
+  };
+}
 function renderDpsBaseUnitSummary(s,hidden=false){
   const el=$('dpsBaseUnitSummary');
   if(!el) return;
@@ -341,22 +352,17 @@ function renderDpsBaseUnitSummary(s,hidden=false){
   const selectedResultEntries=(hidden ? [] : results).map(item=>[String(item?.unitId || ''),item]).filter(([id])=>id);
   dpsBaseUnitResultDisplayMap=new Map(selectedResultEntries);
   syncDpsBaseUnitControl();
-  const requiredDps=Number(info?.requiredDps);
   if(hidden){
     el.hidden=true;
     setHTMLIfChanged(el,'');
     return;
   }
-  const valid=Number.isFinite(requiredDps) && requiredDps>0;
-  const expectedDps=Math.max(0,Number(info?.expectedDps)||0);
-  const achievementRate=Math.max(0,Number(info?.achievementRate)||0);
-  const rawPercent=valid ? dpsBaseUnitAchievementPercent(achievementRate) : null;
-  const shownPercent=rawPercent===null ? '—' : dpsBaseUnitAchievementText(achievementRate);
+  const {required,expected,achievement:shownPercent}=dpsBaseUnitClearMetrics(s);
   const {modePrimary,stageLabel,stage,round}=getDpsContextValues();
   const contextHtml=`<div class="right-hero-context dps-base-unit-context" aria-label="유닛 보드 모드 및 난이도"><span class="unit-summary-label">모드 · 난이도</span><strong class="right-hero-compact-mode">${dpsBoardContextHtml(modePrimary)}</strong></div>`;
   const stageHtml=`<div class="unit-summary-stage"><span class="unit-summary-label">${stageLabel}</span><strong>${escapeHtml(stage)}</strong><small>${escapeHtml(round||' ')}</small></div>`;
-  const requiredHtml=`<div class="dps-base-unit-summary-item"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기준</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(requiredDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
-  const expectedHtml=`<div class="dps-base-unit-summary-item dps-base-unit-expected"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기대값</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(valid ? dpsBaseUnitNumberText(expectedDps,DPS_BASE_UNIT_SUMMARY_NUMBER_OPTIONS) : '—')}</b></div>`;
+  const requiredHtml=`<div class="dps-base-unit-summary-item"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기준</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(required)}</b></div>`;
+  const expectedHtml=`<div class="dps-base-unit-summary-item dps-base-unit-expected"><span class="dps-feature-heading"><span class="dps-lbl">클리어 기대값</span></span><b class="dps-num">${dpsBaseUnitSummaryMarkup(expected)}</b></div>`;
   const achievementHtml=`<div class="unit-achievement" aria-label="클리어 달성률 ${escapeHtml(shownPercent)}"><div class="unit-achievement-label"><span>클리어 달성률</span></div><b class="dps-num unit-achievement-value">${escapeHtml(shownPercent)}</b></div>`;
   const specDpsLabel=($('dpsMainLabel')?.textContent || '스펙 DPS').trim();
   const specDpsValue=($('dpsVal')?.textContent || '—').trim();
@@ -815,7 +821,7 @@ function updateDpsBaseUnitJewelAssignment(select){
 /* 공허의 힘·나루드 제약 */
 function dpsBaseUnitNarudReady(){
   const index=currentDpsBaseUnitSlots().indexOf('prodNarud');
-  return index>=0 && dpsUnitSlotPending?.index!==index;
+  return index>=0 && (!!calculationControlRoot || dpsUnitSlotPending?.index!==index);
 }
 
 function dpsBaseUnitVoidPowerCost(unitOrId){
@@ -1665,7 +1671,7 @@ function syncDpsBaseUnitControl(options={}){
   ensureDpsBaseUnitStore();
   sanitizeDpsJewelSelections();
   sanitizeDpsBaseUnitBelowHellSettings();
-  if(!options.skipJewelConfig) renderDpsJewelConfigGrids();
+  if(!calculationControlRoot && !options.skipJewelConfig) renderDpsJewelConfigGrids();
   const input=$('dpsBaseUnits');
   const slotInput=$('dpsBaseUnitSlots');
   if(!input || !slotInput) return;
@@ -1679,6 +1685,7 @@ function syncDpsBaseUnitControl(options={}){
   if(!sameSelection) slots=reconcileDpsBaseUnitSlots(slots,selectedIds);
   writeDpsBaseUnitSelection(input,slotInput,slots);
   normalizeAllDpsBaseUnitQuantityInputs();
+  if(calculationControlRoot) return;
   renderDpsUnitCompositionSummary(slots);
   const stack=$('dpsBaseUnitSlotStack');
   if(stack){

@@ -33,11 +33,12 @@ const DPS_CONFIG={
 };
 
 let calculationElementOverrides=null;
+let calculationControlRoot=null;
 function withCalculationElementOverrides(ids,callback){
   const previous=calculationElementOverrides;
   const next=previous ? new Map(previous) : new Map();
   (ids || []).forEach(id=>{
-    const real=id ? DPS_BODY.querySelector('#'+CSS.escape(String(id))) : null;
+    const real=$(id);
     if(!real) return;
     const clone=real.cloneNode(true);
     if('value' in real) clone.value=real.value;
@@ -49,15 +50,15 @@ function withCalculationElementOverrides(ids,callback){
   try{return callback();}
   finally{calculationElementOverrides=previous;}
 }
-const $=id=>calculationElementOverrides?.get(id) || (id ? DPS_BODY.querySelector('#'+CSS.escape(String(id))) : null);
-const qs=selector=>DPS_BODY.querySelector(selector);
-const qsa=selector=>DPS_BODY.querySelectorAll(selector);
+const $=id=>calculationElementOverrides?.get(id) || (id ? qs('#'+CSS.escape(String(id))) : null);
+const qs=selector=>(calculationControlRoot||DPS_BODY).querySelector(selector);
+const qsa=selector=>(calculationControlRoot||DPS_BODY).querySelectorAll(selector);
 const BUILDER_HTML_ESCAPE_MAP={'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
 function escapeHtml(value){
   return String(value ?? '').replace(/[&<>"']/g, char=>BUILDER_HTML_ESCAPE_MAP[char]);
 }
 
-const INV={};
+let INV={};
 TRAITS.forEach(t=>{INV[t[0]]=0;});
 function appliedTraitInvestment(row){return INV[row]||0;}
 const ENCHANT_INPUT_IDS=['enchAD','enchCRI','enchUA','enchTD','enchSR','enchHR'];
@@ -459,7 +460,7 @@ function syncDonationBuffControl(){
   if(select.value!==value) select.value=value;
 }
 const originalDifficultyOptions=[];
-const lastValidDifficultyByMode=new Map();
+let lastValidDifficultyByMode=new Map();
 function syncDifficultyOptions({restoreAll=false}={}){
   const el=$('diff');
   if(!el) return;
@@ -467,12 +468,11 @@ function syncDifficultyOptions({restoreAll=false}={}){
     originalDifficultyOptions.push(...[...el.options].map(option=>({value:option.value,label:option.textContent})));
   }
   const monthlyPlanetDifficulty=currentPlanetExplorationDifficulty();
-  const planetOption=originalDifficultyOptions.find(option=>isPlanetExplorationDifficulty(option.value));
-  if(planetOption) planetOption.value=monthlyPlanetDifficulty;
+  const availableOptions=originalDifficultyOptions.map(option=>isPlanetExplorationDifficulty(option.value) ? {...option,value:monthlyPlanetDifficulty} : option);
   const coop=isCoopMode();
   const artifact=!restoreAll && isArtifactDpsViewEnabled();
   const key=`${coop?'coop':'solo'}:${artifact?'artifact':'normal'}`;
-  const options=originalDifficultyOptions.filter(option=>restoreAll ||
+  const options=availableOptions.filter(option=>restoreAll ||
     (!coop || isCoopAllowedDifficulty(option.value)) &&
     (!artifact || !artifactDpsUnavailableDifficulty(option.value)));
   const current=isPlanetExplorationDifficulty(el.value) ? monthlyPlanetDifficulty : el.value;
@@ -784,7 +784,7 @@ function syncPreCalculationViews(){
   syncExclusiveRuneOptions();
   syncRuneChoice();
   syncAdditionalAverage();
-  if(!$('additionalRuneModal')?.hidden){
+  if(!calculationControlRoot && !$('additionalRuneModal')?.hidden){
     const rune=mainAdditionalRune();
     const card=qs('[data-additional-rune-card="0"]');
     if(card){
@@ -959,7 +959,7 @@ function syncArtifactDpsViewSwitch(){
   setText('dpsCompareOpen',dpsTableTitle);
   setText('dpsCompareModalLabel',dpsTableTitle);
   setText('traitOptimizeScopeTitle',active ? '유물 최적화' : '특성 최적화');
-  const optimizeButton=DPS_BODY.querySelector('[data-action="optimizeSP"]');
+  const optimizeButton=qs('[data-action="optimizeSP"]');
   if(optimizeButton) optimizeButton.setAttribute('aria-label',active ? '유물 최적화 실행' : '특성 최적화 실행');
   syncOnOffSwitch(toggle,{
     active,disabled,label:'유물 DPS',disabledLabel:'유물 DPS 사용 불가',
@@ -1207,7 +1207,7 @@ function bindDpsCompareEvents(){
     else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
   });
 }
-/* 05-A · 클리어 기록 생성·복사 */
+/* 05-A · 클리어 기록 생성 */
 function formatDpsClearReport(report){
   const {context,stageMain,stageRound,achievement,specDps,dpsLabel,required,expected,resourceRows,buildRows,effects,units,sanctuaryRows=[]}=report;
   const lines=[
@@ -1245,39 +1245,25 @@ function formatDpsClearReport(report){
   return lines.join('\n');
 }
 
-// 현재 화면의 계산 결과를 읽어 클립보드용 기록을 생성한다.
-function createDpsClearReport(){
+// 명예의 전당 등록용: 화면 출력 대신 독립 계산 결과를 사용한다.
+function createDpsClearReport(stats,artifactDps){
   const artifactView=isArtifactDpsViewEnabled();
-  const summary=$('dpsBaseUnitSummary');
-  const table=$('unitCompositionSummary')?.querySelector('table');
-  // 유물 DPS의 스펙 보드 값은 유닛 보드 요약의 표시 여부와 무관하게 읽는다.
-  if(!artifactView && (!summary || summary.hidden || !table?.tHead || !table.tBodies.length)){
-    return {error:'현재 복사할 유닛 분석 결과가 없습니다.'};
-  }
-  const selectedSlots=currentDpsBaseUnitSlots();
+  if(shouldHideDpsForRound()) return {error:artifactView?'스펙 보드의 유물 DPS 정보를 확인할 수 없습니다.':'현재 유닛 분석 결과가 없습니다.'};
   const jewels=dpsJewelSettingsObject();
-  const unitEntries=selectedSlots.flatMap((id,index)=>{
-    const unit=index===dpsUnitSlotPending?.index ? null : dpsBaseUnitById(id);
+  const unitEntries=currentDpsBaseUnitSlots().flatMap((id,index)=>{
+    const unit=dpsBaseUnitById(id);
     return unit?[dpsUnitSummaryEntry(unit,index,jewels)]:[];
   });
-  if(!artifactView && !unitEntries.length) return {error:'복사할 유닛이 없습니다.'};
-  const readText=selector=>summary?.querySelector(selector)?.textContent.replace(/\s+/g,' ').trim() || '—';
-  const readSpecText=selector=>$(selector)?.textContent.replace(/\s+/g,' ').trim() || '—';
-  const context=artifactView
-    ? [...($('rightHeroCompactContext')?.querySelectorAll('.spec-board-mode,.spec-board-difficulty') || [])].map(el=>el.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · ') || '—'
-    : [readText('.dps-base-unit-context .spec-board-mode'),readText('.dps-base-unit-context .spec-board-difficulty')].filter(value=>value!=='—').join(' · ') || '—';
-  const stageMain=honorModeEnabled() ? `${effectivePenanceValue()} 고행` : artifactView ? readSpecText('specHeroStage') : readText('.unit-summary-stage strong');
-  const stageRound=artifactView ? readSpecText('specHeroRound') : readText('.unit-summary-stage small');
-  const summaryItems=summary?.querySelectorAll('.dps-base-unit-results > .dps-base-unit-summary-item') || [];
-  const metricText=item=>item?.querySelector('.dps-num')?.textContent.replace(/\s+/g,' ').trim() || '—';
-  const required=metricText(summaryItems[0]);
-  const expected=metricText(summaryItems[1]);
-  const achievement=readText('.unit-achievement-value');
-  const specDps=readSpecText('dpsVal');
+  if(!artifactView && !unitEntries.length) return {error:'선택된 유닛이 없습니다.'};
+  const {modePrimary,stage,round}=getDpsContextValues();
+  const context=`${modePrimary} · ${dpsTargetDifficultyLabel()}`;
+  const stageMain=honorModeEnabled() ? `${effectivePenanceValue()} 고행` : stage;
+  const stageRound=round||'—';
+  const {required,expected,achievement}=dpsBaseUnitClearMetrics(stats);
+  const displayDps=artifactView ? artifactDps : stats.M19;
+  const specDps=Number.isFinite(displayDps) ? displayDps.toFixed(2) : '—';
   const dpsLabel=artifactView ? '유물 DPS' : '스펙 DPS';
-  if(artifactView && (context === '—' || stageMain === '—' || specDps === '—')){
-    return {error:'스펙 보드의 유물 DPS 정보를 확인할 수 없습니다.'};
-  }
+  if(artifactView && specDps==='—') return {error:'스펙 보드의 유물 DPS 정보를 확인할 수 없습니다.'};
   const runeNames={ap:'파이널룬',td:'카오스룬',ua:'코스모스룬',harmony:'하모니아룬'};
   const runeName=runeNames[$('runeChoiceType')?.value] || '미분류';
   const readOption=id=>{
@@ -1290,12 +1276,11 @@ function createDpsClearReport(){
   const opt15=readOption('opt15');
   const trans=readOption('transOpt');
   const enchants=ENCHANT_INPUT_IDS.map(id=>$(id)?.value.trim() || '—').join(' · ');
-  // 재화는 이미 계산되어 표시 중인 분석 보드 값을 읽는다. 계산·저장 상태는 변경하지 않는다.
   const resourceRows=[
-    {label:'총 SP',value:($('spTotalBasicView')?.textContent || '—').trim()},
-    {label:'사용한 EP',value:($('epUsedBasicView')?.textContent || '—').trim()},
-    {label:'사용한 RP',value:($('rpUsedBasicView')?.textContent || '—').trim()},
-    {label:'사용한 심연의혼',value:($('soulUsedBasicView')?.textContent || '—').trim()}
+    {label:'총 SP',value:fullNumber(stats.effectiveSP ?? effectiveSP())},
+    {label:'사용한 EP',value:fullNumber(stats.epU)},
+    {label:'사용한 RP',value:fullNumber(stats.rpU)},
+    {label:'사용한 심연의혼',value:fullNumber(stats.soulU)}
   ];
   const buildRows=[{label:'룬',value:`${runeName} · 각성 ${asc}`},{label:'종족업',value:race},{label:'10강',value:opt10},{label:'15강',value:opt15},{label:'초월',value:trans},{label:'인첸트',value:enchants}];
   const activeNumber=(id,label)=>{
@@ -1333,34 +1318,7 @@ function createDpsClearReport(){
     {title:'선택 버프',lines:buffLines}
   ];
   const report={context,stageMain,stageRound,achievement,specDps,dpsLabel,required,expected,resourceRows,buildRows,effects,units:unitEntries,sanctuaryRows:dpsSanctuaryValidRows()};
-  return {plainText:formatDpsClearReport(report)};
-}
-async function copyDpsClearRecord(){
-  const report=createDpsClearReport();
-  const text=(report.plainText || '').replace(/^(\s*)- /gm,'$1');
-  if(!text){
-    showTraitPresetFeedback('클리어 기록 없음',report.error || '현재 복사할 클리어 기록이 없습니다.','warn',{localOnly:true});
-    return;
-  }
-  const context=traitPresetClearRecordContext();
-  let copied=false;
-  try{
-    if(navigator.clipboard?.writeText){
-      await navigator.clipboard.writeText(text);
-      copied=true;
-    }
-  }catch{ /* 클립보드 API 미지원 환경에서는 로컬 선택 복사로 처리 */ }
-  if(!copied){
-    const selection=document.activeElement;
-    const input=document.createElement('textarea');
-    input.value=text;
-    input.setAttribute('readonly','');
-    input.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
-    DPS_BODY.append(input);
-    try{input.select();copied=document.execCommand('copy');}catch{copied=false;}
-    finally{input.remove();if(selection?.isConnected) selection.focus({preventScroll:true});}
-  }
-  showTraitPresetFeedback(copied?'클리어 기록 복사 완료':'클리어 기록 복사 실패',copied?context:'클리어 기록을 복사할 수 없습니다.',copied?'ok':'err',{localOnly:true,durationMs:5000,glyph:copied?'copy':'',share:copied?'나만의 클리어 기록을 다른 유저들과 공유해 보세요!':''});
+  return {plainText:formatDpsClearReport(report),report};
 }
 /* ── 06 · 저장 필드 레지스트리 ── */
 const FIELD_REGISTRY={
@@ -2386,7 +2344,6 @@ function bindZeroScoreCalculator(){
 let appEventsBound=false;
 const ACTION_HANDLERS={
   toggleTraitExpansionMode:()=>toggleTraitExpansionMode(),
-  copyDpsClearRecord,
   optimizeSP,
   optimizeUtility,
   clearUtility:trigger=>requestConfirmAction('clearUtility','한 번 더 누르면 유틸 초기화',clearUtility,trigger),
@@ -2866,6 +2823,7 @@ function initApp(){
   renderDpsSanctuaryInfo();
   window.DpsPreset.init();
   initAppSelectDropdowns();
+  window.DpsHall.init();
 }
 function markAppReady(){
   try{

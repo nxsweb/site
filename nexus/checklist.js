@@ -61,8 +61,9 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
                 <div class="checklist-grid" id="${pid}" ${isCol?'style="display:none;"':''}></div>
             </div>`;
 
+        const minGradeIndex = ctx.getGradeIndex(ctx.SYSTEM_CONFIG.policy.minGradeForChecklist);
         const unitSlots = Array.from(ctx.unitMap.values())
-            .filter(u => ctx.getGradeIndex(u.grade) >= ctx.getGradeIndex(ctx.SYSTEM_CONFIG.policy.minGradeForChecklist) && !ctx.AUTO_COST_SLOT_SET.has(u.id))
+            .filter(u => ctx.getGradeIndex(u.grade) >= minGradeIndex && !ctx.AUTO_COST_SLOT_SET.has(u.id))
             .map(u => renderChecklistSlot(u.id, u.name, u.grade)).join('');
 
         const _exIds = new Set((ctx.SYSTEM_CONFIG.policy.hideCompletedExcludeGroups || []).map(t => ctx.titleToGridId[t]).filter(Boolean));
