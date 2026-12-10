@@ -471,15 +471,17 @@ function syncDifficultyOptions({restoreAll=false}={}){
   const availableOptions=originalDifficultyOptions.map(option=>isPlanetExplorationDifficulty(option.value) ? {...option,value:monthlyPlanetDifficulty} : option);
   const coop=isCoopMode();
   const artifact=!restoreAll && isArtifactDpsViewEnabled();
-  const key=`${coop?'coop':'solo'}:${artifact?'artifact':'normal'}`;
+  const honor=!restoreAll && honorModeEnabled();
+  const key=`${coop?'coop':'solo'}:${artifact?'artifact':'normal'}:${honor?'honor':'open'}`;
   const options=availableOptions.filter(option=>restoreAll ||
     (!coop || isCoopAllowedDifficulty(option.value)) &&
-    (!artifact || !artifactDpsUnavailableDifficulty(option.value)));
+    (!artifact || !artifactDpsUnavailableDifficulty(option.value)) &&
+    (!honor || HONOR_DIFFICULTIES.has(option.value)));
   const current=isPlanetExplorationDifficulty(el.value) ? monthlyPlanetDifficulty : el.value;
   syncSelectOptionsBySignature(el,`${restoreAll?'all':key}:${monthlyPlanetDifficulty}`,options,'difficultyOptionSignature');
   const allowed=new Set(options.map(option=>option.value));
   const next=allowed.has(current) ? current :
-    (allowed.has(lastValidDifficultyByMode.get(key)) ? lastValidDifficultyByMode.get(key) : 'Hall Of Fame');
+    (allowed.has(lastValidDifficultyByMode.get(key)) ? lastValidDifficultyByMode.get(key) : honor?'The Final':'Hall Of Fame');
   el.value=next;
   if(!restoreAll) lastValidDifficultyByMode.set(key,next);
 }
@@ -506,7 +508,7 @@ function syncPenanceOptions(){
   el.value=current;
   el.dataset.penanceValue=current;
   const row=$('honorModeToggle')?.closest('[data-basic-row="honor-mode"]');
-  if(row) row.hidden=!supported;
+  if(row) row.hidden=false;
   syncOnOffSwitch($('honorModeToggle'),{active,disabled:!supported,label:'명예 모드'});
   el.disabled=ignored;
 }
@@ -1550,6 +1552,7 @@ function bindDamageBoardSwitchEvents(){
         penance.dataset.penanceValue='0';
       }
       $('honorMode').value=active?'OFF':'ON';
+      syncDifficultyOptions();
       syncPenanceOptions();
       commitAppUpdate();
       return;

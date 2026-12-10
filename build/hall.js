@@ -12,10 +12,13 @@
   const FLOOR_TIERS={tower:['#D8EEFF','#6489B1','#21354B'],coral:['#F3D4AA','#A8754B','#4F3226'],aiur:['#D5F8E3','#50A78D','#20554D'],xerus:['#EBD1F8','#9969AF','#473251']};
   const ARTIFACT_GLYPH='<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 27 9 29 22 22 31 16 35 10 31 3 22 5 9Z" fill="#263c4c" stroke="#a6c7d6"/><path d="m16 6 5 8-2 8-3 7-3-7-2-8z" fill="#8ee9ff" stroke="#d8f9ff"/><path d="m6 10 4 4-2 8 5 8m13-20-4 4 2 8-5 8M16 2v4m0 23v6" fill="none" stroke="#d7b880" stroke-width="1.5"/></svg>';
   const OWNER_KEY='nexus.hall.owner.v1', PLAYER_KEY='nexus.hall.player', ADMIN_KEY='nexus.hall.admin.v1';
+  const STATS_LABELS={artifact:'유물 DPS',spec:'스펙 DPS',rate:'클리어 달성률'};
+  const statsMetrics=battle=>[battle==='artifact'?'artifact':'spec','rate'];
   const OWNER_TOKEN_PATTERN=/^[a-f0-9]{64}$/;
   let svgSequence=0;
-  let overlay, body, status, state={tab:'all',searchTab:'group',scope:'all',group:'all',category:'all',battle:'',cursor:null,records:[],detail:null,preview:null,search:'',filters:{},duplicate:false,loading:false,listError:false,revision:0};
-  let searchTimer=null, statusTimer=null;
+  let overlay, body, state={tab:'all',searchTab:'group',scope:'all',group:'all',category:'all',battle:'',cursor:null,records:[],detail:null,preview:null,search:'',filters:{},loading:false,listError:false,revision:0};
+  let searchTimer=null, statusTimer=null, statsReturn=null;
+  let stats={scope:'solo',filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null,scroll:0};
   const el=selector=>overlay.querySelector(selector);
   const esc=escapeHtml;
   const pc=()=>!DPS_BODY.classList.contains('is-mobile')&&!DPS_BODY.classList.contains('is-tablet')&&!(Math.min(innerWidth,innerHeight)<=600 || (Math.min(innerWidth,innerHeight)<=1024&&Math.max(innerWidth,innerHeight)<=1366));
@@ -33,39 +36,40 @@
   }
   function emblem(r,{honor,floor,level,colors:[light,mid,dark]}){
     const id=`hof${++svgSequence}`;
-    const metal=`url(#${id}m)`, aura=`url(#${id}a)`, planet=`url(#${id}p)`;
+    const metal=`url(#${id}m)`, aura=`url(#${id}a)`, planet=`url(#${id}p)`, enamel=`url(#${id}e)`;
     const rays=level>=3?Array.from({length:level>=4?16:8},(_,i)=>`<path d="M120 5l4 20-4 9-4-9z" transform="rotate(${i*360/(level>=4?16:8)} 120 105)" fill="${light}" opacity=".45"/>`).join(''):'';
     const wings=Array.from({length:Math.min(level+1,6)},(_,i)=>`<path d="M${72-i*2} ${65+i*12}L${43-i*5} ${34+i*17}L${50-i*3} ${68+i*14}L${77-i} ${98+i*9}Z M${168+i*2} ${65+i*12}L${197+i*5} ${34+i*17}L${190+i*3} ${68+i*14}L${163+i} ${98+i*9}Z" fill="${metal}" stroke="${light}" stroke-width=".65"/>`).join('');
-    const gems=Array.from({length:Math.min(level+1,5)},(_,i)=>`<path d="M${120+(i-(Math.min(level+1,5)-1)/2)*11} 143l3.5 5-3.5 5-3.5-5Z" fill="${light}"/>`).join('');
+    const gems=floor?'':Array.from({length:Math.min(level+1,5)},(_,i)=>`<path d="M${120+(i-(Math.min(level+1,5)-1)/2)*11} 143l3.5 5-3.5 5-3.5-5Z" fill="${light}"/>`).join('');
     let center;
     if(floor){
-      const art={
-        tower:`<path d="M75 155L86 141 89 103 99 91 102 62 120 30 138 62 141 91 151 103 154 141 165 155Z" fill="${metal}" stroke="${light}"/><path d="M120 34v121h37l-11-50-13-14-7-32z" fill="${dark}"/><path d="M120 48l6 19-6 19-6-19z M120 98l7 23-7 23-7-23z" fill="${light}"/><path d="M75 156l45 20 45-20" fill="none" stroke="${metal}" stroke-width="4"/>`,
-        coral:`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M68 90q36-31 57-12t49-9v23q-28 18-57 4T65 110z M67 130q26-22 49-9t58-9l-5 37-93 5z" fill="${mid}"/><path d="M82 69l20 19-11 23 30 28 M148 62l-18 30 16 24-18 30" fill="none" stroke="${light}" opacity=".7"/><path d="M89 103l12-8 10 9-10 8z M139 116l12-6 12 10-14 9z" fill="${dark}" stroke="${light}"/></g><ellipse cx="120" cy="105" rx="78" ry="23" transform="rotate(-30 120 105)" fill="none" stroke="${metal}" stroke-width="2"/>`,
-        aiur:`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M77 61l36 7 11 24-29 13-20 23-11-28z M148 88l29 7-5 46-37 15-13-26z" fill="#648F57" stroke="#A3C28C"/></g><ellipse cx="120" cy="105" rx="77" ry="22" transform="rotate(-30 120 105)" fill="none" stroke="${metal}"/><path d="M120 40l20 60-20 48-20-48z" fill="${metal}" stroke="${light}"/><path d="M120 40v108l-20-48z" fill="#387F82"/><path d="M95 68l-17 33 14 32 11-33z M145 68l17 33-14 32-11-33z" fill="${mid}" stroke="${light}"/>`,
-        xerus:`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M68 82q26-24 46-7t56 6l-13 29q-26-11-42 1T68 123z M73 144q23-21 43-8t53-7l-5 30H74z" fill="${mid}"/><path d="M85 64q32 36 15 80 M114 60q-16 38 22 90 M148 70q-20 38 6 72" fill="none" stroke="${light}" opacity=".55"/></g><path d="M59 44Q29 122 120 179Q67 132 81 90L62 107Z M181 44Q211 122 120 179Q173 132 159 90L178 107Z" fill="${metal}" stroke="${light}"/><path d="M120 73q26 30 0 62-26-32 0-62z" fill="${dark}" stroke="${light}"/><path d="M120 86l7 18-7 18-7-18z" fill="${light}"/>`
-      }[r.category];
-      center=`<path d="M120 19L186 55 178 141 120 190 62 141 54 55Z" fill="${dark}" stroke="${metal}" stroke-width="2"/><path d="M120 30l57 31-7 74-50 44-50-44-7-74z" fill="none" stroke="${mid}"/>${art}`;
+      let art;
+      switch(r.category){
+        case 'tower':art=`<path d="M75 155L86 141 89 103 99 91 102 62 120 30 138 62 141 91 151 103 154 141 165 155Z" fill="${metal}" stroke="${light}"/><path d="M120 34v121h37l-11-50-13-14-7-32z" fill="${dark}"/><path d="M120 48l6 19-6 19-6-19z M120 98l7 23-7 23-7-23z" fill="${light}"/><path d="M75 156l45 20 45-20" fill="none" stroke="${metal}" stroke-width="4"/>`;break;
+        case 'coral':art=`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M68 90q36-31 57-12t49-9v23q-28 18-57 4T65 110z M67 130q26-22 49-9t58-9l-5 37-93 5z" fill="${mid}"/><path d="M82 69l20 19-11 23 30 28 M148 62l-18 30 16 24-18 30" fill="none" stroke="${light}" opacity=".7"/><path d="M89 103l12-8 10 9-10 8z M139 116l12-6 12 10-14 9z" fill="${dark}" stroke="${light}"/></g><ellipse cx="120" cy="105" rx="78" ry="23" transform="rotate(-30 120 105)" fill="none" stroke="${metal}" stroke-width="2"/>`;break;
+        case 'aiur':art=`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M77 61l36 7 11 24-29 13-20 23-11-28z M148 88l29 7-5 46-37 15-13-26z" fill="#648F57" stroke="#A3C28C"/></g><ellipse cx="120" cy="105" rx="77" ry="22" transform="rotate(-30 120 105)" fill="none" stroke="${metal}"/><path d="M120 40l20 60-20 48-20-48z" fill="${metal}" stroke="${light}"/><path d="M120 40v108l-20-48z" fill="#387F82"/><path d="M95 68l-17 33 14 32 11-33z M145 68l17 33-14 32-11-33z" fill="${mid}" stroke="${light}"/>`;break;
+        case 'xerus':art=`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M68 82q26-24 46-7t56 6l-13 29q-26-11-42 1T68 123z M73 144q23-21 43-8t53-7l-5 30H74z" fill="${mid}"/><path d="M85 64q32 36 15 80 M114 60q-16 38 22 90 M148 70q-20 38 6 72" fill="none" stroke="${light}" opacity=".55"/></g><path d="M59 44Q29 122 120 179Q67 132 81 90L62 107Z M181 44Q211 122 120 179Q173 132 159 90L178 107Z" fill="${metal}" stroke="${light}"/><path d="M120 73q26 30 0 62-26-32 0-62z" fill="${dark}" stroke="${light}"/><path d="M120 86l7 18-7 18-7-18z" fill="${light}"/>`;break;
+      }
+      center=`<path d="M120 19L186 55 178 141 120 190 62 141 54 55Z" fill="${enamel}" stroke="${metal}" stroke-width="2"/><path d="M120 30l57 31-7 74-50 44-50-44-7-74z" fill="none" stroke="${mid}"/>${art}`;
     }else if(honor){
       const laurels=Array.from({length:level+4},(_,i)=>`<path d="M46 111Q20 99 28 81 49 91 46 111Z" transform="rotate(${i*14-30} 120 105)" fill="${metal}"/><path d="M194 111Q220 99 212 81 191 91 194 111Z" transform="rotate(${-i*14+30} 120 105)" fill="${metal}"/>`).join('');
-      center=`<path d="M120 192Q38 166 43 84 M120 192Q202 166 197 84" fill="none" stroke="${metal}" stroke-width="3"/>${laurels}<circle cx="120" cy="105" r="66" fill="${metal}" stroke="${light}"/><circle cx="120" cy="105" r="58" fill="${dark}" stroke="${mid}" stroke-width="2"/><circle cx="120" cy="105" r="51" fill="none" stroke="${light}" opacity=".4"/><path d="M85 62L78 35 101 46 120 21 139 46 162 35 155 62Z" fill="${metal}" stroke="${light}"/><path d="M120 29l9 15-9 15-9-15z" fill="${level===4?'#D6BEFF':light}" stroke="${light}"/><text x="120" y="124" fill="${light}" font-size="46" font-weight="800" text-anchor="middle">${esc(grade(r))}</text>${gems}`;
+      center=`<path d="M120 192Q38 166 43 84 M120 192Q202 166 197 84" fill="none" stroke="${metal}" stroke-width="3"/>${laurels}<circle cx="120" cy="105" r="66" fill="${metal}" stroke="${light}"/><circle cx="120" cy="105" r="58" fill="${enamel}" stroke="${mid}" stroke-width="2"/><circle cx="120" cy="105" r="51" fill="none" stroke="${light}" opacity=".4"/><path d="M85 62L78 35 101 46 120 21 139 46 162 35 155 62Z" fill="${metal}" stroke="${light}"/><path d="M120 29l9 15-9 15-9-15z" fill="${level===4?'#D6BEFF':light}" stroke="${light}"/><text x="120" y="124" fill="${light}" font-size="46" font-weight="800" text-anchor="middle">${esc(grade(r))}</text>${gems}`;
     }else{
-      center=`${level>=4?`<path d="M67 57L53 13 84 34 101 18 120 38 139 18 156 34 187 13 173 57Z" fill="${metal}" stroke="${light}"/>`:''}<path d="M120 23L181 55 174 133 120 185 66 133 59 55Z" fill="${metal}" stroke="${light}" stroke-width="1.5"/><path d="M120 32L172 60 165 129 120 173 75 129 68 60Z" fill="${dark}" stroke="${mid}" stroke-width="1.5"/><path d="M120 41L164 64 157 123 120 160 83 123 76 64Z" fill="none" stroke="${light}" opacity=".4"/><path d="M120 45l${level>=2?10:6} 15-${level>=2?10:6} 15-${level>=2?10:6}-15Z" fill="${light}"/><text x="120" y="111" fill="${light}" font-size="${r.penance===20?25:30}" font-weight="800" text-anchor="middle">${esc(grade(r))}</text><path d="M95 125h50m-37 6h24" stroke="${mid}"/>${gems}`;
+      center=`${level>=4?`<path d="M67 57L53 13 84 34 101 18 120 38 139 18 156 34 187 13 173 57Z" fill="${metal}" stroke="${light}"/>`:''}<path d="M120 23L181 55 174 133 120 185 66 133 59 55Z" fill="${metal}" stroke="${light}" stroke-width="1.5"/><path d="M120 32L172 60 165 129 120 173 75 129 68 60Z" fill="${enamel}" stroke="${mid}" stroke-width="1.5"/><path d="M120 41L164 64 157 123 120 160 83 123 76 64Z" fill="none" stroke="${light}" opacity=".4"/><path d="M120 45l${level>=2?10:6} 15-${level>=2?10:6} 15-${level>=2?10:6}-15Z" fill="${light}"/><text x="120" y="111" fill="${light}" font-size="${r.penance===20?25:30}" font-weight="800" text-anchor="middle">${esc(grade(r))}</text><path d="M95 125h50m-37 6h24" stroke="${mid}"/>${gems}`;
     }
-    return `<svg class="hof-emblem" viewBox="0 0 240 210" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}m" x2="1" y2="1"><stop stop-color="${light}"/><stop offset=".25" stop-color="${mid}"/><stop offset=".47" stop-color="${light}"/><stop offset=".75" stop-color="${dark}"/><stop offset="1" stop-color="${light}"/></linearGradient><radialGradient id="${id}a"><stop stop-color="${mid}" stop-opacity=".45"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient><radialGradient id="${id}p" cx=".3" cy=".25"><stop stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient><clipPath id="${id}c"><circle cx="120" cy="105" r="47"/></clipPath></defs><circle cx="120" cy="105" r="102" fill="${aura}"/>${level>=2?`<circle cx="120" cy="105" r="92" fill="none" stroke="${mid}" opacity=".45"/><circle cx="120" cy="105" r="85" fill="none" stroke="${light}" stroke-dasharray="1 7" opacity=".5"/>`:''}${rays}${wings}${center}<path d="M120 3l6 11-6 11-6-11z M120 185l8 11-8 12-8-12z" fill="${metal}" stroke="${light}"/>${level>=4?`<path d="M10 105h24m-12-12v24 M206 105h24m-12-12v24" stroke="${light}" opacity=".8"/>`:''}</svg>`;
+    return `<svg class="hof-emblem" viewBox="0 0 240 210" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}m" x2="1" y2="1"><stop stop-color="${light}"/><stop offset=".16" stop-color="${mid}"/><stop offset=".34" stop-color="${light}"/><stop offset=".42" stop-color="#f5f1e6"/><stop offset=".49" stop-color="${mid}"/><stop offset=".72" stop-color="${dark}"/><stop offset=".86" stop-color="${mid}"/><stop offset="1" stop-color="${light}"/></linearGradient><linearGradient id="${id}e" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="${mid}"/><stop offset=".38" stop-color="${dark}"/><stop offset="1" stop-color="#0c1018"/></linearGradient><radialGradient id="${id}a"><stop stop-color="${mid}" stop-opacity=".45"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient>${floor&&r.category!=='tower'?`<radialGradient id="${id}p" cx=".3" cy=".25"><stop stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient><clipPath id="${id}c"><circle cx="120" cy="105" r="47"/></clipPath>`:''}</defs><circle cx="120" cy="105" r="102" fill="${aura}"/>${level>=2?`<circle cx="120" cy="105" r="92" fill="none" stroke="${mid}" opacity=".45"/><circle cx="120" cy="105" r="85" fill="none" stroke="${light}" stroke-dasharray="1 7" opacity=".5"/>`:''}${rays}${wings}${center}<path d="M120 3l6 11-6 11-6-11z M120 185l8 11-8 12-8-12z" fill="${metal}" stroke="${light}"/>${level>=4?`<path d="M10 105h24m-12-12v24 M206 105h24m-12-12v24" stroke="${light}" opacity=".8"/>`:''}</svg>`;
   }
-  const GLYPH_PATHS={trophy:'M7 3h10v8a5 5 0 0 1-10 0z M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 16v4m-5 1h10',solo:'m4 3 16 16-2 2L2 5z M15 14l5-11 2 2-10 14 M2 17l5 5 M17 2l5 5',coop:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 6 0 0 1 12 0v4m1-9a6 6 0 0 1 7 5v4',tower:'M5 22h14l-2-13 2-6h-4v3H9V3H5l2 6z M7 10h10m-7 12v-6h4v6',planet:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 15C-2 19 5 24 16 14S26 0 18 5',all:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',mine:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 22v-3a8 8 0 0 1 16 0v3',upload:'M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5',arrow:'m9 5 7 7-7 7',back:'m14 5-7 7 7 7',normal:'M12 2l8 4v7c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12l4 4 4-4',honor:'M3 6l5 4 4-7 4 7 5-4-3 13H6z M7 22h10',coral:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M4 9l6-3 3 5-4 4 5 5m5-13-4 6 4 3',aiur:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 4l4 8-4 8-4-8z',xerus:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M5 5q-3 9 7 14Q6 12 8 7m11-2q3 9-7 14 6-7 4-12',lock:'M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4 M12 14v3',logout:'M10 3H4v18h6 M9 12h13m-5-5 5 5-5 5'};
+  const GLYPH_PATHS={trophy:'M7 3h10v8a5 5 0 0 1-10 0z M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 16v4m-5 1h10',solo:'m4 3 16 16-2 2L2 5z M15 14l5-11 2 2-10 14 M2 17l5 5 M17 2l5 5',coop:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 6 0 0 1 12 0v4m1-9a6 6 0 0 1 7 5v4',tower:'M5 22h14l-2-13 2-6h-4v3H9V3H5l2 6z M7 10h10m-7 12v-6h4v6',planet:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 15C-2 19 5 24 16 14S26 0 18 5',all:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',mine:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 22v-3a8 8 0 0 1 16 0v3',stats:'M3 3v18h18M7 17v-6h3v6m3 0V7h3v10m3 0V4h2v13',upload:'M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5',arrow:'m9 5 7 7-7 7',back:'m14 5-7 7 7 7',normal:'M12 2l8 4v7c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12l4 4 4-4',honor:'M3 6l5 4 4-7 4 7 5-4-3 13H6z M7 22h10',coral:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M4 9l6-3 3 5-4 4 5 5m5-13-4 6 4 3',aiur:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 4l4 8-4 8-4-8z',xerus:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M5 5q-3 9 7 14Q6 12 8 7m11-2q3 9-7 14 6-7 4-12',lock:'M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4 M12 14v3',logout:'M10 3H4v18h6 M9 12h13m-5-5 5 5-5 5'};
   function glyph(name){
     return `<svg class="hof-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${GLYPH_PATHS[name]||GLYPH_PATHS.all}"/></svg>`;
   }
   function card(r,interactive=true){
-    const rank=tier(r),{floor,honor,level,colors:[light,mid]}=rank;
+    const rank=tier(r),{floor,honor,level,colors:[light,mid,dark]}=rank;
     const strength=floor?24:24+56*(honor?level/(HONOR_TIERS.length-1):Math.max(0,Math.min(20,Number(r.penance)||0))/20);
-    const theme=`--hof-card-light:${light};--hof-card-edge:${mid};--hof-edge-strength:${strength}%`;
+    const theme=`--hof-card-light:${light};--hof-card-edge:${mid};--hof-card-dark:${dark};--hof-edge-strength:${strength}%`;
     const heading=floor?(r.category==='tower'?'도전의 탑':LABELS[r.category]):r.difficulty;
     const tag=interactive?'button':'div',managed=state.tab==='admin'&&adminToken()&&r.id;
     const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" style="${theme}" ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}><span class="hof-card-context">${esc(r.mode)}</span><span class="hof-card-core"><span class="hof-card-emblem">${emblem(r,rank)}</span><span class="hof-card-info"><strong class="hof-card-title">${esc(heading)}</strong><span class="hof-card-stage"><b>${esc(r.stage)}</b><span>${stageUnit(r.category)}</span></span>${artifact(r)?`<span class="hof-artifact-mark" title="유물 · 중추석">${ARTIFACT_GLYPH}<span>유물</span></span>`:''}</span></span><span class="hof-card-player">${glyph('mine')}<span>${esc(r.player||'플레이어명')}</span>${interactive?glyph('arrow'):''}</span></${tag}>`;
-    return managed?`<div class="hof-card hof-managed-card" style="${theme}">${markup}<button class="hof-action is-danger hof-card-delete" type="button" data-hof-delete="${esc(r.id)}" aria-label="${esc(r.player)} 기록 삭제">기록 삭제</button></div>`:markup;
+    return managed?`<div class="hof-card hof-managed-card" style="${theme}">${markup}<button class="hof-action is-danger hof-card-delete" type="button" data-hof-delete="${esc(r.id)}" aria-label="${esc(r.player)} 기록 삭제">기록 삭제</button><p class="hof-status hof-delete-status" role="status" aria-live="polite"></p></div>`:markup;
   }
   /* ── 03 · 소유권·인증·API ── */
   function owner(create=false){
@@ -105,23 +109,68 @@
     return data;
   }
   /* ── 04 · 조회 상태·분류·검색 ── */
-  const STATUS_LABELS={'기록 조회 중…':'조회 중…','상세 기록 조회 중…':'상세 조회 중…','기록 계산 중…':'계산 중…','기록 저장 중…':'등록 중…','기록 저장 완료':'등록 완료','기록 삭제 완료':'삭제 완료','이 브라우저에서 등록한 기록이 없습니다.':'내 기록 없음','등록된 기록이 없습니다.':'기록 없음','기록 서버에 연결할 수 없습니다.':'서버 연결 실패','기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.':'서버 연결 실패','Failed to fetch':'서버 연결 실패','관리자 암호가 올바르지 않습니다.':'암호 불일치','관리자 암호 설정이 필요합니다.':'관리자 암호 설정 필요','관리자 인증이 필요합니다.':'인증 필요','등록 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.':'요청 제한 · 잠시 후 재시도','저장된 유닛 보드 정보가 없는 프리셋입니다. 기존 프리셋을 먼저 갱신해 주세요.':'프리셋 갱신 필요','클리어 기준·기대값·달성률을 계산할 수 없는 프리셋입니다.':'계산 불가','프리셋 데이터가 올바르지 않습니다.':'프리셋 오류'};
-  function setStatus(message='',error=false,temporary=false){
+  function setStatus(message='',error=false,target=null){
     clearTimeout(statusTimer);statusTimer=null;
-    const text=STATUS_LABELS[message]||message;status.textContent=text.length>36?text.slice(0,35)+'…':text;status.title=message;status.classList.toggle('is-error',error);
-    const success=!error&&['기록 저장 완료','기록 삭제 완료','인증 완료'].includes(message);status.classList.toggle('is-success',success);
-    if(!error&&(temporary||success))statusTimer=setTimeout(()=>setStatus(),2000);
+    for(const node of overlay.querySelectorAll('.hof-status')){node.textContent='';node.classList.remove('is-error','is-success');}
+    target=target||(state.tab==='upload'?el('[data-hof-upload-status]'):state.tab==='auth'?el('[data-hof-auth-status]'):null)||el('[data-hof-content-status]');
+    target.textContent=['Failed to fetch','기록 서버에 연결할 수 없습니다.','기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.'].includes(message)?'기록 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.':message;target.classList.toggle('is-error',error);
+    const success=!error&&['기록 등록이 완료되었습니다.','기록 삭제가 완료되었습니다.','인증이 완료되었습니다.'].includes(message);target.classList.toggle('is-success',success);
+    if(success)statusTimer=setTimeout(()=>setStatus(),2000);
   }
-  function resetView(){clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;state.duplicate=false;setStatus();}
-  const queryCategory=()=>state.searchTab==='detail'?state.scope:state.category;
+  function resetView(){clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;setStatus();}
+  const floorCategory=diff=>diff==='도전의 탑'?'tower':CATEGORIES.planet.find(c=>diff===`행성탐사 (${LABELS[c]})`);
+  const queryCategory=()=>state.searchTab==='detail'?(floorCategory(state.filters.difficulty)||state.scope):state.category;
   function planetCategories(){const planets=CATEGORIES.planet,index=planets.indexOf(planetExplorationRegion(currentPlanetExplorationDifficulty()));return [...planets.slice(index),...planets.slice(0,index)];}
+  function normalizeStage(field){
+    const value=field.valueAsNumber;
+    if(Number.isFinite(value))field.value=String(Math.min(Number(field.max),Math.max(Number(field.min),Math.trunc(value))));
+    else if(field.validity.badInput)field.value='';
+    return field.value;
+  }
+  function renderFilters(root,scope,values,exact){
+    const attr=exact?'data-hof-stats-filter':'data-hof-filter',field=key=>root.querySelector(`[${attr}="${key}"]`),presetLocked=exact&&!!stats.preset;
+    const floorNames=['도전의 탑',...planetCategories().map(category=>`행성탐사 (${LABELS[category]})`)];
+    const allowed=scope==='coop'?COOP_DPS_TABLE_DIFFICULTIES:[...DPS_TABLE_DIFFICULTIES,...floorNames];
+    const unavailable=diff=>['Abyss road','Deep Abyss',...floorNames.slice(1)].includes(diff);
+    const switches=(key,selected,locked=false)=>{for(const b of root.querySelectorAll(`[data-hof-choice="${key}"]`)){b.setAttribute('aria-pressed',String(b.dataset.value===selected));b.disabled=locked||presetLocked;}};
+    const setOptions=(key,items,defaultValue='',includeAll=!exact)=>{
+      const f=field(key),options=items.map(item=>Array.isArray(item)?item:[String(item),String(item)]),list=includeAll?[['','전체'],...options]:options;
+      const html=list.map(([v,label])=>`<option value="${esc(v)}">${esc(label)}</option>`).join('');if(f.dataset.hofOptions!==html){f.innerHTML=html;f.dataset.hofOptions=html;}
+      if(!list.some(([v])=>v===values[key])){if(!includeAll&&list.length)values[key]=list.some(([v])=>v===defaultValue)?defaultValue:list[0][0];else delete values[key];}
+      f.value=values[key]||'';
+    };
+    switches('scope',scope);
+    if(scope==='coop')values.honor='off';
+    if(exact){values.honor??='off';values.speed??='normal';values.battle??='normal';}
+    const difficulties=allowed.filter(diff=>(values.battle!=='artifact'||!unavailable(diff))&&(values.honor!=='on'||HONOR_DIFFICULTIES.has(diff)));
+    setOptions('difficulty',difficulties,values.honor==='on'?'Practice':'Hall Of Fame');
+    const diff=values.difficulty||'',floor=floorNames.includes(diff),stageType=floor?'floor':'round';
+    const honorSupported=scope!=='coop'&&!floor&&(!diff||HONOR_DIFFICULTIES.has(diff));
+    if(!honorSupported)values.honor='off';
+    switches('honor',values.honor||'',!honorSupported);
+    if(floor)delete values.speed;else if(exact)values.speed??='normal';
+    switches('speed',floor?'normal':values.speed||'',floor);
+    if(unavailable(diff))values.battle='normal';
+    switches('battle',values.battle||'',unavailable(diff));
+    const penance=field('penance');penance.closest('label').hidden=floor;if(floor)delete values.penance;
+    const max=scope==='coop'||diff==='Abyss road'?13:diff==='Deep Abyss'?0:20,honor=values.honor==='on';
+    if(!floor)setOptions('penance',(honor?HONOR_PENANCE_LEVELS.filter(v=>v<=max):Array.from({length:max+1},(_,i)=>i)).map(v=>[String(v),honor?`${['B','A','S','X','XD'][HONOR_PENANCE_LEVELS.indexOf(v)]} · ${v} 고행`:`${v} 고행`]),'0');
+    const stage=field('stage'),stageMax=diff==='도전의 탑'?TOWER_FLOOR_INPUT_MAX:floor?PLANET_EXPLORATION_FLOOR_INPUT_MAX:ROUND_INPUT_MAX,stageLabel=floor?'층수':'라운드';
+    if(!presetLocked&&stage.dataset.hofStageType&&stage.dataset.hofStageType!==stageType)delete values.stage;
+    stage.dataset.hofStageType=stageType;root.querySelector('[data-hof-stage-label]').textContent=stageLabel;stage.setAttribute('aria-label',stageLabel);
+    stage.max=stageMax;stage.value=values.stage||'';if(stage.value)values.stage=normalizeStage(stage);
+    if(exact){stage.placeholder=`1~${stageMax}`;const metrics=statsMetrics(values.battle);setOptions('metric',metrics.map(key=>[key,STATS_LABELS[key]]),metrics[0]);for(const key of ['difficulty','penance','stage'])field(key).disabled=presetLocked;}
+  }
   function renderNav(){
     const planets=planetCategories();
     const authenticated=!!adminToken();
     el('[data-hof-main]').innerHTML=[['all','전체 기록','all'],['mine','내 기록','mine'],...(authenticated?[['admin','기록 관리','lock']]:[])].map(([id,label,icon])=>`<button type="button" data-hof-tab="${id}" aria-pressed="${state.tab===id&&(id!=='all'||queryCategory()==='all')}">${glyph(icon)}${label}</button>`).join('');
-    el('[data-hof-tab="upload"]').setAttribute('aria-pressed',String(state.tab==='upload'));
+    const inStats=state.tab==='stats',primary=el('[data-hof-tab="upload"],[data-hof-tab="main"]');
+    const primaryTab=inStats?'main':'upload';if(primary.dataset.hofTab!==primaryTab||!primary.firstElementChild){primary.dataset.hofTab=primaryTab;primary.innerHTML=inStats?`${glyph('back')}메인으로`:`${glyph('upload')}기록 업로드`;}
+    primary.setAttribute('aria-pressed',String(state.tab==='upload'));el('[data-hof-tab="stats"]').setAttribute('aria-pressed',String(inStats));
+    el('[data-hof-main]').hidden=inStats;
     const groups=el('[data-hof-classify]'),subs=el('[data-hof-sub]');
-    const browsing=!['upload','auth'].includes(state.tab),detailed=state.searchTab==='detail',searchTabs=el('[data-hof-search-tabs]');
+    const browsing=!['upload','auth','stats'].includes(state.tab),detailed=state.searchTab==='detail',searchTabs=el('[data-hof-search-tabs]');
     searchTabs.hidden=!browsing;for(const button of searchTabs.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.hofSearchTab===state.searchTab));
     groups.hidden=!browsing||detailed;
     const count='<span class="hof-nav-count" data-hof-count aria-live="polite" title="현재 불러온 기록 수"></span>';
@@ -132,39 +181,110 @@
     subs.innerHTML=state.group==='coop'?battleTabs:(state.group==='planet'?planets:CATEGORIES[state.group]).map(category=>`<button type="button" data-hof-category="${category}" aria-pressed="${state.category===category}">${glyph(category==='solo-normal'?'normal':category==='solo-honor'?'honor':category)}${LABELS[category]}${state.category===category&&CATEGORIES[state.group].length>1&&!battleTabs?count:''}</button>${category==='solo-normal'&&battleTabs?`<div class="hof-battle-tabs" role="group" aria-label="전투 모드">${battleTabs}</div>`:''}`).join('');
     groups.querySelector(`[data-hof-group="${state.group}"]`).after(subs);
     el('[data-hof-list-tools]').hidden=!browsing;el('[data-hof-search]').value=state.search;
-    const filters=el('[data-hof-filters]');filters.hidden=!browsing||!detailed;el('[data-hof-scope]').value=state.scope;
-    if(browsing&&detailed){
-      const scope=state.scope,stage=filters.querySelector('[data-hof-filter="stage"]');
-      const combatDifficulties=scope==='coop'?COOP_DPS_TABLE_DIFFICULTIES:DPS_TABLE_DIFFICULTIES;
-      const planetDifficulties=planets.map(category=>`행성탐사 (${LABELS[category]})`),floorDifficulties=scope==='tower'?['도전의 탑']:scope==='planet'?planetDifficulties:['도전의 탑',...planetDifficulties];
-      const difficulties=scope==='tower'||scope==='planet'?floorDifficulties:scope==='all'?[...combatDifficulties,...floorDifficulties]:combatDifficulties;
-      const floor=scope==='tower'||scope==='planet'||(scope==='all'&&floorDifficulties.includes(state.filters.difficulty)),stageType=floor?'floor':'round';
-      const honor=state.filters.honor==='honor',penances=honor?HONOR_PENANCE_LEVELS:Array.from({length:scope==='coop'?14:21},(_,i)=>i);
-      for(const [key,items] of [['difficulty',difficulties],['penance',penances]]){const field=filters.querySelector(`[data-hof-filter="${key}"]`);field.innerHTML='<option value="">전체</option>'+items.map(v=>`<option value="${esc(v)}">${key==='penance'&&honor?esc(`${['B','A','S','X','XD'][HONOR_PENANCE_LEVELS.indexOf(v)]} · ${v}`):esc(v)}</option>`).join('');if(!items.some(v=>String(v)===state.filters[key]))delete state.filters[key];}
-      filters.querySelectorAll('[data-hof-combat-filter],[data-hof-honor-filter]').forEach(label=>{label.hidden=floor||(label.hasAttribute('data-hof-honor-filter')&&scope==='coop');if(label.hidden)delete state.filters[label.querySelector('[data-hof-filter]').dataset.hofFilter];});
-      if(stage.dataset.hofStageType&&stage.dataset.hofStageType!==stageType)delete state.filters.stage;
-      stage.closest('label').classList.toggle('hof-filter-wide',floor);stage.dataset.hofStageType=stageType;stage.max=scope==='tower'||state.filters.difficulty==='도전의 탑'?90:floor?100:300;const stageLabel=floor?'층수':'라운드';el('[data-hof-stage-label]').textContent=stageLabel;stage.setAttribute('aria-label',stageLabel);if(Number(state.filters.stage)>Number(stage.max))delete state.filters.stage;
-      for(const field of filters.querySelectorAll('[data-hof-filter]'))field.value=state.filters[field.dataset.hofFilter]||'';
-    }
+    const filters=el('[data-hof-filters]'),statsFilters=el('[data-hof-stats-filters]');
+    filters.hidden=!browsing||!detailed;statsFilters.hidden=state.tab!=='stats';
+    if(browsing&&detailed)renderFilters(filters,state.scope,state.filters,false);
+    if(state.tab==='stats'){const select=el('[data-hof-stats-preset]');try{select.innerHTML=presetOptions(savedPresets().presets,'선택 안함');select.value=stats.preset?.id||'';}catch(error){select.innerHTML=presetOptions([],'선택 안함');setStatus(error.message,true,el('[data-hof-stats-status]'));}renderFilters(statsFilters,stats.scope,stats.filters,true);}
     const adminLabel=authenticated?'로그아웃':'제작자 인증';
     el('[data-hof-admin]').innerHTML=`<button class="hof-admin-button" type="button" ${authenticated?'data-hof-logout':`data-hof-tab="auth" aria-pressed="${state.tab==='auth'}"`} aria-label="${adminLabel}" title="${adminLabel}">${glyph(authenticated?'logout':'lock')}</button>`;
   }
   function renderList(){
     const count=state.listError||state.loading&&!state.records.length?'':`${state.records.length}${state.cursor?'+':''}`;el('[data-hof-count]').textContent=count;
-    body.innerHTML=`${state.records.length?`<div class="hof-grid">${state.records.map(r=>card(r)).join('')}</div>`:''}${state.cursor?`<button class="hof-action hof-more" type="button" data-hof-more ${state.loading?'disabled':''}>더 보기</button>`:''}`;
+    body.innerHTML=`${state.records.length?`<div class="hof-grid">${state.records.map(r=>card(r)).join('')}</div>`:state.listError?'':`<div class="hof-empty">${glyph('trophy')}<p>${state.tab==='mine'&&!owner()?'이 브라우저에서 등록한 기록이 없습니다.':'등록된 기록이 없습니다.'}</p></div>`}${state.cursor?`<button class="hof-action hof-more" type="button" data-hof-more ${state.loading?'disabled':''}>더 보기</button>`:''}`;
   }
   async function loadList(append=false){
     if(state.loading)return;
-    if(!append){state.cursor=null;state.records=[];state.detail=null;body.scrollTop=0;}
-    const rev=++state.revision;state.listError=false;state.loading=true;renderList();setStatus('기록 조회 중…');
+    if(!append){state.cursor=null;state.records=[];state.detail=null;if(!body.querySelector('.hof-grid'))body.replaceChildren();}
+    const rev=++state.revision;state.listError=false;state.loading=true;const more=el('[data-hof-more]');if(more)more.disabled=true;setStatus('기록 조회 중…');
     try{
-      if(state.tab==='mine'&&!owner()){state.cursor=null;return;}
-      const qs=new URLSearchParams({category:queryCategory()});if(state.tab==='mine')qs.set('mine','1');if(state.tab==='admin')qs.set('admin','1');if(state.search)qs.set('q',state.search);if(state.searchTab==='detail'){for(const [key,value] of Object.entries(state.filters))if(value!=='')qs.set(key,value);if(state.scope==='all'&&state.filters.stage)qs.set('stageType',el('[data-hof-filter="stage"]').dataset.hofStageType);}else if(state.battle)qs.set('battle',state.battle);if(append&&state.cursor)qs.set('cursor',state.cursor);
+      if(state.tab==='mine'&&!owner()){state.cursor=null;setStatus();return;}
+      const qs=new URLSearchParams({category:queryCategory()});if(state.tab==='mine')qs.set('mine','1');if(state.tab==='admin')qs.set('admin','1');if(state.search)qs.set('q',state.search);if(state.searchTab==='detail'){for(const [key,value] of Object.entries(state.filters))if(value!=='')qs.set(key,value);if(state.scope==='all'&&state.filters.stage)qs.set('stageType',el('[data-hof-filter="stage"]').dataset.hofStageType);if(DPS_TABLE_DIFFICULTIES.includes(state.filters.difficulty))qs.set('mode',['Abyss road','Deep Abyss'].includes(state.filters.difficulty)?'eternal':'classic');}else if(state.battle)qs.set('battle',state.battle);if(append&&state.cursor)qs.set('cursor',state.cursor);
       const data=await api(`?${qs}`,{auth:state.tab==='mine',admin:state.tab==='admin'});
       if(rev!==state.revision)return;
-      state.records.push(...data.records);state.cursor=data.cursor||null;setStatus(state.records.length?(state.searchTab==='detail'?`${state.records.length}${state.cursor?'+':''}건 조회`:''):'등록된 기록이 없습니다.',false,state.records.length>0&&state.searchTab==='detail');
+      state.records.push(...data.records);state.cursor=data.cursor||null;setStatus();
     }catch(error){if(rev===state.revision){state.listError=true;setStatus(error.message==='Failed to fetch'?'기록 서버에 연결할 수 없습니다.':error.message,true);}}
-    finally{if(rev===state.revision){state.loading=false;renderList();if(state.tab==='mine'&&!owner())setStatus('이 브라우저에서 등록한 기록이 없습니다.');}}
+    finally{if(rev===state.revision){state.loading=false;renderList();if(!append)body.scrollTop=0;}}
+  }
+  /* ── 04-A · 기록 통계 조회·통합 그래프 ── */
+  const statsNumber=(value,metric)=>value==null?'—':Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2,minimumFractionDigits:metric==='rate'?0:2})+(metric==='rate'?'%':'');
+  function resetStats(scope='solo'){
+    stats={scope,filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null,scroll:0};
+  }
+  function statsParams(){
+    const f=stats.filters,scope=stats.scope,diff=f.difficulty,stage=el('[data-hof-stats-filter="stage"]');
+    const category=scope==='coop'?'coop':floorCategory(diff)||(f.honor==='on'?'solo-honor':'solo-normal');
+    f.stage=normalizeStage(stage);if(!diff||!f.stage||!stage.validity.valid||!f.battle||!statsMetrics(f.battle).includes(f.metric))return null;
+    const qs=new URLSearchParams({category,difficulty:diff,stage:stage.value,battle:f.battle,metric:f.metric});
+    if(!FLOOR_TIERS[category]){qs.set('speed',f.speed);qs.set('penance',f.penance);}
+    return qs;
+  }
+  function statsComparison(result,metric){
+    const preset=stats.queryPreset;
+    if(!preset)return result.mine[0];
+    const value=preset[metric];if(!Number.isFinite(value)||!result.n)return null;
+    let lower=0,upper=result.n;
+    for(const point of result.points){const through=Math.round(point.cdf*result.n);if(point.value<value)lower=through;else{upper=through-point.count;if(point.value===value)lower=upper;break;}}
+    return {preset:true,player:preset.name,value,below:lower,upper};
+  }
+  function statsRecord(r,rank,metric){
+    return `<button type="button" class="hof-stats-record" data-hof-record="${esc(r.id)}"><span class="hof-stats-player"><b>${rank?`${rank}. `:''}${esc(r.player)}</b>${glyph('arrow')}</span><span class="hof-stats-values">${statsMetrics(stats.query.get('battle')).map(key=>`<span><small>${STATS_LABELS[key]}</small><strong${key===metric?' class="is-highlight"':''}>${statsNumber(r[key],key)}</strong></span>`).join('')}</span></button>`;
+  }
+  function statsGraph(data,metric,mine){
+    const {min,max,bins,points,n}=data,L=64,R=824,T=32,B=310,W=R-L,H=B-T,pad=min===max?Math.max(1,min*.02):0,lo=Math.max(0,min-pad),hi=max+pad||1,x=v=>L+(v-lo)/(hi-lo)*W,y=p=>B-p*H;
+    const ceiling=Math.max(4,Math.ceil(Math.max(...bins.map(b=>b.count))/4)*4),ticks=Array.from({length:5},(_,i)=>i/4);
+    const lines=ticks.map(p=>`<line class="hof-chart-grid" x1="${L}" x2="${R}" y1="${y(p)}" y2="${y(p)}"/><text x="${L-10}" y="${y(p)+4}" text-anchor="end">${Math.round(ceiling*p)}</text><text x="${R+10}" y="${y(p)+4}">${Math.round(p*100)}%</text>`).join('');
+    const bars=bins.map((b,i)=>{const a=x(b.min),z=x(b.max),w=min===max?Math.min(80,W):Math.max(1,z-a-2),xx=min===max?x(min)-w/2:a+1,h=H*b.count/ceiling;return b.count?`<g class="hof-chart-hit" tabindex="0" role="button" data-hof-bin="${i}" aria-label="${esc(`${statsNumber(b.min,metric)} ~ ${statsNumber(b.max,metric)}, ${b.count}개 기록`)}"><rect class="hof-chart-bar" x="${xx}" y="${B-h}" width="${w}" height="${h}" rx="2"/><text x="${xx+w/2}" y="${B-h-5}" text-anchor="middle">${b.count}</text></g>`:'';}).join('');
+    const curve=`M${L} ${B} ${points.map(p=>`H${x(p.value)} V${y(p.cdf)}`).join(' ')} H${R}`;
+    const dots=points.map((p,i)=>`<g class="hof-chart-hit" tabindex="0" role="button" data-hof-point="${i}" aria-label="${esc(`${p.player}, ${statsNumber(p.value,metric)}, ${p.count}개 기록`)}"><circle cx="${x(p.value)}" cy="${y(p.cdf)}" r="10" fill="transparent"/><circle class="hof-chart-dot" cx="${x(p.value)}" cy="${y(p.cdf)}" r="3.7"/></g>`).join('');
+    const own=mine&&mine.value>=min&&mine.value<=max?`<line class="hof-chart-mine" x1="${x(mine.value)}" x2="${x(mine.value)}" y1="${T}" y2="${B}"/><text class="hof-chart-mine-text" x="${Math.min(R-28,Math.max(L+28,x(mine.value)))}" y="${T-8}" text-anchor="middle">${mine.preset?'선택 프리셋':'내 기록'}</text>${!stats.zoom&&!mine.preset?`<g class="hof-chart-hit" tabindex="0" role="button" data-hof-mine aria-label="${esc(mine.player)} 내 기록"><circle cx="${x(mine.value)}" cy="${y(mine.cdf)}" r="11" fill="transparent"/><circle class="hof-chart-mine-dot" cx="${x(mine.value)}" cy="${y(mine.cdf)}" r="5"/></g>`:''}`:'';
+    let compactFormatter;
+    const axisFmt=v=>Math.abs(v)>=100000?(compactFormatter??=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:2})).format(v)+(metric==='rate'?'%':''):statsNumber(v,metric);
+    const labels=(min===max?[min]:ticks.map(p=>min+(max-min)*p)).map(v=>`<text x="${x(v)}" y="${B+20}" text-anchor="middle">${axisFmt(v)}</text>`).join('');
+    return `<div class="hof-stats-plot"><svg viewBox="0 0 900 364" role="group" aria-label="수직 분포 및 누적 비율 그래프"><text x="${L}" y="16">기록 수</text><text x="${R}" y="16" text-anchor="end">누적 비율</text>${lines}${bars}<path class="hof-chart-area" d="${curve} V${B} H${L} Z"/><path class="hof-chart-curve" d="${curve}"/>${dots}${own}<path class="hof-chart-axis" d="M${L} ${T} V${B} H${R} V${T}"/>${labels}<text x="${(L+R)/2}" y="356" text-anchor="middle">${STATS_LABELS[metric]}</text></svg><div class="hof-stats-tip" data-hof-tip role="status" hidden></div></div><div class="hof-stats-legend"><span><i></i>기록 수</span><span><i></i>누적 분포</span><span><i></i>${mine?.preset?'선택 프리셋':'내 기록'}</span></div><p class="hof-stats-note">${points.reduce((s,p)=>s+p.count,0)<n?'대표 데이터 포인트 표시 · 구간을 선택하면 상세 기록을 조회할 수 있습니다.':'포인트에 마우스를 올리면 기록 정보가 표시됩니다. 막대를 선택하여 확대할 수 있습니다.'}${mine?.preset&&(mine.value<min||mine.value>max)?' 선택 프리셋 수치는 현재 그래프 범위 밖입니다.':''}</p>`;
+  }
+  function renderStats(){
+    const result=stats.result,button=el('[data-hof-stats-query]');button.disabled=state.loading;
+    if(!result){body.innerHTML=`<div class="hof-empty">${glyph('stats')}<h3>기록 통계</h3><p>조회 조건을 선택한 후 통계 조회를 눌러주세요.</p></div>`;return;}
+    const q=stats.query,metric=q.get('metric'),diff=q.get('difficulty'),category=q.get('category'),floor=FLOOR_TIERS[category],battle=q.get('battle'),data=stats.zoom||result;
+    const context=[q.get('speed')==='speed'?'스피드':'일반',category==='solo-normal'?'개인전 (일반)':category==='solo-honor'?'개인전 (명예)':category==='coop'?'협동전 · 3인':LABELS[category],['Abyss road','Deep Abyss'].includes(diff)?'이터널':'클래식',battle==='artifact'?'유물':'일반'].join(' · ');
+    const header=`<div class="hof-stats-heading"><div><small>${esc(context)}</small><h3>${esc(diff)} · ${floor?'':esc(q.get('penance'))+' 고행 · '}${esc(q.get('stage'))}${stageUnit(category)}</h3>${stats.queryPreset?`<small>선택 프리셋 · ${esc(stats.queryPreset.name)} · ${statsNumber(stats.queryPreset[metric],metric)}${stats.queryPreset[metric]==null?' (비교 수치 없음)':''}</small>`:''}</div><span>${result.n} / ${result.total}개 유효 기록</span></div>`;
+    if(!result.n){body.innerHTML=`<div class="hof-stats">${header}<div class="hof-empty">${glyph('stats')}<p>${result.total?'선택한 분석 기준의 수치가 기록되어 있지 않습니다.':'해당 조건의 등록 기록이 없습니다.'}</p></div></div>`;return;}
+    const mine=statsComparison(result,metric),summary=[['최저',result.min],['중앙값',result.median],['최고',result.max],['하위 25%',result.q1],['평균',result.mean],['상위 25% 경계',result.q3],['표준편차',result.sd],['사분위 범위',result.q3-result.q1],[stats.queryPreset?'선택 프리셋':'내 최저 기록',mine?.value]];
+    const page=stats.page||{records:data.records,next:data.next};
+    body.innerHTML=`<div class="hof-stats">${header}<div class="hof-stats-summary">${summary.map(([label,v],i)=>`<div><small>${label}</small><strong${i===0||i===8?' class="is-highlight"':''}>${statsNumber(v,metric)}</strong></div>`).join('')}</div><section class="hof-stats-panel"><h4>${STATS_LABELS[metric]} 분포 분석 <span>${data.n}개${stats.zoom?' · 확대 구간':''}</span>${stats.zoom?'<button type="button" class="hof-action" data-hof-stats-unzoom>전체 범위</button>':''}</h4>${statsGraph(data,metric,mine)}</section>${mine?`<section class="hof-stats-panel"><h4>${mine.preset?'선택 프리셋 분석':'내 기록 분석'} <span>${mine.preset?esc(mine.player):'동일 조건의 내 최저 기록 기준'}</span></h4><div class="hof-stats-summary hof-stats-compare"><div><small>${mine.preset?'프리셋보다 낮은 기록':'내 기록보다 낮은 기록'}</small><strong>${mine.preset&&mine.below!==mine.upper?`${mine.below}~${mine.upper}개 · ${(mine.below/result.n*100).toFixed(1)}~${(mine.upper/result.n*100).toFixed(1)}%`:`${mine.below}개 · ${(mine.below/result.n*100).toFixed(1)}%`}</strong></div><div><small>최저 기록 대비 차이</small><strong>${metric==='rate'?statsNumber(mine.value-result.min,'rate')+'p':statsNumber(mine.value-result.min,metric)}</strong></div><div><small>최저 기록 대비 수치 감소폭</small><strong>${mine.value>0?((mine.value-result.min)/mine.value*100).toFixed(2)+'%':'—'}</strong></div></div>${mine.preset&&mine.below!==mine.upper?'<p class="hof-stats-note">대표 포인트 사이의 실제 기록 수는 범위로 표시합니다.</p>':''}</section>`:''}<section class="hof-stats-panel"><h4>추천 기록 TOP ${Math.min(3,result.n)}</h4>${result.records.slice(0,3).map((r,i)=>statsRecord(r,i+1,metric)).join('')}</section><section class="hof-stats-panel"><h4>${stats.zoom?'확대 구간 기록':'분석 기록'} <span>낮은 수치 순</span></h4>${page.records.map(r=>statsRecord(r,0,metric)).join('')}${page.next?'<button type="button" class="hof-action hof-more" data-hof-stats-more>더 보기</button>':''}</section><p class="hof-stats-note">프리셋 계산 기반 통계입니다. 실제 클리어를 인증하거나 보장하지 않습니다. 미기록 수치는 제외하며 달성률 100% 미만도 포함합니다. 기존 기록의 축약·반올림 표기값을 기준으로 집계합니다.</p></div>`;
+  }
+  async function loadStats(range=null,more=false){
+    if(state.loading)return;
+    const qs=range||more?new URLSearchParams(stats.query):statsParams();
+    if(!qs){const stage=el('[data-hof-stats-filter="stage"]');setStatus(`${stage.getAttribute('aria-label')}를 입력해 주세요.`,true,el('[data-hof-stats-status]'));stage.focus();return;}
+    if(more){if(!stats.page?.next)return;const next=stats.page.next;qs.set('points','1');qs.set('after',next.value);qs.set('afterId',next.id);range=stats.range||null;}
+    if(range){qs.set('min',range.min);qs.set('max',range.max);if(range.exclusive)qs.set('exclusive','1');}
+    const preset=stats.preset,rev=++state.revision;state.loading=true;el('[data-hof-stats-query]').disabled=true;setStatus('통계 조회 중…');
+    try{
+      const data=await api(`/stats?${qs}`,{auth:!!owner()});if(rev!==state.revision)return;
+      if(more){stats.page.records.push(...data.records);stats.page.next=data.next;}
+      else if(range){if(!data.n){setStatus('확대 구간의 기록이 없습니다.',true);return;}stats.zoom=data;stats.range=range;stats.page={records:[...data.records],next:data.next};}
+      else{stats.query=qs;stats.queryPreset=preset;stats.result=data;stats.zoom=null;stats.range=null;stats.page={records:[...data.records],next:data.next};state.detail=null;body.scrollTop=0;}
+      setStatus();
+    }catch(error){if(rev===state.revision)setStatus(error.message,true);}
+    finally{if(rev===state.revision){state.loading=false;el('[data-hof-stats-query]').disabled=false;if(!state.detail)renderStats();}}
+  }
+  function statsHit(target){
+    const hit=target?.closest?.('[data-hof-point],[data-hof-bin],[data-hof-mine]');if(!hit||!stats.result)return null;
+    const data=stats.zoom||stats.result,metric=stats.query.get('metric');
+    if(hit.hasAttribute('data-hof-bin')){const b=data.bins[Number(hit.dataset.hofBin)];return {hit,bin:b,text:`${statsNumber(b.min,metric)} ~ ${statsNumber(b.max,metric)}${b.exclusive?' 미만':''}\n기록 수 ${b.count}개 · 선택하여 확대`};}
+    const r=hit.hasAttribute('data-hof-mine')?stats.result.mine[0]:data.points[Number(hit.dataset.hofPoint)];
+    return {hit,record:r,text:`${r.player}${r.count>1?` 외 ${r.count-1}개 동일 수치 기록`:''}\n${statsMetrics(stats.query.get('battle')).map(key=>`${STATS_LABELS[key]}  ${statsNumber(r[key],key)}`).join('\n')}\n${r.count>1?'선택하여 동일 수치 기록 조회':'선택하여 상세 기록 보기'}`};
+  }
+  function statsTooltip(info){
+    const tip=el('[data-hof-tip]');if(!tip)return;if(!info){tip.hidden=true;return;}
+    tip.textContent=info.text;tip.hidden=false;const plot=tip.parentElement.getBoundingClientRect(),box=info.hit.getBoundingClientRect();
+    tip.style.left=`${Math.max(4,Math.min(plot.width-tip.offsetWidth-4,box.left+box.width/2-plot.left+9))}px`;tip.style.top=`${Math.max(4,box.top-plot.top-tip.offsetHeight-8)}px`;
+  }
+  function activateStatsHit(info){
+    if(!info||state.loading)return;const {bin,record}=info;
+    if(bin){if(stats.zoom&&stats.zoom.min===stats.zoom.max)return;loadStats({min:bin.min,max:bin.max,exclusive:bin.exclusive});}
+    else if(record.count>1)loadStats({min:record.value,max:record.value});else showDetail(record.id);
   }
   /* ── 05 · 상세 기록 렌더링 ── */
   function reportHtml(record,leadingCard=''){
@@ -213,6 +333,7 @@
     return `<div class="hof-report"><div class="hof-report-top">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div>${columns.join('')}${remaining.join('')}</div>`;
   }
   async function showDetail(id){
+    if(state.tab==='stats'){if(state.loading)return;stats.scroll=body.scrollTop;}
     const rev=++state.revision;state.loading=false;setStatus('상세 기록 조회 중…');
     try{
       const r=await api(`/${encodeURIComponent(id)}`,{auth:state.tab==='mine'});
@@ -226,16 +347,39 @@
     const store=loadTraitPresetStore();
     return {store,presets:store.presets.filter(p=>{const v=p.state.values;return traitPresetCategoryKey(p)!=='coop'||normalizeTeamCountValue(v.team,3)==='3';})};
   }
+  function presetOptions(list,placeholder){return `<option value="">${placeholder}</option>${list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}`;}
+  function savedPresetReport(id){
+    const {store,presets}=savedPresets(),p=presets.find(item=>item.id===id);if(!p)throw Error('사용할 수 없는 프리셋입니다.');
+    return {name:p.name,record:createPresetReport(p,store)};
+  }
+  function selectStatsPreset(id){
+    state.revision++;state.loading=false;stats.preset=null;setStatus();
+    const select=el('[data-hof-stats-preset]'),root=el('[data-hof-stats-filters]');
+    if(id){try{
+      const {name,record}=savedPresetReport(id),clear=record.reportText.split('\n\n')[0];
+      const dps=/^-[ ](유물 DPS|스펙 DPS): (.+)$/m.exec(clear),rate=/^-[ ]클리어 달성률: ([0-9,]+(?:\.[0-9]+)?)([만억조]?)%$/m.exec(clear);
+      if(!dps)throw Error('통계 전투 모드를 확인할 수 없는 프리셋입니다.');
+      const battle=dps[1]==='유물 DPS'?'artifact':'normal',metric=statsMetrics(battle).includes(stats.filters.metric)?stats.filters.metric:statsMetrics(battle)[0];
+      stats.scope=record.category==='coop'?'coop':'solo';stats.filters={difficulty:record.difficulty,honor:record.category==='solo-honor'?'on':'off',speed:record.mode.startsWith('스피드 ·')?'speed':'normal',battle,penance:record.penance==null?'':String(record.penance),stage:String(record.stage),metric};
+      const dpsValue=/^[0-9]+(?:\.[0-9]+)?$/.test(dps[2])?Number(dps[2]):null,rateValue=rate?Number(rate[1].replaceAll(',',''))*({'만':1e4,'억':1e8,'조':1e12}[rate[2]]||1):null;
+      stats.preset={id,name,[statsMetrics(battle)[0]]:Number.isFinite(dpsValue)&&dpsValue<=1e100?dpsValue:null,rate:Number.isFinite(rateValue)&&rateValue<=1e100?rateValue:null};
+    }catch(error){select.value='';setStatus(error.message,true,el('[data-hof-stats-status]'));}}
+    renderFilters(root,stats.scope,stats.filters,true);el('[data-hof-stats-query]').disabled=false;
+    if(stats.preset)loadStats();
+  }
   function renderUpload(){
     body.scrollTop=0;
-    let list;try{list=savedPresets().presets;setStatus(list.length?'프리셋 선택':'저장된 프리셋 없음');}catch(error){list=[];setStatus(error.message,true);}
+    let list=[],errorMessage='';try{list=savedPresets().presets;}catch(error){errorMessage=error.message;}
     let player='';try{player=localStorage.getItem(PLAYER_KEY)||'';}catch{}
-    body.innerHTML=`<div class="hof-upload"><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset><option value="">프리셋 선택</option>${list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><div data-hof-preview class="hof-preview"></div><p class="hof-duplicate-notice" data-hof-duplicate role="alert" hidden><strong>중복된 기록입니다.</strong><span>제작자에게 기존 기록 삭제를 요청한 후 다시 업로드해 주세요.</span></p></div><div class="hof-register-actions"><small id="hofPublicNotice">업로드하면 플레이어명과 기록이 공개됩니다.</small><button class="hof-action is-primary" type="button" data-hof-submit aria-describedby="hofPublicNotice" disabled>${glyph('upload')}기록 업로드</button></div></section><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report></div></section></div>`;
+    body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report></div></section><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button><p class="hof-status" data-hof-upload-status role="status" aria-live="polite"></p></div></section></div>`;
+    setStatus(errorMessage||(list.length?'프리셋을 선택해 주세요.':'저장된 프리셋이 없습니다. 빌더에서 프리셋을 저장해 주세요.'),!!errorMessage);
   }
   function updatePreview(refreshReport=false){
     const p=state.preview;const player=el('[data-hof-player]')?.value.trim()||'';
-    if(p){el('[data-hof-preview]').innerHTML=card({...p,player},false);if(refreshReport)el('[data-hof-report]').innerHTML=reportHtml(p);}
-    const notice=el('[data-hof-duplicate]');if(notice)notice.hidden=!p||!state.duplicate;
+    if(p){
+      if(refreshReport)el('[data-hof-report]').innerHTML=reportHtml(p,card({...p,player},false));
+      else{const name=el('[data-hof-report] .hof-card-player>span');if(name)name.textContent=player||'플레이어명';}
+    }
     const submit=el('[data-hof-submit]');if(submit)submit.disabled=state.loading||!p||!player;
   }
   function createPresetReport(preset,store){
@@ -251,73 +395,97 @@
     });
   }
   function selectPreset(id){
-    state.revision++;state.preview=null;state.duplicate=false;state.loading=!!id;updatePreview();
-    el('[data-hof-preview]').innerHTML='';el('[data-hof-report]').textContent='';setStatus(id?'기록 계산 중…':'프리셋 선택');if(!id)return;
+    state.revision++;state.preview=null;state.loading=!!id;updatePreview();
+    el('[data-hof-report]').textContent='';setStatus(id?'기록 계산 중…':'프리셋을 선택해 주세요.');if(!id)return;
     try{
-      const {store,presets}=savedPresets();const p=presets.find(item=>item.id===id);if(!p)throw Error('등록할 수 없는 프리셋입니다.');
-      state.preview=createPresetReport(p,store);setStatus();
+      state.preview=savedPresetReport(id).record;setStatus(el('[data-hof-player]').value.trim()?'':'플레이어명을 입력해 주세요.');
     }catch(error){setStatus(error.message,true);}
     finally{state.loading=false;updatePreview(true);}
   }
   async function submit(){
     if(state.loading||!state.preview)return;
     const player=el('[data-hof-player]').value.trim();if(!player)return;
-    const rev=++state.revision;state.loading=true;state.duplicate=false;updatePreview();setStatus('기록 저장 중…');
+    const rev=++state.revision;state.loading=true;updatePreview();setStatus('기록 등록 중…');
     const {category,difficulty,mode,penance,stage,reportText}=state.preview;
     try{
       localStorage.setItem(PLAYER_KEY,player);
       await api('',{method:'POST',auth:true,data:{player,category,difficulty,mode,penance,stage,reportText,consent:true}});
-    }catch(error){if(rev!==state.revision)return;state.loading=false;if(error.status===409){state.duplicate=true;updatePreview();const fields=el('.hof-register-fields');fields.scrollTop=fields.scrollHeight;setStatus();}else{updatePreview();setStatus(error.message,true);}return;}
+    }catch(error){if(rev!==state.revision)return;state.loading=false;updatePreview();setStatus(error.status===409?'중복된 기록입니다.\n제작자에게 기존 기록 삭제를 요청한 후 다시 업로드해 주세요.':error.message,true);return;}
     if(rev!==state.revision)return;
     state.group=Object.keys(CATEGORIES).find(g=>CATEGORIES[g].includes(category));state.category=category;state.battle='';state.tab='mine';state.searchTab='group';state.scope='all';state.filters={};resetView();renderNav();
-    const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('기록 저장 완료');
+    const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('기록 등록이 완료되었습니다.');
   }
   /* ── 07 · 관리자 기록 관리 ── */
-  async function removeRecord(id){
+  async function removeRecord(id,button){
     const r=state.detail?.id===id?state.detail:state.records.find(record=>record.id===id);if(!r||state.tab!=='admin'||!adminToken()||state.loading||!confirm(`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록을 영구 삭제하시겠습니까?`))return;
-    const rev=++state.revision;state.loading=true;setStatus('삭제 중…');
-    try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('기록 삭제 완료');}
-    catch(error){if(rev===state.revision)setStatus(error.message,true);}finally{if(rev===state.revision)state.loading=false;}
+    const notice=button.nextElementSibling;
+    const rev=++state.revision;state.loading=true;button.disabled=true;setStatus('삭제 중…',false,notice);
+    try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('기록 삭제가 완료되었습니다.');}
+    catch(error){if(rev===state.revision)setStatus(error.message,true,notice);}finally{if(rev===state.revision){state.loading=false;button.disabled=false;}}
   }
-  function renderAuth(){setStatus('관리자 암호 입력');body.innerHTML=`<form class="hof-form hof-auth" data-hof-auth><h3>제작자 인증</h3><label>관리자 암호<input type="password" data-hof-password required maxlength="1024" autocomplete="current-password"></label><button class="hof-action is-primary" type="submit">인증</button></form>`;el('[data-hof-password]').focus();}
+  function renderAuth(){body.innerHTML=`<form class="hof-form hof-auth" data-hof-auth novalidate><div class="hof-auth-heading">${glyph('lock')}<h3>제작자 인증</h3><small>기록 관리를 위한 제작자 전용 인증</small></div><label>관리자 암호<input type="password" data-hof-password required maxlength="1024" autocomplete="current-password" placeholder="암호를 입력해 주세요."></label><button class="hof-action is-primary" type="submit">인증</button><p class="hof-status" data-hof-auth-status role="status" aria-live="polite"></p></form>`;setStatus();el('[data-hof-password]').focus();}
   async function authenticate(){
-    if(state.loading)return;const input=el('[data-hof-password]'),password=input.value;if(!password)return;input.value='';const rev=++state.revision;state.loading=true;setStatus('인증 중…');
-    try{const data=await api('/admin/login',{method:'POST',data:{password}});if(rev!==state.revision)return;sessionStorage.setItem(ADMIN_KEY,data.token);resetView();state.tab='admin';state.search='';state.filters={};renderNav();const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('인증 완료');}catch(error){if(rev===state.revision)setStatus(error.message,true);}finally{if(rev===state.revision)state.loading=false;}
+    if(state.loading)return;const input=el('[data-hof-password]'),button=el('[data-hof-auth] button'),password=input.value;if(!password){setStatus('관리자 암호를 입력해 주세요.',true);input.focus();return;}input.value='';const rev=++state.revision;state.loading=true;input.disabled=button.disabled=true;setStatus('인증 중…');
+    try{const data=await api('/admin/login',{method:'POST',data:{password}});if(rev!==state.revision)return;sessionStorage.setItem(ADMIN_KEY,data.token);resetView();state.tab='admin';state.search='';state.filters={};renderNav();const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('인증이 완료되었습니다.');}catch(error){if(rev===state.revision)setStatus(error.message,true);}finally{if(rev===state.revision){state.loading=false;input.disabled=button.disabled=false;input.focus();}}
   }
   /* ── 08 · 모달 상태·이벤트 연결 ── */
-  function close(){if(!overlay||overlay.hidden)return;resetView();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById('hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
+  function close(){if(!overlay||overlay.hidden)return;statsReturn=null;resetView();resetStats();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById('hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
   function sync(){const trigger=document.getElementById('hofOpen');if(!trigger||!overlay)return;const available=pc()&&!DPS_ROOT.hidden;trigger.hidden=!available;trigger.disabled=!available;if(!available)close();}
   function open(){if(!pc()||DPS_ROOT.hidden)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
   function init(){
     const trigger=document.getElementById('hofOpen');overlay=$('hofOverlay');if(!trigger||!overlay)return;
     if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);}
-    body=el('[data-hof-body]');status=el('[data-hof-status]');
+    body=el('[data-hof-body]');
     trigger.innerHTML=`${glyph('trophy')}명예의 전당`;
     el('[data-hof-heading]').innerHTML=`${glyph('trophy')}<span><strong>명예의 전당</strong></span>`;
-    el('[data-hof-tab="upload"]').innerHTML=`${glyph('upload')}기록 업로드`;
+    el('[data-hof-tab="stats"]').innerHTML=`${glyph('stats')}기록 통계`;
     trigger.addEventListener('click',open);
     overlay.addEventListener('click',event=>{
-      const t=event.target.closest('button');if(event.target===overlay||t?.hasAttribute('data-hof-close')){close();return;}if(!t)return;
-      if(t.dataset.hofTab){if(t.dataset.hofTab===state.tab&&(state.tab!=='all'||(state.searchTab==='group'&&state.category==='all')))return;resetView();state.tab=t.dataset.hofTab;if(state.tab==='all')state.group=state.category='all';state.battle='';state.searchTab='group';state.scope='all';state.search='';state.filters={};renderNav();if(state.tab==='upload')renderUpload();else if(state.tab==='auth')renderAuth();else loadList();}
+      const t=event.target.closest('button');if(event.target===overlay||t?.hasAttribute('data-hof-close')){close();return;}if(!t){if(state.tab==='stats')activateStatsHit(statsHit(event.target));return;}
+      if(t.dataset.hofTab){
+        const tab=t.dataset.hofTab;if(tab===state.tab&&(tab!=='all'||(state.searchTab==='group'&&state.category==='all')))return;
+        if(tab==='main'&&state.tab==='stats'&&statsReturn){
+          const {scroll,sidebarScroll,refresh,...previous}=statsReturn;statsReturn=null;resetView();resetStats();
+          if(previous.tab!=='admin'||adminToken()){
+            Object.assign(state,previous);renderNav();el('.hof-sidebar-scroll').scrollTop=sidebarScroll;
+            if(refresh)loadList();else{renderList();body.scrollTop=scroll;}return;
+          }
+        }
+        if(tab==='stats'&&['all','mine','admin'].includes(state.tab)){
+          const search=el('[data-hof-search]').value.trim();statsReturn={tab:state.tab,searchTab:state.searchTab,scope:state.scope,group:state.group,category:state.category,battle:state.battle,search,filters:{...state.filters},records:state.records,cursor:state.cursor,scroll:body.scrollTop,sidebarScroll:el('.hof-sidebar-scroll').scrollTop,refresh:state.loading||state.listError||search!==state.search};
+        }else statsReturn=null;
+        resetView();state.tab=tab==='main'?'all':tab;if(state.tab==='all')state.group=state.category='all';state.battle='';state.searchTab='group';state.scope='all';state.search='';state.filters={};if(state.tab==='stats')resetStats();renderNav();if(state.tab==='upload')renderUpload();else if(state.tab==='auth')renderAuth();else if(state.tab==='stats'){body.scrollTop=0;el('.hof-sidebar-scroll').scrollTop=0;renderStats();}else loadList();
+      }
       else if(t.dataset.hofSearchTab){if(t.dataset.hofSearchTab===state.searchTab)return;const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.searchTab=t.dataset.hofSearchTab;renderNav();loadList();}
       else if(t.dataset.hofGroup||t.dataset.hofCategory||t.dataset.hofBattle){const battle=t.dataset.hofBattle==='all'?'':t.dataset.hofBattle||'',same=t.dataset.hofGroup===state.group||t.dataset.hofCategory===state.category||t.dataset.hofBattle===(state.battle||'all'),query=el('[data-hof-search]').value.trim();if(same&&state.battle===battle&&state.loading&&query===state.search)return;resetView();state.search=query;if(t.dataset.hofGroup){if(!same){state.group=t.dataset.hofGroup;state.category=(state.group==='planet'?planetCategories():CATEGORIES[state.group])[0];}}else if(t.dataset.hofCategory)state.category=t.dataset.hofCategory;state.battle=battle;renderNav();loadList();}
-      else if(t.dataset.hofRecord)showDetail(t.dataset.hofRecord);
+      else if(t.hasAttribute('data-hof-choice')&&!t.disabled){const key=t.dataset.hofChoice,value=t.dataset.value,exact=state.tab==='stats',target=exact?stats:state,root=el(exact?'[data-hof-stats-filters]':'[data-hof-filters]');if((key==='scope'?target.scope:target.filters[key]||'')===value)return;
+        if(!exact){const query=el('[data-hof-search]').value.trim();resetView();state.search=query;}if(key==='scope'){target.scope=value;target.filters={};}else if(value==='')delete target.filters[key];else target.filters[key]=value;
+        if(exact){el('[data-hof-stats-status]').textContent='';renderFilters(root,stats.scope,stats.filters,true);}else{renderNav();loadList();}}
+      else if(t.dataset.hofRecord&&!state.loading)showDetail(t.dataset.hofRecord);
       else if(t.hasAttribute('data-hof-filter-reset')){const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.filters={};renderNav();loadList();}
       else if(t.hasAttribute('data-hof-more'))loadList(true);
-      else if(t.hasAttribute('data-hof-back')){state.detail=null;renderList();setStatus();}
+      else if(t.hasAttribute('data-hof-back')){state.detail=null;if(state.tab==='stats'){renderStats();body.scrollTop=stats.scroll;}else renderList();setStatus();}
+      else if(t.hasAttribute('data-hof-stats-query'))loadStats();
+      else if(t.hasAttribute('data-hof-stats-reset')){resetView();resetStats();renderNav();renderStats();body.scrollTop=0;}
+      else if(t.hasAttribute('data-hof-stats-unzoom')&&!state.loading){stats.zoom=null;stats.range=null;stats.page={records:[...stats.result.records],next:stats.result.next};renderStats();}
+      else if(t.hasAttribute('data-hof-stats-more'))loadStats(null,true);
       else if(t.hasAttribute('data-hof-logout')){sessionStorage.removeItem(ADMIN_KEY);resetView();state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};renderNav();loadList();}
-      else if(t.dataset.hofDelete)removeRecord(t.dataset.hofDelete);
+      else if(t.dataset.hofDelete)removeRecord(t.dataset.hofDelete,t);
       else if(t.hasAttribute('data-hof-submit'))submit();
     });
     overlay.addEventListener('submit',event=>{if(event.target.matches('[data-hof-auth]')){event.preventDefault();authenticate();}});
-    for(const type of ['input','compositionend'])overlay.addEventListener(type,event=>{if(type==='input'&&event.target.matches('[data-hof-player]')){state.duplicate=false;updatePreview();}else if(event.target.matches('[data-hof-search]')){clearTimeout(searchTimer);if(!event.isComposing)searchTimer=setTimeout(()=>{searchTimer=null;const query=event.target.value.trim();if(query!==state.search){resetView();state.search=query;loadList();}},500);}});
-    overlay.addEventListener('change',event=>{if(event.target.matches('[data-hof-preset]'))selectPreset(event.target.value);else if(event.target.matches('[data-hof-scope]')){const scope=event.target.value;if(scope===state.scope)return;const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.scope=scope;state.filters={};renderNav();loadList();}else if(event.target.matches('[data-hof-filter]')){const field=event.target,key=field.dataset.hofFilter;if(!field.validity.valid){setStatus('조회 범위를 확인하세요.',true);return;}const value=field.value;if((state.filters[key]||'')===value)return;const query=el('[data-hof-search]').value.trim();resetView();state.search=query;if(value==='')delete state.filters[key];else state.filters[key]=value;if(['difficulty','honor'].includes(key))renderNav();loadList();}});
+    for(const type of ['input','compositionend'])overlay.addEventListener(type,event=>{if(type==='input'&&event.target.matches('[data-hof-player]')){updatePreview();if(state.preview&&!state.loading)setStatus(event.target.value.trim()?'':'플레이어명을 입력해 주세요.');}else if(event.target.matches('[data-hof-search]')){clearTimeout(searchTimer);if(!event.isComposing)searchTimer=setTimeout(()=>{searchTimer=null;const query=event.target.value.trim();if(query!==state.search){resetView();state.search=query;loadList();}},500);}});
+    overlay.addEventListener('change',event=>{if(event.target.matches('[data-hof-stats-preset]'))selectStatsPreset(event.target.value);else if(event.target.matches('[data-hof-stats-filter]')){const key=event.target.dataset.hofStatsFilter;stats.filters[key]=key==='stage'?normalizeStage(event.target):event.target.value;el('[data-hof-stats-status]').textContent='';if(key!=='stage')renderFilters(el('[data-hof-stats-filters]'),stats.scope,stats.filters,true);}
+      else if(event.target.matches('[data-hof-preset]'))selectPreset(event.target.value);else if(event.target.matches('[data-hof-filter]')){const field=event.target,key=field.dataset.hofFilter;const value=key==='stage'?normalizeStage(field):field.value;if((state.filters[key]||'')===value)return;const query=el('[data-hof-search]').value.trim();resetView();state.search=query;if(value==='')delete state.filters[key];else state.filters[key]=value;if(key==='difficulty')renderNav();loadList();}});
+    for(const type of ['pointerover','focusin'])overlay.addEventListener(type,event=>{if(state.tab==='stats'&&stats.result)statsTooltip(statsHit(event.target));});
+    for(const type of ['pointerout','focusout'])overlay.addEventListener(type,event=>{if(state.tab==='stats'&&statsHit(event.target)?.hit!==statsHit(event.relatedTarget||overlay)?.hit)statsTooltip(null);});
     overlay.addEventListener('keydown',event=>{
+      if(['Enter',' '].includes(event.key)&&state.tab==='stats'&&statsHit(event.target)){event.preventDefault();activateStatsHit(statsHit(event.target));return;}
       if(event.key==='Escape'){event.preventDefault();close();return;}
       if(event.key==='Enter'&&event.target.matches('[data-hof-search]')&&!event.isComposing){event.preventDefault();const query=event.target.value.trim();if(query!==state.search||state.listError){resetView();state.search=query;loadList();}return;}
-      if(event.key==='Enter'&&event.target.matches('[data-hof-filter="stage"]')){event.preventDefault();event.target.dispatchEvent(new Event('change',{bubbles:true}));return;}
+      if(event.key==='Enter'&&event.target.matches('[data-hof-filter="stage"],[data-hof-stats-filter="stage"]')){event.preventDefault();event.target.dispatchEvent(new Event('change',{bubbles:true}));return;}
       if(event.key!=='Tab')return;
-      const items=[...overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled])')].filter(e=>e.getClientRects().length);
+      const items=[...overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')].filter(e=>e.getClientRects().length);
       const first=items[0],last=items.at(-1);if(!first)return;
       if(event.shiftKey&&(document.activeElement===first||document.activeElement===overlay.querySelector('[role="dialog"]'))){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     });

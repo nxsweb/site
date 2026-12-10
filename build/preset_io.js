@@ -370,9 +370,8 @@ function traitPresetBackupFileNameControlHtml(plan){
   const action=plan.mode==='update'?'업데이트':plan.mode==='import'?(fileNeeded?'최신화 후 가져오기·백업':'가져오기'):(plan.migration || plan.hasPending?'최신화 및 백업':'백업하기');
   const notice=plan.mode==='import'?(fileNeeded?'최신화된 프리셋을 가져오고 백업 파일을 생성합니다.':'프리셋을 가져옵니다.'):(plan.mode==='backup'?'전체 프리셋을 최신 상태로 정리하고 백업 파일을 생성합니다.':'');
   const replacement=plan.mode==='import' && plan.existingCount>0 ? `기존에 저장된 프리셋 ${plan.existingCount}개는 가져온 데이터로 교체됩니다.` : '';
-  const privacy=fileNeeded?'내 기록 소유권이 포함된 백업 파일은 타인과 공유하지 마세요.':'';
   return `<section class="trait-preset-backup-file-box">
-    ${notice?`<div class="trait-preset-backup-notices"><p class="trait-preset-backup-included">${notice}</p>${replacement?`<p class="trait-preset-backup-included">${replacement}</p>`:''}${privacy?`<p class="trait-preset-backup-included">${privacy}</p>`:''}</div>`:''}
+    ${notice?`<div class="trait-preset-backup-notices"><p class="trait-preset-backup-included">${notice}</p>${replacement?`<p class="trait-preset-backup-included">${replacement}</p>`:''}</div>`:''}
     ${fileNeeded?`<label class="trait-preset-modal-field"><span>백업 파일명</span><input id="traitPresetBackupName" type="text" maxlength="80" autocomplete="off" placeholder="파일명을 입력하세요" value="${escapeHtml(traitPresetBackupDefaultFileName())}"/></label>`:''}
     <div class="trait-preset-backup-actions"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button><button class="btn pri ui-action-btn" type="button" data-trait-preset-backup-run="apply" ${plan.mode==='import' && (plan.recovery.sharedError || plan.recovery.rows.some(row=>row.error)) ? 'disabled' : ''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>${action}</span></button></div>
   </section>`;
@@ -1083,7 +1082,7 @@ async function importTraitPresetFile(file){
     const parsed=safeJsonParse(raw);
     const recovery=prepareTraitPresetImportRecovery(parsed,file.name);
     if(DPS_ROOT.hidden || $('traitPresetManagerOverlay')?.hidden) return false;
-    // 정상 파일은 V5 방식으로 즉시 가져온다. 구형·충돌 파일만 최신화 검토를 거친다.
+    // 정상 파일은 즉시 가져온다. 구형·충돌 파일만 최신화 검토를 거친다.
     if(!recovery.needsReview){
       const snapshot=captureTraitPresetMutationSnapshot(!!recovery.ownership);
       try{

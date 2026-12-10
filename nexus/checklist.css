@@ -95,8 +95,7 @@
 .d-recipe-content:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-direction:column; min-width:0; }
 .d-recipe-content .recipe-vertical:not(:where(#buildDirectBody, #buildDirectBody *)) { gap:4px; }
 .d-recipe-content .tsc-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { margin-top:7px; }
-.checklist-slot.is-final-goal .d-detail-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
-.d-goal-recipe-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
+.checklist-slot.is-final-goal .d-detail-wrap:not(:where(#buildDirectBody, #buildDirectBody *)),.d-goal-recipe-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
 .checklist-slot.is-final-goal .d-goal-recipe-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; }
 .d-goal-recipe-wrap .uc-recipe-area:not(:where(#buildDirectBody, #buildDirectBody *)) { padding:13px 16px 12px; border-top:1px solid #303139; }
 .d-goal-recipe-wrap .recipe-label:not(:where(#buildDirectBody, #buildDirectBody *)) { justify-content:space-between; margin-bottom:10px; }

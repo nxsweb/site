@@ -114,6 +114,7 @@ const EROSION_CONTROL_IDS=new Set(Object.keys(EROSION_CONTROL_DEFAULTS));
 const SOLO_PENANCE_MAX=20;
 const COOP_PENANCE_MAX=13;
 const HONOR_PENANCE_LEVELS=Object.freeze([0,10,17,19,20]);
+const HONOR_DIFFICULTIES=new Set(DPS_TABLE_UI_RULES.difficulties.slice(0,DPS_TABLE_UI_RULES.difficulties.indexOf('The Final')+1));
 function normalizeOnOffValue(value, fallback='OFF'){
   const text=String(value??'').trim().toUpperCase();
   return text==='ON' ? 'ON' : text==='OFF' ? 'OFF' : fallback;
@@ -547,14 +548,14 @@ function specDpsRoundTimeDpsMultiplier(round,diffName=vs('diff')){
   return parts.timeLoss>0 ? parts.speedAdjustedTime/parts.finalTime : 1;
 }
 function honorModeSupported(diffName=vs('diff'),coop=isCoopMode()){
-  return !coop && !isTowerDifficulty(diffName) && !isPlanetExplorationDifficulty(diffName);
+  return !coop && HONOR_DIFFICULTIES.has(diffName);
 }
 function honorModeEnabled(diffName=vs('diff')){
   return honorModeSupported(diffName) && vs('honorMode')==='ON';
 }
 function battleModeLabel(diffName=vs('diff')){
   if(isCoopActive(diffName)) return '협동전';
-  return honorModeSupported(diffName) ? `개인전 (${honorModeEnabled(diffName)?'명예':'일반'})` : '개인전';
+  return isTowerDifficulty(diffName) || isPlanetExplorationDifficulty(diffName) ? '개인전' : `개인전 (${honorModeEnabled(diffName)?'명예':'일반'})`;
 }
 function dpsContextModeValues(diffName=vs('diff')){
   const players=isCoopActive(diffName) ? ` · ${effectiveTeamCount(diffName)}인` : '';

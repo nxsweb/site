@@ -491,22 +491,16 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
                 } else setHTMLIfChanged(cWrap, `<div class="craft-wrap-left"><span class="req-text">0</span><span class="req-label">개</span></div><div class="craft-wrap-right"><span class="complete-done-label">완료됨</span></div>`);
             }
 
-            const gridId = tGrid?.id || '';
+            const gridId = tGrid.id || '';
             ctx._unitRestoreLevels.set(id, restoreLevelsByGridId[gridId] || 0);
             const keepCompletedVisible = excludeGridIds.includes(gridId);
             const outsideTracking = !!targetHighlight && !highlightDeps?.has(id);
             const hideT = outsideTracking || (ctx._hideCompleted && isCompleted && !keepCompletedVisible);
-            if (tGrid) {
-                if (!hideT) {
-                    slotEl.classList.add('is-visible');
-                } else {
-                    slotEl.classList.remove('is-visible');
-                }
-                const display = hideT ? 'none' : '';
-                if (slotEl.style.display !== display) slotEl.style.display = display;
-                slotsByGrid.get(tGrid).push(slotEl);
-                usedSlots.add(slotEl);
-            }
+            slotEl.classList.toggle('is-visible', !hideT);
+            const display = hideT ? 'none' : '';
+            if (slotEl.style.display !== display) slotEl.style.display = display;
+            slotsByGrid.get(tGrid).push(slotEl);
+            usedSlots.add(slotEl);
 
             return tGrid;
         };

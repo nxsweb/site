@@ -284,8 +284,7 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
     .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)) { display:contents; }
     .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)) { order:2; background:#111216; border:1px solid #b59a67; border-radius:13px; }
     .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)) { order:3; width:100%; background:#111216; border:1px solid #454039; border-radius:13px; padding-bottom:8px; }
-    .main-layout.view-unitboard .panel-left:not(:where(#buildDirectBody, #buildDirectBody *)) { order:1; }
-    .main-layout.view-checklist .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)) { order:1; }
+    .main-layout.view-unitboard .panel-left:not(:where(#buildDirectBody, #buildDirectBody *)),.main-layout.view-checklist .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)) { order:1; }
     .main-layout.view-checklist .panel-right:not(:where(#buildDirectBody, #buildDirectBody *)) { order:2; }
     .inspector-heading:not(:where(#buildDirectBody, #buildDirectBody *)) { padding:14px 16px 8px; }
 }
