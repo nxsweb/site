@@ -54,9 +54,9 @@
       ${crown||`<path d="M90 34 100 44 90 53 80 44Z" fill="${base?mid:metal}" stroke="${light}" stroke-opacity=".8"/>`}
       ${level>=5?`<path d="M39 66 32 77 39 88 46 77Z M141 66 148 77 141 88 134 77Z" fill="${light}" stroke="${mid}"/>`:''}
       ${prefix?`<text x="90" y="60" class="hof-emblem-grade" font-size="15" fill="${light}">${esc(prefix)}</text>`:''}
-      <text x="90" y="${prefix?94:86}" class="hof-emblem-grade" fill="${light}" font-size="${prefix?(rank.length>2?28:30):label.length>4?23:30}">${esc(rank)}</text>
-      <path d="M64 102h52" stroke="${light}" opacity=".35"/>
-      <text x="90" y="128" class="hof-emblem-grade" fill="${light}" font-size="${String(stage).length>3?23:28}">${esc(stage)}</text>`;
+      <text x="90" y="${prefix?91:83}" class="hof-emblem-grade" fill="${light}" font-size="${prefix?(rank.length>2?28:30):label.length>4?23:30}">${esc(rank)}</text>
+      <path d="M64 97h52" stroke="${light}" opacity=".35"/>
+      <text x="90" y="121" class="hof-emblem-grade" fill="${light}" font-size="${String(stage).length>3?23:28}">${esc(stage)}</text>`;
   }
 
   function honorMedal(level,label,stage,paint){
@@ -104,7 +104,7 @@
     const id = `hof${++svgSequence}`;
     const paint = {light,mid,dark,metal:`url(#${id}m)`,enamel:`url(#${id}e)`,orbit:`url(#${id}p)`,clip:`url(#${id}c)`};
     const location = floor && r.category !== 'tower';
-    const motif=floor?`<path d="M90 8 143 33 163 82 146 135 90 172 34 135 17 82 37 33Z" fill="${paint.enamel}" stroke="${paint.metal}" stroke-width="3"/><path d="M90 17 136 39 154 82 139 130 90 162 41 130 26 82 44 39Z" fill="none" stroke="${mid}"/><g transform="translate(32.4 7) scale(.64)">${locationCrest(r.category,paint)}</g><path d="M62 109h56" stroke="${light}" opacity=".35"/><text x="90" y="140" class="hof-emblem-grade" font-size="31" fill="${light}">${esc(r.stage)}</text><text x="90" y="153" class="hof-emblem-grade" font-size="10" fill="${light}">FLOOR</text>`:honor?honorMedal(level,grade(r),r.stage,paint):rankShield(level,grade(r),r.stage,base,paint);
+    const motif=floor?`<path d="M90 8 143 33 163 82 146 135 90 172 34 135 17 82 37 33Z" fill="${paint.enamel}" stroke="${paint.metal}" stroke-width="3"/><path d="M90 17 136 39 154 82 139 130 90 162 41 130 26 82 44 39Z" fill="none" stroke="${mid}"/><g transform="translate(32.4 7) scale(.64)">${locationCrest(r.category,paint)}</g><path d="M62 109h56" stroke="${light}" opacity=".35"/><text x="90" y="136" class="hof-emblem-grade" font-size="28" fill="${light}">${esc(r.stage)}</text><text x="90" y="153" class="hof-emblem-grade" font-size="10" fill="${light}">FLOOR</text>`:honor?honorMedal(level,grade(r),r.stage,paint):rankShield(level,grade(r),r.stage,base,paint);
     return `<svg class="hof-emblem" viewBox="0 0 180 180" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="${id}m" x1="12%" y1="0%" x2="78%" y2="100%">
@@ -199,18 +199,18 @@
     if(options.data)headers['Content-Type']='application/json';
     const res=await fetch(`https://nexus-hall-api.nexus-db.workers.dev/api/hof${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
     const data=await res.json().catch(()=>null);
-    if(res.status===401&&options.admin){showToast('Session Expired','warn',undefined,'Hall of Fame');sessionStorage.removeItem(ADMIN_KEY);state.tab='all';resetView();renderNav();loadList();}
+    if(res.status===401&&options.admin){showToast('인증 만료','warn',undefined,'명예의 전당');sessionStorage.removeItem(ADMIN_KEY);state.tab='all';resetView();renderNav();loadList();}
     if(!res.ok||!data){const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;throw error;}
     return data;
   }
   /* ── 04 · 조회 상태·분류·검색 ── */
   function notifyError(error,fallback){
     const message=String(error?.message||'');
-    const warnings=[[/유닛 보드 정보가 없는/,'Update Preset'],[/사용할 수 없는 프리셋/,'Invalid Preset'],[/협동전 3인/,'3 Players Required'],[/기록 소유권/,'Ownership Missing'],[/관리자 인증이 필요/,'Session Expired']];
+    const warnings=[[/유닛 보드 정보가 없는/,'프리셋 최신화 필요'],[/사용할 수 없는 프리셋/,'유효하지 않은 프리셋'],[/협동전 3인/,'협동전 3인만 지원'],[/기록 소유권/,'기록 소유권 없음'],[/관리자 인증이 필요/,'인증 만료']];
     const warning=warnings.find(([pattern])=>pattern.test(message));
-    if(error?.status===409&&fallback==='Upload Failed')showToast('Contact Admin for Removal','warn',5600,'Duplicate Record');
-    else if(warning)showToast(warning[1],'warn',undefined,'Hall of Fame');
-    else showToast(/Failed to fetch|NetworkError|기록 서버에 연결/.test(message)?'Connection Failed':fallback,'err',undefined,'Hall of Fame');
+    if(error?.status===409&&fallback==='기록 등록 실패')showToast('제작자에게 기존 기록 삭제를 요청해 주세요.','warn',5600,'중복 기록');
+    else if(warning)showToast(warning[1],'warn',undefined,'명예의 전당');
+    else showToast(/Failed to fetch|NetworkError|기록 서버에 연결/.test(message)?'서버 연결 실패':fallback,'err',undefined,'명예의 전당');
   }
   function setBusy(target,busy){
     if(!target)return;
@@ -287,7 +287,7 @@
     const filters=el('[data-hof-filters]'),statsFilters=el('[data-hof-stats-filters]');
     filters.hidden=!browsing||!detailed;statsFilters.hidden=state.tab!=='stats';
     if(browsing&&detailed)renderFilters(filters,state.scope,state.filters,false);
-    if(state.tab==='stats'){const select=el('[data-hof-stats-preset]');try{select.innerHTML=presetOptions(savedPresets().presets,'선택 안함');select.value=stats.preset?.id||'';}catch(error){select.innerHTML=presetOptions([],'선택 안함');notifyError(error,'Preset Load Failed');}renderFilters(statsFilters,stats.scope,stats.filters,true);}
+    if(state.tab==='stats'){const select=el('[data-hof-stats-preset]');try{select.innerHTML=presetOptions(savedPresets().presets,'선택 안함');select.value=stats.preset?.id||'';}catch(error){select.innerHTML=presetOptions([],'선택 안함');notifyError(error,'프리셋 조회 실패');}renderFilters(statsFilters,stats.scope,stats.filters,true);}
     const adminLabel=authenticated?'로그아웃':'제작자 인증';
     el('[data-hof-admin]').innerHTML=`<button class="hof-admin-button" type="button" ${authenticated?'data-hof-logout':`data-hof-tab="auth" aria-pressed="${state.tab==='auth'}"`} aria-label="${adminLabel}" title="${adminLabel}">${glyph(authenticated?'logout':'lock')}</button>`;
   }
@@ -360,7 +360,7 @@
       const data=await api(`?${qs}`,{auth:state.tab==='mine',admin:state.tab==='admin'});
       if(rev!==state.revision)return;
       state.records.push(...data.records);state.cursor=data.cursor||null;
-    }catch(error){if(rev===state.revision){state.listError=true;notifyError(error,'Records Load Failed');}}
+    }catch(error){if(rev===state.revision){state.listError=true;notifyError(error,'목록 조회 실패');}}
     finally{if(rev===state.revision){state.loading=false;setBusy(busy,false);renderList();if(!append)body.scrollTop=0;}}
   }
   /* ── 04-A · 기록 통계 조회·통합 그래프 ── */
@@ -414,16 +414,16 @@
   async function loadStats(range=null,more=false){
     if(state.loading)return;
     const qs=range||more?new URLSearchParams(stats.query):statsParams();
-    if(!qs){const stage=el('[data-hof-stats-filter="stage"]');showToast(stage.dataset.hofStageType==='floor'||stage.getAttribute('aria-label')==='층'?'Enter Floor':'Enter Round','warn',undefined,'Hall of Fame');stage.focus();return;}
+    if(!qs){const stage=el('[data-hof-stats-filter="stage"]');showToast(stage.dataset.hofStageType==='floor'||stage.getAttribute('aria-label')==='층'?'층을 입력해 주세요.':'라운드를 입력해 주세요.','warn',undefined,'명예의 전당');stage.focus();return;}
     if(more){if(!stats.page?.next)return;const next=stats.page.next;qs.set('points','1');qs.set('after',next.value);qs.set('afterId',next.id);range=stats.range||null;}
     if(range){qs.set('min',range.min);qs.set('max',range.max);if(range.exclusive)qs.set('exclusive','1');}
     const preset=stats.preset,rev=++state.revision;state.loading=true;const button=el('[data-hof-stats-query]'),busy=more?el('[data-hof-stats-more]'):range?el('.hof-stats-plot'):button;button.disabled=true;if(more&&busy)busy.disabled=true;setBusy(busy,true);
     try{
       const data=await api(`/stats?${qs}`,{auth:!!owner()});if(rev!==state.revision)return;
       if(more){stats.page.records.push(...data.records);stats.page.next=data.next;}
-      else if(range){if(!data.n){showToast('No Records','warn',undefined,'Hall of Fame');return;}stats.zoom=data;stats.range=range;stats.page={records:[...data.records],next:data.next};}
+      else if(range){if(!data.n){showToast('기록 없음','warn',undefined,'명예의 전당');return;}stats.zoom=data;stats.range=range;stats.page={records:[...data.records],next:data.next};}
       else{stats.query=qs;stats.queryPreset=preset;stats.result=data;stats.zoom=null;stats.range=null;stats.page={records:[...data.records],next:data.next};state.detail=null;body.scrollTop=0;}
-    }catch(error){if(rev===state.revision)notifyError(error,'Stats Load Failed');}
+    }catch(error){if(rev===state.revision)notifyError(error,'통계 조회 실패');}
     finally{if(rev===state.revision){state.loading=false;setBusy(busy,false);button.disabled=false;if(more&&busy)busy.disabled=false;if(!state.detail)renderStats();}}
   }
   function statsHit(target){
@@ -475,14 +475,20 @@
           return section+table(['슬롯 번호','유닛명','마리수','강화',...(expanded?['개체']:[]),'한계 돌파','전설·신화 쥬얼'],rows)+'</div>';
         }
       }
-      return section+`<dl>${lines.map(line=>{
+      const rows=lines.map(line=>{
         const nested=/^\s+- /.test(line), value=line.replace(/^\s*- /,'');
         const split=value.indexOf(': ');
-        if(split>=0){const label=value.slice(0,split),data=value.slice(split+2);if(title==='선택 버프')return data.split(' · ').map(buff=>`<div><dt>${esc(label)}</dt><dd>${esc(buff)}</dd></div>`).join('');return `${combat&&title==='클리어 기록'&&['스펙 DPS','유물 DPS'].includes(label)?`<div><dt>전투 모드</dt><dd>${label==='유물 DPS'?'유물':'일반'}</dd></div>`:''}<div><dt>${esc(label)}</dt><dd>${esc(data)}</dd></div>`;}
+        if(split>=0){const label=value.slice(0,split),data=value.slice(split+2);if(title==='선택 버프')return data.split(' · ').map(buff=>`<div><dt>${esc(label)}</dt><dd>${esc(buff)}</dd></div>`).join('');if(title==='클리어 기록'&&label==='모드 난이도'){const divider=record.mode&&data.startsWith(`${record.mode} · `)?record.mode.length:data.lastIndexOf(' · ');if(divider>=0)return `<div><dt>모드</dt><dd>${esc(data.slice(0,divider))}</dd></div><div><dt>난이도</dt><dd>${esc(data.slice(divider+3))}</dd></div>`;}return `<div><dt>${esc(label)}</dt><dd>${esc(data)}</dd></div>`;}
         if(title==='이달의 룬 효과'||title==='강화 효과'){const match=/^(4월|9월|오버핸스|강화의 달인) (.+)$/.exec(value);if(match)return `<div><dt>${esc(match[1])}</dt><dd>${esc(match[2])}</dd></div>`;}
         const cells=value.split(' · ');
         return cells.length>1?`<div class="hof-report-line${nested?' is-nested':''}"><dd>${cells.map(cell=>`<span>${esc(cell)}</span>`).join('')}</dd></div>`:`<div class="hof-report-line"><dd>${esc(value)}</dd></div>`;
-      }).join('')||'<div class="hof-report-line"><dd>없음</dd></div>'}</dl></div>`;
+      });
+      const metricIndex=title==='클리어 기록'?lines.findIndex(line=>/^\s*- (스펙 DPS|유물 DPS): /.test(line)):-1;
+      if(metricIndex>=0){
+        const battle=combat?`<div><dt>전투 모드</dt><dd>${lines[metricIndex].includes('유물 DPS:')?'유물':'일반'}</dd></div>`:'';
+        return section+`<div class="hof-report-subsection"><h5>기록 요약</h5><dl>${rows.slice(0,metricIndex).join('')}${battle}</dl></div><div class="hof-report-subsection"><h5>성과 요약</h5><dl>${rows.slice(metricIndex).join('')}</dl></div></div>`;
+      }
+      return section+`<dl>${rows.join('')||'<div class="hof-report-line"><dd>없음</dd></div>'}</dl></div>`;
     });
     const clear=rendered.filter((_,i)=>sections[i][0]==='클리어 기록').join('');
     const columns=groups.map((titles,i)=>{const content=titles.map(title=>rendered.filter((_,j)=>sections[j][0]===title).join('')).join('');return content?`<div class="hof-report-section"><h4>${i===0?'빌드 설정':'효과 및 버프'}</h4>${content}</div>`:'';});
@@ -502,7 +508,7 @@
       stopCardMetrics();state.detail=r;state.detailScroll=scroll;body.scrollTop=0;
       body.innerHTML=`<div class="hof-detail"><section><div class="hof-detail-heading"><h3>상세 기록</h3><button class="hof-action" type="button" data-hof-back>${glyph('back')} 목록으로</button></div>${reportHtml(r,card(r,false))}</section></div>`;
       el('[data-hof-back]').focus({preventScroll:true});
-    }catch(error){if(rev===state.revision)notifyError(error,'Record Load Failed');}
+    }catch(error){if(rev===state.revision)notifyError(error,'상세 기록 조회 실패');}
     finally{if(trigger?.dataset.hofDetailLoading===String(rev)){trigger.removeAttribute('data-hof-detail-loading');trigger.removeAttribute('aria-busy');}}
   }
   /* ── 06 · 프리셋 독립 계산·등록 ── */
@@ -526,7 +532,7 @@
       stats.scope=record.category==='coop'?'coop':'solo';stats.filters={difficulty:record.difficulty,honor:record.category==='solo-honor'?'on':'off',speed:record.mode.startsWith('스피드 ·')?'speed':'normal',battle,penance:record.penance==null?'':String(record.penance),stage:String(record.stage),metric};
       const dpsValue=/^[0-9]+(?:\.[0-9]+)?$/.test(dps[2])?Number(dps[2]):null,rateValue=rate?Number(rate[1].replaceAll(',',''))*({'만':1e4,'억':1e8,'조':1e12}[rate[2]]||1):null;
       stats.preset={id,name,[statsMetrics(battle)[0]]:Number.isFinite(dpsValue)&&dpsValue<=1e100?dpsValue:null,rate:Number.isFinite(rateValue)&&rateValue<=1e100?rateValue:null};
-    }catch(error){select.value='';notifyError(error,'Preset Load Failed');}}
+    }catch(error){select.value='';notifyError(error,'프리셋 조회 실패');}}
     renderFilters(root,stats.scope,stats.filters,true);el('[data-hof-stats-query]').disabled=false;
     if(stats.preset)loadStats();
   }
@@ -538,7 +544,7 @@
     let list=[],errorMessage='';try{list=savedPresets().presets;}catch(error){errorMessage=error.message;}
     let player='';try{player=localStorage.getItem(PLAYER_KEY)||'';}catch{}
     body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report>${uploadPlaceholder()}</div></section><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button></div></section></div>`;
-    if(errorMessage)notifyError(Error(errorMessage),'Preset Load Failed');else if(!list.length)showToast('No Saved Presets','warn',undefined,'Hall of Fame');
+    if(errorMessage)notifyError(Error(errorMessage),'프리셋 조회 실패');else if(!list.length)showToast('저장된 프리셋 없음','warn',undefined,'명예의 전당');
   }
   function updatePreview(refreshReport=false){
     const p=state.preview;const player=el('[data-hof-player]')?.value.trim()||'';
@@ -566,8 +572,8 @@
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(rev!==state.revision)return;
     try{
       state.preview=savedPresetReport(id).record;
-      if(!el('[data-hof-player]').value.trim())showToast('Enter Player Name','warn',undefined,'Hall of Fame');
-    }catch(error){notifyError(error,'Calculation Failed');}
+      if(!el('[data-hof-player]').value.trim())showToast('플레이어명을 입력해 주세요.','warn',undefined,'명예의 전당');
+    }catch(error){notifyError(error,'기록 계산 실패');}
     finally{state.loading=false;setBusy(report,false);updatePreview(true);}
   }
   async function submit(){
@@ -578,22 +584,22 @@
     try{
       localStorage.setItem(PLAYER_KEY,player);
       await api('',{method:'POST',auth:true,data:{player,category,difficulty,mode,penance,stage,reportText,consent:true}});
-    }catch(error){if(rev!==state.revision)return;state.loading=false;preset.disabled=input.disabled=false;setBusy(button,false);updatePreview();notifyError(error,'Upload Failed');return;}
+    }catch(error){if(rev!==state.revision)return;state.loading=false;preset.disabled=input.disabled=false;setBusy(button,false);updatePreview();notifyError(error,'기록 등록 실패');return;}
     if(rev!==state.revision)return;
     state.group=Object.keys(CATEGORIES).find(g=>CATEGORIES[g].includes(category));state.category=category;state.battle='';state.tab='mine';state.searchTab='group';state.scope='all';state.filters={};resetView();renderNav();
-    const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('Record Uploaded','ok',undefined,'Hall of Fame');
+    const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('기록 등록 완료','ok',undefined,'명예의 전당');
   }
   /* ── 07 · 관리자 기록 관리 ── */
   async function removeRecord(id,button){
     const r=state.detail?.id===id?state.detail:state.records.find(record=>record.id===id);if(!r||state.tab!=='admin'||!adminToken()||state.loading||!confirm(`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록을 영구 삭제하시겠습니까?`))return;
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
-    try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('Record Deleted','ok',undefined,'Hall of Fame');}
-    catch(error){if(rev===state.revision)notifyError(error,'Delete Failed');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
+    try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('기록 삭제 완료','ok',undefined,'명예의 전당');}
+    catch(error){if(rev===state.revision)notifyError(error,'기록 삭제 실패');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
   }
   function renderAuth(){body.innerHTML=`<form class="hof-form hof-auth" data-hof-auth novalidate><div class="hof-auth-heading">${glyph('lock')}<h3>제작자 인증</h3><small>기록 관리를 위한 제작자 전용 인증</small></div><label>관리자 암호<input type="password" data-hof-password required maxlength="1024" autocomplete="current-password" placeholder="암호를 입력해 주세요."></label><button class="hof-action is-primary" type="submit">인증</button><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></form>`;el('[data-hof-password]').focus();}
   async function authenticate(){
-    if(state.loading)return;const input=el('[data-hof-password]'),button=el('[data-hof-auth] button'),password=input.value;if(!password){showToast('Enter Password','warn',undefined,'Hall of Fame');input.focus();return;}input.value='';const rev=++state.revision;state.loading=true;input.disabled=button.disabled=true;setBusy(button,true);
-    try{const data=await api('/admin/login',{method:'POST',data:{password}});if(rev!==state.revision)return;sessionStorage.setItem(ADMIN_KEY,data.token);resetView();state.tab='admin';state.search='';state.filters={};renderNav();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('Verified','ok',undefined,'Hall of Fame');}catch(error){if(rev===state.revision)notifyError(error,'Verification Failed');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);input.disabled=button.disabled=false;input.focus();}}
+    if(state.loading)return;const input=el('[data-hof-password]'),button=el('[data-hof-auth] button'),password=input.value;if(!password){showToast('암호를 입력해 주세요.','warn',undefined,'명예의 전당');input.focus();return;}input.value='';const rev=++state.revision;state.loading=true;input.disabled=button.disabled=true;setBusy(button,true);
+    try{const data=await api('/admin/login',{method:'POST',data:{password}});if(rev!==state.revision)return;sessionStorage.setItem(ADMIN_KEY,data.token);resetView();state.tab='admin';state.search='';state.filters={};renderNav();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('제작자 인증 완료','ok',undefined,'명예의 전당');}catch(error){if(rev===state.revision)notifyError(error,'인증 실패');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);input.disabled=button.disabled=false;input.focus();}}
   }
   /* ── 08 · 모달 상태·이벤트 연결 ── */
   function close(){if(!overlay||overlay.hidden)return;statsReturn=null;resetView();resetStats();cardMetricCache.clear();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById('hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
