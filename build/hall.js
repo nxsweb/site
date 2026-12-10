@@ -53,10 +53,10 @@
       <path d="M62 119 90 151 118 119M61 58l10 5m48-5-10 5" fill="none" stroke="${light}" opacity=".35"/>
       ${crown||`<path d="M90 34 100 44 90 53 80 44Z" fill="${base?mid:metal}" stroke="${light}" stroke-opacity=".8"/>`}
       ${level>=5?`<path d="M39 66 32 77 39 88 46 77Z M141 66 148 77 141 88 134 77Z" fill="${light}" stroke="${mid}"/>`:''}
-      ${prefix?`<text x="90" y="60" class="hof-emblem-grade" font-size="15" fill="${light}">${esc(prefix)}</text>`:''}
-      <text x="90" y="${prefix?91:83}" class="hof-emblem-grade" fill="${light}" font-size="${prefix?(rank.length>2?28:30):label.length>4?23:30}">${esc(rank)}</text>
+      ${prefix?`<text x="90" y="57" class="hof-emblem-grade" font-size="15" fill="${light}">${esc(prefix)}</text>`:''}
+      <text x="90" y="${prefix?88:83}" class="hof-emblem-grade" fill="${light}" font-size="${prefix?(rank.length>2?28:30):label.length>4?23:30}">${esc(rank)}</text>
       <path d="M64 97h52" stroke="${light}" opacity=".35"/>
-      <text x="90" y="121" class="hof-emblem-grade" fill="${light}" font-size="${String(stage).length>3?23:28}">${esc(stage)}</text>`;
+      <text x="90" y="${prefix?124:121}" class="hof-emblem-grade" fill="${light}" font-size="${String(stage).length>3?23:28}">${esc(stage)}</text>`;
   }
 
   function honorMedal(level,label,stage,paint){
@@ -150,10 +150,10 @@
     const metrics=cachedCardMetrics(r)||recordMetrics(r);
     const tag=interactive?'button':'div',managed=state.tab==='admin'&&adminToken()&&r.id;
     const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" ${managed?'':`style="${theme}"`} ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}>
-      <span class="hof-card-context">${esc(r.mode)}</span>
+      <span class="hof-card-context"><small>모드</small><strong>${esc(r.mode)}</strong></span>
       <span class="hof-card-core">
         <span class="hof-card-info">
-          <strong class="hof-card-title">${esc(heading)}</strong>
+          <span class="hof-card-difficulty"><small>난이도</small><strong class="hof-card-title">${esc(heading)}</strong></span>
           <span class="hof-visually-hidden">${esc(r.stage)}${stageUnit(r.category)} ${esc(gradeLabel)}</span>
           <span class="hof-card-metrics">
             <span><span data-hof-dps-label>${metrics.label}</span><strong data-hof-dps>${esc(metrics.dps)}</strong></span>
@@ -385,7 +385,7 @@
     return {preset:true,player:preset.name,value,below:lower,upper};
   }
   function statsRecord(r,rank,metric){
-    return `<button type="button" class="hof-stats-record" data-hof-record="${esc(r.id)}"><span class="hof-stats-player"><b>${rank?`${rank}. `:''}${esc(r.player)}</b>${glyph('arrow')}</span><span class="hof-stats-values">${statsMetrics(stats.query.get('battle')).map(key=>`<span><small>${STATS_LABELS[key]}</small><strong${key===metric?' class="is-highlight"':''}>${statsNumber(r[key],key)}</strong></span>`).join('')}</span></button>`;
+    return `<button type="button" class="hof-stats-record" data-hof-record="${esc(r.id)}"><span class="hof-stats-player"><b>${rank?`${rank}. `:''}${esc(r.player)}</b></span><span class="hof-stats-values">${statsMetrics(stats.query.get('battle')).map(key=>`<span><small>${STATS_LABELS[key]}</small><strong${key===metric?' class="is-highlight"':''}>${statsNumber(r[key],key)}</strong></span>`).join('')}</span><span class="hof-stats-tail">${glyph('arrow')}</span></button>`;
   }
   function statsGraph(data,metric,mine){
     const {min,max,bins,points,n}=data,L=64,R=824,T=32,B=310,W=R-L,H=B-T,pad=min===max?Math.max(1,min*.02):0,lo=Math.max(0,min-pad),hi=max+pad||1,x=v=>L+(v-lo)/(hi-lo)*W,y=p=>B-p*H;
@@ -398,7 +398,7 @@
     let compactFormatter;
     const axisFmt=v=>Math.abs(v)>=100000?(compactFormatter??=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:2})).format(v)+(metric==='rate'?'%':''):statsNumber(v,metric);
     const labels=(min===max?[min]:ticks.map(p=>min+(max-min)*p)).map(v=>`<text x="${x(v)}" y="${B+20}" text-anchor="middle">${axisFmt(v)}</text>`).join('');
-    return `<div class="hof-stats-plot"><svg viewBox="0 0 900 364" role="group" aria-label="수직 분포 및 누적 비율 그래프"><text x="${L}" y="16">기록 수</text><text x="${R}" y="16" text-anchor="end">누적 비율</text>${lines}${bars}<path class="hof-chart-area" d="${curve} V${B} H${L} Z"/><path class="hof-chart-curve" d="${curve}"/>${dots}${own}<path class="hof-chart-axis" d="M${L} ${T} V${B} H${R} V${T}"/>${labels}<text x="${(L+R)/2}" y="356" text-anchor="middle">${STATS_LABELS[metric]}</text></svg><div class="hof-stats-tip" data-hof-tip role="status" hidden></div></div><div class="hof-stats-legend"><span><i></i>기록 수</span><span><i></i>누적 분포</span><span><i></i>${mine?.preset?'선택 프리셋':'내 기록'}</span></div><p class="hof-stats-note">${points.reduce((s,p)=>s+p.count,0)<n?'대표 데이터 포인트 표시 · 구간을 선택하면 상세 기록을 조회할 수 있습니다.':'포인트에 마우스를 올리면 기록 정보가 표시됩니다. 막대를 선택하여 확대할 수 있습니다.'}${mine?.preset&&(mine.value<min||mine.value>max)?' 선택 프리셋 수치는 현재 그래프 범위 밖입니다.':''}</p>`;
+    return `<div class="hof-stats-plot"><svg viewBox="0 0 900 364" role="group" aria-label="수직 분포 및 누적 비율 그래프"><text x="${L}" y="16">기록 수</text><text x="${R}" y="16" text-anchor="end">누적 비율</text>${lines}${bars}<path class="hof-chart-area" d="${curve} V${B} H${L} Z"/><path class="hof-chart-curve" d="${curve}"/>${dots}${own}<path class="hof-chart-axis" d="M${L} ${T} V${B} H${R} V${T}"/>${labels}<text x="${(L+R)/2}" y="356" text-anchor="middle">${STATS_LABELS[metric]}</text></svg><div class="hof-stats-tip" data-hof-tip role="status" hidden></div></div><div class="hof-stats-legend"><span><i></i>기록 수</span><span><i></i>누적 분포</span><span><i></i>${mine?.preset?'선택 프리셋':'내 기록'}</span></div><p class="hof-stats-note">${points.reduce((s,p)=>s+p.count,0)<n?'대표 데이터 포인트 표시 · 구간을 선택하면 상세 기록을 조회할 수 있습니다.':'포인트에 마우스를 올리면 기록 정보가 표시됩니다. 막대를 선택하면 해당 구간의 기록을 조회할 수 있습니다.'}${mine?.preset&&(mine.value<min||mine.value>max)?' 선택 프리셋 수치는 현재 그래프 범위 밖입니다.':''}</p>`;
   }
   function renderStats(){
     const result=stats.result,button=el('[data-hof-stats-query]');button.disabled=state.loading;
@@ -407,9 +407,14 @@
     const context=[q.get('speed')==='speed'?'스피드':'일반',category==='solo-normal'?'개인전 (일반)':category==='solo-honor'?'개인전 (명예)':category==='coop'?'협동전 · 3인':LABELS[category],['Abyss road','Deep Abyss'].includes(diff)?'이터널':'클래식',battle==='artifact'?'유물':'일반'].join(' · ');
     const header=`<div class="hof-stats-heading"><div><small>${esc(context)}</small><h3>${esc(diff)} · ${floor?'':esc(q.get('penance'))+' 고행 · '}${esc(q.get('stage'))}${stageUnit(category)}</h3>${stats.queryPreset?`<small>선택 프리셋 · ${esc(stats.queryPreset.name)} · ${statsNumber(stats.queryPreset[metric],metric)}${stats.queryPreset[metric]==null?' (비교 수치 없음)':''}</small>`:''}</div><span>${result.n} / ${result.total}개 유효 기록</span></div>`;
     if(!result.n){body.innerHTML=`<div class="hof-stats">${header}<div class="hof-empty">${glyph('stats')}<p>${result.total?'선택한 분석 기준의 수치가 기록되어 있지 않습니다.':'해당 조건의 등록 기록이 없습니다.'}</p></div></div>`;return;}
-    const mine=statsComparison(result,metric),summary=[['최저',result.min],['중앙값',result.median],['최고',result.max],['하위 25%',result.q1],['평균',result.mean],['상위 25% 경계',result.q3],['표준편차',result.sd],['사분위 범위',result.q3-result.q1],[stats.queryPreset?'선택 프리셋':'내 최저 기록',mine?.value]];
+    const mine=statsComparison(result,metric),summary=[['최저 기록',result.min],[stats.queryPreset?'선택 프리셋':'내 최저 기록',mine?.value],['전체 평균',result.mean]],details=[['하위 25%',result.q1],['중앙값',result.median],['상위 25% 경계',result.q3],['사분위 범위',result.q3-result.q1],['표준편차',result.sd],['최고 기록',result.max]];
     const page=stats.page||{records:data.records,next:data.next};
-    body.innerHTML=`<div class="hof-stats">${header}<div class="hof-stats-summary">${summary.map(([label,v],i)=>`<div><small>${label}</small><strong${i===0||i===8?' class="is-highlight"':''}>${statsNumber(v,metric)}</strong></div>`).join('')}</div><section class="hof-stats-panel"><h4>${STATS_LABELS[metric]} 분포 분석 <span>${data.n}개${stats.zoom?' · 확대 구간':''}</span>${stats.zoom?'<button type="button" class="hof-action" data-hof-stats-unzoom>전체 범위</button>':''}</h4>${statsGraph(data,metric,mine)}</section>${mine?`<section class="hof-stats-panel"><h4>${mine.preset?'선택 프리셋 분석':'내 기록 분석'} <span>${mine.preset?esc(mine.player):'동일 조건의 내 최저 기록 기준'}</span></h4><div class="hof-stats-summary hof-stats-compare"><div><small>${mine.preset?'프리셋보다 낮은 기록':'내 기록보다 낮은 기록'}</small><strong>${mine.preset&&mine.below!==mine.upper?`${mine.below}~${mine.upper}개 · ${(mine.below/result.n*100).toFixed(1)}~${(mine.upper/result.n*100).toFixed(1)}%`:`${mine.below}개 · ${(mine.below/result.n*100).toFixed(1)}%`}</strong></div><div><small>최저 기록 대비 차이</small><strong>${metric==='rate'?statsNumber(mine.value-result.min,'rate')+'p':statsNumber(mine.value-result.min,metric)}</strong></div><div><small>최저 기록 대비 수치 감소폭</small><strong>${mine.value>0?((mine.value-result.min)/mine.value*100).toFixed(2)+'%':'—'}</strong></div></div>${mine.preset&&mine.below!==mine.upper?'<p class="hof-stats-note">대표 포인트 사이의 실제 기록 수는 범위로 표시합니다.</p>':''}</section>`:''}<section class="hof-stats-panel"><h4>추천 기록 TOP ${Math.min(3,result.n)}</h4>${result.records.slice(0,3).map((r,i)=>statsRecord(r,i+1,metric)).join('')}</section><section class="hof-stats-panel"><h4>${stats.zoom?'확대 구간 기록':'분석 기록'} <span>낮은 수치 순</span></h4>${page.records.map(r=>statsRecord(r,0,metric)).join('')}${page.next?'<button type="button" class="hof-action hof-more" data-hof-stats-more>더 보기</button>':''}</section><p class="hof-stats-note">프리셋 계산 기반 통계입니다. 실제 클리어를 인증하거나 보장하지 않습니다. 미기록 수치는 제외하며 달성률 100% 미만도 포함합니다. 기존 기록의 축약·반올림 표기값을 기준으로 집계합니다.</p></div>`;
+    body.innerHTML=`<div class="hof-stats">${header}<section class="hof-stats-panel hof-stats-key"><h4>핵심 기록 비교 <span>${STATS_LABELS[metric]}</span></h4><div class="hof-stats-summary hof-stats-compare">${summary.map(([label,v],i)=>`<div><small>${label}</small><strong${i===0?' class="is-highlight"':''}>${statsNumber(v,metric)}</strong></div>`).join('')}</div></section>
+      ${mine?`<section class="hof-stats-panel"><h4>${mine.preset?'선택 프리셋 분석':'내 기록 분석'} <span>${mine.preset?esc(mine.player):'동일 조건의 내 최저 기록 기준'}</span></h4><div class="hof-stats-summary hof-stats-compare"><div><small>${mine.preset?'프리셋보다 낮은 기록':'내 기록보다 낮은 기록'}</small><strong>${mine.preset&&mine.below!==mine.upper?`${mine.below}~${mine.upper}개 · ${(mine.below/result.n*100).toFixed(1)}~${(mine.upper/result.n*100).toFixed(1)}%`:`${mine.below}개 · ${(mine.below/result.n*100).toFixed(1)}%`}</strong></div><div><small>최저 기록 대비 차이</small><strong>${metric==='rate'?statsNumber(mine.value-result.min,'rate')+'p':statsNumber(mine.value-result.min,metric)}</strong></div><div><small>최저 기록 대비 감소폭</small><strong>${mine.value>0?((mine.value-result.min)/mine.value*100).toFixed(2)+'%':'—'}</strong></div></div>${mine.preset&&mine.below!==mine.upper?'<p class="hof-stats-note">대표 포인트 사이의 실제 기록 수는 범위로 표시합니다.</p>':''}</section>`:`<section class="hof-stats-panel"><h4>${stats.queryPreset?'선택 프리셋 분석':'내 기록 분석'}</h4><p class="hof-stats-note">${stats.queryPreset?'선택 프리셋의 비교 수치가 없습니다.':'선택 프리셋 또는 동일 조건의 내 기록이 없어 비교할 수 없습니다.'}</p></section>`}
+      <section class="hof-stats-panel"><h4>세부 통계 <span>${STATS_LABELS[metric]}</span></h4><div class="hof-stats-summary hof-stats-compare">${details.map(([label,v])=>`<div><small>${label}</small><strong>${statsNumber(v,metric)}</strong></div>`).join('')}</div></section>
+      <section class="hof-stats-panel"><h4>${STATS_LABELS[metric]} 분포 분석 <span>${data.n}개${stats.zoom?' · 선택 구간':''}</span>${stats.zoom?'<button type="button" class="hof-action" data-hof-stats-unzoom>전체 기록</button>':''}</h4>${statsGraph(data,metric,mine)}</section>${result.n===1?'<p class="hof-stats-note">유효 기록이 1개이므로 기록 간 분포 비교가 제한됩니다.</p>':''}
+      <section class="hof-stats-panel"><h4>${stats.zoom?'선택 구간 기록':'전체 분석 기록'} <span>${stats.zoom?`${statsNumber(stats.range.min,metric)} ~ ${statsNumber(stats.range.max,metric)}${stats.range.exclusive?' 미만':''} · `:''}낮은 수치 순</span></h4>${page.records.map(r=>statsRecord(r,0,metric)).join('')}${page.next?'<button type="button" class="hof-action hof-more" data-hof-stats-more>더 보기</button>':''}</section><p class="hof-stats-note">프리셋 계산 기반 통계입니다. 실제 클리어를 인증하거나 보장하지 않습니다. 미기록 수치는 제외하며 달성률 100% 미만도 포함합니다. 기존 기록의 축약·반올림 표기값을 기준으로 집계합니다.</p>
+      <section class="hof-stats-panel hof-stats-lowest"><h4>최저 ${STATS_LABELS[metric]} 기록 바로가기 <span>TOP ${Math.min(3,result.n)} · 낮은 수치 순</span></h4>${result.records.slice(0,3).map((r,i)=>statsRecord(r,i+1,metric)).join('')}<p class="hof-stats-note">기록을 선택하면 상세 빌드 정보를 확인할 수 있습니다.</p></section></div>`;
   }
   async function loadStats(range=null,more=false){
     if(state.loading)return;
@@ -429,7 +434,7 @@
   function statsHit(target){
     const hit=target?.closest?.('[data-hof-point],[data-hof-bin],[data-hof-mine]');if(!hit||!stats.result)return null;
     const data=stats.zoom||stats.result,metric=stats.query.get('metric');
-    if(hit.hasAttribute('data-hof-bin')){const b=data.bins[Number(hit.dataset.hofBin)];return {hit,bin:b,text:`${statsNumber(b.min,metric)} ~ ${statsNumber(b.max,metric)}${b.exclusive?' 미만':''}\n기록 수 ${b.count}개 · 선택하여 확대`};}
+    if(hit.hasAttribute('data-hof-bin')){const b=data.bins[Number(hit.dataset.hofBin)];return {hit,bin:b,text:`${statsNumber(b.min,metric)} ~ ${statsNumber(b.max,metric)}${b.exclusive?' 미만':''}\n기록 수 ${b.count}개 · 선택하여 구간 기록 조회`};}
     const r=hit.hasAttribute('data-hof-mine')?stats.result.mine[0]:data.points[Number(hit.dataset.hofPoint)];
     return {hit,record:r,text:`${r.player}${r.count>1?` 외 ${r.count-1}개 동일 수치 기록`:''}\n${statsMetrics(stats.query.get('battle')).map(key=>`${STATS_LABELS[key]}  ${statsNumber(r[key],key)}`).join('\n')}\n${r.count>1?'선택하여 동일 수치 기록 조회':'선택하여 상세 기록 보기'}`};
   }

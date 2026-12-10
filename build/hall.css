@@ -129,17 +129,20 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete{width:100%;min-height:32px;justify-content:center;border:0;border-top:1px solid var(--hof-line-soft);border-radius:0;background:#21171b;color:#e5aaa5;font-size:12px;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete:hover{background:#2a1c1f;color:#ffc4be;}
 :where(#buildDirectPane) button.hof-card:is(:hover,:focus-visible),:where(#buildDirectPane) .hof-managed-card:has(button.hof-card-main:is(:hover,:focus-visible)){border-color:color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) + 12%),var(--hof-line));box-shadow:inset 0 1px color-mix(in srgb,var(--hof-card-light) 30%,transparent),0 4px 14px #0008,0 0 9px color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) * .45),transparent);}
-:where(#buildDirectPane) .hof-card-context{display:flex;align-items:flex-start;gap:6px;width:100%;padding:9px 10px 0;color:#aeb8c6;font-size:11px;line-height:1.35;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,49%);align-items:center;gap:4px;min-height:124px;padding:6px 8px 8px;}
-:where(#buildDirectPane) .hof-card-info{position:relative;display:grid;gap:9px;min-width:0;}
-:where(#buildDirectPane) .hof-card-title{margin:0;color:#f0f3f7;font-size:20px;font-weight:750;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-card-context{display:grid;gap:1px;min-width:0;padding:9px 10px 0;line-height:1.35;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,49%);align-items:center;gap:4px;min-height:0;padding:5px 10px 8px;}
+:where(#buildDirectPane) .hof-card-info{position:relative;display:grid;gap:5px;min-width:0;}
+:where(#buildDirectPane) .hof-card-difficulty{display:grid;gap:1px;min-width:0;}
+:where(#buildDirectPane) :is(.hof-card-context,.hof-card-difficulty)>small,:where(#buildDirectPane) .hof-card-metrics>span>span{color:#aeb9c9;font-size:11px;font-weight:500;line-height:1.3;}
+:where(#buildDirectPane) .hof-card-context>strong{color:#f0f3f7;font-size:12px;font-weight:650;}
+:where(#buildDirectPane) .hof-card-title{margin:0;color:#f0f3f7;font-size:18px;font-weight:750;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-emblem{display:block;width:100%;min-width:0;}
 :where(#buildDirectPane) .hof-emblem{display:block;width:min(100%,176px);height:auto;aspect-ratio:1;margin:auto;}
 :where(#buildDirectPane) .hof-card-player{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:7px 10px;border-top:1px solid color-mix(in srgb,var(--hof-card-edge) 14%,var(--hof-line-soft));background:transparent;color:#d9dfe8;font-size:12px;text-align:left;margin-top:auto;}
 :where(#buildDirectPane) .hof-card-player span{flex:1;min-width:0;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-player .hof-glyph{color:#aeb4bf;width:14px;height:14px;}
-:where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)>.hof-glyph:last-child{display:none;}
-:where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)::after{content:"";box-sizing:border-box;flex:none;width:14px;height:14px;margin-left:auto;border:2px solid var(--hof-line);border-top-color:var(--hof-card-light,var(--hof-gold));border-radius:50%;animation:hof-detail-spin .75s linear infinite;}
+:where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-tail)>.hof-glyph:last-child{display:none;}
+:where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-tail)::after{content:"";box-sizing:border-box;flex:none;width:14px;height:14px;margin-left:auto;border:2px solid var(--hof-line);border-top-color:var(--hof-card-light,var(--hof-gold));border-radius:50%;animation:hof-detail-spin .75s linear infinite;}
 :where(#buildDirectPane) button[data-hof-detail-loading],:where(#buildDirectPane) .hof-stats-plot [data-hof-detail-loading]{cursor:progress;}
 :where(#buildDirectPane) .hof-stats-plot:has([data-hof-detail-loading])::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;box-sizing:border-box;border:2px solid var(--hof-line);border-top-color:var(--hof-gold);border-radius:50%;animation:hof-detail-spin .75s linear infinite;pointer-events:none;}
 @keyframes hof-detail-spin{to{transform:rotate(360deg);}}
@@ -153,7 +156,8 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-stats-heading :is(small,span){font-size:12px;color:var(--hof-muted);}
 :where(#buildDirectPane) .hof-stats-heading>span{flex:none;}
 :where(#buildDirectPane) .hof-stats-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-:where(#buildDirectPane) .hof-stats-summary>div{display:grid;gap:4px;padding:8px 10px;min-width:0;border:1px solid var(--hof-line);border-radius:9px;background:var(--hof-panel);}
+:where(#buildDirectPane) .hof-stats-summary>div{display:grid;gap:3px;padding:7px 10px;min-width:0;}
+:where(#buildDirectPane) .hof-stats-key .hof-stats-summary>div:first-child{border:1px solid var(--hof-gold-border);border-radius:6px;background:var(--hof-selected);}
 :where(#buildDirectPane) .hof-stats :is(.hof-stats-summary,.hof-stats-values) small{display:block;font-size:11px;color:var(--hof-muted);}
 :where(#buildDirectPane) .hof-stats :is(.hof-stats-summary,.hof-stats-values) strong{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-stats strong.is-highlight{color:var(--hof-gold);}
@@ -167,6 +171,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-chart-grid{stroke:var(--hof-line);stroke-dasharray:3 4;pointer-events:none;}
 :where(#buildDirectPane) .hof-chart-axis{fill:none;stroke:var(--hof-border-strong);pointer-events:none;}
 :where(#buildDirectPane) .hof-chart-bar{fill:#6788ad;}
+:where(#buildDirectPane) [data-hof-bin="0"] .hof-chart-bar{fill:var(--hof-gold);}
 :where(#buildDirectPane) .hof-chart-area{fill:#7ba7ce;opacity:.07;pointer-events:none;}
 :where(#buildDirectPane) .hof-chart-curve{fill:none;stroke:#bddcf6;stroke-width:2.4;stroke-linejoin:round;pointer-events:none;}
 :where(#buildDirectPane) .hof-chart-dot{fill:#a9c3df;stroke:var(--hof-panel);stroke-width:1;}
@@ -184,13 +189,15 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-stats-legend span:nth-child(2) i{height:2px;background:#a9c3df;}
 :where(#buildDirectPane) .hof-stats-legend span:nth-child(3) i{width:8px;height:8px;border-radius:50%;background:var(--hof-gold);}
 :where(#buildDirectPane) .hof-stats-note{margin:0;padding:7px 10px;color:var(--hof-muted);font-size:11px;line-height:1.5;}
-:where(#buildDirectPane) .hof-stats-compare{padding:6px;}
-:where(#buildDirectPane) .hof-stats-record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-bottom:1px solid var(--hof-line-soft);background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;}
+:where(#buildDirectPane) .hof-stats-compare{padding:5px;gap:4px;}
+:where(#buildDirectPane) .hof-stats-lowest{border-color:var(--hof-gold-border);}
+:where(#buildDirectPane) .hof-stats-record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 16px;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-bottom:1px solid var(--hof-line-soft);background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;}
 :where(#buildDirectPane) .hof-stats-record:last-child{border-bottom:0;}
 :where(#buildDirectPane) .hof-stats-record:is(:hover,:focus-visible){background:var(--hof-selected);}
 :where(#buildDirectPane) .hof-stats-player{display:flex;align-items:center;gap:7px;min-width:0;}
 :where(#buildDirectPane) .hof-stats-player b{overflow-wrap:anywhere;min-width:0;font-size:12px;}
-:where(#buildDirectPane) .hof-stats-player .hof-glyph{margin-left:auto;color:var(--hof-muted);width:14px;height:14px;}
+:where(#buildDirectPane) .hof-stats-tail{display:flex;align-items:center;justify-content:center;min-width:0;}
+:where(#buildDirectPane) .hof-stats-tail .hof-glyph{color:var(--hof-muted);width:14px;height:14px;}
 :where(#buildDirectPane) .hof-stats-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:right;}
 :where(#buildDirectPane) .hof-stats-values strong{display:block;font-size:13px;}
 :where(#buildDirectPane) .hof-stats-panel .hof-more{margin:8px auto;}
@@ -231,20 +238,24 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-report-wide,:where(#buildDirectPane) .hof-report-top{grid-column:1/-1;}
 :where(#buildDirectPane) .hof-report-top{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;min-width:0;}
 :where(#buildDirectPane) .hof-report-top:has(.hof-detail-summary){grid-template-columns:repeat(2,minmax(0,1fr));}
-:where(#buildDirectPane) .hof-detail-summary{display:flex;justify-content:center;align-items:stretch;min-width:0;}
-:where(#buildDirectPane) .hof-detail-summary>.hof-card,:where(#buildDirectPane) .hof-detail-summary>.hof-managed-card{display:flex;flex:1 1 auto;width:100%;max-width:none;box-sizing:border-box;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-core,:where(#buildDirectPane) .hof-detail-summary .hof-card-main>.hof-card-core{flex:1;grid-template-columns:minmax(0,1fr) minmax(0,54%);min-height:184px;gap:8px;padding:8px 12px 10px;}
+:where(#buildDirectPane) .hof-detail-summary{display:flex;justify-content:center;align-items:flex-start;min-width:0;}
+:where(#buildDirectPane) .hof-detail-summary>.hof-card:not(.hof-managed-card),:where(#buildDirectPane) .hof-detail-summary .hof-card-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,54%);grid-template-rows:auto 1fr auto;column-gap:4px;width:100%;box-sizing:border-box;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-core{display:contents;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-context{grid-column:1;grid-row:1;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-info{grid-column:1;grid-row:2;align-self:start;padding:7px 10px 10px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-emblem{grid-column:2;grid-row:1/3;align-self:center;padding:6px 4px 6px 0;box-sizing:border-box;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-player{grid-column:1/-1;grid-row:3;}
 :where(#buildDirectPane) .hof-detail-summary .hof-emblem{width:min(100%,224px);}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-title{font-size:22px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics{gap:9px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics>span>span{font-size:12px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics{gap:6px;}
+:where(#buildDirectPane) .hof-detail-summary :is(.hof-card-context,.hof-card-difficulty)>small,:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics>span>span{font-size:11px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-metrics strong{font-size:18px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-context,:where(#buildDirectPane) .hof-detail-summary .hof-card-player{font-size:13px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-context>strong,:where(#buildDirectPane) .hof-detail-summary .hof-card-player{font-size:13px;}
 :where(#buildDirectPane) .hof-report-subsection h5{margin:8px 10px 3px;padding:4px 0;border-bottom:1px solid var(--hof-line-soft);white-space:normal;overflow-wrap:anywhere;line-height:1.4;color:var(--hof-gold-text);font-size:12px;font-weight:700;background:transparent;}
 
 :where(#buildDirectPane) .hof-report-table{width:100%;table-layout:fixed;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums;}
 :where(#buildDirectPane) .hof-report-table :is(th,td){box-sizing:border-box;height:auto;padding:5px 5px;text-align:center;vertical-align:middle;white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.45;text-overflow:clip;background:transparent;}
-:where(#buildDirectPane) .hof-report-table thead th{color:var(--hof-nav-idle);background:transparent;font-size:12px;font-weight:650;}
+:where(#buildDirectPane) .hof-report-table thead th{color:var(--hof-gold-text);background:transparent;font-size:12px;font-weight:650;}
 :where(#buildDirectPane) .hof-report-table thead th:first-child{width:12%;}
 :where(#buildDirectPane) .hof-report-table tbody th{color:#c5d5e8;font-weight:650;}
 
@@ -269,10 +280,9 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 
 :where(#buildDirectPane) .hof-emblem-grade{text-anchor:middle;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
 :where(#buildDirectPane) .hof-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-:where(#buildDirectPane) .hof-card-metrics{display:grid;gap:5px;min-width:0;}
-:where(#buildDirectPane) .hof-card-metrics>span{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 4px;min-width:0;}
-:where(#buildDirectPane) .hof-card-metrics>span>span{color:#aeb9c9;font-size:11px;white-space:nowrap;}
-:where(#buildDirectPane) .hof-card-metrics strong{color:#ecf1f7;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-card-metrics{display:grid;gap:4px;min-width:0;}
+:where(#buildDirectPane) .hof-card-metrics>span{display:grid;gap:1px;min-width:0;}
+:where(#buildDirectPane) .hof-card-metrics strong{color:#f0f3f7;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 :where(#buildDirectPane) [data-hof-record] .hof-card-player>.hof-glyph:last-child{color:#aeb4bf;}
 
 /* PC 창 크기에 따른 밀도 조정 */
@@ -296,5 +306,5 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 }
 @media(prefers-reduced-motion:reduce){
   :where(#buildDirectPane) .hof-card{transition:none;}
-  :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)::after,:where(#buildDirectPane) [data-hof-busy]::after,:where(#buildDirectPane) .hof-stats-plot:has([data-hof-detail-loading])::after{animation:none;}
+  :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-tail)::after,:where(#buildDirectPane) [data-hof-busy]::after,:where(#buildDirectPane) .hof-stats-plot:has([data-hof-detail-loading])::after{animation:none;}
 }
