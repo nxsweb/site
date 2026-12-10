@@ -458,7 +458,7 @@
   function activateStatsHit(info){
     if(!info||state.loading)return;const {bin,record}=info;
     if(bin){if(stats.zoom&&stats.zoom.min===stats.zoom.max)return;loadStats({min:bin.min,max:bin.max,exclusive:bin.exclusive});}
-    else if(record.count>1)loadStats({min:record.value,max:record.value});else showDetail(record.id);
+    else if(record.count>1)loadStats({min:record.value,max:record.value});else showDetail(record.id,info.hit);
   }
   /* ── 05 · 상세 기록 렌더링 ── */
   function reportHtml(record,leadingCard=''){
@@ -506,10 +506,12 @@
     const remaining=rendered.filter((_,i)=>sections[i][0]!=='클리어 기록'&&!groups.some(titles=>titles.includes(sections[i][0])));
     return `<div class="hof-report"><div class="hof-report-top">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div>${columns.join('')}${remaining.join('')}</div>`;
   }
-  async function showDetail(id){
-    if(state.tab==='stats'&&state.loading)return;
+  async function showDetail(id,trigger){
+    if((state.tab==='stats'&&state.loading)||trigger?.hasAttribute('data-hof-detail-loading'))return;
     const scroll=body.scrollTop;
-    const rev=++state.revision;state.loading=false;setStatus('상세 기록 조회 중…');
+    const rev=++state.revision;state.loading=false;setStatus();
+    for(const pending of body.querySelectorAll('[data-hof-detail-loading]')){pending.removeAttribute('data-hof-detail-loading');pending.removeAttribute('aria-busy');}
+    trigger?.setAttribute('data-hof-detail-loading',String(rev));trigger?.setAttribute('aria-busy','true');
     try{
       const r=await api(`/${encodeURIComponent(id)}`,{auth:state.tab==='mine'});
       if(rev!==state.revision)return;
@@ -518,6 +520,7 @@
       body.innerHTML=`<div class="hof-detail"><section><div class="hof-detail-heading"><h3>상세 기록</h3><button class="hof-action" type="button" data-hof-back>${glyph('back')} 목록으로</button></div>${reportHtml(r,card(r,false))}</section></div>`;
       el('[data-hof-back]').focus({preventScroll:true});
     }catch(error){if(rev===state.revision)setStatus(error.message,true);}
+    finally{if(trigger?.dataset.hofDetailLoading===String(rev)){trigger.removeAttribute('data-hof-detail-loading');trigger.removeAttribute('aria-busy');}}
   }
   /* ── 06 · 프리셋 독립 계산·등록 ── */
   function savedPresets(){
@@ -642,7 +645,7 @@
       else if(t.hasAttribute('data-hof-choice')&&!t.disabled){const key=t.dataset.hofChoice,value=t.dataset.value,exact=state.tab==='stats',target=exact?stats:state,root=el(exact?'[data-hof-stats-filters]':'[data-hof-filters]');if((key==='scope'?target.scope:target.filters[key]||'')===value)return;
         if(!exact){const query=el('[data-hof-search]').value.trim();resetView();state.search=query;}if(key==='scope'){target.scope=value;target.filters={};}else if(value==='')delete target.filters[key];else target.filters[key]=value;
         if(exact){el('[data-hof-stats-status]').textContent='';renderFilters(root,stats.scope,stats.filters,true);}else{renderNav();loadList();}}
-      else if(t.dataset.hofRecord&&!state.loading)showDetail(t.dataset.hofRecord);
+      else if(t.dataset.hofRecord&&!state.loading)showDetail(t.dataset.hofRecord,t);
       else if(t.hasAttribute('data-hof-filter-reset')){const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.filters={};renderNav();loadList();}
       else if(t.hasAttribute('data-hof-retry')){el('[role="dialog"]').focus({preventScroll:true});loadList();}
       else if(t.hasAttribute('data-hof-more'))loadList(true);
