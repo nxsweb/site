@@ -231,7 +231,7 @@
     if(busy)target.setAttribute('aria-busy','true');else target.removeAttribute('aria-busy');
   }
   function clearBusy(){for(const node of overlay.querySelectorAll('[data-hof-busy]'))setBusy(node,false);}
-  function resetView(){stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;clearBusy();}
+  function resetView(){if(!overlay.hidden&&$('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;clearBusy();}
   const floorCategory=diff=>diff==='도전의 탑'?'tower':CATEGORIES.planet.find(c=>diff===`행성탐사 (${LABELS[c]})`);
   const queryCategory=()=>state.searchTab==='detail'?(floorCategory(state.filters.difficulty)||state.scope):state.category;
   function planetCategories(){const planets=CATEGORIES.planet,index=planets.indexOf(planetExplorationRegion(currentPlanetExplorationDifficulty()));return [...planets.slice(index),...planets.slice(0,index)];}
@@ -564,10 +564,10 @@
       const {name,record}=savedPresetReport(id),clear=record.reportText.split('\n\n')[0];
       const dps=/^-[ ](유물 DPS|스펙 DPS): (.+)$/m.exec(clear),rate=/^-[ ]클리어 달성률: ([0-9,]+(?:\.[0-9]+)?)([만억조]?)%$/m.exec(clear);
       if(!dps)throw Error('통계 전투 모드를 확인할 수 없는 프리셋입니다.');
-      const battle=dps[1]==='유물 DPS'?'artifact':'normal',metric=statsMetrics(battle).includes(stats.filters.metric)?stats.filters.metric:statsMetrics(battle)[0];
+      const battle=dps[1]==='유물 DPS'?'artifact':'normal',metrics=statsMetrics(battle),metric=metrics.includes(stats.filters.metric)?stats.filters.metric:metrics[0];
       stats.scope=record.category==='coop'?'coop':'solo';stats.filters={difficulty:record.difficulty,honor:record.category==='solo-honor'?'on':'off',speed:record.mode.startsWith('스피드 ·')?'speed':'normal',battle,penance:record.penance==null?'':String(record.penance),stage:String(record.stage),metric};
       const dpsValue=/^[0-9]+(?:\.[0-9]+)?$/.test(dps[2])?Number(dps[2]):null,rateValue=rate?Number(rate[1].replaceAll(',',''))*({'만':1e4,'억':1e8,'조':1e12}[rate[2]]||1):null;
-      stats.preset={id,name,[statsMetrics(battle)[0]]:Number.isFinite(dpsValue)&&dpsValue<=1e100?dpsValue:null,rate:Number.isFinite(rateValue)&&rateValue<=1e100?rateValue:null};
+      stats.preset={id,name,[metrics[0]]:Number.isFinite(dpsValue)&&dpsValue<=1e100?dpsValue:null,rate:Number.isFinite(rateValue)&&rateValue<=1e100?rateValue:null};
     }catch(error){select.value='';notifyError(error,'프리셋 조회 실패');}}
     renderFilters(root,stats.scope,stats.filters,true);el('[data-hof-stats-query]').disabled=false;
     if(stats.preset)loadStats();
@@ -626,8 +626,21 @@
     const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('기록 등록 완료','ok',undefined,'명예의 전당');
   }
   /* ── 07 · 관리자 기록 관리 ── */
+  function confirmAction(title,message,actionLabel,icon='uiTrashGlyph'){
+    const dialog=$('hofConfirmDialog');if(!dialog||dialog.open)return Promise.resolve(false);
+    $('hofConfirmTitle').textContent=title;$('hofConfirmMessage').textContent=message;
+    dialog.querySelector('[data-hof-confirm-label]').textContent=actionLabel;
+    dialog.querySelector('[value="confirm"] use').setAttribute('href',`#${icon}`);
+    dialog.returnValue='cancel';
+    return new Promise(resolve=>{
+      dialog.addEventListener('close',()=>resolve(dialog.returnValue==='confirm'),{once:true});
+      dialog.showModal();dialog.querySelector('[value="cancel"]').focus({preventScroll:true});
+    });
+  }
   async function removeRecord(id,button){
-    const r=state.detail?.id===id?state.detail:state.records.find(record=>record.id===id);if(!r||state.tab!=='admin'||!adminToken()||state.loading||!confirm(`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록을 영구 삭제하시겠습니까?`))return;
+    const r=state.detail?.id===id?state.detail:state.records.find(record=>record.id===id);if(!r||state.tab!=='admin'||!adminToken()||state.loading)return;
+    const confirmationRevision=state.revision;
+    if(!await confirmAction('기록 영구 삭제',`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록을 영구 삭제하시겠습니까?`,'기록 삭제')||confirmationRevision!==state.revision||overlay.hidden||state.tab!=='admin'||state.loading||!adminToken()||!button.isConnected)return;
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
     try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('기록 삭제 완료','ok',undefined,'명예의 전당');}
     catch(error){if(rev===state.revision)notifyError(error,'기록 삭제 실패');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
@@ -645,6 +658,11 @@
     const trigger=document.getElementById('hofOpen');overlay=$('hofOverlay');if(!trigger||!overlay)return;
     if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);}
     body=el('[data-hof-body]');
+    const confirmation=$('hofConfirmDialog');
+    confirmation.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){event.stopPropagation();return;}
+      if(event.key==='Tab'){event.stopPropagation();event.preventDefault();confirmation.querySelector(document.activeElement.value==='cancel'?'[value="confirm"]':'[value="cancel"]').focus();}
+    });
     trigger.innerHTML=`${glyph('trophy')}명예의 전당`;
     el('[data-hof-heading]').innerHTML=`${glyph('trophy')}명예의 전당`;
     el('[data-hof-list-tools]').insertAdjacentHTML('afterbegin','<svg class="hof-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>');
@@ -708,5 +726,5 @@
     });
     sync();
   }
-  window.DpsHall={init,sync,backupOwnership,validateOwnership,restoreOwnership,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY])};
+  window.DpsHall={init,sync,backupOwnership,validateOwnership,restoreOwnership,confirmAction,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY])};
 })();

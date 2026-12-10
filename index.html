@@ -1465,6 +1465,16 @@
                             </div>
                         </section>
                     </div>
+                    <dialog id="hofConfirmDialog" class="unit-slot-remove-dialog" aria-labelledby="hofConfirmTitle" aria-describedby="hofConfirmMessage">
+                        <form method="dialog" class="unit-slot-remove-dialog-inner">
+                            <h2 id="hofConfirmTitle">기록 삭제</h2>
+                            <p id="hofConfirmMessage"></p>
+                            <div class="unit-slot-remove-dialog-actions">
+                                <button type="submit" value="cancel" class="unit-slot-remove-cancel" autofocus><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button>
+                                <button type="submit" value="confirm" class="unit-slot-remove-confirm"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiTrashGlyph"/></svg><span data-hof-confirm-label>기록 삭제</span></button>
+                            </div>
+                        </form>
+                    </dialog>
                     <div id="dpsCompareModalOverlay" class="dps-compare-overlay" hidden>
                         <section
         id="dpsCompareModal"
