@@ -1424,7 +1424,7 @@
                             <div class="hof-workspace">
                                 <aside class="hof-sidebar" aria-label="기록 탐색">
                                     <div class="hof-sidebar-scroll">
-                                        <h3 class="hof-sidebar-title" data-hof-sidebar-title>기록 탐색</h3>
+                                        <h3 class="hof-sidebar-title" data-hof-sidebar-title>기록 탐색<span class="hof-list-count" data-hof-count role="status" hidden></span></h3>
                                         <nav class="hof-main-tabs" data-hof-main aria-label="기록 메뉴"></nav>
                                         <div class="hof-list-tools" data-hof-list-tools hidden><input type="search" data-hof-search maxlength="40" placeholder="플레이어명 검색" aria-label="플레이어명 검색" autocomplete="off"></div>
                                         <nav class="hof-search-tabs" data-hof-search-tabs aria-label="검색 방식" hidden><button type="button" data-hof-search-tab="group" aria-pressed="true">그룹 검색</button><button type="button" data-hof-search-tab="detail" aria-pressed="false">상세 검색</button></nav>
@@ -1455,17 +1455,11 @@
                                                 <label><span data-hof-stage-label>라운드</span><input type="number" data-hof-stats-filter="stage" aria-label="라운드" min="1" max="300" step="1" placeholder="1~300"></label>
                                                 <label>분석 기준<select data-hof-stats-filter="metric" aria-label="분석 기준"></select></label>
                                                 <button class="hof-action is-primary" type="button" data-hof-stats-query>통계 조회</button>
-                                                <p class="hof-status" data-hof-stats-status role="status" aria-live="polite"></p>
                                             </div>
                                         </section>
                                     </div>
                                 </aside>
                                 <div class="hof-content">
-                                    <div class="hof-list-heading" data-hof-list-heading hidden>
-                                        <div><h3 data-hof-list-title></h3><p data-hof-list-context></p></div>
-                                        <span class="hof-list-count" data-hof-count role="status" hidden></span>
-                                    </div>
-                                    <p class="hof-status hof-content-status" data-hof-content-status role="status" aria-live="polite" aria-atomic="true"></p>
                                     <div class="hof-body" data-hof-body></div>
                                 </div>
                             </div>

@@ -94,14 +94,15 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-sidebar button:hover:not(:disabled),:where(#buildDirectPane) .hof-action:hover:not(:disabled){border-color:#e2c38d;color:#fff;}
 
 /* 명예의 전당: 상태 표시 및 기록 목록 */
-:where(#buildDirectPane) .hof-status{flex:none;min-width:0;margin:0;color:var(--hof-nav-idle);font-size:12px;font-weight:600;line-height:1.35;text-align:center;white-space:pre-line;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-status:empty{display:none;}
-:where(#buildDirectPane) .hof-content-status{margin:0 var(--hof-gutter);padding:10px 14px;border:1px solid var(--hof-line);border-radius:8px;background:var(--hof-panel);}
-:where(#buildDirectPane) .hof-content:has(.hof-content-status:not(:empty)) .hof-body:is(:empty,:has(>.hof-empty:not(.hof-retry))){display:none;}
-:where(#buildDirectPane) .hof-content:has(.hof-body:is(:empty,:has(>.hof-empty:not(.hof-retry)))) .hof-content-status:not(:empty){flex:1;display:grid;place-items:center;margin-bottom:var(--hof-gutter);}
-:where(#buildDirectPane) .hof-delete-status:not(:empty){padding:6px 8px;}
-:where(#buildDirectPane) .hof-status.is-success{color:var(--hof-gold-text);}
-:where(#buildDirectPane) .hof-status.is-error{color:#ffc3b6;}
+:where(#buildDirectPane) [data-hof-busy]{position:relative;}
+:where(#buildDirectPane) [data-hof-busy]::after{content:"";position:absolute;z-index:1;top:50%;right:8px;width:14px;height:14px;margin-top:-7px;box-sizing:border-box;border:2px solid #8793a766;border-top-color:var(--hof-gold);border-radius:50%;animation:hof-detail-spin .75s linear infinite;pointer-events:none;}
+:where(#buildDirectPane) button[data-hof-busy]::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--hof-panel) 88%,transparent);border-radius:inherit;}
+:where(#buildDirectPane) button[data-hof-busy]::after,:where(#buildDirectPane) :is(.hof-stats-plot,[data-hof-report])[data-hof-busy]::after{right:calc(50% - 7px);}
+:where(#buildDirectPane) .hof-sidebar-title[data-hof-busy] .hof-list-count{visibility:hidden;}
+:where(#buildDirectPane) .hof-card-metrics[data-hof-busy]::after{top:8px;right:0;}
+:where(#buildDirectPane) .hof-list-tools[data-hof-busy]>.hof-glyph{visibility:hidden;}
+:where(#buildDirectPane) .hof-list-tools[data-hof-busy]::after{left:9px;right:auto;}
+
 :where(#buildDirectPane) .hof-empty{display:grid;min-height:200px;height:100%;align-content:center;justify-items:center;gap:10px;padding:20px;border:1px dashed var(--hof-line);border-radius:12px;background:#151b24;color:var(--hof-muted);text-align:center;}
 :where(#buildDirectPane) .hof-empty>.hof-glyph{width:48px;height:48px;padding:11px;margin-bottom:3px;border:1px solid var(--hof-line);border-radius:13px;background:var(--hof-panel-raised);color:var(--hof-gold);}
 :where(#buildDirectPane) .hof-empty :is(h3,p){margin:0;}
@@ -111,7 +112,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-categories{padding:2px 0;gap:3px;}
 
 /* 명예의 전당: 기록 카드 및 등급별 테두리 */
-:where(#buildDirectPane) .hof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,208px),1fr));gap:9px;align-items:stretch;}
+:where(#buildDirectPane) .hof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:9px;align-items:stretch;}
 :where(#buildDirectPane) :is(.hof-card,.hof-card-main){
   display:flex;flex-direction:column;align-items:stretch;min-width:0;width:100%;padding:0;overflow:hidden;
   background:radial-gradient(ellipse at 82% 36%,color-mix(in srgb,var(--hof-card-dark) 48%,#18202b),transparent 64%),linear-gradient(155deg,#1b2330,#141923 75%);
@@ -129,20 +130,19 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete{width:100%;min-height:32px;justify-content:center;border:0;border-top:1px solid var(--hof-line-soft);border-radius:0;background:#21171b;color:#e5aaa5;font-size:12px;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete:hover{background:#2a1c1f;color:#ffc4be;}
 :where(#buildDirectPane) button.hof-card:is(:hover,:focus-visible),:where(#buildDirectPane) .hof-managed-card:has(button.hof-card-main:is(:hover,:focus-visible)){border-color:color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) + 12%),#343e4b);box-shadow:inset 0 1px color-mix(in srgb,var(--hof-card-light) 30%,transparent),0 4px 14px #0008,0 0 9px color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) * .45),transparent);}
-:where(#buildDirectPane) .hof-card-context{display:flex;align-items:flex-start;gap:6px;width:100%;padding:8px 10px 6px;color:#c0c8d3;font-size:11px;line-height:1.35;border-bottom:1px solid color-mix(in srgb,var(--hof-card-edge) 12%,var(--hof-line-soft));overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);align-items:center;gap:6px;min-height:82px;padding:6px 10px;}
-:where(#buildDirectPane) .hof-card-info{position:relative;display:grid;gap:5px;min-width:0;}
-:where(#buildDirectPane) .hof-card-title{margin:0;color:var(--hof-card-light);font-size:14px;font-weight:720;line-height:1.2;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-card-context{display:flex;align-items:flex-start;gap:6px;width:100%;padding:10px 12px 0;color:#aeb8c6;font-size:11px;line-height:1.35;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:center;gap:4px;min-height:142px;padding:8px 10px 10px;}
+:where(#buildDirectPane) .hof-card-info{position:relative;display:grid;gap:9px;min-width:0;}
+:where(#buildDirectPane) .hof-card-title{margin:0;color:#f0f3f7;font-size:20px;font-weight:750;line-height:1.2;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-emblem{display:block;width:100%;min-width:0;}
-:where(#buildDirectPane) .hof-emblem{display:block;width:min(100%,104px);height:auto;aspect-ratio:180/160;margin:auto;}
-:where(#buildDirectPane) .hof-card-stage{display:flex;align-items:baseline;gap:4px;color:#aeb4be;font-size:11px;line-height:1.25;flex-wrap:wrap;}
-:where(#buildDirectPane) .hof-card-stage b{font-size:24px;font-weight:800;letter-spacing:-.035em;color:#f5f6f8;font-variant-numeric:tabular-nums;line-height:1;}
+:where(#buildDirectPane) .hof-emblem{display:block;width:min(100%,166px);height:auto;aspect-ratio:1;margin:auto;}
 :where(#buildDirectPane) .hof-card-player{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:7px 10px;border-top:1px solid color-mix(in srgb,var(--hof-card-edge) 14%,var(--hof-line-soft));background:#10151e80;color:#d9dfe8;font-size:12px;text-align:left;margin-top:auto;}
 :where(#buildDirectPane) .hof-card-player span{flex:1;min-width:0;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-player .hof-glyph{color:#aeb4bf;width:14px;height:14px;}
 :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)>.hof-glyph:last-child{display:none;}
 :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)::after{content:"";box-sizing:border-box;flex:none;width:14px;height:14px;margin-left:auto;border:2px solid var(--hof-line);border-top-color:var(--hof-card-light,var(--hof-gold));border-radius:50%;animation:hof-detail-spin .75s linear infinite;}
-:where(#buildDirectPane) button[data-hof-detail-loading]{cursor:progress;}
+:where(#buildDirectPane) button[data-hof-detail-loading],:where(#buildDirectPane) .hof-stats-plot [data-hof-detail-loading]{cursor:progress;}
+:where(#buildDirectPane) .hof-stats-plot:has([data-hof-detail-loading])::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;box-sizing:border-box;border:2px solid var(--hof-line);border-top-color:var(--hof-gold);border-radius:50%;animation:hof-detail-spin .75s linear infinite;pointer-events:none;}
 @keyframes hof-detail-spin{to{transform:rotate(360deg);}}
 :where(#buildDirectPane) .hof-more{margin:16px auto 0;min-width:150px;}
 
@@ -234,11 +234,9 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-report-top:has(.hof-detail-summary){grid-template-columns:repeat(2,minmax(0,1fr));}
 :where(#buildDirectPane) .hof-detail-summary{display:flex;justify-content:center;align-items:flex-start;min-width:0;}
 :where(#buildDirectPane) .hof-detail-summary>.hof-card,:where(#buildDirectPane) .hof-detail-summary>.hof-managed-card{display:flex;flex:1 1 auto;width:100%;max-width:none;box-sizing:border-box;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-core,:where(#buildDirectPane) .hof-detail-summary .hof-card-main>.hof-card-core{min-height:92px;gap:8px;padding:6px 12px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-emblem{width:min(100%,124px);}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-title{font-size:16px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-stage{font-size:13px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-stage b{font-size:27px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-core,:where(#buildDirectPane) .hof-detail-summary .hof-card-main>.hof-card-core{min-height:160px;gap:8px;padding:8px 12px 10px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-emblem{width:min(100%,180px);}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-title{font-size:22px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-context,:where(#buildDirectPane) .hof-detail-summary .hof-card-player{font-size:13px;}
 :where(#buildDirectPane) .hof-report-subsection h5{margin:0;padding:10px 10px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.45;color:var(--hof-nav-idle);font-size:12px;font-weight:650;background:transparent;}
 
@@ -254,16 +252,11 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-header-actions .hof-action{min-height:30px;padding-inline:10px;white-space:nowrap;}
 :where(#buildDirectPane) .hof-header-actions .hof-action[aria-pressed="true"]:not(.is-primary){background:var(--hof-selected);color:var(--hof-gold-text);border-color:var(--hof-gold-border);}
 :where(#buildDirectPane) .hof-header [data-hof-close]{--ui-x-size:30px;}
-:where(#buildDirectPane) .hof-sidebar .hof-sidebar-title{padding:0 3px;color:#e0e5ee;font-size:14px;}
+:where(#buildDirectPane) .hof-sidebar .hof-sidebar-title{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px;padding:0 3px;color:#e0e5ee;font-size:14px;}
 :where(#buildDirectPane) .hof-workspace:is([data-view="upload"],[data-view="auth"]){grid-template-columns:minmax(0,1fr);}
 :where(#buildDirectPane) .hof-workspace:is([data-view="upload"],[data-view="auth"])>.hof-sidebar{display:none;}
 :where(#buildDirectPane) .hof-list-tools>.hof-glyph{position:absolute;left:9px;top:10px;width:15px;height:15px;color:var(--hof-muted);pointer-events:none;}
-:where(#buildDirectPane) .hof-list-heading{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:8px var(--hof-gutter);border-bottom:1px solid var(--hof-line-soft);}
-:where(#buildDirectPane) .hof-list-heading>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0;}
-:where(#buildDirectPane) .hof-list-heading h3{flex:none;font-size:15px;line-height:1.3;letter-spacing:-.02em;}
-:where(#buildDirectPane) .hof-list-heading p{margin:0;color:var(--hof-muted);font-size:12px;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-list-count{flex:none;color:var(--hof-muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-:where(#buildDirectPane) .hof-list-heading+.hof-content-status:not(:empty){margin-top:10px;}
 :where(#buildDirectPane) .hof-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;}
 :where(#buildDirectPane) .hof-detail-heading h3{font-size:16px;}
 :where(#buildDirectPane) .hof-action.is-primary:hover:not(:disabled){color:#24190d;background:#f4d59f;}
@@ -272,16 +265,13 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-dialog :is(.hof-body,.hof-sidebar-scroll,.hof-preview-report>[data-hof-report],.hof-register-fields)::-webkit-scrollbar{display:revert;width:7px;height:7px;}
 :where(#buildDirectPane) .hof-dialog :is(.hof-body,.hof-sidebar-scroll,.hof-preview-report>[data-hof-report],.hof-register-fields)::-webkit-scrollbar-thumb{background:#475469;border-radius:8px;}
 
-:where(#buildDirectPane) .hof-card-context::before{content:"";width:5px;height:5px;flex:none;margin-top:5px;background:var(--hof-card-light);transform:rotate(45deg);}
 :where(#buildDirectPane) .hof-emblem-grade{text-anchor:middle;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
 :where(#buildDirectPane) .hof-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-:where(#buildDirectPane) .hof-card-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:auto;margin:auto 9px 8px;border:1px solid color-mix(in srgb,var(--hof-card-edge) 18%,var(--hof-line-soft));border-radius:6px;background:#0d131b80;}
-:where(#buildDirectPane) .hof-card-metrics>span{display:grid;align-content:start;gap:3px;padding:6px 8px;min-width:0;}
-:where(#buildDirectPane) .hof-card-metrics>span+span{border-left:1px solid var(--hof-line-soft);}
-:where(#buildDirectPane) .hof-card-metrics>span>span{color:#aeb9c9;font-size:10px;}
-:where(#buildDirectPane) .hof-card-metrics strong{color:#ecf1f7;font-size:14px;font-weight:720;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-card-metrics [data-hof-rate]{color:var(--hof-card-light);}
-:where(#buildDirectPane) [data-hof-record] .hof-card-player>.hof-glyph:last-child{color:var(--hof-card-light);}
+:where(#buildDirectPane) .hof-card-metrics{display:grid;gap:7px;min-width:0;}
+:where(#buildDirectPane) .hof-card-metrics>span{display:grid;align-content:start;gap:1px;min-width:0;}
+:where(#buildDirectPane) .hof-card-metrics>span>span{color:#aeb9c9;font-size:11px;}
+:where(#buildDirectPane) .hof-card-metrics strong{color:#ecf1f7;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+:where(#buildDirectPane) [data-hof-record] .hof-card-player>.hof-glyph:last-child{color:#aeb4bf;}
 
 /* PC 창 크기에 따른 밀도 조정 */
 @media(max-height:840px){
@@ -292,7 +282,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 @media(max-width:1200px){
   :where(#buildDirectPane) .hof-dialog{--hof-gutter:12px;}
   :where(#buildDirectPane) .hof-workspace{grid-template-columns:minmax(0,1fr) 208px;}
-  :where(#buildDirectPane) .hof-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;}
+  :where(#buildDirectPane) .hof-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px;}
 }
 @media(max-width:940px){
   :where(#buildDirectPane) .hof-report,:where(#buildDirectPane) .hof-report-top:has(.hof-detail-summary){grid-template-columns:minmax(0,1fr);}
@@ -304,5 +294,5 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 }
 @media(prefers-reduced-motion:reduce){
   :where(#buildDirectPane) .hof-card{transition:none;}
-  :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)::after{animation:none;}
+  :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-player)::after,:where(#buildDirectPane) [data-hof-busy]::after,:where(#buildDirectPane) .hof-stats-plot:has([data-hof-detail-loading])::after{animation:none;}
 }
