@@ -370,8 +370,9 @@ function traitPresetBackupFileNameControlHtml(plan){
   const action=plan.mode==='update'?'업데이트':plan.mode==='import'?(fileNeeded?'최신화 후 가져오기·백업':'가져오기'):(plan.migration || plan.hasPending?'최신화 및 백업':'백업하기');
   const notice=plan.mode==='import'?(fileNeeded?'최신화된 프리셋을 가져오고 백업 파일을 생성합니다.':'프리셋을 가져옵니다.'):(plan.mode==='backup'?'전체 프리셋을 최신 상태로 정리하고 백업 파일을 생성합니다.':'');
   const replacement=plan.mode==='import' && plan.existingCount>0 ? `기존에 저장된 프리셋 ${plan.existingCount}개는 가져온 데이터로 교체됩니다.` : '';
+  const privacy=fileNeeded?'내 기록 소유권이 포함된 백업 파일은 타인과 공유하지 마세요.':'';
   return `<section class="trait-preset-backup-file-box">
-    ${notice?`<div class="trait-preset-backup-notices"><p class="trait-preset-backup-included">${notice}</p>${replacement?`<p class="trait-preset-backup-included">${replacement}</p>`:''}</div>`:''}
+    ${notice?`<div class="trait-preset-backup-notices"><p class="trait-preset-backup-included">${notice}</p>${replacement?`<p class="trait-preset-backup-included">${replacement}</p>`:''}${privacy?`<p class="trait-preset-backup-included">${privacy}</p>`:''}</div>`:''}
     ${fileNeeded?`<label class="trait-preset-modal-field"><span>백업 파일명</span><input id="traitPresetBackupName" type="text" maxlength="80" autocomplete="off" placeholder="파일명을 입력하세요" value="${escapeHtml(traitPresetBackupDefaultFileName())}"/></label>`:''}
     <div class="trait-preset-backup-actions"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button><button class="btn pri ui-action-btn" type="button" data-trait-preset-backup-run="apply" ${plan.mode==='import' && (plan.recovery.sharedError || plan.recovery.rows.some(row=>row.error)) ? 'disabled' : ''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>${action}</span></button></div>
   </section>`;
@@ -505,7 +506,8 @@ function createTraitPresetBackupFile(customName=''){
     if(typeof values.additionalRuneSlots==='string') values.additionalRuneSlots=JSON.parse(values.additionalRuneSlots);
     return {...preset,state:{...preset.state,values}};
   });
-  const payload=JSON.stringify({type:TRAIT_PRESET_FILE_TYPE,webDpsVersion:currentWebDpsVersion(),presetManagement:TRAIT_PRESET_MANAGEMENT_VERSION,exportedAt:formatTraitPresetExportedAt(),presets:readablePresets,jewelSettings:backupStore.jewelSettings,unitBoard:backupStore.unitBoard}, null, 2);
+  const ownership=window.DpsHall.backupOwnership();
+  const payload=JSON.stringify({type:TRAIT_PRESET_FILE_TYPE,webDpsVersion:currentWebDpsVersion(),presetManagement:TRAIT_PRESET_MANAGEMENT_VERSION,exportedAt:formatTraitPresetExportedAt(),presets:readablePresets,jewelSettings:backupStore.jewelSettings,unitBoard:backupStore.unitBoard,...(ownership?{hallOfFame:ownership}:{})}, null, 2);
   const fileName=makeTraitPresetFileName(customName);
   // Android 앱에서는 blob: 다운로드 대신 시스템 문서 저장 화면을 사용한다.
   // 웹에서는 기존 다운로드 흐름과 백업 데이터 구조를 그대로 유지한다.
@@ -533,7 +535,7 @@ function runTraitPresetBackup(){
   setTraitPresetBackupSavingState(true);
   try{
     if(plan.reviewedStore!==localStorage.getItem(TRAIT_PRESET_STORAGE_KEY) || plan.reviewedDrafts!==localStorage.getItem(TRAIT_PRESET_DRAFT_STORAGE_KEY)) throw new Error('검토 중 프리셋이 변경되었습니다. 닫고 다시 실행해 주세요.');
-    snapshot=captureTraitPresetMutationSnapshot();
+    snapshot=captureTraitPresetMutationSnapshot(plan.mode==='import'&&!!plan.recovery.ownership);
     storageState.presetMutationInProgress=true;
     if(plan.mode==='import'){
       imported=runTraitPresetImport(plan,customName,plan.recovery.needsReview);
@@ -745,6 +747,7 @@ function traitPresetImportIssueChange(issue,source={}){
   const missing='저장 항목 없음';
   const info={
     '프리셋 관리 버전':['프리셋 관리 버전',source.presetManagement ?? missing,TRAIT_PRESET_MANAGEMENT_VERSION],
+    '명예의 전당 소유권 백업':['명예의 전당 소유권 백업','최신화 미연동','최신화 연동'],
     '파일 종류':['프리셋 파일 종류',source.type ?? missing,'통합 프리셋 파일'],
     '웹 버전 정보':['백업 생성 웹 버전',source.webDpsVersion ?? missing,currentWebDpsVersion()],
     '쥬얼 설정':['쥬얼 설정 저장 항목',missing,'기본 쥬얼 설정 추가'],
@@ -828,20 +831,24 @@ function traitPresetMigrationChanges(raw){
   }
   Object.keys(boards).filter(id=>!(raw.presets || []).some(preset=>preset.id===id)).forEach(id=>
     add(common,traitPresetObsoleteChange(`obsolete:board-link:${id}`,traitPresetChangeKeyLabel(`obsolete:board-link:${id}`))));
-  const rootIssues=inspected.issues.filter(path=>!path.startsWith('프리셋 ') && !(raw.presets || []).some(preset=>path.startsWith(`${preset.name}.유닛 보드.`)));
+  const rootIssues=inspected.issues.filter(path=>(path==='프리셋 관리 버전' || !path.startsWith('프리셋 ')) && !(raw.presets || []).some(preset=>path.startsWith(`${preset.name}.유닛 보드.`)));
   rootIssues.forEach(path=>{
     if(path.startsWith('쥬얼 설정.') || path.startsWith('유닛 보드.') && !['유닛 보드.presets'].includes(path)) return;
     if(!['프리셋 관리 버전','파일 종류','웹 버전 정보','쥬얼 설정','유닛 보드','유닛 보드.presets','유닛 보드 목록'].includes(path)) return;
     add(common,traitPresetImportIssueChange(path,raw));
+    if(path==='프리셋 관리 버전') add(common,traitPresetImportIssueChange('명예의 전당 소유권 백업',raw));
   });
   return {common,byPreset,issues:inspected.issues};
 }
 function prepareTraitPresetImportRecovery(parsed,fileName=''){
   if(!isTraitPresetFileType(parsed?.type)) throw new Error(TRAIT_PRESET_INVALID_FILE_MESSAGE);
   if(!Array.isArray(parsed.presets)) throw new Error(TRAIT_PRESET_INVALID_FILE_MESSAGE);
-  inspectTraitPresetImportCompatibility({...parsed,presets:[]});
-  if(!parsed.presets?.length) throw new Error('가져올 수 있는 프리셋이 없습니다.');
-  const source=JSON.parse(JSON.stringify(parsed));
+  // 소유권 값은 파일 전용 정보로 분리하며, 관리 버전으로 백업 기능의 최신화를 감지한다.
+  const {hallOfFame,...presetData}=parsed;
+  const ownership=hasOwn(parsed,'hallOfFame')?window.DpsHall.validateOwnership(hallOfFame):null;
+  inspectTraitPresetImportCompatibility({...presetData,presets:[]});
+  if(!presetData.presets?.length) throw new Error('가져올 수 있는 프리셋이 없습니다.');
+  const source=JSON.parse(JSON.stringify(presetData));
   // 읽기 좋게 배열로 내보낸 룬 10칸을 기존 저장용 문자열로 되돌린다.
   // 기존 문자열 백업도 그대로 받아들여 프리셋 저장 형식은 바꾸지 않는다.
   source.presets.forEach(preset=>{
@@ -939,7 +946,7 @@ function prepareTraitPresetImportRecovery(parsed,fileName=''){
   const commonChangeRows=[...commonChanges.values()];
   const candidates=rows.filter(row=>row.candidate);
   const conflicting=candidates.length>1 && new Set(candidates.map(row=>traitPresetSharedStateSignature(row.candidate.presets[0].state))).size>1;
-  return {source,rows,fileName,sharedError,sharedIssues,sharedChanges,commonChanges:commonChangeRows,
+  return {source,rows,fileName,ownership,sharedError,sharedIssues,sharedChanges,commonChanges:commonChangeRows,
     needsReview:!!sharedError || !!sharedIssues.length || !!commonChangeRows.length || conflicting || rows.some(row=>row.error || row.individualChanges.length)};
 }
 function resolveTraitPresetRecoveryPlan(plan,sharedSourceIndex=''){
@@ -1011,8 +1018,9 @@ function readTraitPresetFileAsText(file){
     reader.readAsText(file,'utf-8');
   });
 }
-function captureTraitPresetMutationSnapshot(){
+function captureTraitPresetMutationSnapshot(includeOwnership=false){
   const keys=[STORAGE_KEY,TRAIT_PRESET_STORAGE_KEY,TRAIT_PRESET_STATUS_STORAGE_KEY,TRAIT_PRESET_DRAFT_STORAGE_KEY];
+  if(includeOwnership) keys.push(...window.DpsHall.ownershipKeys);
   return {
     storage:keys.map(key=>[key,localStorage.getItem(key)]),
     state:makeStateObject(),
@@ -1044,10 +1052,16 @@ function runTraitPresetImport(plan,customName,createBackup=true){
   const imported=normalizeTraitPresetImportData(resolved.data);
   const compatibility=inspectTraitPresetImportCompatibility(imported);
   if(compatibility.requiresUpdate) throw new Error('가져올 프리셋의 구조 정리가 완료되지 않았습니다.');
+  const ownership=recovery.ownership;
+  if(ownership){
+    const current=window.DpsHall.backupOwnership();
+    if(current&&current.ownerToken!==ownership.ownerToken&&!window.confirm('기존 내 기록 소유권을 백업 파일의 소유권으로 변경할까요?\n현재 기록은 서버에 남지만 이 브라우저의 내 기록에서 조회할 수 없게 됩니다. 기존 소유권을 먼저 백업해 주세요.\n취소하면 가져오기를 진행하지 않습니다.')) return false;
+  }
   const result=replaceTraitPresetImport(imported);
   const loadId=result.firstImportedPresetId;
   if(!loadId || !loadTraitPresetById(loadId,{notifySuccess:false,preserveSharedValues:false,useDraft:false,discardDraft:false}))
     throw new Error('가져온 프리셋을 화면에 적용하지 못해 가져오기를 취소했습니다.');
+  if(ownership) window.DpsHall.restoreOwnership(ownership);
   const fileName=createBackup ? createTraitPresetBackupFile(customName) : '';
   clearTraitPresetDrafts();
   if(createBackup){
@@ -1071,7 +1085,7 @@ async function importTraitPresetFile(file){
     if(DPS_ROOT.hidden || $('traitPresetManagerOverlay')?.hidden) return false;
     // 정상 파일은 V5 방식으로 즉시 가져온다. 구형·충돌 파일만 최신화 검토를 거친다.
     if(!recovery.needsReview){
-      const snapshot=captureTraitPresetMutationSnapshot();
+      const snapshot=captureTraitPresetMutationSnapshot(!!recovery.ownership);
       try{
         storageState.presetMutationInProgress=true;
         const imported=runTraitPresetImport({mode:'import',recovery},'',false);

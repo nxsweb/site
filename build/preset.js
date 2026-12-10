@@ -12,7 +12,7 @@ const STORAGE_KEY=DPS_CONFIG.storage.key;
 const CLIENT_KEY=DPS_CONFIG.storage.clientKey;
 const TRAIT_PRESET_STORAGE_KEY=DPS_CONFIG.storage.traitPresetKey || 'gbd_dps_calculator:trait_presets';
 const TRAIT_PRESET_FILE_TYPE='sld_dps_total_preset';
-const TRAIT_PRESET_MANAGEMENT_VERSION=3;
+const TRAIT_PRESET_MANAGEMENT_VERSION=4;
 const PRESET_BATTLE_MODE_VALUE_ID='battleDpsMode';
 function normalizePresetBattleMode(value){return value==='artifact' ? 'artifact' : 'normal';}
 const APP_STATE_SCHEMA_VERSION=2;

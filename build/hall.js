@@ -12,6 +12,7 @@
   const FLOOR_TIERS={tower:['#D8EEFF','#6489B1','#21354B'],coral:['#F3D4AA','#A8754B','#4F3226'],aiur:['#D5F8E3','#50A78D','#20554D'],xerus:['#EBD1F8','#9969AF','#473251']};
   const ARTIFACT_GLYPH='<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 27 9 29 22 22 31 16 35 10 31 3 22 5 9Z" fill="#263c4c" stroke="#a6c7d6"/><path d="m16 6 5 8-2 8-3 7-3-7-2-8z" fill="#8ee9ff" stroke="#d8f9ff"/><path d="m6 10 4 4-2 8 5 8m13-20-4 4 2 8-5 8M16 2v4m0 23v6" fill="none" stroke="#d7b880" stroke-width="1.5"/></svg>';
   const OWNER_KEY='nexus.hall.owner.v1', PLAYER_KEY='nexus.hall.player', ADMIN_KEY='nexus.hall.admin.v1';
+  const OWNER_TOKEN_PATTERN=/^[a-f0-9]{64}$/;
   let svgSequence=0;
   let overlay, body, status, state={tab:'all',searchTab:'group',scope:'all',group:'all',category:'all',battle:'',cursor:null,records:[],detail:null,preview:null,search:'',filters:{},duplicate:false,loading:false,listError:false,revision:0};
   let searchTimer=null, statusTimer=null;
@@ -70,7 +71,22 @@
   function owner(create=false){
     let token=localStorage.getItem(OWNER_KEY);
     if(!token&&create){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(OWNER_KEY,token);}
-    return /^[a-f0-9]{64}$/.test(token||'')?token:'';
+    return OWNER_TOKEN_PATTERN.test(token||'')?token:'';
+  }
+  // 소유권은 전체 백업에서만 이전하며 제작자 인증 정보는 포함하지 않는다.
+  function validateOwnership(data){
+    if(!data||typeof data!=='object'||Array.isArray(data)||typeof data.ownerToken!=='string'||!OWNER_TOKEN_PATTERN.test(data.ownerToken)||typeof data.player!=='string'||data.player.length>40||Object.keys(data).some(key=>key!=='ownerToken'&&key!=='player'))throw Error('명예의 전당 소유권 정보가 올바르지 않습니다. 기존 저장값은 유지됩니다.');
+    return {ownerToken:data.ownerToken,player:data.player};
+  }
+  function backupOwnership(){
+    const token=owner();
+    return token?validateOwnership({ownerToken:token,player:localStorage.getItem(PLAYER_KEY)||''}):null;
+  }
+  function restoreOwnership(data){
+    const {ownerToken,player}=validateOwnership(data);
+    localStorage.setItem(OWNER_KEY,ownerToken);
+    localStorage.setItem(PLAYER_KEY,player);
+    if(owner()!==ownerToken||localStorage.getItem(PLAYER_KEY)!==player)throw Error('명예의 전당 소유권을 저장하지 못했습니다.');
   }
   function adminToken(){
     const token=sessionStorage.getItem(ADMIN_KEY)||'';
@@ -214,7 +230,7 @@
     body.scrollTop=0;
     let list;try{list=savedPresets().presets;setStatus(list.length?'프리셋 선택':'저장된 프리셋 없음');}catch(error){list=[];setStatus(error.message,true);}
     let player='';try{player=localStorage.getItem(PLAYER_KEY)||'';}catch{}
-    body.innerHTML=`<div class="hof-upload"><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset><option value="">프리셋 선택</option>${list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><div data-hof-preview class="hof-preview"></div><p class="hof-duplicate-notice" data-hof-duplicate role="alert" hidden><strong>중복된 기록입니다.</strong><span>제작자에게 기존 기록 삭제를 요청한 후 다시 업로드해 주세요.</span></p></div><div class="hof-register-actions"><small id="hofPublicNotice">업로드하면 플레이어명과 기록이 공개됩니다.<br>프리셋 계산 기반 기록이며 실제 클리어 인증이 아닙니다.</small><button class="hof-action is-primary" type="button" data-hof-submit aria-describedby="hofPublicNotice" disabled>${glyph('upload')}기록 업로드</button></div></section><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report></div></section></div>`;
+    body.innerHTML=`<div class="hof-upload"><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset><option value="">프리셋 선택</option>${list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><div data-hof-preview class="hof-preview"></div><p class="hof-duplicate-notice" data-hof-duplicate role="alert" hidden><strong>중복된 기록입니다.</strong><span>제작자에게 기존 기록 삭제를 요청한 후 다시 업로드해 주세요.</span></p></div><div class="hof-register-actions"><small id="hofPublicNotice">업로드하면 플레이어명과 기록이 공개됩니다.</small><button class="hof-action is-primary" type="button" data-hof-submit aria-describedby="hofPublicNotice" disabled>${glyph('upload')}기록 업로드</button></div></section><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report></div></section></div>`;
   }
   function updatePreview(refreshReport=false){
     const p=state.preview;const player=el('[data-hof-player]')?.value.trim()||'';
@@ -307,5 +323,5 @@
     });
     sync();
   }
-  window.DpsHall={init,sync};
+  window.DpsHall={init,sync,backupOwnership,validateOwnership,restoreOwnership,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY])};
 })();
