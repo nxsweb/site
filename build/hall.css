@@ -130,14 +130,14 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete:hover{background:#2a1c1f;color:#ffc4be;}
 :where(#buildDirectPane) button.hof-card:is(:hover,:focus-visible),:where(#buildDirectPane) .hof-managed-card:has(button.hof-card-main:is(:hover,:focus-visible)){border-color:color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) + 12%),var(--hof-line));box-shadow:inset 0 1px color-mix(in srgb,var(--hof-card-light) 30%,transparent),0 4px 14px #0008,0 0 9px color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) * .45),transparent);}
 :where(#buildDirectPane) .hof-card-context{display:grid;gap:1px;min-width:0;padding:9px 10px 0;line-height:1.35;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,49%);align-items:center;gap:4px;min-height:0;padding:5px 10px 8px;}
+:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:0;flex:1;min-height:0;padding:5px 4px 8px 10px;}
 :where(#buildDirectPane) .hof-card-info{position:relative;display:grid;gap:5px;min-width:0;}
 :where(#buildDirectPane) .hof-card-difficulty{display:grid;gap:1px;min-width:0;}
 :where(#buildDirectPane) :is(.hof-card-context,.hof-card-difficulty)>small,:where(#buildDirectPane) .hof-card-metrics>span>span{color:#aeb9c9;font-size:11px;font-weight:500;line-height:1.3;}
 :where(#buildDirectPane) .hof-card-context>strong{color:#f0f3f7;font-size:12px;font-weight:650;}
 :where(#buildDirectPane) .hof-card-title{margin:0;color:#f0f3f7;font-size:18px;font-weight:750;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-emblem{display:block;width:100%;min-width:0;}
-:where(#buildDirectPane) .hof-emblem{display:block;width:min(100%,176px);height:auto;aspect-ratio:1;margin:auto;}
+:where(#buildDirectPane) .hof-emblem{display:block;width:100%;height:auto;margin:auto;}
 :where(#buildDirectPane) .hof-card-player{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:7px 10px;border-top:1px solid color-mix(in srgb,var(--hof-card-edge) 14%,var(--hof-line-soft));background:transparent;color:#d9dfe8;font-size:12px;text-align:left;margin-top:auto;}
 :where(#buildDirectPane) .hof-card-player span{flex:1;min-width:0;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-player .hof-glyph{color:#aeb4bf;width:14px;height:14px;}
@@ -149,22 +149,29 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-more{margin:16px auto 0;min-width:150px;}
 
 /* 명예의 전당: 기록 통계 */
-:where(#buildDirectPane) .hof-stats{display:grid;gap:10px;min-width:0;}
+:where(#buildDirectPane) .hof-stats{display:grid;min-width:0;overflow:hidden;border:1px solid var(--hof-line);border-radius:var(--ui-panel-radius);background:var(--hof-panel);}
 :where(#buildDirectPane) .hof-stats>.hof-empty{min-height:220px;}
-:where(#buildDirectPane) .hof-stats-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--hof-line);border-radius:11px;background:var(--hof-header);}
-:where(#buildDirectPane) .hof-stats-heading h3{margin:2px 0;font-size:16px;color:var(--hof-gold-text);overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-stats-heading :is(small,span){font-size:12px;color:var(--hof-muted);}
-:where(#buildDirectPane) .hof-stats-heading>span{flex:none;}
-:where(#buildDirectPane) .hof-stats-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-:where(#buildDirectPane) .hof-stats-summary>div{display:grid;gap:3px;padding:7px 10px;min-width:0;}
-:where(#buildDirectPane) .hof-stats-key .hof-stats-summary>div:first-child{border:1px solid var(--hof-gold-border);border-radius:6px;background:var(--hof-selected);}
-:where(#buildDirectPane) .hof-stats :is(.hof-stats-summary,.hof-stats-values) small{display:block;font-size:11px;color:var(--hof-muted);}
-:where(#buildDirectPane) .hof-stats :is(.hof-stats-summary,.hof-stats-values) strong{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-stats strong.is-highlight{color:var(--hof-gold);}
-:where(#buildDirectPane) .hof-stats-panel{min-width:0;overflow:hidden;border:1px solid var(--hof-line);border-radius:11px;background:var(--hof-panel);}
-:where(#buildDirectPane) .hof-stats-panel h4{display:flex;align-items:center;gap:8px;margin:0;padding:7px 10px;border-bottom:1px solid var(--hof-line);background:var(--hof-header);font-size:13px;color:var(--hof-gold-text);}
+:where(#buildDirectPane) .hof-stats-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--hof-line);background:var(--hof-header);}
+:where(#buildDirectPane) .hof-stats-heading h3{margin:0;font-size:14px;color:var(--hof-gold-text);overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-stats-heading>span{font-size:12px;color:var(--hof-muted);text-align:right;}
+:where(#buildDirectPane) .hof-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
+:where(#buildDirectPane) .hof-stats-panel{min-width:0;padding:10px 12px;}
+:where(#buildDirectPane) .hof-stats-grid>.hof-stats-panel:nth-child(n+3),:where(#buildDirectPane) .hof-stats>.hof-stats-grid~:is(.hof-stats-panel,.hof-stats-grid){border-top:1px solid var(--hof-line);}
+:where(#buildDirectPane) .hof-stats-panel h4{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin:0 0 8px;padding:0 0 6px;border-bottom:1px solid var(--hof-line-soft);font-size:12px;color:var(--hof-gold-text);}
 :where(#buildDirectPane) .hof-stats-panel h4>span{margin-left:auto;font-size:11px;font-weight:500;color:var(--hof-muted);}
 :where(#buildDirectPane) .hof-stats-panel h4>.hof-action{min-height:25px;padding:2px 8px;font-size:11px;}
+:where(#buildDirectPane) .hof-stats-rows{display:grid;gap:6px;margin:0;padding:0;}
+:where(#buildDirectPane) .hof-stats-rows>div{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:8px;align-items:start;}
+:where(#buildDirectPane) .hof-stats-rows dt{color:var(--hof-muted);font-size:12px;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-stats-rows dd{margin:0;min-width:0;text-align:right;color:#f0f3f7;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-stats-key{display:flex;flex-direction:column;}
+:where(#buildDirectPane) .hof-stats-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center;flex:1;text-align:center;}
+:where(#buildDirectPane) .hof-stats-summary>div{display:grid;gap:3px;min-width:0;}
+:where(#buildDirectPane) .hof-stats-summary>div:first-child{grid-column:1/-1;padding-bottom:10px;border-bottom:1px solid var(--hof-line-soft);}
+:where(#buildDirectPane) .hof-stats :is(.hof-stats-summary,.hof-stats-values) small{display:block;font-size:11px;color:var(--hof-muted);}
+:where(#buildDirectPane) .hof-stats :is(.hof-stats-summary,.hof-stats-values) strong{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-stats-summary>div:first-child strong{font-size:30px;}
+:where(#buildDirectPane) .hof-stats strong.is-highlight{color:var(--hof-gold);}
 :where(#buildDirectPane) .hof-stats-plot{position:relative;padding:5px 8px 0;background:var(--hof-panel);}
 :where(#buildDirectPane) .hof-stats-plot>svg{display:block;width:100%;height:auto;overflow:visible;}
 :where(#buildDirectPane) .hof-stats-plot svg text{fill:var(--hof-muted);font:11px var(--font-sans,sans-serif);pointer-events:none;}
@@ -189,17 +196,15 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-stats-legend span:nth-child(2) i{height:2px;background:#a9c3df;}
 :where(#buildDirectPane) .hof-stats-legend span:nth-child(3) i{width:8px;height:8px;border-radius:50%;background:var(--hof-gold);}
 :where(#buildDirectPane) .hof-stats-note{margin:0;padding:7px 10px;color:var(--hof-muted);font-size:11px;line-height:1.5;}
-:where(#buildDirectPane) .hof-stats-compare{padding:5px;gap:4px;}
-:where(#buildDirectPane) .hof-stats-lowest{border-color:var(--hof-gold-border);}
-:where(#buildDirectPane) .hof-stats-record{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 16px;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-bottom:1px solid var(--hof-line-soft);background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;}
-:where(#buildDirectPane) .hof-stats-record:last-child{border-bottom:0;}
+:where(#buildDirectPane) .hof-stats-record{display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:7px;width:100%;padding:9px 10px;margin:0 0 6px;border:1px solid var(--hof-line-soft);border-radius:6px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;}
 :where(#buildDirectPane) .hof-stats-record:is(:hover,:focus-visible){background:var(--hof-selected);}
 :where(#buildDirectPane) .hof-stats-player{display:flex;align-items:center;gap:7px;min-width:0;}
 :where(#buildDirectPane) .hof-stats-player b{overflow-wrap:anywhere;min-width:0;font-size:12px;}
 :where(#buildDirectPane) .hof-stats-tail{display:flex;align-items:center;justify-content:center;min-width:0;}
 :where(#buildDirectPane) .hof-stats-tail .hof-glyph{color:var(--hof-muted);width:14px;height:14px;}
-:where(#buildDirectPane) .hof-stats-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:right;}
-:where(#buildDirectPane) .hof-stats-values strong{display:block;font-size:13px;}
+:where(#buildDirectPane) .hof-stats-values{grid-column:1/-1;display:grid;gap:5px;}
+:where(#buildDirectPane) .hof-stats-values>span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;}
+:where(#buildDirectPane) .hof-stats-values strong{text-align:right;}
 :where(#buildDirectPane) .hof-stats-panel .hof-more{margin:8px auto;}
 :where(#buildDirectPane) .hof-sidebar [data-hof-stats-query]:disabled{opacity:.55;cursor:default;}
 
@@ -223,7 +228,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-action:disabled{opacity:.45;cursor:not-allowed;}
 
 /* 명예의 전당: 상세 정보·표 */
-:where(#buildDirectPane) .hof-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px 10px;min-width:0;font-size:12px;line-height:1.4;color:#e6edf7;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-report{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:8px 10px;min-width:0;font-size:12px;line-height:1.4;color:#e6edf7;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-report-section{min-width:0;overflow:hidden;background:var(--hof-panel);border:1px solid var(--hof-line-soft);border-radius:var(--ui-panel-radius);box-shadow:var(--ui-panel-shadow);}
 :where(#buildDirectPane) .hof-report-section h4{margin:0;padding:7px 10px;white-space:normal;overflow-wrap:anywhere;line-height:1.45;color:var(--hof-gold-text);font-size:13px;font-weight:700;background:var(--hof-header);border-bottom:1px solid var(--hof-line);}
 :where(#buildDirectPane) .hof-report-section dl{margin:0;padding:0;}
@@ -236,21 +241,22 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-report-line dd span+span{border-left:1px solid var(--hof-line);padding-left:8px;}
 :where(#buildDirectPane) .hof-report-line.is-nested{padding-left:12px;color:#aeb4be;}
 :where(#buildDirectPane) .hof-report-wide,:where(#buildDirectPane) .hof-report-top{grid-column:1/-1;}
-:where(#buildDirectPane) .hof-report-top{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px;min-width:0;}
-:where(#buildDirectPane) .hof-report-top:has(.hof-detail-summary){grid-template-columns:repeat(2,minmax(0,1fr));}
-:where(#buildDirectPane) .hof-detail-summary{display:flex;justify-content:center;align-items:flex-start;min-width:0;}
-:where(#buildDirectPane) .hof-detail-summary>.hof-card:not(.hof-managed-card),:where(#buildDirectPane) .hof-detail-summary .hof-card-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,54%);grid-template-rows:auto 1fr auto;column-gap:4px;width:100%;box-sizing:border-box;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-core{display:contents;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-context{grid-column:1;grid-row:1;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-info{grid-column:1;grid-row:2;align-self:start;padding:7px 10px 10px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-emblem{grid-column:2;grid-row:1/3;align-self:center;padding:6px 4px 6px 0;box-sizing:border-box;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-player{grid-column:1/-1;grid-row:3;}
-:where(#buildDirectPane) .hof-detail-summary .hof-emblem{width:min(100%,224px);}
+:where(#buildDirectPane) .hof-report-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0;min-width:0;}
+:where(#buildDirectPane) .hof-report-columns:has(> :only-child){grid-template-columns:minmax(0,1fr);}
+:where(#buildDirectPane) .hof-report-columns>div{min-width:0;padding:4px 4px 8px;}
+:where(#buildDirectPane) .hof-report-top>h4{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+:where(#buildDirectPane) .hof-report-player{display:flex;align-items:center;gap:6px;color:#d9dfe8;font-size:12px;min-width:0;}
+:where(#buildDirectPane) .hof-report-player>.hof-glyph{width:14px;height:14px;}
+:where(#buildDirectPane) .hof-detail-summary{display:flex;align-items:stretch;min-width:0;}
+:where(#buildDirectPane) .hof-detail-summary>.hof-card{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-core{padding:4px 2px 4px 10px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-info{gap:8px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-context{padding:0;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-title{font-size:22px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-metrics{gap:6px;}
 :where(#buildDirectPane) .hof-detail-summary :is(.hof-card-context,.hof-card-difficulty)>small,:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics>span>span{font-size:11px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-metrics strong{font-size:18px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-context>strong,:where(#buildDirectPane) .hof-detail-summary .hof-card-player{font-size:13px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-context>strong{font-size:13px;}
 :where(#buildDirectPane) .hof-report-subsection h5{margin:8px 10px 3px;padding:4px 0;border-bottom:1px solid var(--hof-line-soft);white-space:normal;overflow-wrap:anywhere;line-height:1.4;color:var(--hof-gold-text);font-size:12px;font-weight:700;background:transparent;}
 
 :where(#buildDirectPane) .hof-report-table{width:100%;table-layout:fixed;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums;}
@@ -297,7 +303,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
   :where(#buildDirectPane) .hof-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:8px;}
 }
 @media(max-width:940px){
-  :where(#buildDirectPane) .hof-report,:where(#buildDirectPane) .hof-report-top:has(.hof-detail-summary){grid-template-columns:minmax(0,1fr);}
+  :where(#buildDirectPane) .hof-report-columns,:where(#buildDirectPane) .hof-stats-grid{grid-template-columns:minmax(0,1fr);}
   :where(#buildDirectPane) .hof-body:has(.hof-upload){overflow:auto;}
   :where(#buildDirectPane) .hof-upload{grid-template-columns:minmax(0,1fr);height:auto;}
   :where(#buildDirectPane) .hof-upload>section{grid-template-rows:auto auto;}

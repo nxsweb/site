@@ -105,7 +105,7 @@
     const paint = {light,mid,dark,metal:`url(#${id}m)`,enamel:`url(#${id}e)`,orbit:`url(#${id}p)`,clip:`url(#${id}c)`};
     const location = floor && r.category !== 'tower';
     const motif=floor?`<path d="M90 8 143 33 163 82 146 135 90 172 34 135 17 82 37 33Z" fill="${paint.enamel}" stroke="${paint.metal}" stroke-width="3"/><path d="M90 17 136 39 154 82 139 130 90 162 41 130 26 82 44 39Z" fill="none" stroke="${mid}"/><g transform="translate(32.4 7) scale(.64)">${locationCrest(r.category,paint)}</g><path d="M62 109h56" stroke="${light}" opacity=".35"/><text x="90" y="136" class="hof-emblem-grade" font-size="28" fill="${light}">${esc(r.stage)}</text><text x="90" y="153" class="hof-emblem-grade" font-size="10" fill="${light}">FLOOR</text>`:honor?honorMedal(level,grade(r),r.stage,paint):rankShield(level,grade(r),r.stage,base,paint);
-    return `<svg class="hof-emblem" viewBox="0 0 180 180" aria-hidden="true" focusable="false">
+    return `<svg class="hof-emblem" viewBox="${base?'20 4 140 172':'4 3 172 174'}" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="${id}m" x1="12%" y1="0%" x2="78%" y2="100%">
           <stop stop-color="${light}"/><stop offset=".26" stop-color="${mid}"/><stop offset=".42" stop-color="${light}"/>
@@ -148,11 +148,13 @@
     const heading=floor?(r.category==='tower'?'도전의 탑':LABELS[r.category]):r.difficulty;
     const gradeLabel=floor?'':grade(r);
     const metrics=cachedCardMetrics(r)||recordMetrics(r);
-    const tag=interactive?'button':'div',managed=state.tab==='admin'&&adminToken()&&r.id;
+    const tag=interactive?'button':'div',managed=interactive&&state.tab==='admin'&&adminToken()&&r.id;
+    const context=`<span class="hof-card-context"><small>모드</small><strong>${esc(r.mode)}</strong></span>`;
     const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" ${managed?'':`style="${theme}"`} ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}>
-      <span class="hof-card-context"><small>모드</small><strong>${esc(r.mode)}</strong></span>
+      ${interactive?context:''}
       <span class="hof-card-core">
         <span class="hof-card-info">
+          ${interactive?'':context}
           <span class="hof-card-difficulty"><small>난이도</small><strong class="hof-card-title">${esc(heading)}</strong></span>
           <span class="hof-visually-hidden">${esc(r.stage)}${stageUnit(r.category)} ${esc(gradeLabel)}</span>
           <span class="hof-card-metrics">
@@ -162,7 +164,7 @@
         </span>
         <span class="hof-card-emblem">${emblem(r,rank)}</span>
       </span>
-      <span class="hof-card-player">${glyph('mine')}<span>${esc(r.player||'플레이어명')}</span>${interactive?glyph('arrow'):''}</span>
+      ${interactive?`<span class="hof-card-player">${glyph('mine')}<span>${esc(r.player||'플레이어명')}</span>${glyph('arrow')}</span>`:''}
     </${tag}>`;
     return managed?`<div class="hof-card hof-managed-card" style="${theme}">${markup}<button class="hof-action is-danger hof-card-delete" type="button" data-hof-delete="${esc(r.id)}" aria-label="${esc(r.player)} 기록 삭제">기록 삭제</button></div>`:markup;
   }
@@ -385,7 +387,7 @@
     return {preset:true,player:preset.name,value,below:lower,upper};
   }
   function statsRecord(r,rank,metric){
-    return `<button type="button" class="hof-stats-record" data-hof-record="${esc(r.id)}"><span class="hof-stats-player"><b>${rank?`${rank}. `:''}${esc(r.player)}</b></span><span class="hof-stats-values">${statsMetrics(stats.query.get('battle')).map(key=>`<span><small>${STATS_LABELS[key]}</small><strong${key===metric?' class="is-highlight"':''}>${statsNumber(r[key],key)}</strong></span>`).join('')}</span><span class="hof-stats-tail">${glyph('arrow')}</span></button>`;
+    return `<button type="button" class="hof-stats-record" data-hof-record="${esc(r.id)}"><span class="hof-stats-player"><b>${rank?`${rank}. `:''}${esc(r.player)}</b></span><span class="hof-stats-tail">${glyph('arrow')}</span><span class="hof-stats-values">${statsMetrics(stats.query.get('battle')).map(key=>`<span><small>${STATS_LABELS[key]}</small><strong${key===metric?' class="is-highlight"':''}>${statsNumber(r[key],key)}</strong></span>`).join('')}</span></button>`;
   }
   function statsGraph(data,metric,mine){
     const {min,max,bins,points,n}=data,L=64,R=824,T=32,B=310,W=R-L,H=B-T,pad=min===max?Math.max(1,min*.02):0,lo=Math.max(0,min-pad),hi=max+pad||1,x=v=>L+(v-lo)/(hi-lo)*W,y=p=>B-p*H;
@@ -404,17 +406,20 @@
     const result=stats.result,button=el('[data-hof-stats-query]');button.disabled=state.loading;
     if(!result){body.innerHTML=`<div class="hof-empty">${glyph('stats')}<h3>기록 통계</h3><p>조회 조건을 선택한 후 통계 조회를 눌러주세요.</p></div>`;return;}
     const q=stats.query,metric=q.get('metric'),diff=q.get('difficulty'),category=q.get('category'),floor=FLOOR_TIERS[category],battle=q.get('battle'),data=stats.zoom||result;
-    const context=[q.get('speed')==='speed'?'스피드':'일반',category==='solo-normal'?'개인전 (일반)':category==='solo-honor'?'개인전 (명예)':category==='coop'?'협동전 · 3인':LABELS[category],['Abyss road','Deep Abyss'].includes(diff)?'이터널':'클래식',battle==='artifact'?'유물':'일반'].join(' · ');
-    const header=`<div class="hof-stats-heading"><div><small>${esc(context)}</small><h3>${esc(diff)} · ${floor?'':esc(q.get('penance'))+' 고행 · '}${esc(q.get('stage'))}${stageUnit(category)}</h3>${stats.queryPreset?`<small>선택 프리셋 · ${esc(stats.queryPreset.name)} · ${statsNumber(stats.queryPreset[metric],metric)}${stats.queryPreset[metric]==null?' (비교 수치 없음)':''}</small>`:''}</div><span>${result.n} / ${result.total}개 유효 기록</span></div>`;
-    if(!result.n){body.innerHTML=`<div class="hof-stats">${header}<div class="hof-empty">${glyph('stats')}<p>${result.total?'선택한 분석 기준의 수치가 기록되어 있지 않습니다.':'해당 조건의 등록 기록이 없습니다.'}</p></div></div>`;return;}
-    const mine=statsComparison(result,metric),summary=[['최저 기록',result.min],[stats.queryPreset?'선택 프리셋':'내 최저 기록',mine?.value],['전체 평균',result.mean]],details=[['하위 25%',result.q1],['중앙값',result.median],['상위 25% 경계',result.q3],['사분위 범위',result.q3-result.q1],['표준편차',result.sd],['최고 기록',result.max]];
-    const page=stats.page||{records:data.records,next:data.next};
-    body.innerHTML=`<div class="hof-stats">${header}<section class="hof-stats-panel hof-stats-key"><h4>핵심 기록 비교 <span>${STATS_LABELS[metric]}</span></h4><div class="hof-stats-summary hof-stats-compare">${summary.map(([label,v],i)=>`<div><small>${label}</small><strong${i===0?' class="is-highlight"':''}>${statsNumber(v,metric)}</strong></div>`).join('')}</div></section>
-      ${mine?`<section class="hof-stats-panel"><h4>${mine.preset?'선택 프리셋 분석':'내 기록 분석'} <span>${mine.preset?esc(mine.player):'동일 조건의 내 최저 기록 기준'}</span></h4><div class="hof-stats-summary hof-stats-compare"><div><small>${mine.preset?'프리셋보다 낮은 기록':'내 기록보다 낮은 기록'}</small><strong>${mine.preset&&mine.below!==mine.upper?`${mine.below}~${mine.upper}개 · ${(mine.below/result.n*100).toFixed(1)}~${(mine.upper/result.n*100).toFixed(1)}%`:`${mine.below}개 · ${(mine.below/result.n*100).toFixed(1)}%`}</strong></div><div><small>최저 기록 대비 차이</small><strong>${metric==='rate'?statsNumber(mine.value-result.min,'rate')+'p':statsNumber(mine.value-result.min,metric)}</strong></div><div><small>최저 기록 대비 감소폭</small><strong>${mine.value>0?((mine.value-result.min)/mine.value*100).toFixed(2)+'%':'—'}</strong></div></div>${mine.preset&&mine.below!==mine.upper?'<p class="hof-stats-note">대표 포인트 사이의 실제 기록 수는 범위로 표시합니다.</p>':''}</section>`:`<section class="hof-stats-panel"><h4>${stats.queryPreset?'선택 프리셋 분석':'내 기록 분석'}</h4><p class="hof-stats-note">${stats.queryPreset?'선택 프리셋의 비교 수치가 없습니다.':'선택 프리셋 또는 동일 조건의 내 기록이 없어 비교할 수 없습니다.'}</p></section>`}
-      <section class="hof-stats-panel"><h4>세부 통계 <span>${STATS_LABELS[metric]}</span></h4><div class="hof-stats-summary hof-stats-compare">${details.map(([label,v])=>`<div><small>${label}</small><strong>${statsNumber(v,metric)}</strong></div>`).join('')}</div></section>
-      <section class="hof-stats-panel"><h4>${STATS_LABELS[metric]} 분포 분석 <span>${data.n}개${stats.zoom?' · 선택 구간':''}</span>${stats.zoom?'<button type="button" class="hof-action" data-hof-stats-unzoom>전체 기록</button>':''}</h4>${statsGraph(data,metric,mine)}</section>${result.n===1?'<p class="hof-stats-note">유효 기록이 1개이므로 기록 간 분포 비교가 제한됩니다.</p>':''}
-      <section class="hof-stats-panel"><h4>${stats.zoom?'선택 구간 기록':'전체 분석 기록'} <span>${stats.zoom?`${statsNumber(stats.range.min,metric)} ~ ${statsNumber(stats.range.max,metric)}${stats.range.exclusive?' 미만':''} · `:''}낮은 수치 순</span></h4>${page.records.map(r=>statsRecord(r,0,metric)).join('')}${page.next?'<button type="button" class="hof-action hof-more" data-hof-stats-more>더 보기</button>':''}</section><p class="hof-stats-note">프리셋 계산 기반 통계입니다. 실제 클리어를 인증하거나 보장하지 않습니다. 미기록 수치는 제외하며 달성률 100% 미만도 포함합니다. 기존 기록의 축약·반올림 표기값을 기준으로 집계합니다.</p>
-      <section class="hof-stats-panel hof-stats-lowest"><h4>최저 ${STATS_LABELS[metric]} 기록 바로가기 <span>TOP ${Math.min(3,result.n)} · 낮은 수치 순</span></h4>${result.records.slice(0,3).map((r,i)=>statsRecord(r,i+1,metric)).join('')}<p class="hof-stats-note">기록을 선택하면 상세 빌드 정보를 확인할 수 있습니다.</p></section></div>`;
+    const context=[...(!floor?[q.get('speed')==='speed'?'스피드':'일반']:[]),category==='solo-normal'?'개인전 (일반)':category==='solo-honor'?'개인전 (명예)':category==='coop'?'협동전 · 3인':LABELS[category],['Abyss road','Deep Abyss'].includes(diff)?'이터널':'클래식'].join(' · ');
+    const header=`<div class="hof-stats-heading"><h3>기록 통계 분석</h3><span>${STATS_LABELS[metric]} · ${result.n} / ${result.total}개 유효 기록</span></div>`;
+    const rows=items=>`<dl class="hof-stats-rows">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+    const conditions=`<section class="hof-stats-panel"><h4>분석 조건</h4>${rows([['모드',context],['난이도',diff],...(!floor?[['고행',q.get('penance')+' 고행']]:[]),[floor?'층':'라운드',q.get('stage')+stageUnit(category)],['전투 모드',battle==='artifact'?'유물':'일반'],['선택 프리셋',stats.queryPreset?.name||'선택 안함']])}</section>`;
+    const mine=result.n?statsComparison(result,metric):null,details=[['하위 25%',result.q1],['중앙값',result.median],['상위 25% 경계',result.q3],['최고 기록',result.max],['사분위 범위',result.q3-result.q1],['표준편차',result.sd]];
+    const summary=`<section class="hof-stats-panel hof-stats-key"><h4>핵심 기록 비교</h4><div class="hof-stats-summary"><div><small>최저 ${STATS_LABELS[metric]}</small><strong class="is-highlight">${statsNumber(result.n?result.min:null,metric)}</strong></div><div><small>${stats.queryPreset?'선택 프리셋':'내 최저 기록'}</small><strong>${statsNumber(result.n?mine?.value:stats.queryPreset?.[metric],metric)}</strong></div><div><small>전체 평균</small><strong>${statsNumber(result.n?result.mean:null,metric)}</strong></div></div></section>`;
+    if(!result.n){body.innerHTML=`<div class="hof-stats">${header}<div class="hof-stats-grid">${conditions}${summary}</div><div class="hof-empty">${glyph('stats')}<p>${result.total?'선택한 분석 기준의 수치가 기록되어 있지 않습니다.':'해당 조건의 등록 기록이 없습니다.'}</p></div></div>`;return;}
+    const page=stats.page||{records:data.records,next:data.next},rangeCount=mine?.preset&&mine.below!==mine.upper;
+    body.innerHTML=`<div class="hof-stats">${header}<div class="hof-stats-grid">${conditions}${summary}
+      <section class="hof-stats-panel"><h4>${stats.queryPreset?'선택 프리셋 분석':'내 기록 분석'}</h4>${mine?`${rows([[mine.preset?'프리셋보다 낮은 기록':'내 기록보다 낮은 기록',rangeCount?`${mine.below}~${mine.upper}개`:`${mine.below}개`],['전체 기록 대비 비율',rangeCount?`${(mine.below/result.n*100).toFixed(1)}~${(mine.upper/result.n*100).toFixed(1)}%`:`${(mine.below/result.n*100).toFixed(1)}%`],['최저 기록 대비 차이',metric==='rate'?statsNumber(mine.value-result.min,'rate')+'p':statsNumber(mine.value-result.min,metric)],['최저 기록 대비 감소폭',mine.value>0?((mine.value-result.min)/mine.value*100).toFixed(2)+'%':'—']])}${rangeCount?'<p class="hof-stats-note">대표 포인트 사이의 실제 기록 수는 범위로 표시합니다.</p>':''}${mine.preset?'':'<p class="hof-stats-note">동일 조건의 내 최저 기록 기준</p>'}`:`<p class="hof-stats-note">${stats.queryPreset?'선택 프리셋의 비교 수치가 없습니다.':'선택 프리셋 또는 동일 조건의 내 기록이 없어 비교할 수 없습니다.'}</p>`}</section>
+      <section class="hof-stats-panel"><h4>세부 통계</h4>${rows(details.map(([label,v])=>[label,statsNumber(v,metric)]))}</section></div>
+      <section class="hof-stats-panel"><h4>${STATS_LABELS[metric]} 분포 분석 <span>${data.n}개${stats.zoom?' · 선택 구간':''}</span>${stats.zoom?'<button type="button" class="hof-action" data-hof-stats-unzoom>전체 기록</button>':''}</h4>${statsGraph(data,metric,mine)}${result.n===1?'<p class="hof-stats-note">유효 기록이 1개이므로 기록 간 분포 비교가 제한됩니다.</p>':''}</section>
+      <div class="hof-stats-grid"><section class="hof-stats-panel"><h4>${stats.zoom?'선택 구간 기록':'전체 분석 기록'} <span>낮은 수치 순</span></h4>${stats.zoom?`<p class="hof-stats-note">${statsNumber(stats.range.min,metric)} ~ ${statsNumber(stats.range.max,metric)}${stats.range.exclusive?' 미만':''}</p>`:''}${page.records.map(r=>statsRecord(r,0,metric)).join('')}${page.next?'<button type="button" class="hof-action hof-more" data-hof-stats-more>더 보기</button>':''}</section>
+      <section class="hof-stats-panel hof-stats-lowest"><h4>최저 ${STATS_LABELS[metric]} 기록 바로가기 <span>TOP ${Math.min(3,result.n)}</span></h4>${result.records.slice(0,3).map((r,i)=>statsRecord(r,i+1,metric)).join('')}</section></div><p class="hof-stats-note">기록을 선택하면 상세 빌드 정보를 확인할 수 있습니다.</p><p class="hof-stats-note">프리셋 계산 기반 통계입니다. 실제 클리어를 인증하거나 보장하지 않습니다. 미기록 수치는 제외하며 달성률 100% 미만도 포함합니다. 기존 기록의 축약·반올림 표기값을 기준으로 집계합니다.</p></div>`;
   }
   async function loadStats(range=null,more=false){
     if(state.loading)return;
@@ -455,8 +460,8 @@
     const table=(headers,rows)=>`<table class="hof-report-table"><thead><tr>${headers.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
     const groups=[['빌드 설정','재화 현황'],['이달의 룬 효과','강화 효과','선택 버프']];
     const rendered=sections.map(([title,...lines])=>{
-      const sanctuary=title==='성소 정보',units=title.startsWith('선택 유닛 정보'),sub=groups.some(titles=>titles.includes(title));
-      const section=sub?`<div class="hof-report-subsection"><h5>${esc(title==='빌드 설정'?'룬 정보':title)}</h5>`:`<div class="hof-report-section${sanctuary||units?' hof-report-wide':''}"><h4>${esc(title)}</h4>`;
+      const sanctuary=title==='성소 정보',units=title.startsWith('선택 유닛 정보'),clear=title==='클리어 기록',sub=clear||sanctuary||units||groups.some(titles=>titles.includes(title));
+      const section=clear?'<div class="hof-report-clear">':sub?`<div class="hof-report-subsection"><h5>${esc(title==='빌드 설정'?'룬 정보':title)}</h5>`:`<div class="hof-report-section hof-report-wide"><h4>${esc(title)}</h4>`;
       const values=sanctuary||units?lines.map(line=>line.replace(/^\s*- /,'').split(' · ')):[];
       if(sanctuary&&values.length&&values.every(c=>c.length===6&&/^\d+$/.test(c[0])&&/^\d+ ~ \d+$/.test(c[1])&&[2,4].every(i=>c[i]==='—'?c[i+1]==='—':/^\d+$/.test(c[i+1])))){
         const rows=values.map(([slot,range,skill1,count1,skill2,count2])=>`<tr><th scope="row">${esc(slot)}</th><td>${esc(range)}</td><td>${esc(skill1==='—'?'—':`${skill1} ${count1}회`)}</td><td>${esc(skill2==='—'?'—':`${skill2} ${count2}회`)}</td></tr>`).join('');
@@ -480,10 +485,12 @@
           return section+table(['슬롯 번호','유닛명','마리수','강화',...(expanded?['개체']:[]),'한계 돌파','전설·신화 쥬얼'],rows)+'</div>';
         }
       }
+      const metrics=clear&&leadingCard?recordMetrics(record):null;
+      const heading=FLOOR_TIERS[record.category]?(record.category==='tower'?'도전의 탑':LABELS[record.category]):record.difficulty;
       const rows=lines.map(line=>{
         const nested=/^\s+- /.test(line), value=line.replace(/^\s*- /,'');
         const split=value.indexOf(': ');
-        if(split>=0){const label=value.slice(0,split),data=value.slice(split+2);if(title==='선택 버프')return data.split(' · ').map(buff=>`<div><dt>${esc(label)}</dt><dd>${esc(buff)}</dd></div>`).join('');if(title==='클리어 기록'&&label==='모드 난이도'){const divider=record.mode&&data.startsWith(`${record.mode} · `)?record.mode.length:data.lastIndexOf(' · ');if(divider>=0)return `<div><dt>모드</dt><dd>${esc(data.slice(0,divider))}</dd></div><div><dt>난이도</dt><dd>${esc(data.slice(divider+3))}</dd></div>`;}return `<div><dt>${esc(label)}</dt><dd>${esc(data)}</dd></div>`;}
+        if(split>=0){const label=value.slice(0,split),data=value.slice(split+2);if(title==='선택 버프')return data.split(' · ').map(buff=>`<div><dt>${esc(label)}</dt><dd>${esc(buff)}</dd></div>`).join('');if(title==='클리어 기록'&&label==='모드 난이도'){const divider=record.mode&&data.startsWith(`${record.mode} · `)?record.mode.length:data.lastIndexOf(' · ');if(divider>=0){const mode=data.slice(0,divider),difficulty=data.slice(divider+3);return `${metrics&&mode===record.mode?'':`<div><dt>모드</dt><dd>${esc(mode)}</dd></div>`}${metrics&&difficulty===heading?'':`<div><dt>난이도</dt><dd>${esc(difficulty)}</dd></div>`}`;}}if(metrics&&((label===metrics.label&&data.trim()===metrics.dps)||(label==='클리어 달성률'&&data.trim()===metrics.rate)))return '';return `<div><dt>${esc(label)}</dt><dd>${esc(data)}</dd></div>`;}
         if(title==='이달의 룬 효과'||title==='강화 효과'){const match=/^(4월|9월|오버핸스|강화의 달인) (.+)$/.exec(value);if(match)return `<div><dt>${esc(match[1])}</dt><dd>${esc(match[2])}</dd></div>`;}
         const cells=value.split(' · ');
         return cells.length>1?`<div class="hof-report-line${nested?' is-nested':''}"><dd>${cells.map(cell=>`<span>${esc(cell)}</span>`).join('')}</dd></div>`:`<div class="hof-report-line"><dd>${esc(value)}</dd></div>`;
@@ -496,9 +503,11 @@
       return section+`<dl>${rows.join('')||'<div class="hof-report-line"><dd>없음</dd></div>'}</dl></div>`;
     });
     const clear=rendered.filter((_,i)=>sections[i][0]==='클리어 기록').join('');
-    const columns=groups.map((titles,i)=>{const content=titles.map(title=>rendered.filter((_,j)=>sections[j][0]===title).join('')).join('');return content?`<div class="hof-report-section"><h4>${i===0?'빌드 설정':'효과 및 버프'}</h4>${content}</div>`:'';});
-    const remaining=rendered.filter((_,i)=>sections[i][0]!=='클리어 기록'&&!groups.some(titles=>titles.includes(sections[i][0])));
-    return `<div class="hof-report"><div class="hof-report-top">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div>${columns.join('')}${remaining.join('')}</div>`;
+    const columns=groups.map(titles=>titles.map(title=>rendered.filter((_,j)=>sections[j][0]===title).join('')).join(''));
+    const isCombat=title=>title==='성소 정보'||title.startsWith('선택 유닛 정보');
+    const combatInfo=rendered.filter((_,i)=>isCombat(sections[i][0])).join('');
+    const remaining=rendered.filter((_,i)=>sections[i][0]!=='클리어 기록'&&!isCombat(sections[i][0])&&!groups.some(titles=>titles.includes(sections[i][0])));
+    return `<div class="hof-report">${leadingCard||clear?`<div class="hof-report-section hof-report-top"><h4>클리어 기록${leadingCard?`<span class="hof-report-player">${glyph('mine')}<span>${esc(record.player||'플레이어명')}</span></span>`:''}</h4><div class="hof-report-columns">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div></div>`:''}${columns.some(Boolean)?`<div class="hof-report-section"><h4>빌드 정보</h4><div class="hof-report-columns">${columns.filter(Boolean).map(content=>`<div>${content}</div>`).join('')}</div></div>`:''}${combatInfo?`<div class="hof-report-section hof-report-wide"><h4>전투 구성</h4>${combatInfo}</div>`:''}${remaining.join('')}</div>`;
   }
   async function showDetail(id,trigger){
     if((state.tab==='stats'&&state.loading)||trigger?.hasAttribute('data-hof-detail-loading'))return;
@@ -554,8 +563,8 @@
   function updatePreview(refreshReport=false){
     const p=state.preview;const player=el('[data-hof-player]')?.value.trim()||'';
     if(p){
-      if(refreshReport)el('[data-hof-report]').innerHTML=reportHtml(p,card({...p,player},false));
-      else{const name=el('[data-hof-report] .hof-card-player>span');if(name)name.textContent=player||'플레이어명';}
+      if(refreshReport)el('[data-hof-report]').innerHTML=reportHtml({...p,player},card({...p,player},false));
+      else{const name=el('[data-hof-report] .hof-report-player>span');if(name)name.textContent=player||'플레이어명';}
     }
     const submit=el('[data-hof-submit]');if(submit)submit.disabled=state.loading||!p||!player;
   }
