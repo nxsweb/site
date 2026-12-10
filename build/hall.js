@@ -18,7 +18,9 @@
   let svgSequence=0;
   let overlay, body, state={tab:'all',searchTab:'group',scope:'all',group:'all',category:'all',battle:'',cursor:null,records:[],detail:null,preview:null,search:'',filters:{},loading:false,listError:false,revision:0};
   let searchTimer=null, statusTimer=null, statsReturn=null;
-  let stats={scope:'solo',filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null,scroll:0};
+  let stopCardMetrics=()=>{};
+  const cardMetricCache=new Map();
+  let stats={scope:'solo',filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null};
   const el=selector=>overlay.querySelector(selector);
   const esc=escapeHtml;
   const pc=()=>!DPS_BODY.classList.contains('is-mobile')&&!DPS_BODY.classList.contains('is-tablet')&&!(Math.min(innerWidth,innerHeight)<=600 || (Math.min(innerWidth,innerHeight)<=1024&&Math.max(innerWidth,innerHeight)<=1366));
@@ -27,48 +29,154 @@
   /* ── 02 · 등급 SVG 및 기록 카드 ── */
   function grade(r){
     if(r.category==='solo-honor') return ['B','A','S','X','XD'][HONOR_PENANCE_LEVELS.indexOf(r.penance)] || '';
-    return r.penance<=16?`Ex ${r.penance}`:({17:'Ex M',18:'Le S',19:'Le SS',20:'Le SSS'})[r.penance];
+    return r.penance<=16?`Ex ${r.penance}`:({17:'Ex M',18:'Le S',19:'Le SS',20:'Le SSS'})[r.penance]||'';
   }
   function tier(r){
     const honor=r.category==='solo-honor', floor=FLOOR_TIERS[r.category];
     const level=floor?3:honor?Math.max(0,HONOR_PENANCE_LEVELS.indexOf(r.penance)):r.penance<=9?0:r.penance<=13?1:r.penance<=16?2:r.penance-14;
     return {honor,floor,level,colors:floor||(honor?HONOR_TIERS[level]:NORMAL_TIERS[level])||NORMAL_TIERS[0]};
   }
+  function rankShield(level, label, paint){
+    const {metal, enamel, light, dark} = paint;
+    const fins = level ? Array.from({length:Math.min(level, 5)}, (_, i) => {
+      const y = 46 + i * 13;
+      return `<path d="M56 ${y+16} 26 ${y+1} ${17+i*3} ${y-10} 42 ${y-2}Z"/>`;
+    }).join('') : '';
+    const crown = level >= 4 ? `<path d="m52 43-9-24 24 9 23-17 23 17 24-9-9 24-38 7Z" fill="${metal}" stroke="${light}"/>
+        <path d="m78 31 12-12 12 12-12 8Z" fill="${dark}"/><path d="m86 30 4-6 4 6-4 6Z" fill="${light}"/>` : '';
+    const studs = Math.min(level+1, 7);
+    const gems = Array.from({length:studs}, (_, i) => `<path d="M${90+(i-(studs-1)/2)*8} 109l3 4-3 4-3-4Z"/>`).join('');
+    return `<g fill="${metal}" stroke="${light}" stroke-width=".7">${fins}</g>
+      <g transform="translate(180 0) scale(-1 1)" fill="${metal}" stroke="${light}" stroke-width=".7">${fins}</g>
+      ${crown}
+      <path d="M90 25 137 42 130 101 90 143 50 101 43 42Z" fill="${metal}" stroke="${light}" stroke-width="1.1"/>
+      <path d="M90 31 131 46 124 98 90 135 56 98 49 46Z" fill="${enamel}" stroke="${dark}"/>
+      <path d="M90 38 123 51 117 95 90 124 63 95 57 51Z" fill="none" stroke="${light}" opacity=".38"/>
+      <path d="M90 38v86L63 95 57 51Z" fill="${light}" opacity=".06"/>
+      <path d="M90 48l6 9-6 9-6-9Z" fill="${metal}" stroke="${light}" stroke-width=".6"/>
+      <path d="M65 98h50" stroke="${light}" opacity=".45"/>
+      <text x="90" y="89" class="hof-emblem-grade" fill="${light}" font-size="${label.length>5?19:23}">${esc(label)}</text>
+      <g fill="${light}">${gems}</g>`;
+  }
+
+  function honorMedal(level, label, paint){
+    const {metal, enamel, light, dark} = paint;
+    const leafCount = level + 3;
+    const leaves = Array.from({length:leafCount}, (_, i) => {
+      const angle = i * (level >= 3 ? 12 : 14);
+      return `<path d="M46 126Q21 121 26 99Q46 105 46 126Z" transform="rotate(${angle} 90 78)"/>`;
+    }).join('');
+    const halo = level >= 3 ? `<path d="M90 5 143 41 150 101 90 151 30 101 37 41Z" fill="none" stroke="${metal}" stroke-width="1.2"/>` : '';
+    return `${halo}
+      <path d="m64 112-20 33 22-6 5 16 19-28 19 28 5-16 22 6-20-33" fill="${enamel}" stroke="${metal}" stroke-width="1.5"/>
+      <path d="M90 142Q42 134 33 91m57 51q48-8 57-51" fill="none" stroke="${metal}" stroke-width="2"/>
+      <g fill="${metal}" stroke="${light}" stroke-width=".6">${leaves}</g>
+      <g transform="translate(180 0) scale(-1 1)" fill="${metal}" stroke="${light}" stroke-width=".6">${leaves}</g>
+      <circle cx="90" cy="79" r="45" fill="${metal}" stroke="${light}"/>
+      <circle cx="90" cy="79" r="39" fill="${enamel}" stroke="${dark}"/>
+      <circle cx="90" cy="79" r="33" fill="none" stroke="${light}" stroke-dasharray="1 3" opacity=".65"/>
+      <path d="m63 43-6-18 16 6 17-17 17 17 16-6-6 18q-27-8-54 0Z" fill="${metal}" stroke="${light}" stroke-width="1.1"/>
+      <path d="m90 21 5 8-5 8-5-8Z" fill="${level===4?'#dfc7ff':light}" stroke="${dark}" stroke-width=".7"/>
+      <text x="90" y="90" class="hof-emblem-grade" fill="${light}" font-size="31">${esc(label)}</text>
+      <path d="M74 101h10m12 0h10m-16-4 4 4-4 4-4-4Z" fill="${light}" stroke="${light}"/>`;
+  }
+
+  function locationCrest(category, paint){
+    const {metal, enamel, light, mid, dark, orbit, clip} = paint;
+    const frame = `<path d="M90 16 135 34 153 79 135 124 90 142 45 124 27 79 45 34Z" fill="${enamel}" stroke="${metal}" stroke-width="2"/>
+      <path d="M90 23 130 39 146 79 130 119 90 135 50 119 34 79 50 39Z" fill="none" stroke="${light}" opacity=".45"/>
+      <path d="M90 11l5 5-5 5-5-5Zm0 126 5 5-5 5-5-5Z" fill="${light}"/>`;
+    if(category==='tower') return frame + `
+      <path d="M49 119h82m-73-7h64m-57-7h50" stroke="${light}" opacity=".52"/>
+      <path d="M63 104l6-9 3-29 8-8 2-18 8-13 8 13 2 18 8 8 3 29 6 9Z" fill="${metal}" stroke="${light}"/>
+      <path d="M90 30v74h27l-6-9-3-29-8-8-2-18Z" fill="${dark}"/>
+      <path d="m90 46 4 9-4 9-4-9Zm0 24 6 14-6 14-6-14Z" fill="${light}"/>
+      <path d="M65 105h50l-11 10H76Z" fill="${metal}"/>`;
+    const surface = {
+      coral: `<path d="M49 72q21-23 40-13t42-6v17q-20 15-41 7T49 86Z M50 105q23-16 40-7t41-6v28H50Z" fill="${mid}"/>
+        <path d="m69 51 8 19-8 14 16 19-2 16m24-67-11 20 15 17-9 20" fill="none" stroke="${light}" opacity=".78"/>`,
+      aiur: `<path d="m55 57 29-13 17 21-12 16-22 2-12 15Zm65 16 18 18-15 32-24-12 2-19Z" fill="#518276" stroke="#90d0ae"/>
+        <path d="M88 46q23 26 20 72M56 69q28 36 68 28" fill="none" stroke="${light}" opacity=".35"/>`,
+      xerus: `<path d="M45 75q22-20 46-10t44-5v15q-20 17-44 8t-46 10Zm5 25q21-14 40-3t42-7v14q-21 20-42 9t-40 2Z" fill="${mid}"/>
+        <path d="M60 64q18 24 11 54m41-64q-14 24 12 51" fill="none" stroke="${light}" opacity=".48"/>`
+    };
+    const foreground = {
+      coral: `<path d="M45 105Q57 84 90 76t45-17" fill="none" stroke="${light}" stroke-width="1.8"/>`,
+      aiur: `<path d="m90 43 14 36-14 29-14-29Z" fill="${metal}" stroke="${light}"/><path d="M90 43v65L76 79Z" fill="${dark}"/><path d="m70 61 5 17-5 10-5-10Zm40 0 5 17-5 10-5-10Z" fill="${light}"/>`,
+      xerus: `<path d="M60 49q-17 38 30 76-24-31-16-55l-9 6Zm60 0q17 38-30 76 24-31 16-55l9 6Z" fill="${metal}" stroke="${light}" stroke-width=".7"/><path d="m90 61 9 18-9 20-9-20Z" fill="${dark}" stroke="${light}"/><path d="m90 72 3 7-3 7-3-7Z" fill="${light}"/>`
+    };
+    return frame + `<ellipse cx="90" cy="80" rx="56" ry="16" transform="rotate(-29 90 80)" fill="none" stroke="${metal}"/>
+      <circle cx="90" cy="79" r="36" fill="${orbit}" stroke="${light}"/>
+      <g clip-path="${clip}">${surface[category]}</g>${foreground[category]}`;
+  }
+
   function emblem(r,{honor,floor,level,colors:[light,mid,dark]}){
-    const id=`hof${++svgSequence}`;
-    const metal=`url(#${id}m)`, aura=`url(#${id}a)`, planet=`url(#${id}p)`, enamel=`url(#${id}e)`;
-    const rays=level>=3?Array.from({length:level>=4?16:8},(_,i)=>`<path d="M120 5l4 20-4 9-4-9z" transform="rotate(${i*360/(level>=4?16:8)} 120 105)" fill="${light}" opacity=".45"/>`).join(''):'';
-    const wings=Array.from({length:Math.min(level+1,6)},(_,i)=>`<path d="M${72-i*2} ${65+i*12}L${43-i*5} ${34+i*17}L${50-i*3} ${68+i*14}L${77-i} ${98+i*9}Z M${168+i*2} ${65+i*12}L${197+i*5} ${34+i*17}L${190+i*3} ${68+i*14}L${163+i} ${98+i*9}Z" fill="${metal}" stroke="${light}" stroke-width=".65"/>`).join('');
-    const gems=floor?'':Array.from({length:Math.min(level+1,5)},(_,i)=>`<path d="M${120+(i-(Math.min(level+1,5)-1)/2)*11} 143l3.5 5-3.5 5-3.5-5Z" fill="${light}"/>`).join('');
-    let center;
-    if(floor){
-      let art;
-      switch(r.category){
-        case 'tower':art=`<path d="M75 155L86 141 89 103 99 91 102 62 120 30 138 62 141 91 151 103 154 141 165 155Z" fill="${metal}" stroke="${light}"/><path d="M120 34v121h37l-11-50-13-14-7-32z" fill="${dark}"/><path d="M120 48l6 19-6 19-6-19z M120 98l7 23-7 23-7-23z" fill="${light}"/><path d="M75 156l45 20 45-20" fill="none" stroke="${metal}" stroke-width="4"/>`;break;
-        case 'coral':art=`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M68 90q36-31 57-12t49-9v23q-28 18-57 4T65 110z M67 130q26-22 49-9t58-9l-5 37-93 5z" fill="${mid}"/><path d="M82 69l20 19-11 23 30 28 M148 62l-18 30 16 24-18 30" fill="none" stroke="${light}" opacity=".7"/><path d="M89 103l12-8 10 9-10 8z M139 116l12-6 12 10-14 9z" fill="${dark}" stroke="${light}"/></g><ellipse cx="120" cy="105" rx="78" ry="23" transform="rotate(-30 120 105)" fill="none" stroke="${metal}" stroke-width="2"/>`;break;
-        case 'aiur':art=`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M77 61l36 7 11 24-29 13-20 23-11-28z M148 88l29 7-5 46-37 15-13-26z" fill="#648F57" stroke="#A3C28C"/></g><ellipse cx="120" cy="105" rx="77" ry="22" transform="rotate(-30 120 105)" fill="none" stroke="${metal}"/><path d="M120 40l20 60-20 48-20-48z" fill="${metal}" stroke="${light}"/><path d="M120 40v108l-20-48z" fill="#387F82"/><path d="M95 68l-17 33 14 32 11-33z M145 68l17 33-14 32-11-33z" fill="${mid}" stroke="${light}"/>`;break;
-        case 'xerus':art=`<circle cx="120" cy="105" r="47" fill="${planet}" stroke="${light}"/><g clip-path="url(#${id}c)"><path d="M68 82q26-24 46-7t56 6l-13 29q-26-11-42 1T68 123z M73 144q23-21 43-8t53-7l-5 30H74z" fill="${mid}"/><path d="M85 64q32 36 15 80 M114 60q-16 38 22 90 M148 70q-20 38 6 72" fill="none" stroke="${light}" opacity=".55"/></g><path d="M59 44Q29 122 120 179Q67 132 81 90L62 107Z M181 44Q211 122 120 179Q173 132 159 90L178 107Z" fill="${metal}" stroke="${light}"/><path d="M120 73q26 30 0 62-26-32 0-62z" fill="${dark}" stroke="${light}"/><path d="M120 86l7 18-7 18-7-18z" fill="${light}"/>`;break;
-      }
-      center=`<path d="M120 19L186 55 178 141 120 190 62 141 54 55Z" fill="${enamel}" stroke="${metal}" stroke-width="2"/><path d="M120 30l57 31-7 74-50 44-50-44-7-74z" fill="none" stroke="${mid}"/>${art}`;
-    }else if(honor){
-      const laurels=Array.from({length:level+4},(_,i)=>`<path d="M46 111Q20 99 28 81 49 91 46 111Z" transform="rotate(${i*14-30} 120 105)" fill="${metal}"/><path d="M194 111Q220 99 212 81 191 91 194 111Z" transform="rotate(${-i*14+30} 120 105)" fill="${metal}"/>`).join('');
-      center=`<path d="M120 192Q38 166 43 84 M120 192Q202 166 197 84" fill="none" stroke="${metal}" stroke-width="3"/>${laurels}<circle cx="120" cy="105" r="66" fill="${metal}" stroke="${light}"/><circle cx="120" cy="105" r="58" fill="${enamel}" stroke="${mid}" stroke-width="2"/><circle cx="120" cy="105" r="51" fill="none" stroke="${light}" opacity=".4"/><path d="M85 62L78 35 101 46 120 21 139 46 162 35 155 62Z" fill="${metal}" stroke="${light}"/><path d="M120 29l9 15-9 15-9-15z" fill="${level===4?'#D6BEFF':light}" stroke="${light}"/><text x="120" y="124" fill="${light}" font-size="46" font-weight="800" text-anchor="middle">${esc(grade(r))}</text>${gems}`;
-    }else{
-      center=`${level>=4?`<path d="M67 57L53 13 84 34 101 18 120 38 139 18 156 34 187 13 173 57Z" fill="${metal}" stroke="${light}"/>`:''}<path d="M120 23L181 55 174 133 120 185 66 133 59 55Z" fill="${metal}" stroke="${light}" stroke-width="1.5"/><path d="M120 32L172 60 165 129 120 173 75 129 68 60Z" fill="${enamel}" stroke="${mid}" stroke-width="1.5"/><path d="M120 41L164 64 157 123 120 160 83 123 76 64Z" fill="none" stroke="${light}" opacity=".4"/><path d="M120 45l${level>=2?10:6} 15-${level>=2?10:6} 15-${level>=2?10:6}-15Z" fill="${light}"/><text x="120" y="111" fill="${light}" font-size="${r.penance===20?25:30}" font-weight="800" text-anchor="middle">${esc(grade(r))}</text><path d="M95 125h50m-37 6h24" stroke="${mid}"/>${gems}`;
-    }
-    return `<svg class="hof-emblem" viewBox="0 0 240 210" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}m" x2="1" y2="1"><stop stop-color="${light}"/><stop offset=".16" stop-color="${mid}"/><stop offset=".34" stop-color="${light}"/><stop offset=".42" stop-color="#f5f1e6"/><stop offset=".49" stop-color="${mid}"/><stop offset=".72" stop-color="${dark}"/><stop offset=".86" stop-color="${mid}"/><stop offset="1" stop-color="${light}"/></linearGradient><linearGradient id="${id}e" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="${mid}"/><stop offset=".38" stop-color="${dark}"/><stop offset="1" stop-color="#0c1018"/></linearGradient><radialGradient id="${id}a"><stop stop-color="${mid}" stop-opacity=".45"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient>${floor&&r.category!=='tower'?`<radialGradient id="${id}p" cx=".3" cy=".25"><stop stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient><clipPath id="${id}c"><circle cx="120" cy="105" r="47"/></clipPath>`:''}</defs><circle cx="120" cy="105" r="102" fill="${aura}"/>${level>=2?`<circle cx="120" cy="105" r="92" fill="none" stroke="${mid}" opacity=".45"/><circle cx="120" cy="105" r="85" fill="none" stroke="${light}" stroke-dasharray="1 7" opacity=".5"/>`:''}${rays}${wings}${center}<path d="M120 3l6 11-6 11-6-11z M120 185l8 11-8 12-8-12z" fill="${metal}" stroke="${light}"/>${level>=4?`<path d="M10 105h24m-12-12v24 M206 105h24m-12-12v24" stroke="${light}" opacity=".8"/>`:''}</svg>`;
+    const id = `hof${++svgSequence}`;
+    const paint = {light,mid,dark,metal:`url(#${id}m)`,enamel:`url(#${id}e)`,orbit:`url(#${id}p)`,clip:`url(#${id}c)`};
+    const location = floor && r.category !== 'tower';
+    const rim = level >= 2 ? `<circle cx="90" cy="79" r="70" fill="none" stroke="${mid}" opacity=".5"/>
+      <circle cx="90" cy="79" r="65" fill="none" stroke="${light}" stroke-dasharray="1 5" opacity=".45"/>` : '';
+    const motif = floor ? locationCrest(r.category,paint) : honor ? honorMedal(level,grade(r),paint) : rankShield(level,grade(r),paint);
+    return `<svg class="hof-emblem" viewBox="0 0 180 160" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${id}m" x1="12%" y1="0%" x2="78%" y2="100%">
+          <stop stop-color="${light}"/><stop offset=".26" stop-color="${mid}"/><stop offset=".42" stop-color="${light}"/>
+          <stop offset=".53" stop-color="${mid}"/><stop offset=".75" stop-color="${dark}"/><stop offset="1" stop-color="${light}"/>
+        </linearGradient>
+        <linearGradient id="${id}e" x2="0%" y2="100%">
+          <stop stop-color="${dark}"/><stop offset="1" stop-color="#0c1119"/>
+        </linearGradient>
+        <radialGradient id="${id}a">
+          <stop stop-color="${mid}" stop-opacity=".52"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/>
+        </radialGradient>
+        ${location?`<radialGradient id="${id}p" cx="35%" cy="28%" r="72%"><stop stop-color="${light}"/><stop offset=".52" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+        <clipPath id="${id}c"><circle cx="90" cy="79" r="36"/></clipPath>`:''}
+      </defs>
+      <ellipse cx="90" cy="79" rx="89" ry="79" fill="url(#${id}a)"/>${rim}${motif}
+    </svg>`;
   }
   const GLYPH_PATHS={trophy:'M7 3h10v8a5 5 0 0 1-10 0z M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4M12 16v4m-5 1h10',solo:'m4 3 16 16-2 2L2 5z M15 14l5-11 2 2-10 14 M2 17l5 5 M17 2l5 5',coop:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 6 0 0 1 12 0v4m1-9a6 6 0 0 1 7 5v4',tower:'M5 22h14l-2-13 2-6h-4v3H9V3H5l2 6z M7 10h10m-7 12v-6h4v6',planet:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 15C-2 19 5 24 16 14S26 0 18 5',all:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',mine:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 22v-3a8 8 0 0 1 16 0v3',stats:'M3 3v18h18M7 17v-6h3v6m3 0V7h3v10m3 0V4h2v13',upload:'M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5',arrow:'m9 5 7 7-7 7',back:'m14 5-7 7 7 7',normal:'M12 2l8 4v7c0 4-4 7-8 9-4-2-8-5-8-9V6z M8 12l4 4 4-4',honor:'M3 6l5 4 4-7 4 7 5-4-3 13H6z M7 22h10',coral:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M4 9l6-3 3 5-4 4 5 5m5-13-4 6 4 3',aiur:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 4l4 8-4 8-4-8z',xerus:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M5 5q-3 9 7 14Q6 12 8 7m11-2q3 9-7 14 6-7 4-12',lock:'M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4 M12 14v3',logout:'M10 3H4v18h6 M9 12h13m-5-5 5 5-5 5'};
   function glyph(name){
     return `<svg class="hof-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${GLYPH_PATHS[name]||GLYPH_PATHS.all}"/></svg>`;
   }
+  function recordMetrics(record){
+    const label=STATS_LABELS[artifact(record)?'artifact':'spec'];
+    const report=record.reportText||'';
+    const clear=report.split(/\r?\n\s*\r?\n/).find(section=>section.trimStart().startsWith('클리어 기록'))||report;
+    const match=clear.match(new RegExp(`^- ${label}: ([^\\r\\n]+)`,'m'));
+    return {label,dps:match?.[1].trim()||'—',rate:clear.match(/^- 클리어 달성률: ([^\r\n]+)/m)?.[1].trim()||'—'};
+  }
+
+  function cachedCardMetrics(record){
+    if(record.reportText)return recordMetrics(record);
+    const cached=cardMetricCache.get(record.id);
+    return cached&&cached.updatedAt===record.updatedAt?cached.metrics:null;
+  }
+
   function card(r,interactive=true){
     const rank=tier(r),{floor,honor,level,colors:[light,mid,dark]}=rank;
     const strength=floor?24:24+56*(honor?level/(HONOR_TIERS.length-1):Math.max(0,Math.min(20,Number(r.penance)||0))/20);
     const theme=`--hof-card-light:${light};--hof-card-edge:${mid};--hof-card-dark:${dark};--hof-edge-strength:${strength}%`;
     const heading=floor?(r.category==='tower'?'도전의 탑':LABELS[r.category]):r.difficulty;
+    const gradeLabel=floor?'':grade(r);
+    const metrics=cachedCardMetrics(r)||recordMetrics(r);
     const tag=interactive?'button':'div',managed=state.tab==='admin'&&adminToken()&&r.id;
-    const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" style="${theme}" ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}><span class="hof-card-context">${esc(r.mode)}</span><span class="hof-card-core"><span class="hof-card-emblem">${emblem(r,rank)}</span><span class="hof-card-info"><strong class="hof-card-title">${esc(heading)}</strong><span class="hof-card-stage"><b>${esc(r.stage)}</b><span>${stageUnit(r.category)}</span></span>${artifact(r)?`<span class="hof-artifact-mark" title="유물 · 중추석">${ARTIFACT_GLYPH}<span>유물</span></span>`:''}</span></span><span class="hof-card-player">${glyph('mine')}<span>${esc(r.player||'플레이어명')}</span>${interactive?glyph('arrow'):''}</span></${tag}>`;
+    const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" ${managed?'':`style="${theme}"`} ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}>
+      <span class="hof-card-context">${esc(r.mode)}</span>
+      <span class="hof-card-core">
+        <span class="hof-card-info">
+          <strong class="hof-card-title">${esc(heading)}</strong>
+          <span class="hof-card-stage"><b>${esc(r.stage)}</b><span>${stageUnit(r.category)}</span></span>
+          ${gradeLabel?`<span class="hof-visually-hidden">등급 ${esc(gradeLabel)}</span>`:''}
+        </span>
+        <span class="hof-card-emblem">${emblem(r,rank)}</span>
+      </span>
+      <span class="hof-card-metrics">
+        <span><span data-hof-dps-label>${metrics.label}</span><strong data-hof-dps>${esc(metrics.dps)}</strong></span>
+        <span><span>달성률</span><strong data-hof-rate>${esc(metrics.rate)}</strong></span>
+      </span>
+      <span class="hof-card-player">${glyph('mine')}<span>${esc(r.player||'플레이어명')}</span>${interactive?glyph('arrow'):''}</span>
+    </${tag}>`;
     return managed?`<div class="hof-card hof-managed-card" style="${theme}">${markup}<button class="hof-action is-danger hof-card-delete" type="button" data-hof-delete="${esc(r.id)}" aria-label="${esc(r.player)} 기록 삭제">기록 삭제</button><p class="hof-status hof-delete-status" role="status" aria-live="polite"></p></div>`:markup;
   }
   /* ── 03 · 소유권·인증·API ── */
@@ -102,7 +210,7 @@
     if(options.auth){const token=owner(options.method==='POST');if(!token)throw Error('이 브라우저에 등록된 기록 소유권이 없습니다.');headers.Authorization=`Bearer ${token}`;}
     if(options.admin){const token=adminToken();if(!token)throw Error('관리자 인증이 필요합니다.');headers.Authorization=`Bearer ${token}`;}
     if(options.data)headers['Content-Type']='application/json';
-    const res=await fetch(`https://nexus-hall-api.nexus-db.workers.dev/api/hof${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store'});
+    const res=await fetch(`https://nexus-hall-api.nexus-db.workers.dev/api/hof${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
     const data=await res.json().catch(()=>null);
     if(res.status===401&&options.admin){sessionStorage.removeItem(ADMIN_KEY);state.tab='all';resetView();renderNav();loadList();}
     if(!res.ok||!data){const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;throw error;}
@@ -117,7 +225,7 @@
     const success=!error&&['기록 등록이 완료되었습니다.','기록 삭제가 완료되었습니다.','인증이 완료되었습니다.'].includes(message);target.classList.toggle('is-success',success);
     if(success)statusTimer=setTimeout(()=>setStatus(),2000);
   }
-  function resetView(){clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;setStatus();}
+  function resetView(){stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;setStatus();}
   const floorCategory=diff=>diff==='도전의 탑'?'tower':CATEGORIES.planet.find(c=>diff===`행성탐사 (${LABELS[c]})`);
   const queryCategory=()=>state.searchTab==='detail'?(floorCategory(state.filters.difficulty)||state.scope):state.category;
   function planetCategories(){const planets=CATEGORIES.planet,index=planets.indexOf(planetExplorationRegion(currentPlanetExplorationDifficulty()));return [...planets.slice(index),...planets.slice(0,index)];}
@@ -164,21 +272,24 @@
   function renderNav(){
     const planets=planetCategories();
     const authenticated=!!adminToken();
-    el('[data-hof-main]').innerHTML=[['all','전체 기록','all'],['mine','내 기록','mine'],...(authenticated?[['admin','기록 관리','lock']]:[])].map(([id,label,icon])=>`<button type="button" data-hof-tab="${id}" aria-pressed="${state.tab===id&&(id!=='all'||queryCategory()==='all')}">${glyph(icon)}${label}</button>`).join('');
+    el('[data-hof-main]').innerHTML=[['all','전체 기록','all'],['mine','내 기록','mine'],...(authenticated?[['admin','기록 관리','lock']]:[])].map(([id,label,icon])=>`<button type="button" data-hof-tab="${id}" aria-pressed="${state.tab===id}">${glyph(icon)}${label}</button>`).join('');
     const inStats=state.tab==='stats',primary=el('[data-hof-tab="upload"],[data-hof-tab="main"]');
-    const primaryTab=inStats?'main':'upload';if(primary.dataset.hofTab!==primaryTab||!primary.firstElementChild){primary.dataset.hofTab=primaryTab;primary.innerHTML=inStats?`${glyph('back')}메인으로`:`${glyph('upload')}기록 업로드`;}
+    const primaryTab=inStats?'main':'upload';if(primary.dataset.hofTab!==primaryTab||!primary.firstElementChild){primary.dataset.hofTab=primaryTab;primary.innerHTML=inStats?`${glyph('back')}기록 목록`:`${glyph('upload')}기록 업로드`;}
     primary.setAttribute('aria-pressed',String(state.tab==='upload'));el('[data-hof-tab="stats"]').setAttribute('aria-pressed',String(inStats));
-    el('[data-hof-main]').hidden=inStats;
+    primary.classList.toggle('is-primary',!inStats);
     const groups=el('[data-hof-classify]'),subs=el('[data-hof-sub]');
     const browsing=!['upload','auth','stats'].includes(state.tab),detailed=state.searchTab==='detail',searchTabs=el('[data-hof-search-tabs]');
+    el('.hof-workspace').dataset.view=state.tab;
+    el('[data-hof-sidebar-title]').hidden=!browsing;
+    el('[data-hof-main]').hidden=!browsing;
+    el('[data-hof-list-heading]').hidden=!browsing;
     searchTabs.hidden=!browsing;for(const button of searchTabs.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.hofSearchTab===state.searchTab));
     groups.hidden=!browsing||detailed;
-    const count='<span class="hof-nav-count" data-hof-count aria-live="polite" title="현재 불러온 기록 수"></span>';
-    const subtitles={all:'모든 기록 분류',solo:'일반 / 명예',coop:'3인 · 일반 / 유물',tower:'층수 기록',planet:planets.map(category=>LABELS[category]).join(' / ')};
-    groups.innerHTML=Object.keys(CATEGORIES).map(group=>`<button type="button" data-hof-group="${group}" aria-pressed="${state.group===group}">${glyph(group)}<span><strong>${GROUP_LABELS[group]}</strong><small>${subtitles[group]}</small></span>${state.group===group&&CATEGORIES[group].length===1&&group!=='coop'?count:''}</button>`).join('');
-    const battleTabs=['solo-normal','coop'].includes(state.category)?[['all','전체'],['normal','일반'],['artifact','유물']].map(([battle,label])=>`<button type="button" data-hof-battle="${battle}" aria-pressed="${(state.battle||'all')===battle}">${battle==='artifact'?ARTIFACT_GLYPH:glyph(battle==='all'?'all':'normal')}${label}${(state.battle||'all')===battle?count:''}</button>`).join(''):'';
+    const subtitles={solo:'일반 / 명예',coop:'3인 · 일반 / 유물',planet:planets.map(category=>LABELS[category]).join(' / ')};
+    groups.innerHTML=Object.keys(CATEGORIES).map(group=>`<button type="button" data-hof-group="${group}" aria-pressed="${state.group===group}">${glyph(group)}<span><strong>${GROUP_LABELS[group]}</strong>${subtitles[group]?`<small>${subtitles[group]}</small>`:''}</span></button>`).join('');
+    const battleTabs=['solo-normal','coop'].includes(state.category)?[['all','전체'],['normal','일반'],['artifact','유물']].map(([battle,label])=>`<button type="button" data-hof-battle="${battle}" aria-pressed="${(state.battle||'all')===battle}">${battle==='artifact'?ARTIFACT_GLYPH:glyph(battle==='all'?'all':'normal')}${label}</button>`).join(''):'';
     subs.hidden=groups.hidden||(CATEGORIES[state.group].length===1&&!battleTabs);
-    subs.innerHTML=state.group==='coop'?battleTabs:(state.group==='planet'?planets:CATEGORIES[state.group]).map(category=>`<button type="button" data-hof-category="${category}" aria-pressed="${state.category===category}">${glyph(category==='solo-normal'?'normal':category==='solo-honor'?'honor':category)}${LABELS[category]}${state.category===category&&CATEGORIES[state.group].length>1&&!battleTabs?count:''}</button>${category==='solo-normal'&&battleTabs?`<div class="hof-battle-tabs" role="group" aria-label="전투 모드">${battleTabs}</div>`:''}`).join('');
+    subs.innerHTML=state.group==='coop'?battleTabs:(state.group==='planet'?planets:CATEGORIES[state.group]).map(category=>`<button type="button" data-hof-category="${category}" aria-pressed="${state.category===category}">${glyph(category==='solo-normal'?'normal':category==='solo-honor'?'honor':category)}${LABELS[category]}</button>${category==='solo-normal'&&battleTabs?`<div class="hof-battle-tabs" role="group" aria-label="전투 모드">${battleTabs}</div>`:''}`).join('');
     groups.querySelector(`[data-hof-group="${state.group}"]`).after(subs);
     el('[data-hof-list-tools]').hidden=!browsing;el('[data-hof-search]').value=state.search;
     const filters=el('[data-hof-filters]'),statsFilters=el('[data-hof-stats-filters]');
@@ -188,14 +299,77 @@
     const adminLabel=authenticated?'로그아웃':'제작자 인증';
     el('[data-hof-admin]').innerHTML=`<button class="hof-admin-button" type="button" ${authenticated?'data-hof-logout':`data-hof-tab="auth" aria-pressed="${state.tab==='auth'}"`} aria-label="${adminLabel}" title="${adminLabel}">${glyph(authenticated?'logout':'lock')}</button>`;
   }
+  function renderListHeading(){
+    const titles={all:'공개 기록',mine:'내 기록',admin:'기록 관리'};
+    const title=el('[data-hof-list-title]'),context=el('[data-hof-list-context]'),count=el('[data-hof-count]');
+    const group=GROUP_LABELS[state.group],category=LABELS[state.category];
+    const contextParts=state.searchTab==='detail'
+      ? ['상세 검색',state.filters.difficulty]
+      : [state.group==='all'?'모든 게임 모드':group,category!==group?category:'',state.battle?(state.battle==='artifact'?'유물 전투':'일반 전투'):''];
+    if(state.search)contextParts.push(`“${state.search}”`);
+    title.textContent=titles[state.tab];
+    context.textContent=contextParts.filter(Boolean).join(' / ');
+    count.hidden=state.loading||state.listError&&!state.records.length;
+    if(!count.hidden)count.textContent=`${state.records.length.toLocaleString('ko-KR')}개 표시`;
+    el('[data-hof-list-heading]').hidden=false;
+  }
   function renderList(){
-    const count=state.listError||state.loading&&!state.records.length?'':`${state.records.length}${state.cursor?'+':''}`;el('[data-hof-count]').textContent=count;
-    body.innerHTML=`${state.records.length?`<div class="hof-grid">${state.records.map(r=>card(r)).join('')}</div>`:state.listError?'':`<div class="hof-empty">${glyph('trophy')}<p>${state.tab==='mine'&&!owner()?'이 브라우저에서 등록한 기록이 없습니다.':'등록된 기록이 없습니다.'}</p></div>`}${state.cursor?`<button class="hof-action hof-more" type="button" data-hof-more ${state.loading?'disabled':''}>더 보기</button>`:''}`;
+    stopCardMetrics();
+    renderListHeading();
+    const emptyText=state.tab==='mine'&&!owner()?'이 브라우저에서 등록한 기록이 없습니다.':state.search||state.searchTab==='detail'?'검색 조건과 일치하는 기록이 없습니다.':'등록된 기록이 없습니다.';
+    body.innerHTML=`${state.records.length?`<div class="hof-grid">${state.records.map(r=>card(r)).join('')}</div>`:state.listError?`<div class="hof-empty hof-retry">${glyph('trophy')}<button class="hof-action" type="button" data-hof-retry>다시 조회</button></div>`:`<div class="hof-empty">${glyph('trophy')}<h3>${emptyText}</h3></div>`}${state.cursor?`<button class="hof-action hof-more" type="button" data-hof-more ${state.loading?'disabled':''}>더 보기</button>`:''}`;
+    observeCardMetrics();
+  }
+  // 목록 응답에는 계산 보고서가 없으므로 화면 근처 카드의 상세 기록만 가져온다.
+  function observeCardMetrics(){
+    const records=new Map(state.records.map(record=>[String(record.id),record]));
+    const cards=[...body.querySelectorAll('[data-hof-record]')].filter(card=>!cachedCardMetrics(records.get(card.dataset.hofRecord)));
+    if(!cards.length)return;
+    const controller=new AbortController(),{signal}=controller,auth=state.tab==='mine';
+    const pending=new Set();
+    let active=0;
+    const observer=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(isIntersecting)pending.add(target);
+        else pending.delete(target);
+      }
+      loadPending();
+    },{root:body,rootMargin:'100px 0px'});
+    stopCardMetrics=()=>{
+      observer.disconnect();
+      controller.abort();
+      pending.clear();
+      stopCardMetrics=()=>{};
+    };
+    function loadPending(){
+      while(!signal.aborted&&active<4&&pending.size){
+        const card=pending.values().next().value;
+        pending.delete(card);
+        observer.unobserve(card);
+        active++;
+        fillCard(card).finally(()=>{active--;loadPending();});
+      }
+    }
+    async function fillCard(card){
+      const record=records.get(card.dataset.hofRecord);
+      try{
+        const detail=await api(`/${encodeURIComponent(record.id)}`,{auth,signal});
+        if(signal.aborted)return;
+        const metrics=recordMetrics({...record,...detail});
+        cardMetricCache.set(record.id,{updatedAt:record.updatedAt,metrics});
+        card.querySelector('[data-hof-dps-label]').textContent=metrics.label;
+        card.querySelector('[data-hof-dps]').textContent=metrics.dps;
+        card.querySelector('[data-hof-rate]').textContent=metrics.rate;
+      }catch{
+        if(!signal.aborted)card.querySelector('.hof-card-metrics').title='수치를 불러오지 못했습니다.';
+      }
+    }
+    for(const card of cards)observer.observe(card);
   }
   async function loadList(append=false){
     if(state.loading)return;
-    if(!append){state.cursor=null;state.records=[];state.detail=null;if(!body.querySelector('.hof-grid'))body.replaceChildren();}
-    const rev=++state.revision;state.listError=false;state.loading=true;const more=el('[data-hof-more]');if(more)more.disabled=true;setStatus('기록 조회 중…');
+    if(!append){stopCardMetrics();state.cursor=null;state.records=[];state.detail=null;body.replaceChildren();}
+    const rev=++state.revision;state.listError=false;state.loading=true;const more=el('[data-hof-more]');if(more)more.disabled=true;renderListHeading();setStatus('기록 조회 중…');
     try{
       if(state.tab==='mine'&&!owner()){state.cursor=null;setStatus();return;}
       const qs=new URLSearchParams({category:queryCategory()});if(state.tab==='mine')qs.set('mine','1');if(state.tab==='admin')qs.set('admin','1');if(state.search)qs.set('q',state.search);if(state.searchTab==='detail'){for(const [key,value] of Object.entries(state.filters))if(value!=='')qs.set(key,value);if(state.scope==='all'&&state.filters.stage)qs.set('stageType',el('[data-hof-filter="stage"]').dataset.hofStageType);if(DPS_TABLE_DIFFICULTIES.includes(state.filters.difficulty))qs.set('mode',['Abyss road','Deep Abyss'].includes(state.filters.difficulty)?'eternal':'classic');}else if(state.battle)qs.set('battle',state.battle);if(append&&state.cursor)qs.set('cursor',state.cursor);
@@ -208,7 +382,7 @@
   /* ── 04-A · 기록 통계 조회·통합 그래프 ── */
   const statsNumber=(value,metric)=>value==null?'—':Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2,minimumFractionDigits:metric==='rate'?0:2})+(metric==='rate'?'%':'');
   function resetStats(scope='solo'){
-    stats={scope,filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null,scroll:0};
+    stats={scope,filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null};
   }
   function statsParams(){
     const f=stats.filters,scope=stats.scope,diff=f.difficulty,stage=el('[data-hof-stats-filter="stage"]');
@@ -333,13 +507,16 @@
     return `<div class="hof-report"><div class="hof-report-top">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div>${columns.join('')}${remaining.join('')}</div>`;
   }
   async function showDetail(id){
-    if(state.tab==='stats'){if(state.loading)return;stats.scroll=body.scrollTop;}
+    if(state.tab==='stats'&&state.loading)return;
+    const scroll=body.scrollTop;
     const rev=++state.revision;state.loading=false;setStatus('상세 기록 조회 중…');
     try{
       const r=await api(`/${encodeURIComponent(id)}`,{auth:state.tab==='mine'});
       if(rev!==state.revision)return;
-      state.detail=r;setStatus();body.scrollTop=0;
-      body.innerHTML=`<button class="hof-action" type="button" data-hof-back>${glyph('back')} 목록으로</button><div class="hof-detail"><section><h3>상세 기록</h3>${reportHtml(r,card(r,false))}</section></div>`;
+      if(r.reportText)cardMetricCache.set(r.id,{updatedAt:r.updatedAt,metrics:recordMetrics(r)});
+      stopCardMetrics();state.detail=r;state.detailScroll=scroll;setStatus();body.scrollTop=0;el('[data-hof-list-heading]').hidden=true;
+      body.innerHTML=`<div class="hof-detail"><section><div class="hof-detail-heading"><h3>상세 기록</h3><button class="hof-action" type="button" data-hof-back>${glyph('back')} 목록으로</button></div>${reportHtml(r,card(r,false))}</section></div>`;
+      el('[data-hof-back]').focus({preventScroll:true});
     }catch(error){if(rev===state.revision)setStatus(error.message,true);}
   }
   /* ── 06 · 프리셋 독립 계산·등록 ── */
@@ -367,12 +544,15 @@
     renderFilters(root,stats.scope,stats.filters,true);el('[data-hof-stats-query]').disabled=false;
     if(stats.preset)loadStats();
   }
+  function uploadPlaceholder(){
+    return `<div class="hof-empty">${glyph('upload')}<p>저장된 프리셋을 선택하면 이곳에 기록이 표시됩니다.</p></div>`;
+  }
   function renderUpload(){
     body.scrollTop=0;
     let list=[],errorMessage='';try{list=savedPresets().presets;}catch(error){errorMessage=error.message;}
     let player='';try{player=localStorage.getItem(PLAYER_KEY)||'';}catch{}
-    body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report></div></section><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button><p class="hof-status" data-hof-upload-status role="status" aria-live="polite"></p></div></section></div>`;
-    setStatus(errorMessage||(list.length?'프리셋을 선택해 주세요.':'저장된 프리셋이 없습니다. 빌더에서 프리셋을 저장해 주세요.'),!!errorMessage);
+    body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report>${uploadPlaceholder()}</div></section><section class="hof-form"><div class="hof-register-heading"><h3>기록 등록</h3><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></div><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button><p class="hof-status" data-hof-upload-status role="status" aria-live="polite"></p></div></section></div>`;
+    setStatus(errorMessage||(list.length?'':'저장된 프리셋이 없습니다. 빌더에서 프리셋을 저장해 주세요.'),!!errorMessage);
   }
   function updatePreview(refreshReport=false){
     const p=state.preview;const player=el('[data-hof-player]')?.value.trim()||'';
@@ -396,7 +576,7 @@
   }
   function selectPreset(id){
     state.revision++;state.preview=null;state.loading=!!id;updatePreview();
-    el('[data-hof-report]').textContent='';setStatus(id?'기록 계산 중…':'프리셋을 선택해 주세요.');if(!id)return;
+    el('[data-hof-report]').innerHTML=uploadPlaceholder();setStatus(id?'기록 계산 중…':'');if(!id)return;
     try{
       state.preview=savedPresetReport(id).record;setStatus(el('[data-hof-player]').value.trim()?'':'플레이어명을 입력해 주세요.');
     }catch(error){setStatus(error.message,true);}
@@ -423,13 +603,13 @@
     try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('기록 삭제가 완료되었습니다.');}
     catch(error){if(rev===state.revision)setStatus(error.message,true,notice);}finally{if(rev===state.revision){state.loading=false;button.disabled=false;}}
   }
-  function renderAuth(){body.innerHTML=`<form class="hof-form hof-auth" data-hof-auth novalidate><div class="hof-auth-heading">${glyph('lock')}<h3>제작자 인증</h3><small>기록 관리를 위한 제작자 전용 인증</small></div><label>관리자 암호<input type="password" data-hof-password required maxlength="1024" autocomplete="current-password" placeholder="암호를 입력해 주세요."></label><button class="hof-action is-primary" type="submit">인증</button><p class="hof-status" data-hof-auth-status role="status" aria-live="polite"></p></form>`;setStatus();el('[data-hof-password]').focus();}
+  function renderAuth(){body.innerHTML=`<form class="hof-form hof-auth" data-hof-auth novalidate><div class="hof-auth-heading">${glyph('lock')}<h3>제작자 인증</h3><small>기록 관리를 위한 제작자 전용 인증</small></div><label>관리자 암호<input type="password" data-hof-password required maxlength="1024" autocomplete="current-password" placeholder="암호를 입력해 주세요."></label><button class="hof-action is-primary" type="submit">인증</button><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button><p class="hof-status" data-hof-auth-status role="status" aria-live="polite"></p></form>`;setStatus();el('[data-hof-password]').focus();}
   async function authenticate(){
     if(state.loading)return;const input=el('[data-hof-password]'),button=el('[data-hof-auth] button'),password=input.value;if(!password){setStatus('관리자 암호를 입력해 주세요.',true);input.focus();return;}input.value='';const rev=++state.revision;state.loading=true;input.disabled=button.disabled=true;setStatus('인증 중…');
     try{const data=await api('/admin/login',{method:'POST',data:{password}});if(rev!==state.revision)return;sessionStorage.setItem(ADMIN_KEY,data.token);resetView();state.tab='admin';state.search='';state.filters={};renderNav();const listRev=state.revision+1;await loadList();if(listRev===state.revision&&!state.listError)setStatus('인증이 완료되었습니다.');}catch(error){if(rev===state.revision)setStatus(error.message,true);}finally{if(rev===state.revision){state.loading=false;input.disabled=button.disabled=false;input.focus();}}
   }
   /* ── 08 · 모달 상태·이벤트 연결 ── */
-  function close(){if(!overlay||overlay.hidden)return;statsReturn=null;resetView();resetStats();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById('hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
+  function close(){if(!overlay||overlay.hidden)return;statsReturn=null;resetView();resetStats();cardMetricCache.clear();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById('hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
   function sync(){const trigger=document.getElementById('hofOpen');if(!trigger||!overlay)return;const available=pc()&&!DPS_ROOT.hidden;trigger.hidden=!available;trigger.disabled=!available;if(!available)close();}
   function open(){if(!pc()||DPS_ROOT.hidden)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
   function init(){
@@ -437,7 +617,8 @@
     if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);}
     body=el('[data-hof-body]');
     trigger.innerHTML=`${glyph('trophy')}명예의 전당`;
-    el('[data-hof-heading]').innerHTML=`${glyph('trophy')}<span><strong>명예의 전당</strong></span>`;
+    el('[data-hof-heading]').innerHTML=`${glyph('trophy')}명예의 전당`;
+    el('[data-hof-list-tools]').insertAdjacentHTML('afterbegin','<svg class="hof-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>');
     el('[data-hof-tab="stats"]').innerHTML=`${glyph('stats')}기록 통계`;
     trigger.addEventListener('click',open);
     overlay.addEventListener('click',event=>{
@@ -463,8 +644,16 @@
         if(exact){el('[data-hof-stats-status]').textContent='';renderFilters(root,stats.scope,stats.filters,true);}else{renderNav();loadList();}}
       else if(t.dataset.hofRecord&&!state.loading)showDetail(t.dataset.hofRecord);
       else if(t.hasAttribute('data-hof-filter-reset')){const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.filters={};renderNav();loadList();}
+      else if(t.hasAttribute('data-hof-retry')){el('[role="dialog"]').focus({preventScroll:true});loadList();}
       else if(t.hasAttribute('data-hof-more'))loadList(true);
-      else if(t.hasAttribute('data-hof-back')){state.detail=null;if(state.tab==='stats'){renderStats();body.scrollTop=stats.scroll;}else renderList();setStatus();}
+      else if(t.hasAttribute('data-hof-back')){
+        const id=state.detail?.id;
+        state.detail=null;
+        if(state.tab==='stats')renderStats();else renderList();
+        body.scrollTop=state.detailScroll;
+        (body.querySelector(`[data-hof-record="${CSS.escape(String(id))}"]`)||el('[role="dialog"]')).focus({preventScroll:true});
+        setStatus();
+      }
       else if(t.hasAttribute('data-hof-stats-query'))loadStats();
       else if(t.hasAttribute('data-hof-stats-reset')){resetView();resetStats();renderNav();renderStats();body.scrollTop=0;}
       else if(t.hasAttribute('data-hof-stats-unzoom')&&!state.loading){stats.zoom=null;stats.range=null;stats.page={records:[...stats.result.records],next:stats.result.next};renderStats();}

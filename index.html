@@ -1412,17 +1412,21 @@
                     </div>
                     <div id="hofOverlay" class="hof-overlay" hidden>
                         <section id="hofDialog" class="hof-dialog" role="dialog" aria-modal="true" aria-labelledby="hofTitle" tabindex="-1">
-                            <header class="hof-header"><h2 id="hofTitle" data-hof-heading>명예의 전당</h2><span class="hof-admin" data-hof-admin></span><button class="ui-x-button" type="button" data-hof-close aria-label="명예의 전당 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
+                            <header class="hof-header">
+                                <h2 id="hofTitle" data-hof-heading>명예의 전당</h2>
+                                <nav class="hof-header-actions" aria-label="기록 기능">
+                                    <button class="hof-action" type="button" data-hof-tab="stats" aria-pressed="false">기록 통계</button>
+                                    <button class="hof-action" type="button" data-hof-tab="upload" aria-pressed="false">기록 업로드</button>
+                                </nav>
+                                <span class="hof-admin" data-hof-admin></span>
+                                <button class="ui-x-button" type="button" data-hof-close aria-label="명예의 전당 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button>
+                            </header>
                             <div class="hof-workspace">
-                                <div class="hof-content">
-                                    <div class="hof-body" data-hof-body></div>
-                                    <p class="hof-status hof-content-status" data-hof-content-status role="status" aria-live="polite" aria-atomic="true"></p>
-                                </div>
                                 <aside class="hof-sidebar" aria-label="기록 탐색">
                                     <div class="hof-sidebar-scroll">
-                                        <nav class="hof-main-tabs" aria-label="기록 기능"><button type="button" data-hof-tab="upload" aria-pressed="false">기록 업로드</button><button type="button" data-hof-tab="stats" aria-pressed="false">기록 통계</button></nav>
-                                        <div class="hof-list-tools" data-hof-list-tools hidden><input data-hof-search maxlength="40" placeholder="플레이어명 검색" aria-label="플레이어명 검색" autocomplete="off"></div>
+                                        <h3 class="hof-sidebar-title" data-hof-sidebar-title>기록 탐색</h3>
                                         <nav class="hof-main-tabs" data-hof-main aria-label="기록 메뉴"></nav>
+                                        <div class="hof-list-tools" data-hof-list-tools hidden><input type="search" data-hof-search maxlength="40" placeholder="플레이어명 검색" aria-label="플레이어명 검색" autocomplete="off"></div>
                                         <nav class="hof-search-tabs" data-hof-search-tabs aria-label="검색 방식" hidden><button type="button" data-hof-search-tab="group" aria-pressed="true">그룹 검색</button><button type="button" data-hof-search-tab="detail" aria-pressed="false">상세 검색</button></nav>
                                         <div class="hof-categories" data-hof-classify role="group" aria-label="기록 분류"></div>
                                         <nav class="hof-subtabs" data-hof-sub aria-label="세부 분류" hidden></nav>
@@ -1456,6 +1460,14 @@
                                         </section>
                                     </div>
                                 </aside>
+                                <div class="hof-content">
+                                    <div class="hof-list-heading" data-hof-list-heading hidden>
+                                        <div><h3 data-hof-list-title></h3><p data-hof-list-context></p></div>
+                                        <span class="hof-list-count" data-hof-count role="status" hidden></span>
+                                    </div>
+                                    <p class="hof-status hof-content-status" data-hof-content-status role="status" aria-live="polite" aria-atomic="true"></p>
+                                    <div class="hof-body" data-hof-body></div>
+                                </div>
                             </div>
                         </section>
                     </div>
