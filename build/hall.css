@@ -129,14 +129,16 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete{width:100%;min-height:32px;justify-content:center;border:0;border-top:1px solid var(--hof-line-soft);border-radius:0;background:#21171b;color:#e5aaa5;font-size:12px;}
 :where(#buildDirectPane) .hof-managed-card>.hof-card-delete:hover{background:#2a1c1f;color:#ffc4be;}
 :where(#buildDirectPane) button.hof-card:is(:hover,:focus-visible),:where(#buildDirectPane) .hof-managed-card:has(button.hof-card-main:is(:hover,:focus-visible)){border-color:color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) + 12%),var(--hof-line));box-shadow:inset 0 1px color-mix(in srgb,var(--hof-card-light) 30%,transparent),0 4px 14px #0008,0 0 9px color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) * .45),transparent);}
-:where(#buildDirectPane) .hof-card-context{display:grid;gap:1px;min-width:0;padding:9px 10px 0;line-height:1.35;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:0;flex:1;min-height:0;padding:5px 4px 8px 10px;}
-:where(#buildDirectPane) .hof-card-info{position:relative;display:grid;gap:5px;min-width:0;}
+:where(#buildDirectPane) .hof-card-context{display:grid;gap:1px;min-width:0;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:0;flex:1;min-height:0;padding:9px 10px 8px;}
+:where(#buildDirectPane) .hof-card-info{position:relative;display:grid;align-self:start;gap:6px;min-width:0;}
 :where(#buildDirectPane) .hof-card-difficulty{display:grid;gap:1px;min-width:0;}
 :where(#buildDirectPane) :is(.hof-card-context,.hof-card-difficulty)>small,:where(#buildDirectPane) .hof-card-metrics>span>span{color:#aeb9c9;font-size:11px;font-weight:500;line-height:1.3;}
 :where(#buildDirectPane) .hof-card-context>strong{color:#f0f3f7;font-size:12px;font-weight:650;}
+:where(#buildDirectPane) .hof-card-context.is-combat{container-type:inline-size;}
+:where(#buildDirectPane) .hof-card-context.is-combat>strong{font-size:clamp(9px,9.2cqi,12px);letter-spacing:-.025em;}
 :where(#buildDirectPane) .hof-card-title{margin:0;color:#f0f3f7;font-size:18px;font-weight:750;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-card-emblem{display:block;width:100%;min-width:0;}
+:where(#buildDirectPane) .hof-card-emblem{display:grid;place-items:center;align-self:stretch;width:100%;min-width:0;}
 :where(#buildDirectPane) .hof-emblem{display:block;width:100%;height:auto;margin:auto;}
 :where(#buildDirectPane) .hof-card-player{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:7px 10px;border-top:1px solid color-mix(in srgb,var(--hof-card-edge) 14%,var(--hof-line-soft));background:transparent;color:#d9dfe8;font-size:12px;text-align:left;margin-top:auto;}
 :where(#buildDirectPane) .hof-card-player span{flex:1;min-width:0;overflow-wrap:anywhere;}
@@ -249,11 +251,10 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-report-player>.hof-glyph{width:14px;height:14px;}
 :where(#buildDirectPane) .hof-detail-summary{display:flex;align-items:stretch;min-width:0;}
 :where(#buildDirectPane) .hof-detail-summary>.hof-card{box-sizing:border-box;border:0;border-radius:0;background:transparent;box-shadow:none;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-core{padding:4px 2px 4px 10px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-info{gap:8px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-context{padding:0;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-core{padding:4px 10px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-info{align-self:center;gap:8px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-title{font-size:22px;}
-:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics{gap:6px;}
+:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics{gap:8px;}
 :where(#buildDirectPane) .hof-detail-summary :is(.hof-card-context,.hof-card-difficulty)>small,:where(#buildDirectPane) .hof-detail-summary .hof-card-metrics>span>span{font-size:11px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-metrics strong{font-size:18px;}
 :where(#buildDirectPane) .hof-detail-summary .hof-card-context>strong{font-size:13px;}
@@ -270,7 +271,6 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-header-actions{display:flex;gap:7px;align-items:center;margin-left:auto;}
 :where(#buildDirectPane) .hof-header-actions .hof-action{min-height:30px;padding-inline:10px;white-space:nowrap;}
 :where(#buildDirectPane) .hof-header-actions .hof-action[aria-pressed="true"]:not(.is-primary){background:var(--hof-selected);color:var(--hof-gold-text);border-color:var(--hof-gold-border);}
-:where(#buildDirectPane) .hof-header [data-hof-close]{--ui-x-size:30px;}
 :where(#buildDirectPane) .hof-sidebar .hof-sidebar-title{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px;padding:0 3px;color:#e0e5ee;font-size:14px;}
 :where(#buildDirectPane) .hof-workspace:is([data-view="upload"],[data-view="auth"]){grid-template-columns:minmax(0,1fr);}
 :where(#buildDirectPane) .hof-workspace:is([data-view="upload"],[data-view="auth"])>.hof-sidebar{display:none;}
@@ -286,7 +286,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 
 :where(#buildDirectPane) .hof-emblem-grade{text-anchor:middle;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
 :where(#buildDirectPane) .hof-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-:where(#buildDirectPane) .hof-card-metrics{display:grid;gap:4px;min-width:0;}
+:where(#buildDirectPane) .hof-card-metrics{display:grid;gap:6px;min-width:0;}
 :where(#buildDirectPane) .hof-card-metrics>span{display:grid;gap:1px;min-width:0;}
 :where(#buildDirectPane) .hof-card-metrics strong{color:#f0f3f7;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 :where(#buildDirectPane) [data-hof-record] .hof-card-player>.hof-glyph:last-child{color:#aeb4bf;}

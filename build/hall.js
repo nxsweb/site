@@ -37,7 +37,7 @@
     const level=floor?3:honor?Math.max(0,HONOR_PENANCE_LEVELS.indexOf(r.penance)):r.penance<=9?0:r.penance<=13?1:r.penance<=16?2:r.penance-14;
     return {honor,floor,level,base,colors:base?['#BECBD6','#697A89','#202B36']:floor||(honor?HONOR_TIERS[level]:NORMAL_TIERS[level])||NORMAL_TIERS[0]};
   }
-  function rankShield(level,label,stage,base,paint){
+  function rankShield(level,label,stage,base,paint,mode,honor){
     const {metal,enamel,light,mid,dark}=paint;
     const split=level>=3&&!base&&label.includes(' ');
     const [prefix,rank]=split?label.split(' '):['',label];
@@ -51,24 +51,17 @@
       <path d="M90 37 122 54 124 74 115 114 90 143 65 114 56 74 58 54Z" fill="none" stroke="${mid}"/>
       <path d="M43 44 52 52 48 70 39 62 M137 44 128 52 132 70 141 62" fill="${light}" opacity=".45"/>
       <path d="M62 119 90 151 118 119M61 58l10 5m48-5-10 5" fill="none" stroke="${light}" opacity=".35"/>
-      ${crown||`<path d="M90 34 100 44 90 53 80 44Z" fill="${base?mid:metal}" stroke="${light}" stroke-opacity=".8"/>`}
+      ${crown||`<path d="M90 25 98 35 90 43 82 35Z" fill="${base?mid:metal}" stroke="${light}" stroke-opacity=".8"/>`}
+      ${honor&&level>=1?`<path d="M35 48 27 53 30 85 38 96 35 71Z M145 48 153 53 150 85 142 96 145 71Z" fill="${metal}" stroke="${mid}"/>`:''}
+      ${honor&&level>=2?`<path d="M47 123 90 169 133 123 90 157Z" fill="${metal}" stroke="${mid}"/>`:''}
+      ${honor&&level>=3?`<path d="M39 44 45 51 40 60 34 53Z M141 44 135 51 140 60 146 53Z" fill="${light}" stroke="${mid}"/>`:''}
+      ${honor&&level===4?`<path d="M90 13 97 23 90 33 83 23Z" fill="#dfc7ff" stroke="${light}"/>`:''}
       ${level>=5?`<path d="M39 66 32 77 39 88 46 77Z M141 66 148 77 141 88 134 77Z" fill="${light}" stroke="${mid}"/>`:''}
-      ${prefix?`<text x="90" y="57" class="hof-emblem-grade" font-size="15" fill="${light}">${esc(prefix)}</text>`:''}
-      <text x="90" y="${prefix?88:83}" class="hof-emblem-grade" fill="${light}" font-size="${prefix?(rank.length>2?28:30):label.length>4?23:30}">${esc(rank)}</text>
-      <path d="M64 97h52" stroke="${light}" opacity=".35"/>
-      <text x="90" y="${prefix?124:121}" class="hof-emblem-grade" fill="${light}" font-size="${String(stage).length>3?23:28}">${esc(stage)}</text>`;
-  }
-
-  function honorMedal(level,label,stage,paint){
-    const {metal,enamel,light,mid,dark}=paint;
-    const leaves=Array.from({length:level+3},(_,i)=>`<path d="M46 139Q21 134 26 112Q46 118 46 139Z" transform="rotate(${i*12} 90 91)"/>`).join('');
-    const halo=level>=3?`<path d="M90 7 149 43 162 100 90 174 18 100 31 43Z" fill="none" stroke="${mid}" stroke-width="1.2"/>`:'';
-    return `${halo}<path d="M64 130 44 163 66 157 71 173 90 145 109 173 114 157 136 163 116 130" fill="${enamel}" stroke="${metal}" stroke-width="1.5"/>
-      <g fill="${metal}" stroke="${light}" stroke-width=".6">${leaves}</g><g transform="translate(180 0) scale(-1 1)" fill="${metal}" stroke="${light}" stroke-width=".6">${leaves}</g>
-      <circle cx="90" cy="90" r="57" fill="${metal}" stroke="${light}"/><circle cx="90" cy="90" r="50" fill="${enamel}" stroke="${dark}"/><circle cx="90" cy="90" r="45" fill="none" stroke="${light}" stroke-dasharray="1 3" opacity=".5"/>
-      ${level>=2?`<path d="M63 43 57 25 73 31 90 14 107 31 123 25 117 43Q90 35 63 43Z" fill="${metal}" stroke="${light}"/><path d="m90 21 5 8-5 8-5-8Z" fill="${level===4?'#dfc7ff':light}" stroke="${dark}"/>`:''}
-      <text x="90" y="85" class="hof-emblem-grade" fill="${light}" font-size="36">${esc(label)}</text><path d="M64 96h52" stroke="${light}" opacity=".35"/>
-      <text x="90" y="124" class="hof-emblem-grade" fill="${light}" font-size="28">${esc(stage)}</text>`;
+      <text x="90" y="${prefix?52:56}" class="hof-emblem-grade" font-size="${prefix?13:mode.length>3?12:14}" fill="${light}">${esc(mode)}</text>
+      ${prefix?`<text x="90" y="67" class="hof-emblem-grade" font-size="12" fill="${light}">${esc(prefix)}</text>`:''}
+      <text x="90" y="${prefix?94:87}" class="hof-emblem-grade" fill="${light}" font-size="${prefix?25:label.length>4?23:28}">${esc(rank)}</text>
+      <path d="M64 100h52" stroke="${light}" opacity=".35"/>
+      <text x="90" y="124" class="hof-emblem-grade" fill="${light}" font-size="${String(stage).length>3?21:24}">${esc(stage)}</text>`;
   }
 
   function locationCrest(category, paint){
@@ -104,7 +97,8 @@
     const id = `hof${++svgSequence}`;
     const paint = {light,mid,dark,metal:`url(#${id}m)`,enamel:`url(#${id}e)`,orbit:`url(#${id}p)`,clip:`url(#${id}c)`};
     const location = floor && r.category !== 'tower';
-    const motif=floor?`<path d="M90 8 143 33 163 82 146 135 90 172 34 135 17 82 37 33Z" fill="${paint.enamel}" stroke="${paint.metal}" stroke-width="3"/><path d="M90 17 136 39 154 82 139 130 90 162 41 130 26 82 44 39Z" fill="none" stroke="${mid}"/><g transform="translate(32.4 7) scale(.64)">${locationCrest(r.category,paint)}</g><path d="M62 109h56" stroke="${light}" opacity=".35"/><text x="90" y="136" class="hof-emblem-grade" font-size="28" fill="${light}">${esc(r.stage)}</text><text x="90" y="153" class="hof-emblem-grade" font-size="10" fill="${light}">FLOOR</text>`:honor?honorMedal(level,grade(r),r.stage,paint):rankShield(level,grade(r),r.stage,base,paint);
+    const mode=honor?'명예':r.category==='coop'?`협동${r.mode?.split(' · ').includes('3인')?' 3인':''}`:'일반';
+    const motif=floor?`<path d="M90 8 143 33 163 82 146 135 90 172 34 135 17 82 37 33Z" fill="${paint.enamel}" stroke="${paint.metal}" stroke-width="3"/><path d="M90 17 136 39 154 82 139 130 90 162 41 130 26 82 44 39Z" fill="none" stroke="${mid}"/><g transform="translate(32.4 7) scale(.64)">${locationCrest(r.category,paint)}</g><path d="M62 109h56" stroke="${light}" opacity=".35"/><text x="90" y="136" class="hof-emblem-grade" font-size="28" fill="${light}">${esc(r.stage)}</text><text x="90" y="153" class="hof-emblem-grade" font-size="10" fill="${light}">FLOOR</text>`:rankShield(level,grade(r),r.stage,base,paint,mode,honor);
     return `<svg class="hof-emblem" viewBox="${base?'20 4 140 172':'4 3 172 174'}" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="${id}m" x1="12%" y1="0%" x2="78%" y2="100%">
@@ -149,12 +143,12 @@
     const gradeLabel=floor?'':grade(r);
     const metrics=cachedCardMetrics(r)||recordMetrics(r);
     const tag=interactive?'button':'div',managed=interactive&&state.tab==='admin'&&adminToken()&&r.id;
-    const context=`<span class="hof-card-context"><small>모드</small><strong>${esc(r.mode)}</strong></span>`;
+    const mode=floor?r.mode:String(r.mode||'').replace(honor?'개인전 (명예)':'개인전 (일반)','개인전').split(' · ').filter(part=>r.category!=='coop'||part!=='3인').join(' · ');
+    const context=`<span class="hof-card-context${floor?'':' is-combat'}"><small>모드</small><strong title="${esc(r.mode)}" aria-label="${esc(r.mode)}">${esc(mode)}</strong></span>`;
     const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" ${managed?'':`style="${theme}"`} ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}>
-      ${interactive?context:''}
       <span class="hof-card-core">
         <span class="hof-card-info">
-          ${interactive?'':context}
+          ${context}
           <span class="hof-card-difficulty"><small>난이도</small><strong class="hof-card-title">${esc(heading)}</strong></span>
           <span class="hof-visually-hidden">${esc(r.stage)}${stageUnit(r.category)} ${esc(gradeLabel)}</span>
           <span class="hof-card-metrics">

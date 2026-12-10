@@ -36,6 +36,11 @@ button.ui-x-button:hover:not(:disabled) { background:rgba(135,149,172,.14); }
 button.ui-x-button:focus-visible { outline:var(--nexus-focus-outline,2px solid #a9c8ff); outline-offset:1px; }
 button.ui-x-button:disabled { opacity:.42; cursor:default; }
 svg.ui-x-glyph { display:block; width:12px; height:12px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+/* 모달 닫기: 기존 공통 조작부 표면과 크기, 삭제·추적·알림 X는 유지. */
+:is(dialog,[role="dialog"]) button.ui-x-button { --ui-modal-close-size:max(var(--ui-icon-button-size,30px),var(--ui-x-size)); width:var(--ui-modal-close-size); min-width:var(--ui-modal-close-size); height:var(--ui-modal-close-size); min-height:var(--ui-modal-close-size); border-color:var(--ui-line,#293442); border-radius:7px; background:var(--builder-control-bg); color:var(--ui-button-text,#dbe5f4); }
+:is(dialog,[role="dialog"]) button.ui-x-button:hover:not(:disabled) { background:var(--select-hover-bg,#293e59); border-color:var(--ui-button-hover-border,#7799ca); color:#f3f8ff; }
+:is(dialog,[role="dialog"]) button.ui-x-button:active:not(:disabled) { background:var(--select-press-bg,#304b70); border-color:var(--ui-button-hover-border,#7799ca); }
+:is(dialog,[role="dialog"]) button.ui-x-button>svg.ui-x-glyph { width:16px; height:16px; stroke-width:2; }
 @media(max-width:767px), (pointer:coarse) { :root { --ui-x-size:32px; } }
 
 /* 탐색 메뉴 — 모든 화면에서 상단에 표시 */
