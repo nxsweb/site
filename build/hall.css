@@ -218,8 +218,6 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-preview-report>[data-hof-report],:where(#buildDirectPane) .hof-register-fields{display:grid;align-content:start;gap:8px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
 :where(#buildDirectPane) .hof-detail{margin:0;}
 :where(#buildDirectPane) .hof-form,:where(#buildDirectPane) .hof-preview-report,:where(#buildDirectPane) .hof-detail>section{display:grid;gap:11px;min-width:0;}
-:where(#buildDirectPane) .hof-register-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;padding-bottom:8px;border-bottom:1px solid var(--hof-line);}
-:where(#buildDirectPane) .hof-register-heading .hof-action{min-height:28px;padding:3px 7px;font-size:11px;}
 :where(#buildDirectPane) .hof-detail>section>h3{padding-bottom:0;border-bottom:0;}
 :where(#buildDirectPane) .hof-upload>section>h3{display:flex;align-items:center;min-height:28px;padding-bottom:8px;border-bottom:1px solid var(--hof-line);}
 :where(#buildDirectPane) .hof-dialog h3{font-size:15px;margin:0;color:var(--hof-gold-text);font-weight:700;}
@@ -242,7 +240,8 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-report-line dd span{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-report-line dd span+span{border-left:1px solid var(--hof-line);padding-left:8px;}
 :where(#buildDirectPane) .hof-report-line.is-nested{padding-left:12px;color:#aeb4be;}
-:where(#buildDirectPane) .hof-report-wide,:where(#buildDirectPane) .hof-report-top{grid-column:1/-1;}
+:where(#buildDirectPane) .hof-report-top> :not(h4)+ :not(h4){border-top:1px solid var(--hof-line);}
+:where(#buildDirectPane) .hof-report-combat{padding:4px 4px 8px;}
 :where(#buildDirectPane) .hof-report-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0;min-width:0;}
 :where(#buildDirectPane) .hof-report-columns:has(> :only-child){grid-template-columns:minmax(0,1fr);}
 :where(#buildDirectPane) .hof-report-columns>div{min-width:0;padding:4px 4px 8px;}
