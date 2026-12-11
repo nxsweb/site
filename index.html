@@ -66,8 +66,9 @@
         window.nexusAssetUrl = function(src){
             var separator = src.indexOf('?') === -1 ? '?' : '&';
             var version = window.APP_VERSION;
-            if (/(?:^|\/)admin\.js$/.test(src)) version += '-console.3';
-            else if (/(?:^|\/)(?:admin\.css|hall\.(?:js|css))$/.test(src)) version += '-console.2';
+            if (/(?:^|\/)hall\.js$/.test(src)) version += '-console.4';
+            else if (/(?:^|\/)admin\.js$/.test(src)) version += '-console.3';
+            else if (/(?:^|\/)(?:admin|hall)\.css$/.test(src)) version += '-console.2';
             return src + separator + 'v=' + encodeURIComponent(version);
         };
         // 부팅 리소스가 실패한 경우에만 동일 출처의 진입 문서를 확인한다.
@@ -1619,7 +1620,7 @@
                             <label class="hof-creator-password">관리자 암호<input id="hofCreatorPassword" type="password" autocomplete="off" maxlength="1024" required></label>
                             <p id="hofCreatorAuthStatus" role="status"></p>
                             <div class="unit-slot-remove-dialog-actions">
-                                <button type="submit" value="cancel" class="unit-slot-remove-cancel" formnovalidate>취소</button>
+                                <button type="button" value="cancel" class="unit-slot-remove-cancel">취소</button>
                                 <button type="submit" value="confirm" class="unit-slot-remove-confirm">확인</button>
                             </div>
                         </form>

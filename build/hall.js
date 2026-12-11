@@ -615,14 +615,19 @@
   function promptCreatorPassword(message){
     const dialog=$('hofCreatorAuthDialog');
     if(!dialog||dialog.open)return Promise.resolve(null);
-    const input=$('hofCreatorPassword');
-    $('hofCreatorAuthStatus').textContent=message||'';
+    const input=$('hofCreatorPassword'),status=$('hofCreatorAuthStatus');
+    const cancelButton=dialog.querySelector('button[value="cancel"]');
+    const cancel=()=>dialog.close('cancel');
+    status.textContent=message||'';
     input.value='';
     dialog.returnValue='cancel';
     return new Promise(resolve=>{
+      cancelButton.addEventListener('click',cancel);
       dialog.addEventListener('close',()=>{
+        cancelButton.removeEventListener('click',cancel);
         const password=dialog.returnValue==='confirm'?input.value:null;
-        input.value='';$('hofCreatorAuthStatus').textContent='';
+        input.value='';
+        status.textContent='';
         resolve(password);
       },{once:true});
       dialog.showModal();
