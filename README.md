@@ -4,7 +4,7 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더 / 명예의 전당</strong></p>
-<p align="center"><sub>by VAERON · 검증용 버전 NEXUS-V1.21</sub></p>
+<p align="center"><sub>by VAERON · 버전 2.0.0</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>웹사이트 바로가기</strong></a> · <a href="./RELEASE_NOTES.md">릴리즈노트</a></p>
 
 ---
@@ -349,7 +349,7 @@ Worker API와 D1은 정적 웹 원본과 별도로 관리합니다.
 
 ## 버전 및 캐시
 
-이 작업본의 목표 버전은 **NEXUS-V1.21**입니다. 운영 및 전체 회귀 검증 전이며 정식 배포 승인은 보류 상태입니다. MAJOR.PATCH 체계를 사용하며, 배포 ZIP과 최상위 폴더는 구분점 없이 `NEXUS-V121`로 표기합니다. 프리셋 관리 버전은 4이며 웹 버전과 독립적으로 관리합니다. 배포 시 버전이 연결된 리소스와 공유 이미지의 로딩을 확인합니다.
+GitHub Pages판 웹의 릴리스는 **2.0.0**이며 릴리스 ZIP과 최상위 폴더는 `NEXUS-V200`으로 표기합니다. 화면 표시, 리소스 캐시와 공유 이미지에도 같은 버전을 사용합니다. Cloudflare판, NEXUS ADMIN 및 NEXUS API와 릴리스 버전을 맞췄습니다. 프리셋 관리 버전은 4이며 독립적으로 관리합니다.
 
 변경 사항은 [RELEASE_NOTES.md](./RELEASE_NOTES.md)에서 확인할 수 있습니다.
 
