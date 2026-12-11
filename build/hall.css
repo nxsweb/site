@@ -319,3 +319,14 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
   :where(#buildDirectPane) .hof-card{transition:none;}
   :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-tail)::after,:where(#buildDirectPane) [data-hof-busy]::after,:where(#buildDirectPane) .hof-stats-plot:has([data-hof-detail-loading])::after{animation:none;}
 }
+
+/* Private, one-operation confirmation for the protected creator handle. */
+#hofCreatorAuthDialog .hof-creator-password {
+  display:grid; gap:5px; margin-block:10px; text-align:left;
+}
+#hofCreatorPassword {
+  width:100%; min-height:36px; padding:7px 9px; border:1px solid var(--ui-border,#3e4754);
+  border-radius:5px; background:#101010; color:#eee; font:inherit;
+}
+#hofCreatorAuthStatus:empty { display:none; }
+#hofCreatorAuthStatus { color:#ff9296; }

@@ -198,7 +198,7 @@
     if(options.data)headers['Content-Type']='application/json';
     const res=await fetch(`${API_URL}${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
     const data=await res.json().catch(()=>null);
-    if(!res.ok||!data){const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;throw error;}
+    if(!res.ok||!data){const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;error.code=data?.code;throw error;}
     return data;
   }
   /* ── 04 · 조회 상태·분류·검색 ── */
@@ -207,6 +207,7 @@
     const warnings=[[/유닛 보드 정보가 없는/,'프리셋 최신화 필요'],[/사용할 수 없는 프리셋/,'유효하지 않은 프리셋'],[/협동전 3인/,'협동전 3인만 지원'],[/기록 소유권/,'기록 소유권 없음']];
     const warning=warnings.find(([pattern])=>pattern.test(message));
     if(error?.status===409&&fallback==='기록 등록 실패')showToast('내 기록에서 기존 기록의 삭제를 요청해 주세요.','warn',5600,'중복 기록');
+    else if(error?.status===429)showToast(message,'warn',undefined,'명예의 전당');
     else if(warning)showToast(warning[1],'warn',undefined,'명예의 전당');
     else showToast(/Failed to fetch|NetworkError|기록 서버에 연결/.test(message)?'서버 연결 실패':fallback,'err',undefined,'명예의 전당');
   }
@@ -216,7 +217,7 @@
     if(busy)target.setAttribute('aria-busy','true');else target.removeAttribute('aria-busy');
   }
   function clearBusy(){for(const node of overlay.querySelectorAll('[data-hof-busy]'))setBusy(node,false);}
-  function resetView(){uploadPlayerEditor?.dispose();uploadPlayerEditor=null;if(!overlay.hidden&&$('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;playerLookup=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;renderHeader();clearBusy();}
+  function resetView(){if($('hofCreatorAuthDialog')?.open)$('hofCreatorAuthDialog').close('cancel');uploadPlayerEditor?.dispose();uploadPlayerEditor=null;if(!overlay.hidden&&$('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;playerLookup=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;renderHeader();clearBusy();}
   const floorCategory=diff=>diff==='도전의 탑'?'tower':CATEGORIES.planet.find(c=>diff===`행성탐사 (${LABELS[c]})`);
   const queryCategory=()=>state.searchTab==='detail'?(floorCategory(state.filters.difficulty)||state.scope):state.category;
   function planetCategories(){const planets=CATEGORIES.planet,index=planets.indexOf(planetExplorationRegion(currentPlanetExplorationDifficulty()));return [...planets.slice(index),...planets.slice(0,index)];}
@@ -611,18 +612,55 @@
     }catch(error){notifyError(error,'기록 계산 실패');}
     finally{state.loading=false;setBusy(report,false);updatePreview(true);}
   }
+  function promptCreatorPassword(message){
+    const dialog=$('hofCreatorAuthDialog');
+    if(!dialog||dialog.open)return Promise.resolve(null);
+    const input=$('hofCreatorPassword');
+    $('hofCreatorAuthStatus').textContent=message||'';
+    input.value='';
+    dialog.returnValue='cancel';
+    return new Promise(resolve=>{
+      dialog.addEventListener('close',()=>{
+        const password=dialog.returnValue==='confirm'?input.value:null;
+        input.value='';$('hofCreatorAuthStatus').textContent='';
+        resolve(password);
+      },{once:true});
+      dialog.showModal();
+      input.focus({preventScroll:true});
+    });
+  }
+  async function postWithCreatorCheck(path,data,revision){
+    let submitted=data,message='';
+    for(;;){
+      if(revision!==state.revision||overlay.hidden)break;
+      try{return await api(path,{method:'POST',auth:true,data:submitted});}
+      catch(error){
+        if(error.code!=='creator_auth_required'&&error.code!=='creator_auth_invalid')throw error;
+        message=error.code==='creator_auth_invalid'?error.message:'';
+      }finally{
+        submitted=data;
+      }
+      if(revision!==state.revision||overlay.hidden)break;
+      const password=await promptCreatorPassword(message);
+      if(!password)break;
+      submitted={...data,adminPassword:password};
+    }
+    const cancelled=Error('관리자 암호 확인 취소');
+    cancelled.name='CreatorCheckCancelled';
+    throw cancelled;
+  }
   async function submit(){
     if(state.loading||!state.preview||!playerLookup||!window.NexusPlayer.profileUsable()||uploadPlayerEditor?.editing)return;
     const rev=++state.revision;state.loading=true;updatePreview();const button=el('[data-hof-submit]'),preset=el('[data-hof-preset]'),lookupButton=el('[data-player-edit]');preset.disabled=lookupButton.disabled=true;setBusy(button,true);
     const {category,difficulty,mode,penance,stage,reportText}=state.preview;
     try{
       const {player,...handleLookup}=await window.NexusPlayer.ensureLookup();if(rev!==state.revision)return;
-      await api('',{method:'POST',auth:true,data:{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true}});
+      await postWithCreatorCheck('',{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true},rev);
     }catch(error){
       if(rev!==state.revision)return;
       state.loading=false;preset.disabled=lookupButton.disabled=false;setBusy(button,false);
       if(error.status===422){uploadPlayerEditor?.message(error.message,true);}
-      else notifyError(error,'기록 등록 실패');
+      else if(error.name!=='CreatorCheckCancelled')notifyError(error,'기록 등록 실패');
       updatePreview();return;
     }
     if(rev!==state.revision)return;
@@ -652,19 +690,21 @@
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
     try{
       const path=`/${encodeURIComponent(r.id)}`;
-      await api(`${path}/deletion/${action}`,{method:'POST',auth:true,...(requestId?{data:{requestId}}:{})});
+      await postWithCreatorCheck(`${path}/deletion/${action}`,requestId?{requestId}:{},rev);
       if(rev!==state.revision)return;
       resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast(success,'ok',undefined,'명예의 전당');
-    }catch(error){if(rev===state.revision){if([404,409].includes(error.status)){showToast('기록 또는 삭제 요청 상태가 변경되었습니다.','warn',undefined,'명예의 전당');resetView();await loadList();}else notifyError(error,`${label} 실패`);}}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
+    }catch(error){if(rev===state.revision&&error.name!=='CreatorCheckCancelled'){if([404,409].includes(error.status)){showToast('기록 또는 삭제 요청 상태가 변경되었습니다.','warn',undefined,'명예의 전당');resetView();await loadList();}else notifyError(error,`${label} 실패`);}}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
   }
   /* ── 08 · 모달 상태·이벤트 연결 ── */
   function close(){if(!overlay||overlay.hidden)return;suspended=false;listReturn=null;resetView();resetStats();cardMetricCache.clear();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById(window.NEXUS_WINDOW_MODE==='main'?'btnGlobalPreset':'hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
-  function sync(){const trigger=document.getElementById('hofOpen');if(!trigger||!overlay)return;const available=supported()&&!DPS_ROOT.hidden;trigger.hidden=!available;trigger.disabled=!available;if(!available&&!overlay.hidden){if(!supported()&&!DPS_ROOT.hidden){if($('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');suspended=true;}else close();}}
+  function sync(){const trigger=document.getElementById('hofOpen');if(!trigger||!overlay)return;const available=supported()&&!DPS_ROOT.hidden;trigger.hidden=!available;trigger.disabled=!available;if(!available&&!overlay.hidden){if(!supported()&&!DPS_ROOT.hidden){if($('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');if($('hofCreatorAuthDialog')?.open)$('hofCreatorAuthDialog').close('cancel');overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');suspended=true;}else close();}}
   function open(){if(!supported()||DPS_ROOT.hidden||window.DpsPreset?.closeManager()===false)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');if(suspended){suspended=false;if(state.tab==='upload'&&!state.loading)syncUploadPlayer();overlay.querySelector('[role=dialog]').focus({preventScroll:true});return;}suspended=false;state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
   function init(){
     const trigger=document.getElementById('hofOpen');overlay=$('hofOverlay');if(!trigger||!overlay)return;
     if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';const admin=document.getElementById('adminOpen');admin.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);if(window.DPS_STANDALONE_VIEW==='utility')$('traitExpansionToggle').after(admin);else $('dpsCompareOpen').before(admin);}
     body=el('[data-hof-body]');
+    const creatorPrompt=$('hofCreatorAuthDialog');
+    creatorPrompt.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
     const confirmation=$('hofConfirmDialog');
     confirmation.addEventListener('keydown',event=>{
       if(event.key==='Escape'){event.stopPropagation();return;}
