@@ -246,7 +246,7 @@ div:where(#buildDirectBody) .unit-slot-remove-dialog{box-sizing:border-box;width
 div:where(#buildDirectBody) .unit-slot-remove-dialog::backdrop{background:var(--ui-modal-backdrop-bg);}
 div:where(#buildDirectBody) .unit-slot-remove-dialog-inner{display:grid;gap:8px;padding:0 20px 16px;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog h2{display:flex;align-items:center;min-height:var(--studio-header-height);box-sizing:border-box;margin:0;font-size:var(--ui-main-title-font);font-weight:var(--ui-main-title-weight);line-height:1.35;color:#e4f4ff;}
-div:where(#buildDirectBody) .unit-slot-remove-dialog p{margin:0;font-size:calc(12.5px * var(--app-font-scale));line-height:1.6;color:#b6d5e6;overflow-wrap:anywhere;}
+div:where(#buildDirectBody) .unit-slot-remove-dialog p{white-space:pre-line;margin:0;font-size:calc(12.5px * var(--app-font-scale));line-height:1.6;color:#b6d5e6;overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:7px;}
 div:where(#buildDirectBody) .unit-slot-remove-dialog-actions button{font-family:inherit;font-size:calc(12.5px * var(--app-font-scale));line-height:1.35;min-height:36px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
 div:where(#buildDirectBody) .unit-slot-remove-cancel{background:var(--ui-button-bg);border:1px solid var(--ui-button-border);color:var(--ui-button-text);}
@@ -780,7 +780,7 @@ div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[rol
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus:not(:focus-visible) { outline:none; }
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus-visible { outline:1px solid #84a8d5; outline-offset:-3px; }
 /* 제목 안의 보조 기능은 같은 무광 버튼 문법을 사용한다. */
-div:where(#buildDirectBody) :is(.hdr.app-header,.right-workspace-head,.trait-preset-modal-head,.unit-slot-modal-header,
+div:where(#buildDirectBody) :is(.right-workspace-head,.trait-preset-modal-head,.unit-slot-modal-header,
   .dps-compare-header,.unit-sanctuary-heading,.unit-slot-card-head,.unit-sanctuary-card-head)
   :is(button:not(.additional-settings-button,.ui-reset-btn,.ui-x-button),a.ui-action-btn) {
   border-color:var(--ui-button-border); border-radius:6px; background:var(--studio-control-bg);

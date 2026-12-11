@@ -1441,11 +1441,14 @@ function beginDpsUnitSlotDraft(){
   dpsUnitRaceFilter="";
   ensureDpsBaseUnitStore();
   // 쥬얼 재배정, 공허의 힘에 따른 자동 유닛 추가까지 함께 취소한다.
-  dpsUnitSlotDraft={
-    fields:new Map([...USER_STATE_VALUE_IDS].map(id=>[id,$(id)?.value]).filter(([,value])=>value!==undefined)),
-    checked:new Map([...USER_STATE_VALUE_IDS].map(id=>$(id)).filter(field=>field?.type==='checkbox').map(field=>[field.id,field.checked])),
-    expandedCardIds:[...dpsUnitExpandedCardIds]
-  };
+  const fields=new Map(),checked=new Map();
+  for(const id of USER_STATE_VALUE_IDS){
+    const field=$(id);
+    if(!field) continue;
+    if(field.value!==undefined) fields.set(id,field.value);
+    if(field.type==='checkbox') checked.set(field.id,field.checked);
+  }
+  dpsUnitSlotDraft={fields,checked,expandedCardIds:[...dpsUnitExpandedCardIds]};
   if(typeof cancelScheduledAutoSave==='function') cancelScheduledAutoSave();
 }
 

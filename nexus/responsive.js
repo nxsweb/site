@@ -17,7 +17,7 @@ window.NEXUS_RESPONSIVE = function createResponsive(ctx) {
         if (viewportFrame !== null) return;
         viewportFrame = requestAnimationFrame(() => {
             viewportFrame = null;
-            const key = `${window.innerWidth}:${desktopQuery.matches}:${window.screen.width}:${window.screen.height}:${window.devicePixelRatio}`;
+            const key = `${window.innerWidth}:${window.innerHeight}:${desktopQuery.matches}:${window.screen.width}:${window.screen.height}:${window.devicePixelRatio}`;
             if (key === viewportKey) return;
             viewportKey = key;
             updatePivotColumns();

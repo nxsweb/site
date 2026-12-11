@@ -2078,6 +2078,7 @@
         versionText.textContent = shortVersion ? ` · ${shortVersion}` : '';
     };
     function updateBoardHeader() {
+        window.NexusFeedback.sync();
         const checklistActions = getEl('checklistGlobalActions');
         if (checklistActions) checklistActions.hidden = _currentViewMode !== 'checklist';
         let trackingStatus = getEl('checklistTrackingStatus');
@@ -2199,6 +2200,7 @@
         });
         const presetTrigger = getEl('btnGlobalPreset');
         if (presetTrigger) presetTrigger.hidden = nextMode !== 'builder' || window.NEXUS_WINDOW_MODE !== 'main';
+        window.NexusFeedback.sync();
         if (nextMode !== 'builder') window.DpsPreset?.closeManager();
         if (nextMode === 'builder') {
             window.NEXUS_ACTIVATE_BUILDER?.(true);
@@ -2327,8 +2329,6 @@
 
     document.addEventListener('click', e => {
         if (!e.target.closest('.gh-fontsize-ctrl')) closeFontSizePopup();
-        const creatorDialog = getEl('creatorInfoDialog');
-        if (e.target === creatorDialog && creatorDialog.open) creatorDialog.close();
         if (!e.target.closest('#independentWindowMenu,#btnBuildStandalone')) setIndependentMenuOpen(false);
         const presetDisclosure = document.querySelector('.preset-disclosure[open]');
         if (presetDisclosure && !presetDisclosure.contains(e.target)) presetDisclosure.open = false;
@@ -2347,7 +2347,6 @@
         const action = actionEl.dataset.action, uid = actionEl.dataset.uid;
         switch (action) {
             case 'toggleBuilderPreset': window.DpsPreset?.toggleManager(); break;
-            case 'closeCreatorInfo': getEl('creatorInfoDialog')?.close(); break;
             case 'switchMainView': switchLayout(actionEl.dataset.view); break;
             case 'toggleBuildMaterialMode': e.preventDefault(); e.stopPropagation(); toggleBuildMaterialMode(); break;
             case 'runPreset':

@@ -12,19 +12,20 @@
   const ABYSS_TIERS={'Abyss road':['#D9B8FF','#8861B1','#241735'],'Deep Abyss':['#C0B9FF','#6053A0','#17132C']};
   const FLOOR_TIERS={tower:['#D8EEFF','#6489B1','#21354B'],coral:['#F3D4AA','#A8754B','#4F3226'],aiur:['#D5F8E3','#50A78D','#20554D'],xerus:['#EBD1F8','#9969AF','#473251']};
   const ARTIFACT_GLYPH='<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 27 9 29 22 22 31 16 35 10 31 3 22 5 9Z" fill="#263c4c" stroke="#a6c7d6"/><path d="m16 6 5 8-2 8-3 7-3-7-2-8z" fill="#8ee9ff" stroke="#d8f9ff"/><path d="m6 10 4 4-2 8 5 8m13-20-4 4 2 8-5 8M16 2v4m0 23v6" fill="none" stroke="#d7b880" stroke-width="1.5"/></svg>';
-  const OWNER_KEY='nexus.hall.owner.v1', PLAYER_KEY='nexus.hall.player', ADMIN_KEY='nexus.hall.admin.v1';
+  const {API_URL,owner,playerProfile}=window.NexusPlayer;
   const STATS_LABELS={artifact:'유물 DPS',spec:'스펙 DPS',rate:'클리어 달성률'};
   const statsMetrics=battle=>[battle==='artifact'?'artifact':'spec','rate'];
-  const OWNER_TOKEN_PATTERN=/^[a-f0-9]{64}$/;
   let svgSequence=0;
+  let suspended=false;
   let overlay, body, state={tab:'all',searchTab:'group',scope:'all',group:'all',category:'all',battle:'',cursor:null,records:[],detail:null,preview:null,search:'',filters:{},loading:false,listError:false,revision:0};
   let searchTimer=null, listReturn=null;
+  let playerLookup;
   let stopCardMetrics=()=>{};
   const cardMetricCache=new Map();
   let stats={scope:'solo',filters:{},preset:null,queryPreset:null,query:null,result:null,zoom:null,page:null};
   const el=selector=>overlay.querySelector(selector);
   const esc=escapeHtml;
-  const pc=()=>!DPS_BODY.classList.contains('is-mobile')&&!DPS_BODY.classList.contains('is-tablet')&&!(Math.min(innerWidth,innerHeight)<=600 || (Math.min(innerWidth,innerHeight)<=1024&&Math.max(innerWidth,innerHeight)<=1366));
+  const supported=()=>Math.min(innerWidth,innerHeight)>600;
   const stageUnit=category=>FLOOR_TIERS[category]?'층':'라운드';
   const artifact=r=>!FLOOR_TIERS[r.category]&&(r.battleMode?r.battleMode==='artifact':/^-[ ]유물 DPS: /m.test(r.reportText||''));
   /* ── 02 · 등급 SVG 및 기록 카드 ── */
@@ -150,6 +151,14 @@
     return cached&&cached.updatedAt===record.updatedAt?cached.metrics:null;
   }
 
+  function playerIdentity(record,review=false){
+    const player=esc(record.player||'플레이어명');
+    if(record.handleTemporary===1||record.handleTemporary===true)return `<span>${player} <small class="hof-player-handle">(임시 인증)</small></span>`;
+    if(!review&&!record.playerHandle)return `<span>${player}</span>`;
+    const handle=record.playerHandle?esc(record.playerHandle):'고유번호 미등록';
+    return `<span class="hof-player-identity">${player}<small class="hof-player-handle">${handle}</small></span>`;
+  }
+
   function card(r,interactive=true){
     const rank=tier(r),{floor,honor,abyss,level,colors:[light,mid,dark]}=rank;
     const strength=floor?24:24+56*(honor?level/(HONOR_TIERS.length-1):Math.max(0,Math.min(20,Number(r.penance)||0))/20);
@@ -157,11 +166,12 @@
     const heading=floor?(r.category==='tower'?'도전의 탑':LABELS[r.category]):r.difficulty;
     const gradeLabel=floor||abyss&&Number(r.penance)===0?'':grade(r);
     const metrics=cachedCardMetrics(r)||recordMetrics(r);
-    const tag=interactive?'button':'div',managed=interactive&&state.tab==='admin'&&adminToken()&&r.id;
+    const tag=interactive?'button':'div',mine=interactive&&state.tab==='mine'&&owner(),managed=mine&&r.id,pending=!!r.deleteRequestId;
     const parts=String(r.mode||'').split(' · '), people=r.category==='coop'?parts.find(part=>/^\d+인$/.test(part)):'';
     const modeLabel=honor?'명예 모드':r.category==='coop'?`협동 모드${people?` · ${people}`:''}`:'일반 모드';
     const mode=parts.filter(part=>part!==people).map(part=>part===(honor?'개인전 (명예)':'개인전 (일반)')?'개인전':part).join(' · ');
     const context=`<span class="hof-card-context is-combat"><small>${esc(modeLabel)}</small><strong title="${esc(r.mode)}" aria-label="${esc(r.mode)}">${esc(mode)}</strong></span>`;
+    const confirmed=r.handleVerified===1||r.handleVerified===true,temporary=r.handleTemporary===1||r.handleTemporary===true;
     const markup=`<${tag} class="${managed?'hof-card-main':'hof-card'}" ${managed?'':`style="${theme}"`} ${interactive?`type="button" data-hof-record="${esc(r.id)}"`:''}>
       <span class="hof-card-core">
         <span class="hof-card-info">
@@ -175,53 +185,28 @@
         </span>
         <span class="hof-card-emblem">${emblem(r,rank)}</span>
       </span>
-      ${interactive?`<span class="hof-card-player">${glyph('mine')}<span>${esc(r.player||'플레이어명')}</span>${glyph('arrow')}</span>`:''}
+      ${interactive?`<span class="hof-card-player${confirmed?' is-handle-verified':''}" title="${temporary?'등록 당시 임시 인증':confirmed?'등록 당시 핸들 조회 완료':'등록 당시 핸들 미확인'}">${glyph('mine')}${playerIdentity(r)}<span class="hof-visually-hidden">${temporary?'등록 당시 임시 인증':confirmed?'등록 당시 핸들 조회 완료':'등록 당시 핸들 미확인'}</span>${glyph('arrow')}</span>`:''}
     </${tag}>`;
-    return managed?`<div class="hof-card hof-managed-card" style="${theme}">${markup}<button class="hof-action is-danger hof-card-delete" type="button" data-hof-delete="${esc(r.id)}" aria-label="${esc(r.player)} 기록 삭제">기록 삭제</button></div>`:markup;
+    if(!managed)return markup;
+    const actions=pending?[['cancel','삭제 요청 취소']]:[['request','삭제 요청']];
+    return `<div class="hof-card hof-managed-card" style="${theme}">${markup}${pending?'<span class="hof-request-status">삭제 요청 중</span>':''}<div class="hof-card-actions">${actions.map(([action,label])=>`<button class="hof-action hof-card-delete ${action==='cancel'?'':'is-danger'}" type="button" data-hof-delete="${esc(r.id)}" data-hof-delete-action="${action}" aria-label="${esc(r.player)} ${label}">${label}</button>`).join('')}</div></div>`;
   }
-  /* ── 03 · 소유권·인증·API ── */
-  function owner(create=false){
-    let token=localStorage.getItem(OWNER_KEY);
-    if(!token&&create){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(OWNER_KEY,token);}
-    return OWNER_TOKEN_PATTERN.test(token||'')?token:'';
-  }
-  // 소유권은 전체 백업에서만 이전하며 제작자 인증 정보는 포함하지 않는다.
-  function validateOwnership(data){
-    if(!data||typeof data!=='object'||Array.isArray(data)||typeof data.ownerToken!=='string'||!OWNER_TOKEN_PATTERN.test(data.ownerToken)||typeof data.player!=='string'||data.player.length>40||Object.keys(data).some(key=>key!=='ownerToken'&&key!=='player'))throw Error('명예의 전당 소유권 정보가 올바르지 않습니다. 기존 저장값은 유지됩니다.');
-    return {ownerToken:data.ownerToken,player:data.player};
-  }
-  function backupOwnership(){
-    const token=owner();
-    return token?validateOwnership({ownerToken:token,player:localStorage.getItem(PLAYER_KEY)||''}):null;
-  }
-  function restoreOwnership(data){
-    const {ownerToken,player}=validateOwnership(data);
-    localStorage.setItem(OWNER_KEY,ownerToken);
-    localStorage.setItem(PLAYER_KEY,player);
-    if(owner()!==ownerToken||localStorage.getItem(PLAYER_KEY)!==player)throw Error('명예의 전당 소유권을 저장하지 못했습니다.');
-  }
-  function adminToken(){
-    const token=sessionStorage.getItem(ADMIN_KEY)||'';
-    if(!/^\d{13}\.[a-f0-9]{32}\.[a-f0-9]{64}$/.test(token)||Number(token.split('.')[0])<=Date.now()){sessionStorage.removeItem(ADMIN_KEY);return '';}
-    return token;
-  }
+  /* ── 03 · 기록 API ── */
   async function api(path='',options={}){
     const headers={'Accept':'application/json'};
-    if(options.auth){const token=owner(options.method==='POST');if(!token)throw Error('이 브라우저에 등록된 기록 소유권이 없습니다.');headers.Authorization=`Bearer ${token}`;}
-    if(options.admin){const token=adminToken();if(!token)throw Error('관리자 인증이 필요합니다.');headers.Authorization=`Bearer ${token}`;}
+    if(options.auth){const token=owner(options.method==='POST'&&path==='');if(!token)throw Error('이 브라우저에 등록된 기록 소유권이 없습니다.');headers.Authorization=`Bearer ${token}`;}
     if(options.data)headers['Content-Type']='application/json';
-    const res=await fetch(`https://nexus-hall-api.nexus-db.workers.dev/api/hof${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
+    const res=await fetch(`${API_URL}${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
     const data=await res.json().catch(()=>null);
-    if(res.status===401&&options.admin){showToast('인증 만료','warn',undefined,'명예의 전당');sessionStorage.removeItem(ADMIN_KEY);state.tab='all';resetView();renderNav();loadList();}
     if(!res.ok||!data){const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;throw error;}
     return data;
   }
   /* ── 04 · 조회 상태·분류·검색 ── */
   function notifyError(error,fallback){
     const message=String(error?.message||'');
-    const warnings=[[/유닛 보드 정보가 없는/,'프리셋 최신화 필요'],[/사용할 수 없는 프리셋/,'유효하지 않은 프리셋'],[/협동전 3인/,'협동전 3인만 지원'],[/기록 소유권/,'기록 소유권 없음'],[/관리자 인증이 필요/,'인증 만료']];
+    const warnings=[[/유닛 보드 정보가 없는/,'프리셋 최신화 필요'],[/사용할 수 없는 프리셋/,'유효하지 않은 프리셋'],[/협동전 3인/,'협동전 3인만 지원'],[/기록 소유권/,'기록 소유권 없음']];
     const warning=warnings.find(([pattern])=>pattern.test(message));
-    if(error?.status===409&&fallback==='기록 등록 실패')showToast('제작자에게 기존 기록 삭제를 요청해 주세요.','warn',5600,'중복 기록');
+    if(error?.status===409&&fallback==='기록 등록 실패')showToast('내 기록에서 기존 기록의 삭제를 요청해 주세요.','warn',5600,'중복 기록');
     else if(warning)showToast(warning[1],'warn',undefined,'명예의 전당');
     else showToast(/Failed to fetch|NetworkError|기록 서버에 연결/.test(message)?'서버 연결 실패':fallback,'err',undefined,'명예의 전당');
   }
@@ -231,7 +216,7 @@
     if(busy)target.setAttribute('aria-busy','true');else target.removeAttribute('aria-busy');
   }
   function clearBusy(){for(const node of overlay.querySelectorAll('[data-hof-busy]'))setBusy(node,false);}
-  function resetView(){if(!overlay.hidden&&$('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;clearBusy();}
+  function resetView(){uploadPlayerEditor?.dispose();uploadPlayerEditor=null;if(!overlay.hidden&&$('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');stopCardMetrics();clearTimeout(searchTimer);searchTimer=null;playerLookup=null;state.revision++;state.loading=false;state.listError=false;state.cursor=null;state.records=[];state.detail=null;state.preview=null;renderHeader();clearBusy();}
   const floorCategory=diff=>diff==='도전의 탑'?'tower':CATEGORIES.planet.find(c=>diff===`행성탐사 (${LABELS[c]})`);
   const queryCategory=()=>state.searchTab==='detail'?(floorCategory(state.filters.difficulty)||state.scope):state.category;
   function planetCategories(){const planets=CATEGORIES.planet,index=planets.indexOf(planetExplorationRegion(currentPlanetExplorationDifficulty()));return [...planets.slice(index),...planets.slice(0,index)];}
@@ -275,19 +260,23 @@
     stage.max=stageMax;stage.value=values.stage||'';if(stage.value)values.stage=normalizeStage(stage);
     if(exact){stage.placeholder=`1~${stageMax}`;const metrics=statsMetrics(values.battle);setOptions('metric',metrics.map(key=>[key,STATS_LABELS[key]]),metrics[0]);for(const key of ['difficulty','penance','stage'])field(key).disabled=presetLocked;}
   }
+  function renderHeader(){
+    const detail=!!state.detail,refresh=el('[data-hof-refresh]');
+    refresh.hidden=detail||!['all','mine'].includes(state.tab);refresh.disabled=state.loading;
+    const actions=el('.hof-header-actions');
+    for(const [tab,icon,label,active] of [['main','all','기록 탐색',['all','mine'].includes(state.tab)],['stats','stats','기록 통계',state.tab==='stats'],['upload','upload','기록 등록',state.tab==='upload']]){
+      const button=actions.querySelector(`[data-hof-tab="${tab}"]`),back=detail&&active;
+      button.toggleAttribute('data-hof-back',back);
+      button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',back?'뒤로가기':label);button.title=back?'이전 화면으로':label;
+      button.innerHTML=`${glyph(back?'back':icon)}<span>${back?'뒤로가기':label}</span>`;
+    }
+  }
   function renderNav(){
     const planets=planetCategories();
-    const authenticated=!!adminToken();
-    el('[data-hof-main]').innerHTML=[['all','전체 기록','all'],['mine','내 기록','mine'],...(authenticated?[['admin','기록 관리','lock']]:[])].map(([id,label,icon])=>`<button type="button" data-hof-tab="${id}" aria-pressed="${state.tab===id}">${glyph(icon)}${label}</button>`).join('');
-    const inStats=state.tab==='stats',inUpload=state.tab==='upload';
-    const [secondary,primary]=el('.hof-header-actions').querySelectorAll('button[data-hof-tab]');
-    const secondaryTab=inUpload?'main':'stats',primaryTab=inStats?'main':'upload';
-    if(secondary.dataset.hofTab!==secondaryTab||!secondary.firstElementChild){secondary.dataset.hofTab=secondaryTab;secondary.innerHTML=inUpload?`${glyph('back')}기록 목록`:`${glyph('stats')}기록 통계`;}
-    if(primary.dataset.hofTab!==primaryTab||!primary.firstElementChild){primary.dataset.hofTab=primaryTab;primary.innerHTML=inStats?`${glyph('back')}기록 목록`:`${glyph('upload')}기록 업로드`;}
-    secondary.setAttribute('aria-pressed',String(inStats));primary.setAttribute('aria-pressed',String(inUpload));
-    primary.classList.toggle('is-primary',!inStats);
+    el('[data-hof-main]').innerHTML=[['all','전체 기록','all'],['mine','내 기록','mine']].map(([id,label,icon])=>`<button type="button" data-hof-tab="${id}" aria-pressed="${state.tab===id}">${glyph(icon)}${label}</button>`).join('');
+    renderHeader();
     const groups=el('[data-hof-classify]'),subs=el('[data-hof-sub]');
-    const browsing=!['upload','auth','stats'].includes(state.tab),detailed=state.searchTab==='detail',searchTabs=el('[data-hof-search-tabs]');
+    const browsing=!['upload','stats'].includes(state.tab),detailed=state.searchTab==='detail',searchTabs=el('[data-hof-search-tabs]');
     el('.hof-workspace').dataset.view=state.tab;
     el('[data-hof-sidebar-title]').hidden=!browsing;
     el('[data-hof-main]').hidden=!browsing;
@@ -304,8 +293,6 @@
     filters.hidden=!browsing||!detailed;statsFilters.hidden=state.tab!=='stats';
     if(browsing&&detailed)renderFilters(filters,state.scope,state.filters,false);
     if(state.tab==='stats'){const select=el('[data-hof-stats-preset]');try{select.innerHTML=presetOptions(savedPresets().presets,'선택 안함');select.value=stats.preset?.id||'';}catch(error){select.innerHTML=presetOptions([],'선택 안함');notifyError(error,'프리셋 조회 실패');}renderFilters(statsFilters,stats.scope,stats.filters,true);}
-    const adminLabel=authenticated?'로그아웃':'제작자 인증';
-    el('[data-hof-admin]').innerHTML=`<button class="hof-admin-button" type="button" ${authenticated?'data-hof-logout':`data-hof-tab="auth" aria-pressed="${state.tab==='auth'}"`} aria-label="${adminLabel}" title="${adminLabel}">${glyph(authenticated?'logout':'lock')}</button>`;
   }
   function renderListCount(){
     const count=el('[data-hof-count]');
@@ -369,18 +356,21 @@
     }
     for(const card of cards)observer.observe(card);
   }
-  async function loadList(append=false,searching=false){
+  async function loadList(append=false,searching=false,refresh=false){
     if(state.loading)return;
-    if(!append){stopCardMetrics();state.cursor=null;state.records=[];state.detail=null;body.replaceChildren();}
-    const rev=++state.revision;state.listError=false;state.loading=true;const more=el('[data-hof-more]'),busy=append&&more?more:el(searching?'[data-hof-list-tools]':'[data-hof-sidebar-title]');if(more)more.disabled=true;renderListCount();setBusy(busy,true);
+    const refreshButton=el('[data-hof-refresh]'),previousSearch=state.search;
+    if(refresh){clearTimeout(searchTimer);searchTimer=null;state.search=el('[data-hof-search]').value.trim();}
+    if(!append&&!refresh){stopCardMetrics();state.cursor=null;state.records=[];state.detail=null;renderHeader();body.replaceChildren();}
+    const rev=++state.revision;state.listError=false;state.loading=true;refreshButton.disabled=true;const more=el('[data-hof-more]'),busy=refresh?refreshButton:append&&more?more:el(searching?'[data-hof-list-tools]':'[data-hof-sidebar-title]');if(more)more.disabled=true;renderListCount();setBusy(busy,true);
     try{
-      if(state.tab==='mine'&&!owner()){state.cursor=null;return;}
-      const qs=new URLSearchParams({category:queryCategory()});if(state.tab==='mine')qs.set('mine','1');if(state.tab==='admin')qs.set('admin','1');if(state.search)qs.set('q',state.search);if(state.searchTab==='detail'){for(const [key,value] of Object.entries(state.filters))if(value!=='')qs.set(key,value);if(state.scope==='all'&&state.filters.stage)qs.set('stageType',el('[data-hof-filter="stage"]').dataset.hofStageType);if(DPS_TABLE_DIFFICULTIES.includes(state.filters.difficulty))qs.set('mode',['Abyss road','Deep Abyss'].includes(state.filters.difficulty)?'eternal':'classic');}else if(state.battle)qs.set('battle',state.battle);if(append&&state.cursor)qs.set('cursor',state.cursor);
-      const data=await api(`?${qs}`,{auth:state.tab==='mine',admin:state.tab==='admin'});
+      if(state.tab==='mine'&&!owner()){state.records=[];state.cursor=null;return;}
+      const qs=new URLSearchParams({category:queryCategory()});if(state.tab==='mine')qs.set('mine','1');if(state.search)qs.set('q',state.search);if(state.searchTab==='detail'){for(const [key,value] of Object.entries(state.filters))if(value!=='')qs.set(key,value);if(state.scope==='all'&&state.filters.stage)qs.set('stageType',el('[data-hof-filter="stage"]').dataset.hofStageType);if(DPS_TABLE_DIFFICULTIES.includes(state.filters.difficulty))qs.set('mode',['Abyss road','Deep Abyss'].includes(state.filters.difficulty)?'eternal':'classic');}else if(state.battle)qs.set('battle',state.battle);if(append&&state.cursor)qs.set('cursor',state.cursor);
+      const data=await api(`?${qs}`,{auth:state.tab==='mine'});
       if(rev!==state.revision)return;
-      state.records.push(...data.records);state.cursor=data.cursor||null;
-    }catch(error){if(rev===state.revision){state.listError=true;notifyError(error,'목록 조회 실패');}}
-    finally{if(rev===state.revision){state.loading=false;setBusy(busy,false);renderList();if(!append)body.scrollTop=0;}}
+      if(!Array.isArray(data.records))throw Error('유효하지 않은 기록 목록입니다.');
+      if(refresh)state.records=data.records;else state.records.push(...data.records);state.cursor=data.cursor||null;
+    }catch(error){if(rev===state.revision){state.listError=true;if(refresh)state.search=previousSearch;notifyError(error,'목록 조회 실패');}}
+    finally{if(rev===state.revision){state.loading=false;refreshButton.disabled=false;setBusy(busy,false);if(refresh&&state.listError&&state.records.length){if(more)more.disabled=false;renderListCount();}else{renderList();if(!append)body.scrollTop=0;}}}
   }
   /* ── 04-A · 기록 통계 조회·통합 그래프 ── */
   const statsNumber=(value,metric)=>value==null?'—':Number(value).toLocaleString('ko-KR',{maximumFractionDigits:2,minimumFractionDigits:metric==='rate'?0:2})+(metric==='rate'?'%':'');
@@ -449,7 +439,7 @@
       const data=await api(`/stats?${qs}`,{auth:!!owner()});if(rev!==state.revision)return;
       if(more){stats.page.records.push(...data.records);stats.page.next=data.next;}
       else if(range){if(!data.n){showToast('기록 없음','warn',undefined,'명예의 전당');return;}stats.zoom=data;stats.range=range;stats.page={records:[...data.records],next:data.next};}
-      else{stats.query=qs;stats.queryPreset=preset;stats.result=data;stats.zoom=null;stats.range=null;stats.page={records:[...data.records],next:data.next};state.detail=null;body.scrollTop=0;}
+      else{stats.query=qs;stats.queryPreset=preset;stats.result=data;stats.zoom=null;stats.range=null;stats.page={records:[...data.records],next:data.next};state.detail=null;renderHeader();body.scrollTop=0;}
     }catch(error){if(rev===state.revision)notifyError(error,'통계 조회 실패');}
     finally{if(rev===state.revision){state.loading=false;setBusy(busy,false);button.disabled=false;if(more&&busy)busy.disabled=false;if(!state.detail)renderStats();}}
   }
@@ -496,9 +486,10 @@
         }
         if(valid&&groups.length&&groups.every(g=>g.members.length)){
           const expanded=groups.some(g=>g.members[0][0]);
+          const display=value=>/^(?:0(?:\.0+)?|없음)$/.test(value)?'-':value;
           const rows=groups.map(({cells,members})=>{
             const span=members.length>1?` rowspan="${members.length}"`:'';
-            return members.map(([number,limit,jewel],i)=>`<tr>${i===0?`<th scope="row"${span}>${esc(cells[0])}</th>${cells.slice(1).map(c=>`<td${span}>${esc(c)}</td>`).join('')}`:''}${expanded?`<td>${esc(number?number.replace(/번$/,'기'):parseInt(cells[2],10)>1?'공통':'1기')}</td>`:''}<td>${esc(limit)}</td><td>${esc(jewel)}</td></tr>`).join('');
+            return members.map(([number,limit,jewel],i)=>`<tr>${i===0?`<th scope="row"${span}>${esc(cells[0])}</th>${cells.slice(1).map((c,index)=>`<td${span}>${esc(index===2?display(c):c)}</td>`).join('')}`:''}${expanded?`<td>${esc(number?number.replace(/번$/,'기'):parseInt(cells[2],10)>1?'공통':'1기')}</td>`:''}<td>${esc(display(limit))}</td><td>${esc(display(jewel))}</td></tr>`).join('');
           }).join('');
           return section+table(['슬롯 번호','유닛명','마리수','강화',...(expanded?['개체']:[]),'한계 돌파','전설·신화 쥬얼'],rows)+'</div>';
         }
@@ -529,7 +520,7 @@
       else remaining.push(content);
     });
     const columns=groups.map(titles=>titles.map(title=>grouped.get(title).join('')).join(''));
-    return `<div class="hof-report"><div class="hof-report-section hof-report-top"><h4>클리어 기록${leadingCard?`<span class="hof-report-player">${glyph('mine')}<span>${esc(record.player||'플레이어명')}</span></span>`:''}</h4>${leadingCard||clear?`<div class="hof-report-columns">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div>`:''}${columns.some(Boolean)?`<div class="hof-report-columns">${columns.filter(Boolean).map(content=>`<div>${content}</div>`).join('')}</div>`:''}${combatInfo?`<div class="hof-report-combat">${combatInfo}</div>`:''}${remaining.join('')}</div></div>`;
+    return `<div class="hof-report"><div class="hof-report-section hof-report-top"><h4>클리어 기록${leadingCard?`<span class="hof-report-player${record.handleVerified===1||record.handleVerified===true?' is-handle-verified':''}">${glyph('mine')}${playerIdentity(record,!!record.id)}</span>`:''}</h4>${leadingCard||clear?`<div class="hof-report-columns">${leadingCard?`<div class="hof-detail-summary">${leadingCard}</div>`:''}${clear}</div>`:''}${columns.some(Boolean)?`<div class="hof-report-columns">${columns.filter(Boolean).map(content=>`<div>${content}</div>`).join('')}</div>`:''}${combatInfo?`<div class="hof-report-combat">${combatInfo}</div>`:''}${remaining.join('')}</div></div>`;
   }
   async function showDetail(id,trigger){
     if((state.tab==='stats'&&state.loading)||trigger?.hasAttribute('data-hof-detail-loading'))return;
@@ -542,8 +533,8 @@
       if(rev!==state.revision)return;
       if(r.reportText)cardMetricCache.set(r.id,{updatedAt:r.updatedAt,metrics:recordMetrics(r)});
       stopCardMetrics();state.detail=r;state.detailScroll=scroll;body.scrollTop=0;
-      body.innerHTML=`<div class="hof-detail"><section><div class="hof-detail-heading"><h3>상세 기록</h3><button class="hof-action" type="button" data-hof-back>${glyph('back')}${state.tab==='stats'?'기록 통계':'기록 목록'}</button></div>${reportHtml(r,card(r,false))}</section></div>`;
-      el('[data-hof-back]').focus({preventScroll:true});
+      body.innerHTML=`<div class="hof-detail"><section><h3>상세 기록</h3>${reportHtml(r,card(r,false))}</section></div>`;
+      renderHeader();el('[data-hof-back]')?.focus({preventScroll:true});
     }catch(error){if(rev===state.revision)notifyError(error,'상세 기록 조회 실패');}
     finally{if(trigger?.dataset.hofDetailLoading===String(rev)){trigger.removeAttribute('data-hof-detail-loading');trigger.removeAttribute('aria-busy');}}
   }
@@ -575,12 +566,21 @@
   function uploadPlaceholder(){
     return `<div class="hof-empty">${glyph('upload')}<p>저장된 프리셋을 선택하면 이곳에 기록이 표시됩니다.</p></div>`;
   }
+  let uploadPlayerEditor;
   function renderUpload(){
     body.scrollTop=0;
     let list=[],errorMessage='';try{list=savedPresets().presets;}catch(error){errorMessage=error.message;}
-    let player='';try{player=localStorage.getItem(PLAYER_KEY)||'';}catch{}
-    body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report>${uploadPlaceholder()}</div></section><section class="hof-form"><h3>기록 등록</h3><div class="hof-register-fields"><label>플레이어명<input data-hof-player maxlength="40" value="${esc(player)}" autocomplete="off" placeholder="플레이어명 입력"></label><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button></div></section></div>`;
+    body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report>${uploadPlaceholder()}</div></section><section class="hof-form"><h3>기록 등록</h3><div class="hof-register-fields">
+      <div class="hof-handle-field" data-player-editor-root><label>플레이어 정보</label><input type="hidden" data-hof-player><div class="hof-handle-row" data-player-summary hidden><div class="hof-player-summary"><strong data-player-name></strong><small data-player-suffix></small></div><button class="hof-action" type="button" data-player-edit>인증 변경</button></div><div class="hof-handle-row" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button class="hof-action" type="button" data-player-lookup>인증</button></div><button class="hof-action" type="button" data-player-cancel hidden>취소</button></div><div class="hof-handle-status" data-player-status role="status" hidden></div></div><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button>
+    </div></section></div>`;
     if(errorMessage)notifyError(Error(errorMessage),'프리셋 조회 실패');else if(!list.length)showToast('저장된 프리셋 없음','warn',undefined,'명예의 전당');
+    uploadPlayerEditor=window.NexusPlayer.bindProfileEditor(el('[data-player-editor-root]'),syncUploadPlayer);
+    syncUploadPlayer();
+  }
+  function syncUploadPlayer(){
+    const input=el('[data-hof-player]');if(!input)return;
+    const profile=playerProfile();
+    playerLookup=window.NexusPlayer.profileUsable(profile)?profile:null;input.value=playerLookup?.player||'';updatePreview();
   }
   function updatePreview(refreshReport=false){
     const p=state.preview;const player=el('[data-hof-player]')?.value.trim()||'';
@@ -588,7 +588,7 @@
       if(refreshReport)el('[data-hof-report]').innerHTML=reportHtml({...p,player},card({...p,player},false));
       else{const name=el('[data-hof-report] .hof-report-player>span');if(name)name.textContent=player||'플레이어명';}
     }
-    const submit=el('[data-hof-submit]');if(submit)submit.disabled=state.loading||!p||!player;
+    const submit=el('[data-hof-submit]');if(submit)submit.disabled=state.loading||!p||!playerLookup||!!uploadPlayerEditor?.editing;
   }
   function createPresetReport(preset,store){
     if(!traitPresetHasUnitBoard(store,preset.id))throw Error('저장된 유닛 보드 정보가 없는 프리셋입니다. 기존 프리셋을 먼저 갱신해 주세요.');
@@ -608,24 +608,28 @@
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(rev!==state.revision)return;
     try{
       state.preview=savedPresetReport(id).record;
-      if(!el('[data-hof-player]').value.trim())showToast('플레이어명을 입력해 주세요.','warn',undefined,'명예의 전당');
     }catch(error){notifyError(error,'기록 계산 실패');}
     finally{state.loading=false;setBusy(report,false);updatePreview(true);}
   }
   async function submit(){
-    if(state.loading||!state.preview)return;
-    const player=el('[data-hof-player]').value.trim();if(!player)return;
-    const rev=++state.revision;state.loading=true;updatePreview();const button=el('[data-hof-submit]'),preset=el('[data-hof-preset]'),input=el('[data-hof-player]');preset.disabled=input.disabled=true;setBusy(button,true);
+    if(state.loading||!state.preview||!playerLookup||!window.NexusPlayer.profileUsable()||uploadPlayerEditor?.editing)return;
+    const rev=++state.revision;state.loading=true;updatePreview();const button=el('[data-hof-submit]'),preset=el('[data-hof-preset]'),lookupButton=el('[data-player-edit]');preset.disabled=lookupButton.disabled=true;setBusy(button,true);
     const {category,difficulty,mode,penance,stage,reportText}=state.preview;
     try{
-      localStorage.setItem(PLAYER_KEY,player);
-      await api('',{method:'POST',auth:true,data:{player,category,difficulty,mode,penance,stage,reportText,consent:true}});
-    }catch(error){if(rev!==state.revision)return;state.loading=false;preset.disabled=input.disabled=false;setBusy(button,false);updatePreview();notifyError(error,'기록 등록 실패');return;}
+      const {player,...handleLookup}=await window.NexusPlayer.ensureLookup();if(rev!==state.revision)return;
+      await api('',{method:'POST',auth:true,data:{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true}});
+    }catch(error){
+      if(rev!==state.revision)return;
+      state.loading=false;preset.disabled=lookupButton.disabled=false;setBusy(button,false);
+      if(error.status===422){uploadPlayerEditor?.message(error.message,true);}
+      else notifyError(error,'기록 등록 실패');
+      updatePreview();return;
+    }
     if(rev!==state.revision)return;
     listReturn=null;state.group=state.category='all';state.battle='';state.tab='all';state.searchTab='group';state.scope='all';state.search='';state.filters={};resetView();renderNav();el('.hof-sidebar-scroll').scrollTop=0;
     const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('기록 등록 완료','ok',undefined,'명예의 전당');
   }
-  /* ── 07 · 관리자 기록 관리 ── */
+  /* ── 07 · 삭제 요청 ── */
   function confirmAction(title,message,actionLabel,icon='uiTrashGlyph'){
     const dialog=$('hofConfirmDialog');if(!dialog||dialog.open)return Promise.resolve(false);
     $('hofConfirmTitle').textContent=title;$('hofConfirmMessage').textContent=message;
@@ -638,25 +642,28 @@
     });
   }
   async function removeRecord(id,button){
-    const r=state.detail?.id===id?state.detail:state.records.find(record=>record.id===id);if(!r||state.tab!=='admin'||!adminToken()||state.loading)return;
-    const confirmationRevision=state.revision;
-    if(!await confirmAction('기록 영구 삭제',`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록을 영구 삭제하시겠습니까?`,'기록 삭제')||confirmationRevision!==state.revision||overlay.hidden||state.tab!=='admin'||state.loading||!adminToken()||!button.isConnected)return;
+    const r=state.records.find(record=>record.id===id),action=button.dataset.hofDeleteAction;
+    const tab=state.tab,requestId=r?.deleteRequestId;
+    if(!r||state.loading||!(tab==='mine'&&owner()&&['request','cancel'].includes(action)))return;
+    if(action==='request'&&requestId||action==='cancel'&&!requestId)return;
+    const labels={request:['기록 삭제 요청','제작자 승인 전까지 기록은 유지되며, 요청을 취소할 수 있습니다.','삭제 요청','삭제 요청 접수 완료','uiTrashGlyph'],cancel:['삭제 요청 취소','기록은 삭제되지 않고 유지됩니다.','요청 취소','삭제 요청 취소 완료','uiCloseGlyph']};
+    const [title,message,label,success,icon]=labels[action],confirmationRevision=state.revision;
+    if(!await confirmAction(title,`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록의 ${label}을(를) 진행하시겠습니까? ${message}`,label,icon)||confirmationRevision!==state.revision||overlay.hidden||state.tab!==tab||state.loading||!owner()||!button.isConnected)return;
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
-    try{await api(`/${encodeURIComponent(r.id)}`,{method:'DELETE',admin:true});if(rev!==state.revision)return;resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('기록 삭제 완료','ok',undefined,'명예의 전당');}
-    catch(error){if(rev===state.revision)notifyError(error,'기록 삭제 실패');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
-  }
-  function renderAuth(){body.innerHTML=`<form class="hof-form hof-auth" data-hof-auth novalidate><div class="hof-auth-heading">${glyph('lock')}<h3>제작자 인증</h3><small>기록 관리를 위한 제작자 전용 인증</small></div><label>관리자 암호<input type="password" data-hof-password required maxlength="1024" autocomplete="current-password" placeholder="암호를 입력해 주세요."></label><button class="hof-action is-primary" type="submit">인증</button><button class="hof-action" type="button" data-hof-tab="all">${glyph('back')}목록으로</button></form>`;el('[data-hof-password]').focus();}
-  async function authenticate(){
-    if(state.loading)return;const input=el('[data-hof-password]'),button=el('[data-hof-auth] button'),password=input.value;if(!password){showToast('암호를 입력해 주세요.','warn',undefined,'명예의 전당');input.focus();return;}input.value='';const rev=++state.revision;state.loading=true;input.disabled=button.disabled=true;setBusy(button,true);
-    try{const data=await api('/admin/login',{method:'POST',data:{password}});if(rev!==state.revision)return;sessionStorage.setItem(ADMIN_KEY,data.token);resetView();state.tab='admin';state.search='';state.filters={};renderNav();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast('제작자 인증 완료','ok',undefined,'명예의 전당');}catch(error){if(rev===state.revision)notifyError(error,'인증 실패');}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);input.disabled=button.disabled=false;input.focus();}}
+    try{
+      const path=`/${encodeURIComponent(r.id)}`;
+      await api(`${path}/deletion/${action}`,{method:'POST',auth:true,...(requestId?{data:{requestId}}:{})});
+      if(rev!==state.revision)return;
+      resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast(success,'ok',undefined,'명예의 전당');
+    }catch(error){if(rev===state.revision){if([404,409].includes(error.status)){showToast('기록 또는 삭제 요청 상태가 변경되었습니다.','warn',undefined,'명예의 전당');resetView();await loadList();}else notifyError(error,`${label} 실패`);}}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
   }
   /* ── 08 · 모달 상태·이벤트 연결 ── */
-  function close(){if(!overlay||overlay.hidden)return;listReturn=null;resetView();resetStats();cardMetricCache.clear();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById('hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
-  function sync(){const trigger=document.getElementById('hofOpen');if(!trigger||!overlay)return;const available=pc()&&!DPS_ROOT.hidden;trigger.hidden=!available;trigger.disabled=!available;if(!available)close();}
-  function open(){if(!pc()||DPS_ROOT.hidden)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
+  function close(){if(!overlay||overlay.hidden)return;suspended=false;listReturn=null;resetView();resetStats();cardMetricCache.clear();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById(window.NEXUS_WINDOW_MODE==='main'?'btnGlobalPreset':'hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
+  function sync(){const trigger=document.getElementById('hofOpen');if(!trigger||!overlay)return;const available=supported()&&!DPS_ROOT.hidden;trigger.hidden=!available;trigger.disabled=!available;if(!available&&!overlay.hidden){if(!supported()&&!DPS_ROOT.hidden){if($('hofConfirmDialog')?.open)$('hofConfirmDialog').close('cancel');overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');suspended=true;}else close();}}
+  function open(){if(!supported()||DPS_ROOT.hidden||window.DpsPreset?.closeManager()===false)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');if(suspended){suspended=false;if(state.tab==='upload'&&!state.loading)syncUploadPlayer();overlay.querySelector('[role=dialog]').focus({preventScroll:true});return;}suspended=false;state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
   function init(){
     const trigger=document.getElementById('hofOpen');overlay=$('hofOverlay');if(!trigger||!overlay)return;
-    if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);}
+    if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';const admin=document.getElementById('adminOpen');admin.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);if(window.DPS_STANDALONE_VIEW==='utility')$('traitExpansionToggle').after(admin);else $('dpsCompareOpen').before(admin);}
     body=el('[data-hof-body]');
     const confirmation=$('hofConfirmDialog');
     confirmation.addEventListener('keydown',event=>{
@@ -666,23 +673,30 @@
     trigger.innerHTML=`${glyph('trophy')}명예의 전당`;
     el('[data-hof-heading]').innerHTML=`${glyph('trophy')}명예의 전당`;
     el('[data-hof-list-tools]').insertAdjacentHTML('afterbegin','<svg class="hof-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>');
-    el('[data-hof-tab="stats"]').innerHTML=`${glyph('stats')}기록 통계`;
+    renderHeader();
     trigger.addEventListener('click',open);
     overlay.addEventListener('click',event=>{
       const t=event.target.closest('button');if(event.target===overlay||t?.hasAttribute('data-hof-close')){close();return;}if(!t){if(state.tab==='stats')activateStatsHit(statsHit(event.target));return;}
-      if(t.dataset.hofTab){
-        const tab=t.dataset.hofTab;if(tab===state.tab&&(tab!=='all'||(state.searchTab==='group'&&state.category==='all')))return;
+      if(t.hasAttribute('data-hof-back')){
+        if(!state.detail)return;
+        const id=state.detail.id;
+        state.detail=null;renderHeader();
+        if(state.tab==='stats')renderStats();else renderList();
+        body.scrollTop=state.detailScroll;
+        (body.querySelector(`[data-hof-record="${CSS.escape(String(id))}"]`)||el('[role="dialog"]')).focus({preventScroll:true});
+      }
+      else if(t.dataset.hofTab){
+        const tab=t.dataset.hofTab;if(!['main','all','mine','stats','upload'].includes(tab))return;if(tab===state.tab&&(tab!=='all'||(state.searchTab==='group'&&state.category==='all'))){if(state.detail)el('[data-hof-back]').click();return;}
+        if(tab==='main'&&['all','mine'].includes(state.tab)){if(state.detail)el('[data-hof-back]')?.click();return;}
         if(tab==='main'&&['stats','upload'].includes(state.tab)&&listReturn){
           const {scroll,sidebarScroll,refresh,...previous}=listReturn;listReturn=null;resetView();resetStats();
-          if(previous.tab!=='admin'||adminToken()){
-            Object.assign(state,previous);renderNav();el('.hof-sidebar-scroll').scrollTop=sidebarScroll;
-            if(refresh)loadList();else{renderList();body.scrollTop=scroll;}return;
-          }
+          Object.assign(state,previous);renderNav();el('.hof-sidebar-scroll').scrollTop=sidebarScroll;
+          if(refresh)loadList();else{renderList();body.scrollTop=scroll;}return;
         }
-        if(['stats','upload'].includes(tab)&&['all','mine','admin'].includes(state.tab)){
+        if(['stats','upload'].includes(tab)&&['all','mine'].includes(state.tab)){
           const search=el('[data-hof-search]').value.trim();listReturn={tab:state.tab,searchTab:state.searchTab,scope:state.scope,group:state.group,category:state.category,battle:state.battle,search,filters:{...state.filters},records:state.records,cursor:state.cursor,scroll:state.detail?state.detailScroll:body.scrollTop,sidebarScroll:el('.hof-sidebar-scroll').scrollTop,refresh:state.loading||state.listError||search!==state.search};
-        }else listReturn=null;
-        resetView();state.tab=tab==='main'?'all':tab;if(state.tab==='all')state.group=state.category='all';state.battle='';state.searchTab='group';state.scope='all';state.search='';state.filters={};if(state.tab==='stats')resetStats();renderNav();if(state.tab==='upload')renderUpload();else if(state.tab==='auth')renderAuth();else if(state.tab==='stats'){body.scrollTop=0;el('.hof-sidebar-scroll').scrollTop=0;renderStats();}else loadList();
+        }else if(!(['stats','upload'].includes(tab)&&['stats','upload'].includes(state.tab)))listReturn=null;
+        resetView();state.tab=tab==='main'?'all':tab;if(state.tab==='all')state.group=state.category='all';state.battle='';state.searchTab='group';state.scope='all';state.search='';state.filters={};if(state.tab==='stats')resetStats();renderNav();if(state.tab==='upload')renderUpload();else if(state.tab==='stats'){body.scrollTop=0;el('.hof-sidebar-scroll').scrollTop=0;renderStats();}else loadList();
       }
       else if(t.dataset.hofSearchTab){if(t.dataset.hofSearchTab===state.searchTab)return;const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.searchTab=t.dataset.hofSearchTab;renderNav();loadList();}
       else if(t.dataset.hofGroup||t.dataset.hofCategory||t.dataset.hofBattle){const battle=t.dataset.hofBattle==='all'?'':t.dataset.hofBattle||'',same=t.dataset.hofGroup===state.group||t.dataset.hofCategory===state.category||t.dataset.hofBattle===(state.battle||'all'),query=el('[data-hof-search]').value.trim();if(same&&state.battle===battle&&state.loading&&query===state.search)return;resetView();state.search=query;if(t.dataset.hofGroup){if(!same){state.group=t.dataset.hofGroup;state.category=(state.group==='planet'?planetCategories():CATEGORIES[state.group])[0];}}else if(t.dataset.hofCategory)state.category=t.dataset.hofCategory;state.battle=battle;renderNav();loadList();}
@@ -691,25 +705,17 @@
         if(exact){renderFilters(root,stats.scope,stats.filters,true);}else{renderNav();loadList();}}
       else if(t.dataset.hofRecord&&!state.loading)showDetail(t.dataset.hofRecord,t);
       else if(t.hasAttribute('data-hof-filter-reset')){const query=el('[data-hof-search]').value.trim();resetView();state.search=query;state.filters={};renderNav();loadList();}
+      else if(t.hasAttribute('data-hof-refresh')&&!t.hidden&&!t.disabled&&!state.detail&&['all','mine'].includes(state.tab))loadList(false,false,true);
       else if(t.hasAttribute('data-hof-retry')){el('[role="dialog"]').focus({preventScroll:true});loadList();}
       else if(t.hasAttribute('data-hof-more'))loadList(true);
-      else if(t.hasAttribute('data-hof-back')){
-        const id=state.detail?.id;
-        state.detail=null;
-        if(state.tab==='stats')renderStats();else renderList();
-        body.scrollTop=state.detailScroll;
-        (body.querySelector(`[data-hof-record="${CSS.escape(String(id))}"]`)||el('[role="dialog"]')).focus({preventScroll:true});
-      }
       else if(t.hasAttribute('data-hof-stats-query'))loadStats();
       else if(t.hasAttribute('data-hof-stats-reset')){resetView();resetStats();renderNav();renderStats();body.scrollTop=0;}
       else if(t.hasAttribute('data-hof-stats-unzoom')&&!state.loading){stats.zoom=null;stats.range=null;stats.page={records:[...stats.result.records],next:stats.result.next};renderStats();}
       else if(t.hasAttribute('data-hof-stats-more'))loadStats(null,true);
-      else if(t.hasAttribute('data-hof-logout')){sessionStorage.removeItem(ADMIN_KEY);resetView();state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};renderNav();loadList();}
       else if(t.dataset.hofDelete)removeRecord(t.dataset.hofDelete,t);
       else if(t.hasAttribute('data-hof-submit'))submit();
     });
-    overlay.addEventListener('submit',event=>{if(event.target.matches('[data-hof-auth]')){event.preventDefault();authenticate();}});
-    for(const type of ['input','compositionend'])overlay.addEventListener(type,event=>{if(type==='input'&&event.target.matches('[data-hof-player]')){updatePreview();}else if(event.target.matches('[data-hof-search]')){clearTimeout(searchTimer);if(!event.isComposing)searchTimer=setTimeout(()=>{searchTimer=null;const query=event.target.value.trim();if(query!==state.search){resetView();state.search=query;loadList(false,true);}},500);}});
+    for(const type of ['input','compositionend'])overlay.addEventListener(type,event=>{if(event.target.matches('[data-hof-search]')){clearTimeout(searchTimer);if(!event.isComposing)searchTimer=setTimeout(()=>{searchTimer=null;const query=event.target.value.trim();if(query!==state.search){resetView();state.search=query;loadList(false,true);}},500);}});
     overlay.addEventListener('change',event=>{if(event.target.matches('[data-hof-stats-preset]'))selectStatsPreset(event.target.value);else if(event.target.matches('[data-hof-stats-filter]')){const key=event.target.dataset.hofStatsFilter;stats.filters[key]=key==='stage'?normalizeStage(event.target):event.target.value;if(key!=='stage')renderFilters(el('[data-hof-stats-filters]'),stats.scope,stats.filters,true);}
       else if(event.target.matches('[data-hof-preset]'))selectPreset(event.target.value);else if(event.target.matches('[data-hof-filter]')){const field=event.target,key=field.dataset.hofFilter;const value=key==='stage'?normalizeStage(field):field.value;if((state.filters[key]||'')===value)return;const query=el('[data-hof-search]').value.trim();resetView();state.search=query;if(value==='')delete state.filters[key];else state.filters[key]=value;if(key==='difficulty')renderNav();loadList();}});
     for(const type of ['pointerover','focusin'])overlay.addEventListener(type,event=>{if(state.tab==='stats'&&stats.result)statsTooltip(statsHit(event.target));});
@@ -726,5 +732,6 @@
     });
     sync();
   }
-  window.DpsHall={init,sync,backupOwnership,validateOwnership,restoreOwnership,confirmAction,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY])};
+  window.addEventListener('nexus-player-change',()=>{if(body&&!overlay.hidden&&uploadPlayerEditor&&!state.loading)uploadPlayerEditor.sync();else if(body&&!overlay.hidden)syncUploadPlayer();});
+  window.DpsHall={init,sync,open,close,confirmAction};
 })();

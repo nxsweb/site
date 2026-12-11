@@ -139,8 +139,6 @@
     state.layoutWidth = w;
     state.layoutPortrait = h > w;
     syncTabbedLayout();
-    const basicTopTab = state.tabs?.querySelector('#mobileTab-basic .mobile-tab-label');
-    if (basicTopTab) basicTopTab.textContent = '기본 설정';
     updateMobileOffsets();
   }
   /* ── 03 · 탭 레이아웃·복원 ── */
@@ -183,7 +181,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = `mobileTab-${page.key}`;
-      btn.className = ['mobile-section-tab', 'mobile-section-page-tab', page.toneClass].filter(Boolean).join(' ');
+      btn.className = 'mobile-section-tab mobile-section-page-tab';
       const glyph = page.key === 'basic' ? '▤' : page.key === 'trait' ? '✦' : '▥';
       btn.innerHTML = `<span class="mobile-tab-glyph" aria-hidden="true">${glyph}</span><span class="mobile-tab-label">${page.label}</span>`;
       btn.setAttribute('role', 'tab');
@@ -235,7 +233,6 @@
     setActiveTab(nextIndex);
     if (resetPageScroll) state.pages[nextIndex].el.scrollTop = 0;
     updateMobileOffsets();
-    scheduleTraitScrollClamp();
   }
   function arrangeTabbed(colWork) {
     const pages = [];
@@ -245,7 +242,6 @@
       if (!elements.length) return;
       const page = getOrCreatePage(config.key);
       page.textContent = '';
-      page.dataset.mobileLabel = config.label;
       elements.forEach((el) => {
         rememberPosition(el);
         page.appendChild(el);

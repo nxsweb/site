@@ -1,11 +1,9 @@
 /* 명예의 전당: 진입 버튼 */
-.gh-right .gh-hof-trigger{box-sizing:border-box;width:auto;flex:0 0 auto;gap:4px;padding:0 9px;color:#e6c68f;font:600 12px var(--font-sans, sans-serif);border-color:#405163;background:var(--builder-control-bg);white-space:nowrap;}
-.gh-right .gh-hof-trigger>svg{width:18px;height:18px;flex:none;}
-div:where(#buildDirectBody) .right-workspace-head #hofOpen{flex:none;height:26px;min-height:26px;padding:0 10px;margin-left:auto;display:inline-flex;align-items:center;gap:5px;}
+div:where(#buildDirectBody) .right-workspace-head :is(#hofOpen,#adminOpen),div:where(#buildDirectBody) .integrated-build-heading #adminOpen{flex:none;height:26px;min-height:26px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;}
 div:where(#buildDirectBody) .right-workspace-head #hofOpen[hidden]{display:none;}
-div:where(#buildDirectBody) .right-workspace-head #hofOpen[hidden]+#dpsCompareOpen{margin-left:auto;}
-div:where(#buildDirectBody):is(.is-tablet,.is-mobile) #hofOpen{display:none;}
-div:where(#buildDirectBody) .right-workspace-head #hofOpen .hof-glyph{width:14px;height:14px;color:#e6c68f;}
+div:where(#buildDirectBody) .right-workspace-head #hofOpen:not([hidden]),div:where(#buildDirectBody) .right-workspace-head #hofOpen[hidden]+#adminOpen{margin-left:auto;}
+div:where(#buildDirectBody).is-mobile #hofOpen{display:none;}
+div:where(#buildDirectBody) .right-workspace-head :is(#hofOpen,#adminOpen) svg,div:where(#buildDirectBody) .integrated-build-heading #adminOpen svg{width:14px;height:14px;color:#e6c68f;}
 
 /* 명예의 전당: 빌더 블랙 테마 및 등급별 SVG 강조 */
 :where(#buildDirectPane) .hof-overlay{position:fixed;inset:0;z-index:20020;display:grid;place-items:center;padding:20px 24px;background:var(--ui-modal-backdrop-bg);backdrop-filter:var(--ui-modal-backdrop-blur);-webkit-backdrop-filter:var(--ui-modal-backdrop-blur);}
@@ -29,6 +27,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
   --hof-nav-idle:#b3c1d3;
   --hof-input:var(--ui-integrated-subhead-bg);
   --hof-gutter:14px;
+  --hof-sidebar-width:260px;
   width:min(1280px,100%);height:min(860px,100%);min-width:0;min-height:0;
   display:flex;flex-direction:column;overflow:hidden;
   background:var(--hof-panel);color:var(--ui-text);border:1px solid var(--hof-border-strong);
@@ -36,51 +35,41 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 }
 :where(#buildDirectPane) .hof-dialog [hidden]{display:none!important;}
 :where(#buildDirectPane) .hof-header{
-  display:flex;flex:none;align-items:center;gap:8px;min-height:54px;
-  padding:8px var(--hof-gutter);border-bottom:1px solid var(--studio-head-line);
+  display:flex;flex:none;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap;box-sizing:border-box;
+  padding:7px var(--hof-gutter);border-bottom:1px solid var(--studio-head-line);
   background:var(--hof-header);
 }
-:where(#buildDirectPane) .hof-header h2{display:flex;align-items:center;gap:8px;min-width:0;margin:0;color:var(--ui-integrated-head-text);font-weight:750;font-size:18px;line-height:1.2;letter-spacing:-.035em;}
+:where(#buildDirectPane) .hof-header h2{display:flex;align-items:center;gap:8px;min-width:0;margin:0 auto 0 0;color:var(--ui-integrated-head-text);font-weight:750;font-size:18px;line-height:1.2;letter-spacing:-.035em;}
 :where(#buildDirectPane) .hof-header h2>.hof-glyph{width:30px;height:30px;flex:none;padding:5px;border:1px solid var(--hof-gold-border);border-radius:var(--ui-control-radius);background:var(--hof-selected);color:var(--hof-gold);}
 :where(#buildDirectPane) .hof-glyph{flex:none;width:18px;height:18px;vertical-align:middle;}
 
 /* 명예의 전당: 워크스페이스·사이드바 */
-:where(#buildDirectPane) .hof-workspace{display:grid;grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:hidden;}
+:where(#buildDirectPane) .hof-workspace{display:grid;grid-template-columns:minmax(0,1fr) var(--hof-sidebar-width);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:hidden;}
 :where(#buildDirectPane) .hof-sidebar{grid-area:1 / 2;min-width:0;min-height:0;overflow:hidden;border-left:1px solid var(--hof-line-soft);background:var(--hof-panel);}
-:where(#buildDirectPane) .hof-sidebar-scroll{display:flex;height:100%;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;padding:12px 10px;}
+:where(#buildDirectPane) .hof-sidebar-scroll{display:flex;height:100%;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;padding:10px var(--hof-gutter) var(--hof-gutter);}
 :where(#buildDirectPane) .hof-content{grid-area:1 / 1;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--hof-panel);}
 :where(#buildDirectPane) .hof-categories,:where(#buildDirectPane) .hof-subtabs{display:grid;grid-template-columns:minmax(0,1fr);flex:none;}
-:where(#buildDirectPane) .hof-admin{display:flex;flex:none;align-items:center;margin-left:5px;--ui-x-size:30px;}
-:where(#buildDirectPane) .hof-admin-button{display:grid;place-items:center;flex:none;width:var(--ui-x-size);height:var(--ui-x-size);padding:0;border:1px solid var(--hof-line);border-radius:7px;background:var(--hof-action);color:#bac4d2;cursor:pointer;}
-:where(#buildDirectPane) .hof-admin-button:hover,:where(#buildDirectPane) .hof-admin-button[aria-pressed="true"]{color:var(--hof-gold-text);background:var(--hof-selected);border-color:var(--hof-gold-border);}
-:where(#buildDirectPane) .hof-admin-button[data-hof-logout]{color:var(--hof-gold);}
-:where(#buildDirectPane) .hof-auth{width:min(100%,340px);box-sizing:border-box;margin:auto;padding:24px;border:1px solid var(--hof-border-strong);border-radius:var(--ui-panel-radius);background:var(--hof-panel);box-shadow:var(--ui-panel-shadow);}
-:where(#buildDirectPane) .hof-body:has(.hof-auth){display:flex;}
-:where(#buildDirectPane) .hof-auth-heading{display:grid;justify-items:center;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--hof-line);text-align:center;}
-:where(#buildDirectPane) .hof-auth-heading>.hof-glyph{width:42px;height:42px;padding:9px;box-sizing:border-box;border:1px solid var(--hof-gold-border);border-radius:12px;background:var(--hof-selected);color:var(--hof-gold);}
-:where(#buildDirectPane) .hof-auth-heading small{font-size:12px;color:var(--hof-muted);}
 :where(#buildDirectPane) .hof-list-tools input{min-width:0;width:100%;height:34px;padding:5px 8px 5px 30px;border:1px solid var(--hof-line);border-radius:8px;background:var(--hof-input);color:#eef2f7;font:inherit;font-size:13px;}
 :where(#buildDirectPane) :is(.hof-main-tabs,.hof-search-tabs,.hof-filter-switch){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;flex:none;padding:3px;border:1px solid var(--hof-line-soft);border-radius:8px;background:var(--hof-panel-raised);}
 :where(#buildDirectPane) .hof-dialog :is(.hof-main-tabs,.hof-search-tabs,.hof-filter-switch) button{min-height:30px;padding:4px 2px;border:1px solid transparent;border-radius:5px;background:transparent;box-shadow:none;gap:4px;white-space:nowrap;font-size:12px;}
-:where(#buildDirectPane) .hof-main-tabs button[data-hof-tab="admin"]{grid-column:1/-1;}
 :where(#buildDirectPane) :is(.hof-main-tabs,.hof-search-tabs,.hof-filter-switch) button[aria-pressed="true"]{border-color:var(--hof-gold-border);background:var(--hof-selected);color:var(--hof-gold-text);}
 :where(#buildDirectPane) .hof-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;flex:none;padding:3px 0 6px;}
 :where(#buildDirectPane) .hof-filter-section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;padding:0;}
-:where(#buildDirectPane) .hof-filter-section h4{grid-column:1/-1;margin:0;color:var(--hof-gold-text);font-size:13px;font-weight:700;line-height:1.3;}
-:where(#buildDirectPane) .hof-filter-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;padding-bottom:7px;border-bottom:1px solid var(--hof-line-soft);}
+:where(#buildDirectPane) .hof-filter-section h4{grid-column:1/-1;margin:0;color:var(--hof-gold-text);font-size:15px;font-weight:700;line-height:1.3;}
+:where(#buildDirectPane) .hof-filter-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;padding-bottom:8px;border-bottom:1px solid var(--hof-line);}
 :where(#buildDirectPane) .hof-sidebar .hof-filter-heading button{min-height:24px;padding:2px 6px;font-size:11px;background:var(--hof-action);border-color:var(--hof-line);}
 :where(#buildDirectPane) .hof-filters :is(label,.hof-filter-choice){display:grid;min-width:0;gap:5px;font-size:11px;line-height:1.3;color:var(--hof-muted);}
 :where(#buildDirectPane) .hof-filter-switch{padding:2px;}
 :where(#buildDirectPane) .hof-filter-switch:has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr));}
 :where(#buildDirectPane) .hof-dialog .hof-filter-switch button{min-height:28px;font-size:11px;}
 :where(#buildDirectPane) .hof-filter-switch button:disabled{opacity:.5;cursor:not-allowed;}
-:where(#buildDirectPane) .hof-filters :is(input,select){min-width:0;width:100%;height:34px;box-sizing:border-box;padding:4px 6px;border:1px solid var(--role-interactive-bd);border-radius:5px;background:var(--hof-input);color:#f0f1f3;font:inherit;font-size:12px;}
+:where(#buildDirectPane) .hof-filters :is(input,select){min-width:0;width:100%;height:34px;box-sizing:border-box;padding:4px 6px;border:1px solid var(--role-interactive-bd);border-radius:var(--ui-control-radius);background:var(--hof-input);color:#f0f1f3;font:inherit;font-size:12px;}
 :where(#buildDirectPane) .hof-dialog .hof-filters .app-select-trigger{min-height:34px;height:34px;padding:4px 6px;justify-content:space-between;font-size:12px;border-radius:var(--ui-control-radius);}
 :where(#buildDirectPane) .hof-filters input[type="number"]{appearance:textfield;-moz-appearance:textfield;}
 :where(#buildDirectPane) .hof-filters input[type="number"]::-webkit-inner-spin-button,:where(#buildDirectPane) .hof-filters input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
 :where(#buildDirectPane) .hof-subtabs{margin-left:10px;padding-left:0;gap:6px;}
 :where(#buildDirectPane) .hof-battle-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-left:10px;}
-:where(#buildDirectPane) .hof-sidebar button,:where(#buildDirectPane) .hof-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:36px;padding:7px 10px;border:1px solid var(--hof-line);border-radius:7px;background:var(--hof-action);box-shadow:inset 0 1px #ffffff0a;color:#d6dce6;font:inherit;font-size:13px;font-weight:650;cursor:pointer;}
+:where(#buildDirectPane) .hof-sidebar button,:where(#buildDirectPane) .hof-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:36px;padding:7px 10px;border:1px solid var(--hof-line);border-radius:var(--ui-control-radius);background:var(--hof-action);box-shadow:none;transition:background-color .15s,border-color .15s,color .15s;color:#d6dce6;font:inherit;font-size:13px;font-weight:650;cursor:pointer;}
 :where(#buildDirectPane) .hof-dialog .hof-categories > button{min-height:36px;justify-content:flex-start;padding:4px 6px;gap:7px;background:transparent;box-shadow:none;border-color:transparent;--hof-nav-ink:var(--hof-nav-idle);--hof-nav-border:var(--hof-line);--hof-nav-bg:var(--hof-action);}
 :where(#buildDirectPane) .hof-categories > button .hof-glyph{width:25px;height:25px;padding:4px;border:1px solid var(--hof-nav-border);border-radius:7px;background:var(--hof-nav-bg);color:var(--hof-nav-ink);}
 :where(#buildDirectPane) .hof-categories button span{display:grid;gap:2px;text-align:left;min-width:0;}
@@ -90,7 +79,7 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-dialog .hof-subtabs button{min-height:34px;justify-content:flex-start;--hof-nav-ink:var(--hof-nav-idle);background:var(--hof-action);}
 :where(#buildDirectPane) .hof-subtabs button svg{flex:none;color:var(--hof-nav-ink);width:16px;height:16px;}
 :where(#buildDirectPane) .hof-subtabs button[aria-pressed="true"]{color:var(--hof-gold-text);border-color:var(--hof-gold-border);background:var(--hof-selected);--hof-nav-ink:var(--hof-gold);}
-:where(#buildDirectPane) .hof-sidebar button:hover:not(:disabled),:where(#buildDirectPane) .hof-action:hover:not(:disabled){border-color:#e2c38d;color:#fff;}
+:where(#buildDirectPane) .hof-sidebar button:hover:not(:disabled),:where(#buildDirectPane) .hof-action:hover:not(:disabled){border-color:var(--hof-gold-border);color:var(--hof-gold-text);}
 
 /* 명예의 전당: 상태 표시 및 기록 목록 */
 :where(#buildDirectPane) [data-hof-busy]{position:relative;}
@@ -126,8 +115,13 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 }
 :where(#buildDirectPane) button:is(.hof-card,.hof-card-main){cursor:pointer;}
 :where(#buildDirectPane) .hof-card-main{flex:1;border:0;border-radius:0;background:transparent;}
-:where(#buildDirectPane) .hof-managed-card>.hof-card-delete{width:100%;min-height:32px;justify-content:center;border:0;border-top:1px solid var(--hof-line-soft);border-radius:0;background:#21171b;color:#e5aaa5;font-size:12px;}
-:where(#buildDirectPane) .hof-managed-card>.hof-card-delete:hover{background:#2a1c1f;color:#ffc4be;}
+:where(#buildDirectPane) .hof-request-status{padding:5px 8px;border-top:1px solid var(--hof-line-soft);color:var(--hof-gold-text);text-align:center;font-size:11px;}
+:where(#buildDirectPane) .hof-card-actions{display:flex;border-top:1px solid var(--hof-line-soft);}
+:where(#buildDirectPane) .hof-card-actions>.hof-card-delete{flex:1;min-height:32px;justify-content:center;border:0;border-radius:0;background:var(--hof-action);color:var(--hof-gold-text);font-size:12px;}
+:where(#buildDirectPane) .hof-card-actions>.hof-card-delete+.hof-card-delete{border-left:1px solid var(--hof-line-soft);}
+:where(#buildDirectPane) .hof-card-actions>.hof-card-delete.is-danger{background:#21171b;color:#e5aaa5;}
+:where(#buildDirectPane) .hof-card-actions>.hof-card-delete:hover:not(:disabled){background:var(--hof-selected);color:var(--hof-gold-text);}
+:where(#buildDirectPane) .hof-card-actions>.hof-card-delete.is-danger:hover:not(:disabled){background:#2a1c1f;color:#ffc4be;}
 :where(#buildDirectPane) button.hof-card:is(:hover,:focus-visible),:where(#buildDirectPane) .hof-managed-card:has(button.hof-card-main:is(:hover,:focus-visible)){border-color:color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) + 12%),var(--hof-line));box-shadow:inset 0 1px color-mix(in srgb,var(--hof-card-light) 30%,transparent),0 4px 14px #0008,0 0 9px color-mix(in srgb,var(--hof-edge-color) calc(var(--hof-edge-strength,24%) * .45),transparent);}
 :where(#buildDirectPane) .hof-card-context{display:grid;gap:1px;min-width:0;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .hof-card-core{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:0;flex:1;min-height:0;padding:9px 10px 8px;}
@@ -142,7 +136,10 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-emblem{display:block;width:100%;height:auto;margin:auto;}
 :where(#buildDirectPane) .hof-card-player{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:7px 10px;border-top:1px solid color-mix(in srgb,var(--hof-card-edge) 14%,var(--hof-line-soft));background:transparent;color:#d9dfe8;font-size:12px;text-align:left;margin-top:auto;}
 :where(#buildDirectPane) .hof-card-player span{flex:1;min-width:0;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-player-identity{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-player-handle{color:#aebdce;font-size:11px;font-weight:500;}
 :where(#buildDirectPane) .hof-card-player .hof-glyph{color:#aeb4bf;width:14px;height:14px;}
+:where(#buildDirectPane) :is(.hof-card-player,.hof-report-player).is-handle-verified>.hof-glyph:first-child{color:var(--hof-gold,#e4bc79);filter:drop-shadow(0 0 3px #e4bc7999);}
 :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-tail)>.hof-glyph:last-child{display:none;}
 :where(#buildDirectPane) [data-hof-detail-loading] :is(.hof-card-player,.hof-stats-tail)::after{content:"";box-sizing:border-box;flex:none;width:14px;height:14px;margin-left:auto;border:2px solid var(--hof-line);border-top-color:var(--hof-card-light,var(--hof-gold));border-radius:50%;animation:hof-detail-spin .75s linear infinite;}
 :where(#buildDirectPane) button[data-hof-detail-loading],:where(#buildDirectPane) .hof-stats-plot [data-hof-detail-loading]{cursor:progress;}
@@ -211,10 +208,10 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-sidebar [data-hof-stats-query]:disabled{opacity:.55;cursor:default;}
 
 /* 명예의 전당: 등록·미리보기 및 상세 기록 */
-:where(#buildDirectPane) .hof-body:has(.hof-upload){overflow:hidden;}
-:where(#buildDirectPane) .hof-upload{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(240px,27%);height:100%;min-height:0;align-items:stretch;}
-:where(#buildDirectPane) .hof-upload>section{min-height:0;grid-template-rows:auto minmax(0,1fr);}
-:where(#buildDirectPane) .hof-upload>.hof-form{grid-template-rows:auto minmax(0,1fr);gap:11px;align-self:stretch;max-height:100%;min-width:0;padding-left:12px;border-left:1px solid var(--hof-line-soft);}
+:where(#buildDirectPane) .hof-body:has(.hof-upload){overflow:hidden;padding:0;}
+:where(#buildDirectPane) .hof-upload{display:grid;grid-template-columns:minmax(0,1fr) var(--hof-sidebar-width);height:100%;min-height:0;align-items:stretch;}
+:where(#buildDirectPane) .hof-upload>section{min-height:0;grid-template-rows:auto minmax(0,1fr);padding:12px var(--hof-gutter) var(--hof-gutter);box-sizing:border-box;}
+:where(#buildDirectPane) .hof-upload>.hof-form{grid-template-rows:auto minmax(0,1fr);gap:11px;align-self:stretch;max-height:100%;min-width:0;border-left:1px solid var(--hof-line-soft);}
 :where(#buildDirectPane) .hof-preview-report>[data-hof-report],:where(#buildDirectPane) .hof-register-fields{display:grid;align-content:start;gap:8px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
 :where(#buildDirectPane) .hof-detail{margin:0;}
 :where(#buildDirectPane) .hof-form,:where(#buildDirectPane) .hof-preview-report,:where(#buildDirectPane) .hof-detail>section{display:grid;gap:11px;min-width:0;}
@@ -222,7 +219,14 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-upload>section>h3{display:flex;align-items:center;min-height:28px;padding-bottom:8px;border-bottom:1px solid var(--hof-line);}
 :where(#buildDirectPane) .hof-dialog h3{font-size:15px;margin:0;color:var(--hof-gold-text);font-weight:700;}
 :where(#buildDirectPane) .hof-form label{display:grid;gap:6px;color:#c6ced9;font-size:12px;font-weight:650;}
-:where(#buildDirectPane) .hof-form :is(input:not([type="checkbox"]),select){width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--role-interactive-bd);border-radius:6px;background:var(--hof-input);color:#f0f1f3;font:inherit;box-sizing:border-box;}
+:where(#buildDirectPane) .hof-form :is(input:not([type="checkbox"]),select){width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--role-interactive-bd);border-radius:var(--ui-control-radius);background:var(--hof-input);color:#f0f1f3;font:inherit;box-sizing:border-box;}
+:where(#buildDirectPane) .hof-handle-field{display:grid;gap:6px;min-width:0;}
+:where(#buildDirectPane) .hof-handle-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;}
+:where(#buildDirectPane) .hof-handle-row[data-player-editor]:not(:has([data-player-cancel]:not([hidden]))){grid-template-columns:minmax(0,1fr);}
+:where(#buildDirectPane) .hof-handle-row[hidden],:where(#buildDirectPane) .hof-handle-row button[hidden]{display:none;}
+:where(#buildDirectPane) .hof-handle-status{font-size:12px;color:#bac4d2;overflow-wrap:anywhere;}
+:where(#buildDirectPane) .hof-handle-status:empty{display:none;}
+:where(#buildDirectPane) .hof-handle-status[data-error]{color:#ffc4be;}
 :where(#buildDirectPane) .hof-action.is-primary{color:#24190d;border-color:#e1bb80;background:var(--hof-primary);font-weight:750;}
 :where(#buildDirectPane) .hof-action.is-danger{color:#ffc4be;border-color:#8d4e4c;background:linear-gradient(180deg,#352125,#21171b);}
 :where(#buildDirectPane) .hof-action:disabled{opacity:.45;cursor:not-allowed;}
@@ -267,16 +271,17 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 
 
 /* 명예의 전당: 화면 헤더와 기록 요약 */
-:where(#buildDirectPane) .hof-header-actions{display:flex;gap:7px;align-items:center;margin-left:auto;}
-:where(#buildDirectPane) .hof-header-actions .hof-action{min-height:30px;padding-inline:10px;white-space:nowrap;}
-:where(#buildDirectPane) .hof-header-actions .hof-action[aria-pressed="true"]:not(.is-primary){background:var(--hof-selected);color:var(--hof-gold-text);border-color:var(--hof-gold-border);}
-:where(#buildDirectPane) .hof-sidebar .hof-sidebar-title{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px;padding:0 3px;color:#e0e5ee;font-size:14px;}
+:where(#buildDirectPane) .hof-header-actions{display:flex;gap:6px;align-items:center;}
+:where(#buildDirectPane) .hof-header .hof-header-actions .hof-action{box-sizing:border-box;flex:none;flex-direction:row;gap:5px;height:32px;min-height:32px;padding:4px 9px;font-size:12px;line-height:1.2;white-space:nowrap;}
+:where(#buildDirectPane) .hof-header button:is([data-hof-close],[data-hof-refresh]){box-sizing:border-box;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:1px solid var(--hof-line);border-radius:var(--ui-control-radius);background:var(--hof-action);}
+:where(#buildDirectPane) .hof-header button[data-hof-close] .ui-x-glyph,:where(#buildDirectPane) .hof-header button[data-hof-refresh] .ui-command-glyph{width:18px;height:18px;}
+:where(#buildDirectPane) .hof-header-actions .hof-action>.hof-glyph{width:14px;height:14px;}
+:where(#buildDirectPane) .hof-header-actions .hof-action[aria-pressed="true"]{background:var(--hof-selected);color:var(--hof-gold-text);border-color:var(--hof-gold-border);}
+:where(#buildDirectPane) .hof-sidebar .hof-sidebar-title{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:28px;padding:0 0 8px;border-bottom:1px solid var(--hof-line);font-size:15px;}
 :where(#buildDirectPane) .hof-workspace:is([data-view="upload"],[data-view="auth"]){grid-template-columns:minmax(0,1fr);}
 :where(#buildDirectPane) .hof-workspace:is([data-view="upload"],[data-view="auth"])>.hof-sidebar{display:none;}
 :where(#buildDirectPane) .hof-list-tools>.hof-glyph{position:absolute;left:9px;top:10px;width:15px;height:15px;color:var(--hof-muted);pointer-events:none;}
-:where(#buildDirectPane) .hof-list-count{flex:none;color:var(--hof-muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-:where(#buildDirectPane) .hof-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;}
-:where(#buildDirectPane) .hof-detail-heading h3{font-size:16px;}
+:where(#buildDirectPane) .hof-list-count{flex:none;color:var(--hof-muted);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;}
 :where(#buildDirectPane) .hof-action.is-primary:hover:not(:disabled){color:#24190d;background:#f4d59f;}
 :where(#buildDirectPane) .hof-dialog :is(button,input,select,[tabindex="0"]):focus-visible{outline:2px solid #f6cc89;outline-offset:-2px;}
 :where(#buildDirectPane) .hof-dialog :is(.hof-body,.hof-sidebar-scroll,.hof-preview-report>[data-hof-report],.hof-register-fields){scrollbar-width:thin;scrollbar-color:#475469 transparent;}
@@ -293,20 +298,21 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 /* PC 창 크기에 따른 밀도 조정 */
 @media(max-height:840px){
   :where(#buildDirectPane) .hof-overlay{padding-block:8px;}
-  :where(#buildDirectPane) .hof-header{min-height:50px;padding-block:6px;}
-  :where(#buildDirectPane) .hof-sidebar-scroll{padding-block:10px;}
+  :where(#buildDirectPane) .hof-header{min-height:48px;padding-block:6px;}
+  :where(#buildDirectPane) .hof-sidebar-scroll,:where(#buildDirectPane) .hof-upload>section{padding-top:10px;}
 }
 @media(max-width:1200px){
-  :where(#buildDirectPane) .hof-dialog{--hof-gutter:12px;}
-  :where(#buildDirectPane) .hof-workspace{grid-template-columns:minmax(0,1fr) 208px;}
+  :where(#buildDirectPane) .hof-dialog{--hof-gutter:12px;--hof-sidebar-width:240px;}
   :where(#buildDirectPane) .hof-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:8px;}
 }
 @media(max-width:940px){
+  :where(#buildDirectPane) .hof-overlay{padding:8px;}
+  :where(#buildDirectPane) .hof-dialog{--hof-sidebar-width: min(220px,30vw);--hof-gutter:8px;}
   :where(#buildDirectPane) .hof-report-columns,:where(#buildDirectPane) .hof-stats-grid{grid-template-columns:minmax(0,1fr);}
   :where(#buildDirectPane) .hof-body:has(.hof-upload){overflow:auto;}
   :where(#buildDirectPane) .hof-upload{grid-template-columns:minmax(0,1fr);height:auto;}
   :where(#buildDirectPane) .hof-upload>section{grid-template-rows:auto auto;}
-  :where(#buildDirectPane) .hof-upload>.hof-form{max-height:none;grid-template-rows:auto auto;padding-left:0;border-left:0;}
+  :where(#buildDirectPane) .hof-upload>.hof-form{max-height:none;grid-template-rows:auto auto;border-left:0;border-top:1px solid var(--hof-line-soft);}
   :where(#buildDirectPane) .hof-preview-report>[data-hof-report],:where(#buildDirectPane) .hof-register-fields{overflow:visible;scrollbar-gutter:auto;}
 }
 @media(prefers-reduced-motion:reduce){

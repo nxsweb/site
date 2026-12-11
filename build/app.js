@@ -2385,6 +2385,7 @@ const REACTIVE_INPUT_EXCLUDED_IDS=new Set([
   'traitPresetName',
   'traitPresetSelect',
   'traitPresetImportFile',
+  'traitPresetImportSharedSource',
   'traitPresetBackupName',
   'artifactDpsViewToggle'
 ]);
@@ -2401,7 +2402,7 @@ const DEDICATED_DPS_BASE_UNIT_REACTIVE_SELECTOR=[
 function shouldHandleReactiveInput(target){
   if(isStorageLocked()) return false;
   if(!target || !target.id) return false;
-  if(REACTIVE_INPUT_EXCLUDED_IDS.has(target.id)) return false;
+  if(REACTIVE_INPUT_EXCLUDED_IDS.has(target.id)||target.closest?.('[data-player-editor-root]')) return false;
   if(target.matches?.('[data-dps-base-unit-slot-enhance]')) return false;
   if(target.matches?.(DEDICATED_DPS_BASE_UNIT_REACTIVE_SELECTOR)) return false;
   if(target.classList && target.classList.contains('tv-input')) return false;

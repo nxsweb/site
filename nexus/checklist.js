@@ -318,22 +318,21 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             const slots = Array.from(g.querySelectorAll('.checklist-slot'));
             const visibleSlots = slots.filter(el => el.style.display !== 'none');
 
+            const hasVisible = visibleSlots.length > 0;
             if (targetHighlight) {
-                grp.style.display = visibleSlots.length > 0 ? 'block' : 'none';
-                if (visibleSlots.length > 0) {
-                    grp.classList.remove('collapsed');
-                    g.style.display = 'grid';
-                    if (icon) icon.style.transform = 'rotate(0deg)';
-                }
-            } else if (visibleSlots.length === 0 && grp.dataset.alwaysShow !== 'true') {
+                grp.style.display = hasVisible ? 'block' : 'none';
+            } else if (!hasVisible && grp.dataset.alwaysShow !== 'true') {
                 grp.style.display = 'none';
-                g.style.display = 'none'; grp.classList.add('collapsed'); if (icon) icon.style.transform = 'rotate(-90deg)';
-            }
-            else {
+                g.style.display = 'none';
+                grp.classList.add('collapsed');
+                if (icon) icon.style.transform = 'rotate(-90deg)';
+            } else {
                 grp.style.display = 'block';
-                if (visibleSlots.length > 0 && grp.dataset.alwaysOpen === 'true') {
-                    grp.classList.remove('collapsed'); g.style.display = 'grid'; if (icon) icon.style.transform = 'rotate(0deg)';
-                }
+            }
+            if (hasVisible && (targetHighlight || grp.dataset.alwaysOpen === 'true')) {
+                grp.classList.remove('collapsed');
+                g.style.display = 'grid';
+                if (icon) icon.style.transform = 'rotate(0deg)';
             }
 
             const badge = ctx.getEl(`grp-count-${g.id}`);
