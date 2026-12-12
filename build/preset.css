@@ -111,13 +111,15 @@ div:where(#buildDirectBody) .trait-preset-panel .trait-preset-actions .btn.prese
 div:where(#buildDirectBody) .trait-preset-actions .preset-command-indicator{position:absolute;top:6px;right:6px;display:none;pointer-events:none;}
 div:where(#buildDirectBody) .trait-preset-actions :is(.is-change-ready,.is-backup-needed,.is-import.is-first-use) .preset-command-indicator{display:block;width:7px;height:7px;border-radius:50%;background:#b4dafa;}
 div:where(#buildDirectBody) .trait-preset-button-copy{display:grid;min-width:0;gap:1px;text-align:center;}
-div:where(#buildDirectBody) .trait-preset-community{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border-top:1px solid var(--ui-accordion-line);padding-top:10px;}
-div:where(#buildDirectBody).is-mobile .trait-preset-community{grid-template-columns:minmax(0,1fr);}
+div:where(#buildDirectBody) .trait-preset-community{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;border-top:1px solid var(--ui-accordion-line);padding-top:10px;}
+div:where(#buildDirectBody).is-mobile .trait-preset-community .btn{gap:3px;padding-inline:2px;font-size:clamp(11px,calc(12px * var(--app-font-scale)),13px);}
+div:where(#buildDirectBody).is-mobile .trait-preset-community .btn svg{width:14px;height:14px;}
 div:where(#buildDirectBody) .trait-preset-community:not(:has(button:not([hidden]))){display:none;}
 div:where(#buildDirectBody) .trait-preset-community .btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:40px;margin:0;padding:4px 6px;border-radius:8px;border:1px solid #405163;background:var(--ui-button-bg);color:#b4dafa;font-size:calc(12px * var(--app-font-scale));white-space:nowrap;}
 div:where(#buildDirectBody) .trait-preset-community .btn[hidden]{display:none;}
 div:where(#buildDirectBody) .trait-preset-community #hofOpen{color:#e6c68f;border-color:#695735;}
 div:where(#buildDirectBody) .trait-preset-community svg{width:18px;height:18px;flex:none;}
+div:where(#buildDirectBody) .trait-preset-community #adminOpen span{white-space:normal;line-height:1.1;text-align:center;}
 div:where(#buildDirectBody) .trait-preset-actions .preset-command-main strong{display:block;color:inherit;font-size:calc(12px * var(--app-font-scale));font-weight:650;line-height:1.25;word-break:keep-all;}
 div:where(#buildDirectBody) .trait-preset-button-copy strong{display:block;color:inherit;line-height:1.25;word-break:keep-all;font-size:calc(14px * var(--app-font-scale));font-weight:600;white-space:nowrap;}
 div:where(#buildDirectBody) .trait-preset-actions .preset-command-main{display:grid;gap:2px;min-width:0;text-align:center;justify-items:center;}
