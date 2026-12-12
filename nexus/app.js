@@ -2074,7 +2074,7 @@
         const versionText = getEl('ghTitleVersion');
         if (!versionText) return;
         const buildVersion = String(window.APP_VERSION || window.NEXUS_BUILD_VERSION || '');
-        const shortVersion = buildVersion.match(/^\d+\.\d+\.\d+$/)?.[0] || buildVersion.match(/^(?:NXSBuild|NEXUS)-(.+)$/i)?.[1] || '';
+        const shortVersion = buildVersion.match(/^\d+\.\d+(?:\.\d+)?$/)?.[0] || buildVersion.match(/^(?:NXSBuild|NEXUS)-(.+)$/i)?.[1] || '';
         versionText.textContent = shortVersion ? ` · ${shortVersion}` : '';
     };
     function updateBoardHeader() {
