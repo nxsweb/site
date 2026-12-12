@@ -189,7 +189,7 @@
     </${tag}>`;
     if(!managed)return markup;
     const actions=pending?[['cancel','삭제 요청 취소']]:[['request','삭제 요청']];
-    return `<div class="hof-card hof-managed-card" style="${theme}">${markup}${pending?'<span class="hof-request-status">삭제 요청 중</span>':''}<div class="hof-card-actions">${actions.map(([action,label])=>`<button class="hof-action hof-card-delete ${action==='cancel'?'':'is-danger'}" type="button" data-hof-delete="${esc(r.id)}" data-hof-delete-action="${action}" aria-label="${esc(r.player)} ${label}">${label}</button>`).join('')}</div></div>`;
+    return `<div class="hof-card hof-managed-card" style="${theme}">${markup}${pending?'<span class="hof-request-status">삭제 요청 중</span>':''}<div class="hof-card-actions">${actions.map(([action,label])=>`<button class="hof-action hof-card-delete ${action==='cancel'?'':'is-danger'}" type="button" data-hof-delete="${esc(r.id)}" data-hof-delete-action="${action}" ${window.NexusPlayer.restrictionFor()?'disabled':''} aria-label="${esc(r.player)} ${label}">${label}</button>`).join('')}</div></div>`;
   }
   /* ── 03 · 기록 API ── */
   async function api(path='',options={}){
@@ -198,7 +198,7 @@
     if(options.data)headers['Content-Type']='application/json';
     const res=await fetch(`${API_URL}${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
     const data=await res.json().catch(()=>null);
-    if(!res.ok||!data){const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;error.code=data?.code;throw error;}
+    if(!res.ok||!data){if(options.method==='POST')window.NexusPlayer.restrictionResponse(data);const error=Error(data?.error||'기록 서버에 연결할 수 없습니다. D1 연결과 배포 설정을 확인해 주세요.');error.status=res.status;error.code=data?.code;throw error;}
     return data;
   }
   /* ── 04 · 조회 상태·분류·검색 ── */
@@ -589,7 +589,9 @@
       if(refreshReport)el('[data-hof-report]').innerHTML=reportHtml({...p,player},card({...p,player},false));
       else{const name=el('[data-hof-report] .hof-report-player>span');if(name)name.textContent=player||'플레이어명';}
     }
-    const submit=el('[data-hof-submit]');if(submit)submit.disabled=state.loading||!p||!playerLookup||!!uploadPlayerEditor?.editing;
+    const restricted=!!window.NexusPlayer.restrictionFor();
+    const submit=el('[data-hof-submit]'),preset=el('[data-hof-preset]');if(preset)preset.disabled=restricted||!!submit?.hasAttribute('data-hof-busy');
+    if(submit)submit.disabled=state.loading||!p||!playerLookup||!!uploadPlayerEditor?.editing;
   }
   function createPresetReport(preset,store){
     if(!traitPresetHasUnitBoard(store,preset.id))throw Error('저장된 유닛 보드 정보가 없는 프리셋입니다. 기존 프리셋을 먼저 갱신해 주세요.');
@@ -663,7 +665,7 @@
       await postWithCreatorCheck('',{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true},rev);
     }catch(error){
       if(rev!==state.revision)return;
-      state.loading=false;preset.disabled=lookupButton.disabled=false;setBusy(button,false);
+      state.loading=false;preset.disabled=lookupButton.disabled=!!window.NexusPlayer.restrictionFor();setBusy(button,false);uploadPlayerEditor?.sync();
       if(error.status===422){uploadPlayerEditor?.message(error.message,true);}
       else if(error.name!=='CreatorCheckCancelled')notifyError(error,'기록 등록 실패');
       updatePreview();return;
@@ -687,18 +689,18 @@
   async function removeRecord(id,button){
     const r=state.records.find(record=>record.id===id),action=button.dataset.hofDeleteAction;
     const tab=state.tab,requestId=r?.deleteRequestId;
-    if(!r||state.loading||!(tab==='mine'&&owner()&&['request','cancel'].includes(action)))return;
+    if(!r||state.loading||window.NexusPlayer.restrictionFor()||!(tab==='mine'&&owner()&&['request','cancel'].includes(action)))return;
     if(action==='request'&&requestId||action==='cancel'&&!requestId)return;
     const labels={request:['기록 삭제 요청','제작자 승인 전까지 기록은 유지되며, 요청을 취소할 수 있습니다.','삭제 요청','삭제 요청 접수 완료','uiTrashGlyph'],cancel:['삭제 요청 취소','기록은 삭제되지 않고 유지됩니다.','요청 취소','삭제 요청 취소 완료','uiCloseGlyph']};
     const [title,message,label,success,icon]=labels[action],confirmationRevision=state.revision;
-    if(!await confirmAction(title,`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록의 ${label}을(를) 진행하시겠습니까? ${message}`,label,icon)||confirmationRevision!==state.revision||overlay.hidden||state.tab!==tab||state.loading||!owner()||!button.isConnected)return;
+    if(!await confirmAction(title,`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록의 ${label}을(를) 진행하시겠습니까? ${message}`,label,icon)||confirmationRevision!==state.revision||overlay.hidden||state.tab!==tab||state.loading||window.NexusPlayer.restrictionFor()||!owner()||!button.isConnected)return;
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
     try{
       const path=`/${encodeURIComponent(r.id)}`;
       await postWithCreatorCheck(`${path}/deletion/${action}`,requestId?{requestId}:{},rev);
       if(rev!==state.revision)return;
       resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast(success,'ok',undefined,'명예의 전당');
-    }catch(error){if(rev===state.revision&&error.name!=='CreatorCheckCancelled'){if([404,409].includes(error.status)){showToast('기록 또는 삭제 요청 상태가 변경되었습니다.','warn',undefined,'명예의 전당');resetView();await loadList();}else notifyError(error,`${label} 실패`);}}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=false;}}
+    }catch(error){if(rev===state.revision&&error.name!=='CreatorCheckCancelled'){if([404,409].includes(error.status)){showToast('기록 또는 삭제 요청 상태가 변경되었습니다.','warn',undefined,'명예의 전당');resetView();await loadList();}else notifyError(error,`${label} 실패`);}}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=!!window.NexusPlayer.restrictionFor();}}
   }
   /* ── 08 · 모달 상태·이벤트 연결 ── */
   function close(){if(!overlay||overlay.hidden)return;suspended=false;listReturn=null;resetView();resetStats();cardMetricCache.clear();overlay.hidden=true;DPS_BODY.classList.remove('hof-modal-open');const trigger=document.getElementById(window.NEXUS_WINDOW_MODE==='main'?'btnGlobalPreset':'hofOpen');if(trigger&&!trigger.hidden)trigger.focus({preventScroll:true});}
@@ -777,6 +779,6 @@
     });
     sync();
   }
-  window.addEventListener('nexus-player-change',()=>{if(body&&!overlay.hidden&&uploadPlayerEditor&&!state.loading)uploadPlayerEditor.sync();else if(body&&!overlay.hidden)syncUploadPlayer();});
+  window.addEventListener('nexus-player-change',()=>{if(body&&!overlay.hidden){if(uploadPlayerEditor&&!state.loading)uploadPlayerEditor.sync();else syncUploadPlayer();for(const button of body.querySelectorAll('[data-hof-delete]'))button.disabled=state.loading||!!window.NexusPlayer.restrictionFor();}});
   window.DpsHall={init,sync,open,close,confirmAction};
 })();

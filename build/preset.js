@@ -1425,7 +1425,7 @@ function renderTraitPresetSelectOptions(select, store, selected, updatedIds){
   syncTraitPresetCustomSelect(select);
 }
 function traitPresetPlayerReady(showNotice=false){
-  const ready=!!window.NexusPlayer?.profileUsable()&&!traitPresetPlayerEditor?.editing;
+  const ready=!!window.NexusPlayer?.localProfileUsable()&&!traitPresetPlayerEditor?.editing;
   if(!ready&&showNotice){notifyStorageAction('플레이어 핸들을 먼저 등록해 주세요.','warn');$('traitPresetPlayerHandle')?.focus();}
   return ready;
 }
@@ -2032,8 +2032,10 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
     const profile=window.NexusPlayer?.playerProfile(),auth=window.NexusPlayer?.authStatus(),temporary=profile?.handle===window.NexusPlayer?.TEMP_HANDLE;
     const welcome=['normal','empty','unloaded'].includes(displayType)&&profile&&!temporary?profile:null;
     let glyph=welcome?'player':displayType,title=welcome?`${welcome.player}님, 환영합니다.`:statusCopy[0],detail=welcome&&displayType!=='normal'?statusCopy[0]:statusCopy[1],viewType=displayType;
-    if(temporary){
-      if(window.NexusPlayer.profileUsable(profile)){viewType='auth-temp';glyph='migration';title='임시 인증 상태입니다.';detail='Blizzard API 장애로 임시 인증을 사용 중입니다. 서비스 복구 후 실제 핸들을 등록해 주세요.';}
+    const restriction=window.NexusPlayer?.restrictionFor(profile);
+    if(restriction){viewType='auth-reauth';glyph='error';title=`${profile.player}님, 이용이 제한되었습니다.`;detail=window.NexusPlayer.restrictionMessage(restriction);}
+    else if(temporary){
+      if(window.NexusPlayer.localProfileUsable(profile)){viewType='auth-temp';glyph='migration';title='임시 인증 상태입니다.';detail='Blizzard API 장애로 임시 인증을 사용 중입니다. 서비스 복구 후 실제 핸들을 등록해 주세요.';}
       else{viewType='auth-reauth';glyph='error';title='플레이어 재인증이 필요합니다.';detail=auth?.state==='up'?'API가 복구되었습니다. 재인증을 통해 실제 핸들을 등록해 주세요.':'비상 인증 상태를 확인하거나 실제 핸들을 등록해 주세요.';}
     }else if(auth?.state==='down'){viewType='auth-down';glyph='migration';title='플레이어 인증 서버 장애';detail=auth.emergency?'Blizzard API 장애 중입니다. 제작자에게 비상 인증키를 받아 입력해 주세요.':'Blizzard API 장애 중입니다. 제작자의 안내를 확인해 주세요.';}
     else if(!profile){viewType='auth-required';glyph='empty';title='플레이어 핸들 등록 필요';detail='핸들을 인증하거나 백업 파일을 가져오세요.';}

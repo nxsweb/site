@@ -28,7 +28,8 @@
         subjectCount.textContent=`${form.elements.subject.value.length} / 60`;
         contentCount.textContent=`${form.elements.content.value.length} / 1000`;
         const player=window.NexusPlayer,profile=player.playerProfile();
-        const usable=player.profileUsable(profile);
+        const usable=player.profileUsable(profile),restricted=!!player.restrictionFor(profile);
+        for(const el of form.querySelectorAll('[name=category],[name=subject],[name=content]'))el.disabled=!!form.dataset.sending||restricted;
         form.elements.player.value=usable?profile.player:'';
         submitButton.disabled=!!form.dataset.sending||!usable||!!feedbackPlayerEditor?.editing||!form.elements.category.value||!['player','subject','content'].every(name=>form.elements[name].value.trim());
     }
@@ -46,10 +47,10 @@
             data.player=player;data.handleLookup={handle,checkedAt,proof};
             const headers={'Content-Type':'application/json',Authorization:`Bearer ${window.NexusPlayer.owner()}`};
             const res=await fetch(window.NexusPlayer.API_URL+'/feedback',{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
-            const result=await res.json();if(!res.ok||!result.ok){throw Error(res.status===422?'플레이어 정보를 다시 확인해 주세요.':result.error||'전송에 실패했습니다.');}
+            const result=await res.json();if(!res.ok||!result.ok){window.NexusPlayer.restrictionResponse(result);throw Error(res.status===422?'플레이어 정보를 다시 확인해 주세요.':result.error||'전송에 실패했습니다.');}
             form.elements.subject.value='';form.elements.content.value='';dialog.close();showToast('건의 사항이 제작자에게 전달되었습니다.','ok',undefined,'건의하기');
         }catch(error){showToast(error.message||'건의 전송에 실패했습니다.','err',undefined,'건의하기');}
-        finally{delete form.dataset.sending;for(const el of form.elements)el.disabled=false;submitButton.querySelector('span').textContent='건의 전송';refreshFeedback();syncFeedbackButton();}
+        finally{delete form.dataset.sending;for(const el of form.elements)el.disabled=false;submitButton.querySelector('span').textContent='건의 전송';feedbackPlayerEditor.sync();refreshFeedback();syncFeedbackButton();}
     }
 
     /* 이벤트 연결 및 초기화 */

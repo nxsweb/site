@@ -6,24 +6,44 @@
   const OWNER_KEY='nexus.hall.owner.v1', PLAYER_KEY='nexus.hall.player', LOOKUP_KEY='nexus.hall.handle-lookup.v1';
   const HANDLE_PREFIX='3-S2-1-', HANDLE_SUFFIX=/^\d{6,8}$/, OWNER_TOKEN_PATTERN=/^[a-f0-9]{64}$/;
   const TEMP_HANDLE='TEMP',TEMP_PLAYER='임시 사용자';
-  let authState=null,authFetchedAt=0,authPending=null;
+  let authState=null,authFetchedAt=0,authPending=null,authKey='';
+  const restrictions=new Map();
 
   /* API 상태·비상 인증 */
   function authStatus(){return authState;}
+  function restrictionFor(profile=playerProfile()){return profile?restrictions.get(profile.handle)||null:null;}
+  function restrictionMessage(restriction){if(restriction.endsAt===undefined)return '현재 서비스 이용이 제한되었습니다.';return `제한 사유: ${restriction.reason||'입력 없음'} · 만료: ${restriction.endsAt===null?'영구':new Date(restriction.endsAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})}`;}
+  function applyRestriction(handle,restriction){
+    const previous=restrictions.get(handle);
+    restrictions.set(handle,restriction);
+    return previous===undefined||JSON.stringify(previous)!==JSON.stringify(restriction);
+  }
+  function restrictionResponse(data,handle=playerProfile()?.handle){
+    if(data?.code!=='upload_restricted'||!data.restriction)return;
+    const key=handle===TEMP_HANDLE?handle:data.restriction.handle;
+    if(key&&applyRestriction(key,data.restriction))notifyProfile();
+  }
   async function refreshAuthStatus(force=false){
-    if(authPending)return authPending;
-    if(!force&&authFetchedAt&&Date.now()-authFetchedAt<60000)return authState;
+    const token=owner(),lookup=token?storedLookup():null,handle=lookup?.handle,key=handle?token+'|'+handle:'';
+    if(authPending){await authPending;if(key!==authKey)return refreshAuthStatus(force);return authState;}
+    if(!force&&key===authKey&&authFetchedAt&&Date.now()-authFetchedAt<60000)return authState;
+    authKey=key;
+    const previousRestriction=restrictions.get(handle);
     authPending=(async()=>{
-      let next=null;
-      try{const response=await fetch(API_URL+'/auth-status',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(response.ok){const data=await response.json();if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt))next=data;}}catch{}
-      const changed=JSON.stringify(authState&&[authState.state,authState.emergency,authState.outageSince])!==JSON.stringify(next&&[next.state,next.emergency,next.outageSince])||!!(next?.emergency&&Date.now()-authFetchedAt>=120000);
+      let next=null,restrictionChanged=false;
+      try{
+        const response=await fetch(API_URL+'/auth-status',{...(handle?{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({handle,player:lookup.player,checkedAt:lookup.proofCheckedAt,proof:lookup.proof})}:{}),cache:'no-store',signal:AbortSignal.timeout(5000)});
+        if(response.ok){const data=await response.json();if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction);}}
+      }catch{}
+      const changed=restrictionChanged||JSON.stringify(authState&&[authState.state,authState.emergency,authState.outageSince])!==JSON.stringify(next&&[next.state,next.emergency,next.outageSince])||!!(next?.emergency&&Date.now()-authFetchedAt>=120000);
       authState=next;authFetchedAt=Date.now();if(changed)notifyProfile();return authState;
     })();
     try{return await authPending;}finally{authPending=null;}
   }
-  function profileUsable(profile=playerProfile()){
+  function localProfileUsable(profile=playerProfile()){
     return !!profile&&(profile.handle!==TEMP_HANDLE||!!(authState?.emergency&&Date.now()-authFetchedAt<120000&&profile.checkedAt>=authState.outageSince));
   }
+  function profileUsable(profile=playerProfile()){return localProfileUsable(profile)&&restrictions.has(profile.handle)&&!restrictionFor(profile);}
   function validInput(value){const text=value.trim(),suffix=text.replace(/^3-S2-1-/i,'');return authState?.state==='down' ? !!(authState.emergency&&text.length>0&&text.length<=128) : HANDLE_SUFFIX.test(suffix);}
 
   /* 플레이어 정보·인증 증명 */
@@ -57,8 +77,9 @@
     if(!token)throw Error('기록 소유권을 확인할 수 없습니다.');
     const res=await fetch(API_URL+'/handle-lookup',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({handle,...(typeof emergencyCode==='string'?{emergencyCode}:{})}),cache:'no-store',signal:signal?AbortSignal.any([signal,timeout]):timeout});
     const data=await res.json().catch(()=>null);
-    if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;throw error;}
+    if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;if(data?.code==='upload_restricted'&&handle===playerProfile()?.handle&&owner()===token)await refreshAuthStatus(true);throw error;}
     if((data.handle!==handle&&!(typeof emergencyCode==='string'&&data.handle===TEMP_HANDLE))||!validLookup(data)||!OWNER_TOKEN_PATTERN.test(data.proof||''))throw Error('핸들 조회 응답이 올바르지 않습니다.');
+    applyRestriction(data.handle,null);
     return data;
   }
   function playerProfile(){
@@ -90,7 +111,7 @@
   async function requestEnteredHandle(value,ownerToken,signal){
     const text=value.trim(),suffix=text.replace(/^3-S2-1-/i,'');
     if(!validInput(text))throw Error(authState?.emergency?'비상 인증키를 입력해 주세요.':authState?.state==='down'?'Blizzard API 인증 장애 상태입니다.':'핸들 뒷자리 숫자 6~8개를 입력해 주세요.');
-    try{return await requestHandleLookup(authState?.emergency?'':HANDLE_PREFIX+suffix,ownerToken,signal,authState?.emergency?text:undefined);}catch(error){if(!signal?.aborted)await refreshAuthStatus(true);throw error;}
+    try{return await requestHandleLookup(authState?.emergency?'':HANDLE_PREFIX+suffix,ownerToken,signal,authState?.emergency?text:undefined);}catch(error){if(!signal?.aborted&&!(error.status===403&&restrictionFor()))await refreshAuthStatus(true);throw error;}
   }
   async function savePlayerHandle(value,signal){
     const token=owner(true),data=await requestEnteredHandle(value,token,signal);signal?.throwIfAborted();
@@ -104,7 +125,8 @@
   }
   async function ensureLookup(signal){
     const profile=playerProfile(),token=owner();if(profile?.handle===TEMP_HANDLE)await refreshAuthStatus(true);
-    if(!profileUsable(profile)||!token)throw Error('실제 플레이어 핸들을 등록해 주세요.');
+    if(restrictionFor(profile))throw Error('현재 서비스 이용이 제한되었습니다.');
+    if(!profileUsable(profile)||!token)throw Error(profile?'플레이어 이용 상태를 확인해 주세요.':'실제 플레이어 핸들을 등록해 주세요.');
     const confirmed=confirmedLookup();if(confirmed)return confirmed;
     const data=await requestHandleLookup(profile.handle,token,signal);
     signal?.throwIfAborted();
@@ -117,7 +139,7 @@
   function bindProfileEditor(root,onChange=()=>{},{getProfile=playerProfile,saveHandle=savePlayerHandle,prefill=()=>''}={}){
     const find=name=>root.querySelector(`[data-player-${name}]`);
     const summary=find('summary'),editor=find('editor'),name=find('name'),suffix=find('suffix'),edit=find('edit'),input=find('handle'),lookup=find('lookup'),cancel=find('cancel'),status=find('status');
-    const lookupLabel=lookup.textContent.trim();
+    const lookupLabel=lookup.textContent.trim(),statusParent=status.parentElement;
     let request,editing=false,shownKey='',lastWidth=-1,inputMode='';
     // 번호 전체를 먼저 확보한 뒤 이름을 가용 너비에 맞춘다. 긴 이름은 최소 크기와 title을 유지한다.
     function fit(){
@@ -137,12 +159,13 @@
     function layout(){requestAnimationFrame(fit);}
     function updateInputMode(){const mode=authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';if(inputMode&&inputMode!==mode)input.value='';inputMode=mode;input.type=mode==='emergency'?'password':'text';input.inputMode=mode==='emergency'?'text':'numeric';input.maxLength=mode==='emergency'?128:15;input.placeholder=mode==='emergency'?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'핸들 뒷자리를 입력하세요.';input.setAttribute('aria-label',mode==='emergency'?'비상 인증키':'핸들 고유번호 뒷자리');}
     function profileKey(profile){return profile?profile.handle+'|'+profile.player+'|'+(profile.checkedAt||0):'';}
-    function message(text='',error=false){const profile=getProfile();const guidance=authState?.emergency?'Blizzard API 장애 · 제작자에게 비상 인증키를 받아 입력해 주세요.':authState?.state==='down'?'Blizzard API 장애 · 제작자 안내를 확인해 주세요.':profile?.handle===TEMP_HANDLE&&!profileUsable(profile)?'핸들을 다시 인증해 주세요.':'';status.textContent=text||(editing?guidance:'');status.hidden=!status.textContent;status.toggleAttribute('data-error',error);}
+    function message(text='',error=false){const profile=getProfile(),restriction=restrictionFor(profile);if(restriction){text=restrictionMessage(restriction);error=true;}const guidance=authState?.emergency?'Blizzard API 장애 · 제작자에게 비상 인증키를 받아 입력해 주세요.':authState?.state==='down'?'Blizzard API 장애 · 제작자 안내를 확인해 주세요.':profile?.handle===TEMP_HANDLE&&!profileUsable(profile)?'핸들을 다시 인증해 주세요.':'';status.textContent=text||(editing?guidance:'');status.hidden=!status.textContent;status.toggleAttribute('data-error',error);}
     function lookupState(busy=false){updateInputMode();lookup.textContent=busy?'인증 중…':lookupLabel;if(busy)lookup.setAttribute('aria-busy','true');else lookup.removeAttribute('aria-busy');input.disabled=busy||inputMode==='down';lookup.disabled=busy||!validInput(input.value);}
     function refresh(change=false){
       request?.abort();request=null;
-      const profile=getProfile(),temporary=profile?.handle===TEMP_HANDLE,usable=profileUsable(profile);editing=change||!profile||(temporary&&!usable);shownKey=profileKey(profile);
-      summary.hidden=editing;editor.hidden=!editing;summary.dataset.auth=temporary?(usable?'temporary':'reauth'):'normal';edit.textContent=temporary&&!usable?'재인증':'인증\n변경';
+      const profile=getProfile(),temporary=profile?.handle===TEMP_HANDLE,usable=localProfileUsable(profile),restriction=restrictionFor(profile);editing=!restriction&&(change||!profile||(temporary&&!usable));shownKey=profileKey(profile);
+      if(statusParent===editor){if(restriction)editor.after(status);else if(status.parentElement!==editor)editor.append(status);}
+      summary.hidden=editing;editor.hidden=!editing;summary.dataset.auth=restriction?'restricted':temporary?(usable?'temporary':'reauth'):'normal';edit.textContent=restriction?'이용\n제한':temporary&&!usable?'재인증':'인증\n변경';edit.disabled=!!restriction;
       name.replaceChildren();suffix.replaceChildren();
       if(profile){
         const text=document.createElement('span'),label=document.createElement('span'),value=document.createElement('strong');
@@ -153,7 +176,7 @@
     }
     input.addEventListener('input',()=>{if(!authState?.emergency)input.value=input.value.trim().replace(/^3-S2-1-/i,'');lookup.disabled=!!request||!validInput(input.value);message();});
     input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!lookup.disabled)lookup.click();}});
-    edit.addEventListener('click',()=>{refresh(true);input.focus();input.select();});
+    edit.addEventListener('click',()=>{if(restrictionFor(getProfile()))return;refresh(true);input.focus();input.select();});
     cancel.addEventListener('click',()=>{refresh();edit.focus();});
     lookup.addEventListener('click',async()=>{
       if(request||!validInput(input.value))return;
@@ -163,7 +186,7 @@
       finally{if(request===pending){request=null;const mode=inputMode;lookupState();if(mode!==inputMode)message();}}
     });
     refresh();
-    return {refresh,sync(){if(request){onChange();return;}if(editing&&shownKey===profileKey(getProfile())){lookupState();message();onChange();return;}refresh();},get editing(){return editing;},dispose(){request?.abort();request=null;observer.disconnect();lookupState();},message};
+    return {refresh,sync(){if(restrictionFor(getProfile())){refresh();return;}if(request){onChange();return;}if(editing&&shownKey===profileKey(getProfile())){lookupState();message();onChange();return;}refresh();},get editing(){return editing;},dispose(){request?.abort();request=null;observer.disconnect();lookupState();},message};
   }
 
   /* 소유권 검증·백업·복원 */
@@ -204,8 +227,9 @@
   }
 
   /* 이벤트 연결 및 공통 인터페이스 */
-  window.setInterval(()=>{if(!document.hidden&&(playerProfile()?.handle===TEMP_HANDLE||Array.from(document.querySelectorAll('[data-player-editor-root]')).some(root=>root.getClientRects().length)))void refreshAuthStatus();},60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playerProfile()?.handle===TEMP_HANDLE)void refreshAuthStatus(true);});
-  window.addEventListener('storage',event=>{if(event.key===null||[OWNER_KEY,LOOKUP_KEY,PLAYER_KEY].includes(event.key))notifyProfile();});
-  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,profileUsable,authStatus,refreshAuthStatus,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,ensureLookup,notifyProfile,bindProfileEditor});
+  window.setInterval(()=>{if(!document.hidden&&(playerProfile()||Array.from(document.querySelectorAll('[data-player-editor-root]')).some(root=>root.getClientRects().length)))void refreshAuthStatus(true);},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playerProfile())void refreshAuthStatus(true);});
+  window.addEventListener('storage',event=>{if(event.key===null||[OWNER_KEY,LOOKUP_KEY,PLAYER_KEY].includes(event.key)){restrictions.delete(TEMP_HANDLE);notifyProfile();void refreshAuthStatus(true);}});
+  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,authStatus,refreshAuthStatus,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,ensureLookup,notifyProfile,bindProfileEditor});
+  void refreshAuthStatus();
 })();

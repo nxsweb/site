@@ -398,7 +398,11 @@ function bindTraitPresetBackupHandle(plan,body){
   const player=window.NexusPlayer,saved=player.backupOwnership();
   const incoming=plan.recovery.ownership||saved||{ownerToken:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join(''),player:''};
   const preferred=incoming.handleLookup?.handle||(saved?.ownerToken===incoming.ownerToken?saved.handleLookup?.handle:'')||'';
-  const getProfile=()=>plan.verified?{player:plan.verified.player,handle:plan.verified.handle,checkedAt:plan.verified.checkedAt}:null;
+  const getProfile=()=>{
+    if(plan.verified)return {player:plan.verified.player,handle:plan.verified.handle,checkedAt:plan.verified.checkedAt};
+    const current=player.playerProfile();
+    return saved?.ownerToken===incoming.ownerToken&&current?.handle===preferred&&player.restrictionFor(current)?current:null;
+  };
   const prefill=()=>preferred.startsWith(player.HANDLE_PREFIX)?preferred.slice(player.HANDLE_PREFIX.length):'';
   plan.playerEditor=player.bindProfileEditor(root,syncTraitPresetBackupRun,{getProfile,prefill,saveHandle:async(suffix,signal)=>{
     const linked=await player.linkBackupHandle(suffix,plan.linkedOwnership||incoming,signal);
@@ -411,7 +415,7 @@ function bindTraitPresetBackupHandle(plan,body){
   if(!plan.lookupError&&prefill()&&!plan.recovery.sharedError&&!plan.recovery.rows.some(row=>row.error))queueMicrotask(async()=>{
     await player.refreshAuthStatus();
     const auth=player.authStatus();
-    if(!auth?.emergency&&auth?.state!=='down'&&traitPresetBackupPanelPlan===plan){
+    if(!auth?.emergency&&auth?.state!=='down'&&traitPresetBackupPanelPlan===plan&&!player.restrictionFor(getProfile())){
       const lookup=root.querySelector('[data-player-lookup]');
       if(!lookup.disabled)lookup.click();
     }
