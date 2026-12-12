@@ -12,7 +12,7 @@
   /* API 상태·비상 인증 */
   function authStatus(){return authState;}
   function restrictionFor(profile=playerProfile()){return profile?restrictions.get(profile.handle)||null:null;}
-  function restrictionMessage(restriction){if(restriction.endsAt===undefined)return '현재 서비스 이용이 제한되었습니다.';return `제한 사유: ${restriction.reason||'입력 없음'} · 만료: ${restriction.endsAt===null?'영구':new Date(restriction.endsAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})}`;}
+  function restrictionMessage(restriction){if(restriction.endsAt===undefined)return '현재 서비스 이용이 제한되었습니다.';return `제한 사유: ${restriction.reason||'입력 없음'}\n만료: ${restriction.endsAt===null?'영구':new Date(restriction.endsAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})}`;}
   function applyRestriction(handle,restriction){
     const previous=restrictions.get(handle);
     restrictions.set(handle,restriction);
@@ -139,7 +139,7 @@
   function bindProfileEditor(root,onChange=()=>{},{getProfile=playerProfile,saveHandle=savePlayerHandle,prefill=()=>''}={}){
     const find=name=>root.querySelector(`[data-player-${name}]`);
     const summary=find('summary'),editor=find('editor'),name=find('name'),suffix=find('suffix'),edit=find('edit'),input=find('handle'),lookup=find('lookup'),cancel=find('cancel'),status=find('status');
-    const lookupLabel=lookup.textContent.trim(),statusParent=status.parentElement;
+    const lookupLabel=lookup.textContent.trim();
     let request,editing=false,shownKey='',lastWidth=-1,inputMode='';
     // 번호 전체를 먼저 확보한 뒤 이름을 가용 너비에 맞춘다. 긴 이름은 최소 크기와 title을 유지한다.
     function fit(){
@@ -159,12 +159,11 @@
     function layout(){requestAnimationFrame(fit);}
     function updateInputMode(){const mode=authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';if(inputMode&&inputMode!==mode)input.value='';inputMode=mode;input.type=mode==='emergency'?'password':'text';input.inputMode=mode==='emergency'?'text':'numeric';input.maxLength=mode==='emergency'?128:15;input.placeholder=mode==='emergency'?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'핸들 뒷자리를 입력하세요.';input.setAttribute('aria-label',mode==='emergency'?'비상 인증키':'핸들 고유번호 뒷자리');}
     function profileKey(profile){return profile?profile.handle+'|'+profile.player+'|'+(profile.checkedAt||0):'';}
-    function message(text='',error=false){const profile=getProfile(),restriction=restrictionFor(profile);if(restriction){text=restrictionMessage(restriction);error=true;}const guidance=authState?.emergency?'Blizzard API 장애 · 제작자에게 비상 인증키를 받아 입력해 주세요.':authState?.state==='down'?'Blizzard API 장애 · 제작자 안내를 확인해 주세요.':profile?.handle===TEMP_HANDLE&&!profileUsable(profile)?'핸들을 다시 인증해 주세요.':'';status.textContent=text||(editing?guidance:'');status.hidden=!status.textContent;status.toggleAttribute('data-error',error);}
+    function message(text='',error=false){const profile=getProfile(),restriction=restrictionFor(profile);if(restriction){text='';error=false;}const guidance=authState?.emergency?'Blizzard API 장애 · 제작자에게 비상 인증키를 받아 입력해 주세요.':authState?.state==='down'?'Blizzard API 장애 · 제작자 안내를 확인해 주세요.':profile?.handle===TEMP_HANDLE&&!profileUsable(profile)?'핸들을 다시 인증해 주세요.':'';status.textContent=text||(editing?guidance:'');status.hidden=!status.textContent;status.toggleAttribute('data-error',error);}
     function lookupState(busy=false){updateInputMode();lookup.textContent=busy?'인증 중…':lookupLabel;if(busy)lookup.setAttribute('aria-busy','true');else lookup.removeAttribute('aria-busy');input.disabled=busy||inputMode==='down';lookup.disabled=busy||!validInput(input.value);}
     function refresh(change=false){
       request?.abort();request=null;
       const profile=getProfile(),temporary=profile?.handle===TEMP_HANDLE,usable=localProfileUsable(profile),restriction=restrictionFor(profile);editing=!restriction&&(change||!profile||(temporary&&!usable));shownKey=profileKey(profile);
-      if(statusParent===editor){if(restriction)editor.after(status);else if(status.parentElement!==editor)editor.append(status);}
       summary.hidden=editing;editor.hidden=!editing;summary.dataset.auth=restriction?'restricted':temporary?(usable?'temporary':'reauth'):'normal';edit.textContent=restriction?'이용\n제한':temporary&&!usable?'재인증':'인증\n변경';edit.disabled=!!restriction;
       name.replaceChildren();suffix.replaceChildren();
       if(profile){

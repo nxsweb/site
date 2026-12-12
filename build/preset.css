@@ -23,7 +23,7 @@ div:where(#buildDirectBody) .trait-preset-status-icon{display:grid;place-items:c
 div:where(#buildDirectBody) .trait-preset-status-glyph{width:25px;height:25px;}
 div:where(#buildDirectBody) .trait-preset-status-copy{display:grid;gap:3px;min-width:0;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .trait-preset-status-copy strong{font-size:calc(13px * var(--app-font-scale));font-weight:650;}
-div:where(#buildDirectBody) .trait-preset-status-copy small{font-size:calc(11px * var(--app-font-scale));color:#a3b1c0;}
+div:where(#buildDirectBody) .trait-preset-status-copy small{font-size:calc(11px * var(--app-font-scale));color:#a3b1c0;white-space:pre-line;}
 @media(prefers-reduced-motion:no-preference){
   div:where(#buildDirectBody) .trait-preset-status[data-player-welcome] :is(.trait-preset-status-icon,.trait-preset-status-copy){animation:trait-preset-player-arrive 200ms ease-out;}
 }
