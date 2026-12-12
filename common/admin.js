@@ -375,18 +375,28 @@
     }
   }
   // System checks
+  const checkLabels={all:'전체 점검',d1:'D1',blizzard:'Blizzard',discord:'Discord',config:'설정'};
   function renderChecks() {
     const results=[...state.checks.values()];
     get('nxAdminCheckTools').hidden=state.showingChecks;
     get('nxAdminCheckResults').hidden=!state.showingChecks;
-    const latest=get('nxAdminOpenResults');
-    latest.hidden=!results.length&&!state.activeCheck;
-    dialog.querySelector('[data-admin-action="copy"]').disabled=state.activeCheck||!results.length;
-    if(state.activeCheck){get('adminLog').replaceChildren(element('p','시스템 점검 중','nx-admin-muted'));return;}
-    get('adminLog').replaceChildren(...results.map(result=>{
+    get('nxAdminOpenResults').hidden=!results.length&&!state.activeCheck;
+    dialog.querySelector('[data-admin-action="copy"]').disabled=Boolean(state.activeCheck)||!results.length;
+    const log=get('adminLog');
+    if(state.activeCheck){
+      log.replaceChildren(element('p',`${checkLabels[state.activeCheck]||'시스템'} 진행 중`,'nx-admin-muted nx-admin-check-progress'));
+      return;
+    }
+    if(!results.length){
+      log.replaceChildren();
+      return;
+    }
+    const columns=element('div',undefined,'nx-admin-result-columns nx-admin-column-labels');
+    columns.append(...['점검 항목','소요 시간','상태'].map(label=>element('span',label)));
+    log.replaceChildren(columns,...results.map(result=>{
       const row=element('article');
-      const header=element('div',undefined,'nx-admin-line');
-      header.append(element('strong',result.name.toUpperCase()),element('small',String(result.ms)+'ms'),statusText(result.ok?'ok':'error'));
+      const header=element('div',undefined,'nx-admin-result-columns');
+      header.append(element('strong',checkLabels[result.name]||result.name),element('small',String(result.ms)+'ms'),statusText(result.ok?'ok':'error'));
       row.append(header,element('p',detailText(result.detail).replaceAll(' / ','\n')));
       return row;
     }));
@@ -495,7 +505,7 @@
     if(busy||!token())return;
     const epoch=generation,messageId={check:'nxAdminCheckNote',test:'nxAdminTestNote',emergency:'nxAdminEmergencyNote'}[path];
     if(path==='check'){
-      state.showingChecks=state.activeCheck=true;
+      state.showingChecks=true;state.activeCheck=body.kind;
       panel.querySelector('.nx-admin-scroll').scrollTop=0;
       renderChecks();
     }
