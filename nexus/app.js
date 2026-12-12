@@ -2070,13 +2070,6 @@
        12. 화면 전환·보드 조정
        ========================================================================== */
 
-    const renderNexusHeaderVersion = () => {
-        const versionText = getEl('ghTitleVersion');
-        if (!versionText) return;
-        const buildVersion = String(window.APP_VERSION || window.NEXUS_BUILD_VERSION || '');
-        const shortVersion = buildVersion.match(/^V?\d+\.\d+(?:\.\d+)?$/i)?.[0] || buildVersion.match(/^(?:NXSBuild|NEXUS)-(.+)$/i)?.[1] || '';
-        versionText.textContent = shortVersion ? ` · ${shortVersion}` : '';
-    };
     function updateBoardHeader() {
         window.NexusFeedback.sync();
         const checklistActions = getEl('checklistGlobalActions');
@@ -2532,7 +2525,6 @@
             setupSearchEngine();
             setupInitialView();
             renderPresetButtons();
-            renderNexusHeaderVersion();
             updateHideCompletedBtn();
             requestAnimationFrame(() => {
                 debouncedUpdateAllPanels();

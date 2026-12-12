@@ -377,7 +377,7 @@
                     <div class="gh-title-wrap">
                         <div class="gh-title" id="ghTitleText">
                             <span class="gh-title-mainline">개복디 넥서스</span>
-                            <span class="gh-title-subline"><span>by VAERON</span><span id="ghTitleVersion"></span></span>
+                            <span class="gh-title-subline"><span>by VAERON</span><span id="nexusHeaderVersion"></span></span>
                         </div>
                     </div>
                 </div>
@@ -404,6 +404,9 @@
                 </div>
             </div>
         </header>
+        <script>
+            document.getElementById('nexusHeaderVersion').textContent = ' · ' + window.APP_VERSION;
+        </script>
         <dialog id="creatorInfoDialog" class="gh-creator-dialog" aria-labelledby="feedbackTitle" aria-describedby="creatorInfoDescription">
             <header class="gh-feedback-head"><h2 id="feedbackTitle"><svg class="gh-feedback-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>건의하기</h2><button type="button" class="gh-creator-close ui-x-button" data-action="closeCreatorInfo" aria-label="건의하기 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
             <div class="gh-creator-card"><aside class="gh-feedback-profile">
