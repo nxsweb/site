@@ -951,7 +951,7 @@
       const field=reasonField(editing?'제한 사유 (20자 이내)':'해제 사유 (선택)',focus.reason,value=>{focus.reason=value;});if(editing)field.querySelector('input').maxLength=20;
       row.append(restrictionDetails(entry,false),field);
     }
-    for(const control of actions.querySelectorAll('.nx-admin-row-icon[aria-label=해제],.nx-admin-row-icon[aria-label=재등록]')){
+    if(!history)for(const control of actions.querySelectorAll('.nx-admin-row-icon[aria-label=해제]')){
       control.append(element('span',control.getAttribute('aria-label'),'nx-admin-touch-label'));
     }
     return row;

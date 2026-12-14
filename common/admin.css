@@ -235,7 +235,6 @@
   .nx-admin #nxAdminRequestRows .nx-admin-request { padding-right:12px; border-bottom-color:var(--admin-soft); }
   .nx-admin :is(.nx-admin-check-primary,.nx-admin-check-tests,#nxAdminCheckResults) { padding:16px; border:1px solid var(--admin-rule); border-radius:12px; background:var(--admin-card); }
   .nx-admin .nx-admin-check-section { border-top-color:var(--admin-soft); }
-  .nx-admin #nxRestrictionForm { padding:16px; border:1px solid var(--admin-rule); border-radius:12px; background:var(--admin-card); }
 }
 @media(min-width:900px) {
   .nx-admin #nxAdminHistoryPane .nx-admin-list-toolbar { display:none; }
@@ -502,9 +501,9 @@
 .nx-admin .nx-admin-row-controls>button { height:var(--admin-action-height); min-height:var(--admin-action-height); min-width:34px; padding:0 8px; font-size:12px; }
 .nx-admin button.nx-admin-row-icon { width:var(--admin-action-height); min-width:var(--admin-action-height); height:var(--admin-action-height); min-height:var(--admin-action-height); padding:0; flex:none; }
 
-#nxRestrictionUnits { flex-wrap:nowrap; gap:6px; }
+#nxRestrictionUnits { flex:1; flex-wrap:nowrap; gap:6px; }
 #nxRestrictionUnits button {
-  width:var(--admin-period-width); height:var(--admin-control-height); min-height:var(--admin-control-height); padding:0; color:var(--admin-muted); border-radius:6px; border:1px solid var(--admin-control-border); background:var(--admin-inset);
+  flex:1; height:var(--admin-control-height); min-height:var(--admin-control-height); padding:0; color:var(--admin-muted); border-radius:6px; border:1px solid var(--admin-control-border); background:var(--admin-inset);
 }
 #nxRestrictionUnits [aria-pressed=true] {
   color:var(--admin-blue); border-color:var(--admin-blue); background:var(--admin-selected); font-weight:650;
@@ -595,10 +594,14 @@
 .nx-admin-report .hof-report-table thead th { color:var(--admin-muted); }
 .nx-admin-report .hof-report-table thead th:first-child { width:12%; }
 @media(max-width:550px) { .nx-admin-report .hof-report-columns { grid-template-columns:minmax(0,1fr); } }
-#nxRestrictionForm { padding-bottom:14px; }
-#nxRestrictionForm .nx-admin-target { text-align:left; padding:4px 0; grid-template-columns:auto 1fr; align-items:baseline; }
-#nxRestrictionForm .nx-admin-target strong { font-size:15px; }
-#nxRestrictionForm .nx-admin-target small { padding-left:6px; }
+.nx-admin #nxRestrictionForm { padding:16px; border:1px solid var(--admin-rule); border-radius:12px; background:var(--admin-card); }
+#nxRestrictionForm .nx-admin-handle-label { display:block; color:var(--admin-muted); }
+#nxRestrictionForm .nx-admin-handle-label+.nx-admin-handle-field { margin-top:6px; }
+#nxRestrictionForm .nx-admin-target { padding:10px 0 14px; margin-bottom:14px; border-bottom:1px solid var(--admin-rule); }
+#nxRestrictionForm .nx-admin-restriction-apply { display:flex; align-items:center; gap:8px; margin:0; color:var(--admin-red); font-weight:700; }
+#nxRestrictionFields .nx-admin-management-form { flex-wrap:wrap; }
+#nxRestrictionFields .nx-admin-management-form>label { flex-basis:100%; color:var(--admin-muted); }
+#nxRestrictionReview { margin:8px 0 0 auto; }
 @media(max-width:430px) {
   .nx-admin-filters .nx-admin-search>.nx-admin-icon { display:none; }
   .nx-admin .nx-admin-page-buttons { gap:2px; }
@@ -606,8 +609,6 @@
   .nx-admin-nav { justify-content:center; }
   .nx-admin-nav button { font-size:10px; }
   .nx-admin-management-row .nx-admin-line { align-items:flex-start; }
-  #nxRestrictionForm .nx-admin-management-form:has(#nxRestrictionReason) { flex-wrap:wrap; }
-  #nxRestrictionReview { margin-left:auto; }
   .nx-admin-management-row .nx-admin-actions { flex-wrap:wrap; justify-content:flex-end; }
   .nx-admin-management-row .nx-admin-line>div:first-child { min-width:0; }
   .nx-admin-release-open .nx-admin-restriction-detail { grid-template-columns:minmax(85px,1fr) minmax(0,2fr); }
@@ -619,8 +620,7 @@
 @media (max-width: 600px) {
   #nxAdminCheckTools,.nx-admin #adminLog { grid-template-columns:minmax(0,1fr); gap:18px; }
   .nx-admin { --admin-control-height:38px; --admin-action-height:38px; --admin-period-width:44px; --admin-row-pad:8px; --admin-section-gap:16px; }
-  .nx-admin #nxRestrictionUnits { flex:1; }
-  .nx-admin #nxRestrictionUnits button { flex:1; width:auto; }
+  .nx-admin #nxRestrictionReview { flex:1; }
   .nx-admin.is-authenticated {
     inset:0;
     width:100%;
@@ -714,8 +714,7 @@
   .nx-admin [data-list-layout=restriction-history] { --admin-list-right:130px; }
   .nx-admin [data-list-layout=feedback]>.nx-admin-management-row>.nx-admin-line>.nx-admin-actions>small { display:none; }
   .nx-admin [data-list-layout=restrictions]>.nx-admin-release-open>.nx-admin-line,.nx-admin [data-list-layout=restriction-entries]>.nx-admin-management-row>.nx-admin-line:has(.nx-admin-confirm-danger) { grid-template-columns:minmax(0,1fr) minmax(0,auto); }
-  .nx-admin #nxRestrictionForm .nx-admin-target { padding:4px 0; }
-  .nx-admin #nxRestrictionForm .nx-admin-target strong { font-size:15px; }
+  .nx-admin #nxRestrictionForm .nx-admin-target { padding:6px 0 12px; }
   .nx-admin #nxAdminDashboard>.nx-admin-section { margin-top:8px; }
   .nx-admin #nxAdminDashboard .nx-admin-overview>span { display:inline-block; max-width:100%; }
   .nx-admin #nxAdminDashboard .nx-admin-overview { overflow-wrap:normal; }
@@ -759,7 +758,7 @@
 .nx-admin .nx-admin-history-confirm:not([hidden]) { position:absolute; top:50%; left:50%; z-index:45; width:min(360px,calc(100% - 32px)); padding:18px; transform:translate(-50%,-50%); border:1px solid #6a3640; border-radius:12px; background:var(--admin-card); box-shadow:0 0 0 100vmax #000a,0 18px 50px #000c; text-align:left; }
 .nx-admin .nx-admin-history-confirm h3 { margin:0 0 10px; color:var(--admin-red); font-size:14px; }
 .nx-admin .nx-admin-history-confirm .nx-admin-row-controls { margin-top:14px; gap:8px; }
-.nx-admin [data-list-layout]:has(>.nx-admin-empty),.nx-admin #nxAdminHistory:has(>.nx-admin-empty) { border:0!important; background:transparent!important; box-shadow:none!important; }
+.nx-admin [data-list-layout]:has(>.nx-admin-empty),.nx-admin #nxAdminHistory:has(>.nx-admin-empty),.nx-admin .nx-admin-feedback-detail:has(>.nx-admin-empty) { border:0!important; background:transparent!important; box-shadow:none!important; }
 .nx-admin .nx-admin-empty,.nx-admin .nx-admin-empty>.nx-admin-icon { color:var(--admin-dim); }
 .nx-admin .nx-admin-empty>.nx-admin-icon { opacity:.7; }
 @media(max-width:899px) {

@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V6";
-        window.APP_BUILD = "2612142226"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612150605"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -563,13 +563,15 @@
                         <div class="nx-admin-list-toolbar"><h3 id="nxRestrictionHeading">등록·해제</h3><button id="nxRestrictionHistoryToggle" type="button" class="nx-admin-control"></button></div>
                         <p id="nxRestrictionNote" class="nx-admin-note" role="status" hidden></p>
                         <form id="nxRestrictionForm" aria-label="이용 제한 등록" hidden>
+                            <label for="nxRestrictionHandle" class="nx-admin-handle-label">SC2 핸들</label>
                             <div class="nx-admin-management-form nx-admin-handle-field">
                                 <input id="nxRestrictionHandle" placeholder="SC2 핸들 · 마지막 6~8자리 · TEST" aria-label="SC2 핸들" maxlength="17">
                                 <button id="nxRestrictionLookup" type="submit" aria-label="핸들 확인" data-admin-tooltip="핸들 확인"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 17 10.5 C 17 14.09 14.09 17 10.5 17 C 6.91 17 4 14.09 4 10.5 C 4 6.91 6.91 4 10.5 4 C 14.09 4 17 6.91 17 10.5 Z M 15.2 15.2 L 20.5 20.5"/></svg></button>
                             </div>
                             <div id="nxRestrictionFields" hidden>
                                 <div id="nxRestrictionIdentity"></div>
-                                <div class="nx-admin-management-form"><label for="nxRestrictionAmount">기간</label>
+                                <p class="nx-admin-restriction-apply"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 7 11 L 17 11 L 17 11 C 18.1 11 19 11.9 19 13 L 19 19 L 19 19 C 19 20.1 18.1 21 17 21 L 7 21 L 7 21 C 5.9 21 5 20.1 5 19 L 5 13 L 5 13 C 5 11.9 5.9 11 7 11 Z M 8 11 L 8 8 L 8 8 C 8 5.79 9.79 4 12 4 C 14.21 4 16 5.79 16 8 L 16 11 M 12 15 L 12 17"/></svg>이용 제한 적용</p>
+                                <div class="nx-admin-management-form"><label for="nxRestrictionAmount">이용 정지 기간을 입력 해주세요</label>
                                     <input id="nxRestrictionAmount" type="text" inputmode="numeric" value="1" maxlength="4" aria-label="제한 기간">
                                     <div id="nxRestrictionUnits" class="nx-admin-actions">
                                         <button type="button" data-restriction-unit="days" aria-pressed="true">일</button>
@@ -578,7 +580,7 @@
                                         <button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button>
                                     </div>
                                 </div>
-                                <div class="nx-admin-management-form"><label for="nxRestrictionReason">사유</label><input id="nxRestrictionReason" placeholder="등록 사유 (선택 · 최대 20자)" maxlength="20"><button id="nxRestrictionReview" type="button" class="nx-admin-control nx-admin-danger">등록 내용 확인</button></div><div id="nxRestrictionIps" class="nx-admin-ip-picks" hidden></div>
+                                <div class="nx-admin-management-form"><label for="nxRestrictionReason">이용 정지 사유를 입력 해주세요</label><input id="nxRestrictionReason" placeholder="등록 사유 (선택 · 최대 20자)" maxlength="20"></div><div id="nxRestrictionIps" class="nx-admin-ip-picks" hidden></div><div class="nx-admin-actions"><button id="nxRestrictionReview" type="button" class="nx-admin-control nx-admin-danger">등록 내용 확인</button></div>
                             </div>
                         </form>
                         <div id="nxRestrictionIpPane" class="nx-admin-ip-pane" hidden></div>
