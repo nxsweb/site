@@ -235,8 +235,11 @@
   }
 
   /* 이벤트 연결 및 공통 인터페이스 */
-  window.setInterval(()=>{if(!document.hidden&&(playerProfile()||gate?.isConnected||Array.from(document.querySelectorAll('[data-player-editor-root]')).some(root=>root.getClientRects().length)))void refreshAuthStatus(true);},60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playerProfile())void refreshAuthStatus(true);});
+  let lastActive=Date.now();
+  const markActive=()=>{const idle=Date.now()-lastActive>=600000;lastActive=Date.now();if(idle&&!document.hidden)void refreshAuthStatus(true);};
+  ['pointerdown','keydown','wheel','touchstart'].forEach(type=>window.addEventListener(type,markActive,{capture:true,passive:true}));
+  window.setInterval(()=>{if(!document.hidden&&Date.now()-lastActive<600000&&(playerProfile()||gate?.isConnected||Array.from(document.querySelectorAll('[data-player-editor-root]')).some(root=>root.getClientRects().length)))void refreshAuthStatus(true);},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lastActive=Date.now();if(playerProfile())void refreshAuthStatus(true);});
   window.addEventListener('storage',event=>{if(event.key===null||[OWNER_KEY,LOOKUP_KEY,PLAYER_KEY].includes(event.key)){restrictions.delete(TEMP_HANDLE);notifyProfile();void refreshAuthStatus(true);}});
   /* 입장 인증·이용 제한 화면: 인증 전·제한 중에는 사이트 전체를 차단 */
   const DAY_MS=86400000,KST={timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};
