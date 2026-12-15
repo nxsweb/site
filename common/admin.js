@@ -1202,7 +1202,7 @@
       if(ip){const result=await api('ips/lookup',{ip:text});if(active(epoch))current.ipQuery={value:text,reason:'',result};return;}
       if(!handle){const result=await api('players/lookup',{name:text});if(active(epoch))current.playerQuery={value:text,rows:result.players||[]};return;}
       const response=await api('restrictions/lookup',{handle:text});
-      if(active(epoch)&&input.value.trim()===text){current.verified=response;current.ips=new Set(response.ips?.length?[response.ips[0].ip]:[]);current.ipOpen=new Set();}
+      if(active(epoch)&&input.value.trim()===text){current.verified=response;current.ips=new Set();current.ipOpen=new Set();}
     });
   }
   function reviewRegistration() {
