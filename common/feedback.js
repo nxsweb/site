@@ -5,6 +5,7 @@
     const getEl=id=>document.getElementById(id);
     const dialog=getEl('creatorInfoDialog'),form=getEl('feedbackForm'),trigger=getEl('btnGlobalFeedback'),presetTrigger=getEl('traitPresetFeedbackOpen');
     const subjectCount=getEl('feedbackSubjectCount'),contentCount=getEl('feedbackCount'),submitButton=form.querySelector('[type="submit"]');
+    const card=dialog.querySelector('.gh-creator-card'),done=getEl('feedbackDone'),meta=getEl('feedbackMeta'),viewLabels={unitboard:'유닛도감',checklist:'체크리스트',builder:'빌더'};
 
     /* 진입 및 화면 상태 */
     function syncFeedbackButton(){
@@ -21,7 +22,7 @@
         const view=window.NEXUS_WINDOW_MODE==='builder'?'builder':document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view||'unitboard';
         form.dataset.view=view;
         form.elements.category.value=view==='builder'?'builder':'unit';
-        refreshFeedback();dialog.showModal();
+        card.hidden=false;done.hidden=true;refreshFeedback();dialog.showModal();
     }
     function refreshFeedback(){
         subjectCount.textContent=`${form.elements.subject.value.length} / 60`;
@@ -30,6 +31,7 @@
         const usable=player.profileUsable(profile),restricted=!!player.restrictionFor(profile)||!!player.ipRestriction?.();
         for(const el of form.querySelectorAll('[name=category],[name=subject],[name=content]'))el.disabled=!!form.dataset.sending||restricted;
         form.elements.player.value=usable?profile.player:'';
+        meta.textContent=['함께 전달: 작성자 '+(usable?profile.player:'확인 전'),viewLabels[form.dataset.view],window.APP_VERSION].filter(Boolean).join(' · ');
         submitButton.disabled=!!form.dataset.sending||!usable||!form.elements.category.value||!['player','subject','content'].every(name=>form.elements[name].value.trim());
     }
 
@@ -47,7 +49,7 @@
             const headers={'Content-Type':'application/json',Authorization:`Bearer ${window.NexusPlayer.owner()}`};
             const res=await fetch(window.NexusPlayer.API_URL+'/feedback',{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
             const result=await res.json();if(!res.ok||!result.ok){window.NexusPlayer.restrictionResponse(result);throw Error(res.status===422?'플레이어 정보를 다시 확인해 주세요.':result.error||'전송에 실패했습니다.');}
-            form.elements.subject.value='';form.elements.content.value='';dialog.close();showToast('건의 사항이 제작자에게 전달되었습니다.','ok',undefined,'건의하기');
+            form.elements.subject.value='';form.elements.content.value='';card.hidden=true;done.hidden=false;done.querySelector('button').focus();
         }catch(error){showToast(error.message||'건의 전송에 실패했습니다.','err',undefined,'건의하기');}
         finally{delete form.dataset.sending;for(const el of form.elements)el.disabled=false;submitButton.querySelector('span').textContent='건의 전송';refreshFeedback();syncFeedbackButton();}
     }
