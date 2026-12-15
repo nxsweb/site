@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V7";
-        window.APP_BUILD = "2612150858"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612151232"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -563,10 +563,11 @@
                         <div class="nx-admin-list-toolbar"><h3 id="nxRestrictionHeading">등록·해제</h3><button id="nxRestrictionHistoryToggle" type="button" class="nx-admin-control"></button></div>
                         <p id="nxRestrictionNote" class="nx-admin-note" role="status" hidden></p>
                         <form id="nxRestrictionForm" aria-label="이용 제한 등록" hidden>
-                            <label for="nxRestrictionHandle" class="nx-admin-handle-label">SC2 핸들</label>
+                            <label for="nxRestrictionHandle" class="nx-admin-handle-label">플레이어 · IP 조회</label>
                             <div class="nx-admin-management-form nx-admin-handle-field">
-                                <input id="nxRestrictionHandle" placeholder="SC2 핸들 · 마지막 6~8자리 · TEST" aria-label="SC2 핸들" maxlength="17">
-                                <button id="nxRestrictionLookup" type="submit" aria-label="핸들 확인" data-admin-tooltip="핸들 확인"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 17 10.5 C 17 14.09 14.09 17 10.5 17 C 6.91 17 4 14.09 4 10.5 C 4 6.91 6.91 4 10.5 4 C 14.09 4 17 6.91 17 10.5 Z M 15.2 15.2 L 20.5 20.5"/></svg></button>
+                                <input id="nxRestrictionHandle" placeholder="플레이어명 · SC2 핸들 · IP" aria-label="플레이어 · IP 조회" maxlength="45">
+                                <button id="nxRestrictionClear" type="button" class="nx-admin-handle-clear" aria-label="입력 지우기" data-admin-tooltip="입력 지우기" hidden><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 6 6 L 18 18 M 18 6 L 6 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                                <button id="nxRestrictionLookup" type="submit" aria-label="조회" data-admin-tooltip="조회"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M 17 10.5 C 17 14.09 14.09 17 10.5 17 C 6.91 17 4 14.09 4 10.5 C 4 6.91 6.91 4 10.5 4 C 14.09 4 17 6.91 17 10.5 Z M 15.2 15.2 L 20.5 20.5"/></svg></button>
                             </div>
                             <div id="nxRestrictionFields" hidden>
                                 <div id="nxRestrictionIdentity"></div>
