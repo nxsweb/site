@@ -30,11 +30,6 @@ div:where(#buildDirectBody) .trait-preset-status-copy small{font-size:calc(11px 
 @keyframes trait-preset-player-arrive{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
 :where(#buildDirectBody,#buildDirectPane) .trait-preset-player{display:grid;gap:8px;min-width:0;padding:4px 0 8px;}
 :where(#buildDirectBody,#buildDirectPane) .trait-preset-player>h3{margin:0;color:#e3f0ff;font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight);}
-:where(#buildDirectBody,#buildDirectPane) .trait-preset-player-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-width:0;align-items:center;}
-:where(#buildDirectBody,#buildDirectPane) .trait-preset-player-row[data-player-editor]:not(:has([data-player-cancel]:not([hidden]))){grid-template-columns:minmax(0,1fr);}
-:where(#buildDirectBody,#buildDirectPane) .trait-preset-player-row[hidden],:where(#buildDirectBody,#buildDirectPane) .trait-preset-player-row .btn[hidden]{display:none;}
-:where(#buildDirectBody,#buildDirectPane) .trait-preset-player-row[data-player-editor] .btn.ui-action-btn{width:auto;min-width:0;min-height:var(--builder-action-height);margin:0;padding:0 9px;border:1px solid #405163;border-radius:8px;background:var(--ui-button-bg);color:var(--ui-button-text);font-size:calc(11.5px * var(--app-font-scale));white-space:nowrap;}
-:where(#buildDirectBody,#buildDirectPane) .trait-preset-player-row .btn:disabled{opacity:.6;cursor:default;}
 :where(#buildDirectBody,#buildDirectPane) .trait-preset-player-lookup-status{font-size:calc(11px * var(--app-font-scale));color:#a3b1c0;grid-column:1/-1;margin:0;overflow-wrap:anywhere;}
 :where(#buildDirectBody,#buildDirectPane) .trait-preset-player-lookup-status[data-error]{color:var(--ui-status-error,#ffc7d2);}
 :where(#buildDirectBody,#buildDirectPane) .trait-preset-player-lookup-status:empty{display:none;}
@@ -188,7 +183,6 @@ div:where(#buildDirectBody).trait-preset-backup-open{overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-import-guide summary{width:fit-content;padding:8px 0;cursor:pointer;color:var(--ui-unified-text);}
 :where(#buildDirectPane) .trait-preset-import-guide ul{display:grid;gap:4px;margin:0;padding:0 0 10px 18px;overflow-wrap:anywhere;}
 :where(#buildDirectPane) .trait-preset-import-handle{flex:none;margin:8px 16px;color:#c6d4e4;font-size:calc(12px * var(--app-font-scale));}
-:where(#buildDirectPane) .trait-preset-import-handle .trait-preset-player-row input{width:100%;min-width:0;box-sizing:border-box;height:var(--builder-action-height);min-height:var(--builder-action-height);margin:0;padding:0 12px;border:1px solid #405163;border-radius:8px;background:var(--role-manual-input-bg);color:#fff;font-size:calc(12px * var(--app-font-scale));text-align:left;box-shadow:none;text-shadow:none;}
 :where(#buildDirectPane) .trait-preset-backup-cards{display:grid;flex:0 0 auto;grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;gap:8px;min-width:0;padding:12px;}
 :where(#buildDirectPane) .trait-preset-backup-common{display:grid;flex:0 0 auto;align-content:start;gap:0;min-width:0;margin:12px 12px 0;padding:0;border:1px solid #56728e;border-radius:10px;background:var(--ui-panel-body-bg);overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-backup-common h4{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:4px 12px;min-height:var(--studio-header-height);box-sizing:border-box;background:#192530;color:#d0e5fc;font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);}
@@ -223,7 +217,7 @@ div:where(#buildDirectBody).trait-preset-backup-open{overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-backup-file-box .trait-preset-modal-field{margin:0;min-width:0;grid-template-columns:auto minmax(0,1fr);gap:var(--preset-footer-gap);}
 :where(#buildDirectPane) .trait-preset-backup-file-box .trait-preset-modal-field span{height:auto;min-height:var(--builder-action-height);justify-content:center;padding:0;color:#c6d4e4;font-size:calc(12px * var(--app-font-scale));line-height:1.4;text-align:center;overflow-wrap:anywhere;}
 :where(#buildDirectPane) :is(.trait-preset-backup-file-box .trait-preset-modal-field) input{box-sizing:border-box;width:100%;min-width:0;height:var(--builder-action-height);margin:0;padding:0 8px;border:1px solid var(--ui-field-border);border-radius:var(--ui-control-radius);background:var(--role-manual-input-bg);color:var(--ui-unified-text);font-size:calc(12px * var(--app-font-scale));}
-:where(#buildDirectPane) :is(.trait-preset-backup-file-box .trait-preset-modal-field,.trait-preset-import-handle .trait-preset-player-row) input:focus-visible{outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd));outline-offset:1px;}
+:where(#buildDirectPane) .trait-preset-backup-file-box .trait-preset-modal-field input:focus-visible{outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd));outline-offset:1px;}
 :where(#buildDirectPane) .trait-preset-backup-actions{display:grid;grid-template-columns:var(--preset-footer-columns);gap:8px;align-items:stretch;min-width:0;padding-top:4px;}
 :where(#buildDirectPane) .trait-preset-backup-actions.is-single-action{grid-template-columns:minmax(0,1fr);}
 :where(#buildDirectPane) .trait-preset-backup-source{display:grid;gap:6px;padding:11px 15px;color:var(--ui-unified-text);font-size:calc(11px * var(--app-font-scale));}

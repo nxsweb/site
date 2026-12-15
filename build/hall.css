@@ -220,13 +220,6 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-dialog h3{font-size:15px;margin:0;color:var(--hof-gold-text);font-weight:700;}
 :where(#buildDirectPane) .hof-form label{display:grid;gap:6px;color:#c6ced9;font-size:12px;font-weight:650;}
 :where(#buildDirectPane) .hof-form :is(input:not([type="checkbox"]),select){width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--role-interactive-bd);border-radius:var(--ui-control-radius);background:var(--hof-input);color:#f0f1f3;font:inherit;box-sizing:border-box;}
-:where(#buildDirectPane) .hof-handle-field{display:grid;gap:6px;min-width:0;}
-:where(#buildDirectPane) .hof-handle-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;}
-:where(#buildDirectPane) .hof-handle-row[data-player-editor]:not(:has([data-player-cancel]:not([hidden]))){grid-template-columns:minmax(0,1fr);}
-:where(#buildDirectPane) .hof-handle-row[hidden],:where(#buildDirectPane) .hof-handle-row button[hidden]{display:none;}
-:where(#buildDirectPane) .hof-handle-status{font-size:12px;color:#bac4d2;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .hof-handle-status:empty{display:none;}
-:where(#buildDirectPane) .hof-handle-status[data-error]{color:#ffc4be;}
 :where(#buildDirectPane) .hof-action.is-primary{color:#24190d;border-color:#e1bb80;background:var(--hof-primary);font-weight:750;}
 :where(#buildDirectPane) .hof-action.is-danger{color:#ffc4be;border-color:#8d4e4c;background:linear-gradient(180deg,#352125,#21171b);}
 :where(#buildDirectPane) .hof-action:disabled{opacity:.45;cursor:not-allowed;}

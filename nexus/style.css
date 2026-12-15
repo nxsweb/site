@@ -70,7 +70,6 @@ html.nexus-builder-active {
 .gh-title-mainline:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:100%; overflow:hidden; text-overflow:ellipsis; padding-top:1px; font-size:18px; line-height:1.18; color:var(--gh-title); letter-spacing:-.04em; white-space:nowrap; }
 .gh-title-subline:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; max-width:100%; overflow:visible; text-overflow:ellipsis; white-space:nowrap; font-size:10px; line-height:1.1; letter-spacing:.01em; color:var(--gh-muted); }
 [data-player-editor-root]{container-type:inline-size;}
-[data-player-editor-root] :is(.trait-preset-player-summary,.hof-player-summary,.gh-feedback-player-summary){display:contents;}
 [data-player-editor-root] [data-player-summary]:not([hidden]){display:flex;align-items:stretch;gap:0;padding:0;border:1px solid #625339;border-radius:8px;background:#11100e;min-width:0;height:44px;box-sizing:border-box;}
 [data-player-editor-root] [data-player-name]{display:flex;flex:1 1 0;align-items:center;justify-content:center;padding:0 8px;min-width:0;color:#f0e4ce;font-size:calc(13px * var(--app-font-scale,1));font-weight:600;line-height:1.15;}
 [data-player-editor-root] [data-player-name]>span{display:block;font-weight:inherit;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -97,7 +96,6 @@ html.nexus-builder-active {
   [data-player-editor-root] [data-player-suffix]>strong{font-size:9.5px;}
   [data-player-editor-root] [data-player-summary] button[data-player-edit]{font-size:11px;padding-inline:4px;}
 }
-#feedbackLookupStatus{margin:0;color:var(--ui-status-ok);font-size:12px;line-height:1.45;}#feedbackLookupStatus[data-error]{color:var(--ui-status-error);}
 .gh-center:not(:where(#buildDirectBody, #buildDirectBody *)) { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:row; justify-content:center; gap:0; }
 .gh-nav-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; gap:8px; width:auto; min-height:40px; padding:10px 14px; border:0; border-radius:9px; background:transparent; color:#bbc2cf; text-align:left; transition:background .18s,color .18s; }
 .gh-nav-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *)) { background:var(--gh-hover-bg); color:var(--gh-text); }
