@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V8";
-        window.APP_BUILD = "2612160853"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612160932"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -500,7 +500,7 @@
                         </dl>
 
                         <section class="nx-admin-section nx-admin-security-summary">
-                            <div class="nx-admin-line"><h3>보안 현황</h3><button type="button" class="nx-admin-control" data-admin-check="security" id="nxSecurityStatus">미확인</button></div>
+                            <div class="nx-admin-line"><h3>보안 현황</h3><small id="nxSecurityStatus" class="nx-admin-bar-status" data-state="unknown" role="status">감지 미확인</small></div>
                             <dl class="nx-admin-metrics nx-admin-security-metrics">
                                 <div data-tone="blue"><dt><button type="button" data-admin-action="open-security">오늘 감지</button></dt><dd data-admin-count="securityToday">—</dd></div>
                                 <div data-tone="gold"><dt><button type="button" data-admin-action="security-warn">주의</button></dt><dd data-admin-count="securityWarn">—</dd></div>

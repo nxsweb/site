@@ -711,7 +711,7 @@
   .nx-admin .nx-admin-nav .nx-admin-icon { display:block; width:16px; height:16px; }
   .nx-admin .nx-admin-nav button { flex:1 1 0; min-height:46px; flex-direction:column; gap:3px; padding-inline:2px; font-size:10px; position:relative; }
   .nx-admin .nx-admin-nav-badge { position:absolute; top:2px; left:calc(50% + 5px); min-width:16px; height:16px; padding:0 4px; font-size:10px; line-height:16px; }
-  .nx-admin .nx-admin-bar-status { justify-content:center; width:24px; padding:0; font-size:0; }
+  .nx-admin #nxAdminBarStatus { justify-content:center; width:24px; padding:0; font-size:0; }
   .nx-admin-scroll {
     padding:12px max(12px,env(safe-area-inset-right,0px)) 14px max(12px,env(safe-area-inset-left,0px));
   }

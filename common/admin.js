@@ -309,7 +309,7 @@
       line.append(label,overview,statusText(item.state));
       return line;
     }));
-    const security=statuses.find(item=>item.name==='보안 시스템'),securityButton=get('nxSecurityStatus');securityButton.textContent=security?('감지 '+(serviceStates[security.state]||'미확인')):'감지 미확인';securityButton.dataset.state=security?.state||'unknown';
+    const security=statuses.find(item=>item.name==='보안 시스템'),securityStatus=get('nxSecurityStatus');securityStatus.textContent=security?('감지 '+(serviceStates[security.state]||'미확인')):'감지 미확인';securityStatus.dataset.state=security?.state||'unknown';
     const health=statuses.some(s=>s.state==='error')?'error':statuses.some(s=>s.state!=='ok')?(state.statusAt?'warn':'unknown'):'ok';
     const overall={ok:'모든 시스템 정상',error:'시스템 오류',warn:'주의',unknown:'상태 미확인'}[health];
     const bar=get('nxAdminBarStatus');bar.dataset.state=health;bar.textContent=overall;
