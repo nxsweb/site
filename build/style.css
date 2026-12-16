@@ -1,6 +1,4 @@
-/* 빌더 UI 스타일: 테마·설정·분석·프리셋·유닛·반응형 (기능별 관리) */
 /* ── 01 · 공통 테마·토큰 ── */
-/* 빌더 본문 및 공용 헤더·제작자 문의에서 사용하는 조작부 표면 */
 :root{--builder-control-slate:#11151b;--builder-control-bg:linear-gradient(180deg,var(--builder-control-slate),#0e1116);}
 .builder-direct-pane{--summary-value-color:#e3e8ef;--summary-label-color:#b2cee4;--summary-label-font:calc(12px * var(--app-font-scale));--summary-value-font:calc(24px * var(--app-font-scale));--summary-text-font:calc(22px * var(--app-font-scale));--summary-detail-font:calc(12px * var(--app-font-scale));--summary-gap:12px;--summary-detail-gap:4px;--builder-field-height:30px;--builder-action-height:34px;--builder-header-bg:linear-gradient(180deg,#141a22,#0c1015);--ui-header-sparkles-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23a9c8ff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%203%201.912%205.813a2%202%200%200%200%201.275%201.275L21%2012l-5.813%201.912a2%202%200%200%200-1.275%201.275L12%2021l-1.912-5.813a2%202%200%200%200-1.275-1.275L3%2012l5.813-1.912a2%202%200%200%200%201.275-1.275L12%203Z%22%2F%3E%3Cpath%20d%3D%22M5%203v4M3%205h4M19%2017v4M17%2019h4%22%2F%3E%3C%2Fsvg%3E");--ui-integrated-head-text:#e6edf7;--ui-integrated-head-height:var(--studio-header-height,38px);--ui-layout-bg:#000000;--ui-panel-radius:10px;--app-font-scale:1;--app-header-h:0px;--font-main:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--bd:#272c32;--ui-sub:#9ca9bf;--ui-line2:#333941;--ui-line-soft:#262b31;--ui-shadow-soft:0 10px 28px rgba(0,0,0,.22);--ui-unified-line-strong:#3e444d;--ui-unified-text:#e6edf7;--ui-unified-muted:#8795ac;--subhead-text:#cfe2ff;--btn-action-border-hover:#a3c5ff;--ui-button-bg:var(--builder-control-bg);--ui-button-border:#405163;--ui-button-hover-border:#7799ca;--ui-button-text:#dbe5f4;--ui-button-shadow:0 2px 0 rgba(0,0,0,.28),0 4px 8px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.08);--ui-button-active-bg:linear-gradient(135deg,#326fc3,#234d8b);--ui-button-active-border:#7ca8e3;--ui-button-active-text:#f3f8ff;--ui-button-active-shadow:inset 0 1px rgba(255,255,255,.16),0 3px 10px rgba(33,78,145,.16);--ui-button-common-font:var(--ui-item-label-font);--ui-button-gap:4px;--ui-choice-button-h:31px;--ui-toggle-button-h:28px;--ui-step-button-h:30px;--ui-toolbar-button-h:30px;--ui-icon-button-size:30px;--ui-field-border:#4d6384;--ui-field-focus-border:#93bafa;--ui-input:#141922;--field-label-text:#e5f3ff;--result-table-label-bg:#0f1013;--result-table-value-bg:var(--role-auto-result-bg);--result-table-text:#d7e6ff;--role-manual-input-bg:var(--ui-button-bg);--role-manual-select-bg:var(--role-manual-input-bg);--select-hover-bg:#293e59;--select-hover-border:#6386b4;--select-press-bg:#304b70;--role-manual-active-bd:#85b4f5;--role-manual-active-shadow:none;--role-interactive-bg:var(--role-manual-input-bg);--role-interactive-bd:var(--ui-field-current-border,var(--ui-field-border));--role-auto-result-bg:#000000;--role-readonly-bg:#0b0d12;--role-readonly-bd:#2b303b;--ui-focus:0 0 0 3px rgba(112,162,245,.15);--section-head-h:38px;--section-head-pad-x:8px;--section-gap:8px;--layout-card-gap:10px;--dps-card-head-h:var(--section-head-h);--ui-line:#293442;--ui-line-strong:#373c44;--ui-text:#e2e7f0;--ui-radius:15px;--ui-control-radius:6px;--section-head-bg:var(--ui-integrated-head-bg);--section-head-bd:var(--ui-integrated-head-line);--color-white:#0c0d10;--color-slate-50:#0b0c0f;--color-slate-200:#26364d;--color-slate-300:#3a4d67;--color-slate-400:#8394aa;--color-slate-700:#cad7e6;--color-slate-900:#eef4fb;--color-gray-900:#0a0b0e;--color-text-main:#e6edf7;--on-dark:#f8fbff;--ui-panel-body-bg:#000000;--ui-accordion-line:#2b3038;--ui-modal-border:#293442;--ui-modal-radius:18px;--ui-modal-backdrop-bg:rgba(0,0,0,.78);--ui-modal-backdrop-blur:blur(7px);--ui-modal-shadow:0 28px 95px rgba(0,0,0,.72),0 0 0 1px rgba(155,185,235,.06),inset 0 1px rgba(255,255,255,.06);--ui-panel-border:#293442;--ui-panel-shadow:0 10px 28px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.04);--ui-integrated-head-bg:linear-gradient(105deg,#13181e,#0c1014 78%);--ui-integrated-subhead-bg:#08090b;--ui-integrated-head-line:#252d35;--ui-integrated-subhead-text:#cfe2ff;color-scheme:dark;--ui-header-mark-color:#a9c8ff;--ui-main-title-font:calc(16px * var(--app-font-scale));--ui-primary-tab-font:calc(14px * var(--app-font-scale));--ui-nested-tab-font:calc(13px * var(--app-font-scale));--ui-sub-title-font:calc(13px * var(--app-font-scale));--ui-item-label-font:calc(12px * var(--app-font-scale));--ui-main-title-weight:400;--ui-sub-title-weight:400;--v0030-head-font:var(--ui-main-title-font);}
 :where(#buildDirectPane) *,:where(#buildDirectPane) *::before,:where(#buildDirectPane) *::after{box-sizing:border-box;margin:0;padding:0;font-weight:400;scrollbar-width:none;-ms-overflow-style:none;}
@@ -10,7 +8,6 @@ div:where(#buildDirectBody).is-tabbed{--builder-field-height:36px;--builder-acti
 div:where(#buildDirectBody).is-mobile{--builder-field-height:44px;--builder-action-height:44px;}
 /* 상위 제목 순번: 최적화 안내 기준. 추가 유닛 순번은 개별 스타일 유지. */
 div:where(#buildDirectBody) :is(.guide-step-number,.trait-tier-index,.zero-calc-row-symbol,.unit-slot-number,.unit-slot-modal-icon){display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border:1px solid #40566c;box-sizing:border-box;border-radius:6px;background:#1b2735;color:#b4dafa;font-family:var(--font-main);font-size:12px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums;}
-/* 상위 접기 제목 공통 테마: 특성 구간·더제로 난이도. 구분선 위치 및 각 기능의 배치는 유지. */
 div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel>h4,div:where(#buildDirectBody) .zero-calc-row>.zero-calc-row-bar{background:var(--ui-panel-body-bg);box-shadow:none;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,filter .22s ease;}
 div:where(#buildDirectBody) .zero-calc-row>.zero-calc-row-bar{min-height:54px;box-sizing:border-box;border-bottom:1px solid var(--ui-accordion-line);}
 div:where(#buildDirectBody) .zero-calc-row:last-child:not(.is-expanded)>.zero-calc-row-bar{border-bottom:0;}
@@ -62,7 +59,6 @@ div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel.is-expanded>h4,
 :where(#buildDirectPane) .trait-tools .mini-btn{min-width:max-content;height:30px;min-height:30px;padding:0 10px;}
 :where(#buildDirectPane) .trait-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 :where(#buildDirectPane) .trait-tools{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin-left:auto;}
-/* 설정·특성 공통 포커스·숫자 정렬 */
 div:where(#buildDirectBody) :is(.settings-polish,.build-polish) :is(button,input,select){font-variant-numeric:tabular-nums;}
 div:where(#buildDirectBody) :is(.settings-polish,.build-polish) button:focus-visible{outline:var(--nexus-focus-outline,2px solid #a9c8ff);outline-offset:-3px;}
 div:where(#buildDirectBody) .settings-polish .basic-goal-brand-copy strong,div:where(#buildDirectBody) .build-polish span.optimizer-head-title{font-weight:500;letter-spacing:.01em;}
@@ -78,7 +74,6 @@ div:where(#buildDirectBody) .settings-polish .basic-settings-tabs .integrated-ta
 :where(#buildDirectPane) .rune-option-grid{grid-column:2/4;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:0;border:0;background:transparent;border-radius:10px;align-items:center;}
 :where(#buildDirectPane) .clean-rune-card{display:block;padding:12px;border:1px solid var(--ui-line);overflow:visible;}
 :where(#buildDirectPane) .clean-rune-card .sg-title{margin:0 0 10px;padding:0 0 7px;border-bottom:0;color:#cfe0ff;font-size:calc(12px * var(--app-font-scale));}
-/* 룬정보 / 효과 및 버프: 프리셋 매니저와 동일한 시각 체계 */
 div:where(#buildDirectBody) .col-left > .sg.clean-rune-card{border-color:var(--ui-panel-border);border-radius:var(--ui-panel-radius);background:var(--ui-panel-body-bg);box-shadow:var(--ui-panel-shadow);overflow:visible;}
 div:where(#buildDirectBody) .clean-rune-card .rune-panel.tidy-rune-panel{padding:0;gap:0;}
 div:where(#buildDirectBody) .clean-rune-card .rune-basic-card,div:where(#buildDirectBody) .clean-rune-card .rune-option-card,div:where(#buildDirectBody) .clean-rune-card .additional-editor,div:where(#buildDirectBody) .clean-rune-card .enchant-combined{position:relative;min-width:0;box-sizing:border-box;overflow:hidden;border:0;border-radius:0;box-shadow:none;padding:12px;background:transparent;}
@@ -171,14 +166,12 @@ div:where(#buildDirectBody) .clean-rune-card .rune-panel.tidy-rune-panel > :nth-
 :where(#buildDirectPane) .clean-rune-card #runeChoiceValue{grid-column:2;}
 :where(#buildDirectPane) .clean-rune-card .rune-mod-empty{grid-column:3;min-width:0;}
 :where(#buildDirectPane) .clean-rune-card .rune-stat-row label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-/* 룬과 버프 하단: 설정 Select와 복수 선택 버프의 독립 컬럼 */
 :where(#buildDirectPane) .sg.unit-enhance-card{display:block;--buff-control-height:var(--builder-action-height);}
 :where(#buildDirectPane) .spec-unit-enhance.rune-effect-panel{container-type:inline-size;}
 :where(#buildDirectPane) .unit-enhance-main-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:0;}
 :where(#buildDirectPane) .unit-enhance-left,:where(#buildDirectPane) .buff-selection-column{min-width:0;}
 :where(#buildDirectPane) .buff-selection-column{border-left:1px solid var(--ui-accordion-line);}
 :where(#buildDirectPane) .rune-effect-panel .buff-config-group{min-width:0;display:grid;align-content:start;gap:6px;padding:12px;}
-/* 그룹 내부는 제목과 여백으로 구분하고 중앙 경계만 유지한다. */
 :where(#buildDirectPane) .rune-effect-panel .buff-config-heading{display:flex;align-items:center;justify-content:flex-start;min-height:var(--studio-group-height);margin:0 0 calc(var(--studio-group-gap) - 6px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;line-height:var(--studio-subheader-line); font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); box-sizing:border-box;}
 :where(#buildDirectPane) .rune-effect-panel .buff-config-heading strong{color:var(--subhead-text);font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight);letter-spacing:0; line-height:var(--studio-subheader-line);}
 :where(#buildDirectPane) .buff-setting-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;align-items:center;min-width:0;}
@@ -188,7 +181,6 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .buff-setting-
 :where(#buildDirectPane) .buff-selection-column :is(.select-buff-row,.flower-buff-row){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:6px;min-width:0;}
 :where(#buildDirectPane) .buff-selection-column .flower-buff-row{margin-top:6px;padding-top:12px;}
 :where(#buildDirectPane) .buff-selection-column .unit-enhance-button-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;}
-/* 실제 콘텐츠 너비가 부족한 탭에서는 설정과 버프를 세로로 배치한다. */
 @media(max-width:700px){
   :where(#buildDirectPane) .unit-enhance-main-row{grid-template-columns:minmax(0,1fr);}
   :where(#buildDirectPane) .buff-selection-column{border-left:0;border-top:1px solid var(--ui-accordion-line);}
@@ -197,12 +189,10 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .buff-setting-
   :where(#buildDirectPane) .unit-enhance-main-row{grid-template-columns:minmax(0,1fr);}
   :where(#buildDirectPane) .buff-selection-column{border-left:0;border-top:1px solid var(--ui-accordion-line);}
 }
-/* 기본 정보·룬과 버프·더제로 전당 공통 요약 */
 :where(#buildDirectPane) :is(.basic-info-summary,.unit-enhance-summary-stack,.zero-calc-summary,.dps-jewel-final){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:12px 12px 16px;min-width:0;}
 :where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item){box-sizing:border-box;min-width:0;padding:10px 4px;display:grid;grid-template-rows:minmax(calc(30px * var(--app-font-scale)),auto) minmax(0,1fr);align-items:end;justify-items:center;gap:var(--summary-gap);text-align:center;}
 :where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>:is(span,em){color:var(--summary-label-color);font-size:var(--summary-label-font);line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
 :where(#buildDirectPane) :is(.basic-info-metric,.enhance-summary-card,.zero-calc-result-card,.dps-jewel-final-item)>b{color:var(--summary-value-color);font-size:var(--summary-value-font);line-height:1.2;font-weight:500;align-self:center;text-align:center;max-width:100%;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-/* 기본 정보와 분석 보드의 한 줄 요약값 */
 :where(#buildDirectPane) [data-summary-fit] {
   display:flex;align-items:center;justify-content:center;
   width:100%;min-width:0;white-space:nowrap;word-break:normal;overflow-wrap:normal;
@@ -336,20 +326,17 @@ div:where(#buildDirectBody).is-mobile .clean-rune-card .enchant-result-value{dis
 div:where(#buildDirectBody).is-tablet .clean-rune-card .enchant-result-value,div:where(#buildDirectBody).is-pc-portrait .clean-rune-card .enchant-result-value{display:flex;align-items:center;justify-content:center;height:var(--builder-field-height);border:1px solid var(--role-readonly-bd, var(--color-slate-300));border-radius:8px;background:var(--role-auto-result-bg);color:var(--color-text-main);font-family:Consolas,monospace;}
 :where(#buildDirectPane) .title-td-row label{height:28px;min-height:28px;line-height:1.05;white-space:nowrap;font-size:var(--ui-item-label-font);}
 :where(#buildDirectPane) .title-td-row select{height:28px;min-height:28px;align-self:center;}
-/* 기본 정보: 제목과 필드의 기준선, 읽기 전용 값의 숫자 정렬 */
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel0 .basic-info-row>label{justify-content:center;text-align:center;padding-inline:3px;font-weight:400;line-height:1.35;overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel0 .basic-info-row>b{justify-content:center;text-align:center;text-align-last:center;padding-inline:10px;box-shadow:none;font-variant-numeric:tabular-nums;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel0 .basic-info-row>input:not([type=hidden]){text-align:center;text-align-last:center;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel0 .basic-info-row>:is(input,select,.app-select-trigger){border-radius:6px;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel0 :is(.mode-choice-group,.team-count-switch,.goal-mode-switch){box-shadow:none;border-color:#3b4e63;border-radius:7px;}
-/* 룬·인첸트·버프: 새 박스를 더하지 않고 기존 그룹의 경계만 정리 */
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .rune-panel-title{font-weight:var(--studio-subheader-weight);border-bottom:0;padding-bottom:0; font-size:var(--studio-subheader-font); line-height:var(--studio-subheader-line);}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 :is(.rune-option-grid,.rune-stat-row,.additional-row,.enchant-combined-row){min-width:0;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 :is(.rune-option-grid,.rune-stat-row,.additional-row,.enchant-combined-row) label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .additional-row label{height:auto;min-height:var(--builder-field-height);}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 :is(.ui-choice-btn,.buff-choice-item,.select-buff-label){box-shadow:none;text-shadow:none;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 :is(.buff-choice-item,.select-buff-label){min-width:0;white-space:normal;overflow-wrap:anywhere;}
-/* 긴 옵션명과 에디셔널 라벨은 행 안에서 자연스럽게 줄바꿈 */
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .additional-row{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 :is(.additional-row,.rune-stat-row,.rune-option-grid) label{height:auto;min-height:var(--builder-field-height);padding-inline:2px;word-break:keep-all;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .app-select-trigger:not(#runeChoiceType + .app-select-trigger){height:auto;min-height:var(--builder-field-height);padding-top:5px;padding-bottom:5px;}
@@ -357,7 +344,6 @@ div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 .app-select-tr
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 #runeChoiceType + .app-select-trigger{height:var(--builder-field-height);min-height:var(--builder-field-height);padding:0 18px 0 6px;}
 div:where(#buildDirectBody) .settings-polish #basicSettingsPanel1 #runeChoiceType + .app-select-trigger .app-select-button-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
 /* ── 04 · 분석 보드·모달 ── */
-/* 분석 보드 헤더 버튼: DPS표 모달 */
 :where(#buildDirectPane) .dps-compare-overlay{position:fixed;inset:0;z-index:20020;display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box;padding:max(12px,calc((calc(var(--dps-vh,1dvh) * 100) - 706px)/2)) 2px 12px;background:var(--ui-modal-backdrop-bg);backdrop-filter:var(--ui-modal-backdrop-blur);-webkit-backdrop-filter:var(--ui-modal-backdrop-blur);}
 :where(#buildDirectPane) .dps-compare-overlay[hidden]{display:none;}
 div:where(#buildDirectBody).dps-compare-modal-open{overflow:hidden;}
@@ -403,7 +389,6 @@ div:where(#buildDirectBody).dps-compare-modal-open{overflow:hidden;}
   :where(#buildDirectPane) .dps-compare-matrix{font-size:clamp(8px,.8vw,11px);}
   :where(#buildDirectPane) .dps-compare-matrix thead th:first-child{width:55px;}
 }
-/* 태블릿·모바일은 넓은 비교표 자체를 가로 스크롤하며 숫자를 유지합니다. */
 div:where(#buildDirectBody):is(.is-tablet,.is-mobile) .dps-compare-overlay{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));}
 div:where(#buildDirectBody):is(.is-tablet,.is-mobile) .dps-compare-modal{width:100%;max-height:calc(calc(var(--dps-vh,1dvh) * 100) - 16px);}
 div:where(#buildDirectBody):is(.is-tablet,.is-mobile) .dps-compare-scroll{width:100%;max-width:100%;min-height:0;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
@@ -477,7 +462,6 @@ div:where(#buildDirectBody):not(.is-tabbed) .col-right{padding-inline-end:8px;}
 :where(#buildDirectPane) .clean-rune-card .rune-card-heading-name{display:inline-flex;align-items:center;gap:8px;min-width:0;color:#eef7ff;white-space:nowrap;}
 :where(#buildDirectPane) .clean-rune-card .rune-panel-title.additional-title-row{display:flex;align-items:center;gap:9px;height:auto;font-size:var(--studio-subheader-font);line-height:var(--studio-subheader-line);margin:0 0 var(--studio-group-gap);padding:0;min-height:var(--studio-group-height); font-weight:var(--studio-subheader-weight);}
 :where(#buildDirectPane) .additional-title-row > span:first-child{min-width:0;color:#eef7ff;white-space:nowrap;}
-/* 에디셔널 · 자동 계산 결과 및 룬 등급 안내 */
 :where(#buildDirectPane) .clean-rune-card .rune-stat-title{justify-content:space-between;}
 :where(#buildDirectPane) .clean-rune-card .rune-grade-name{font-weight:700;font-size:calc(11px * var(--app-font-scale));letter-spacing:0;}
 :where(#buildDirectPane) .rune-grade-name[data-rune-grade="none"]{color:#98a6b8;}
@@ -496,7 +480,6 @@ div:where(#buildDirectBody):not(.is-tabbed) .col-right{padding-inline-end:8px;}
   :where(#buildDirectPane) .clean-rune-card .rune-card-heading.additional-title-row{flex-wrap:wrap;}
   :where(#buildDirectPane) .clean-rune-card .additional-title-row .additional-controls{flex-shrink:0;}
 }
-/* 에디설정 모달 · 기존 룬 스탯의 기본/개조 정렬을 10칸에 반복 */
 div:where(#buildDirectBody).additional-rune-open{overflow:hidden;}
 :where(#buildDirectPane) .additional-rune-modal[hidden]{display:none!important;}
 :where(#buildDirectPane) .additional-rune-modal{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;}
@@ -568,7 +551,6 @@ div:where(#buildDirectBody) .additional-rune-card[data-additional-rune-card="0"]
 :where(#buildDirectPane) .stat-row .sc-name,:where(#buildDirectPane) .stat-row .sc-val{display:flex;align-items:center;justify-content:center;text-align:center;}
 div:where(#buildDirectBody).is-mobile .jewel-card-visual{flex-basis:64px;width:64px;height:64px;border-radius:12px;}
 div:where(#buildDirectBody).is-mobile .jewel-card-visual img{max-width:88%;max-height:88%;width:auto;height:auto;}
-/* 협동·데미지 보드 */
 :where(#buildDirectPane) .bus-cut-card{overflow:hidden;}
 :where(#buildDirectPane) .bus-cut-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;padding:0 11px;}
 :where(#buildDirectPane) .bus-cut-group{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:7px;align-items:stretch;min-width:0;}
@@ -619,8 +601,6 @@ div:where(#buildDirectBody).is-tablet.is-portrait-view .skill-damage-list td,div
 div:where(#buildDirectBody).is-mobile .skill-damage-layout{display:grid;grid-template-columns:1fr;gap:8px;}
 div:where(#buildDirectBody).is-mobile .skill-setting-panel .skill-ir{grid-template-columns:96px minmax(0,1fr);gap:6px;}
 div:where(#buildDirectBody).is-mobile .skill-damage-list tr,div:where(#buildDirectBody).is-mobile .skill-list-head{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:5px;}
-/* 스탯·특성 */
-/* DPS·달성률과 상세 표·슬롯을 통합한 분석 보드 */
 div:where(#buildDirectBody) .right-analytics-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;margin-bottom:var(--layout-card-gap);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;container-type:inline-size;--board-summary-columns:repeat(3,minmax(0,1fr));}
 div:where(#buildDirectBody) .right-workspace-navigation{position:relative;z-index:1;border:1px solid var(--ui-panel-border);border-radius:var(--ui-panel-radius);background:var(--ui-panel-body-bg);margin:0;box-shadow:var(--ui-panel-shadow);min-width:0;overflow:hidden;}
 div:where(#buildDirectBody) .right-workspace-head{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:0;border-radius:0;box-shadow:none;height:auto;min-height:var(--ui-integrated-head-height);max-height:none;background:var(--builder-header-bg);border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);}
@@ -628,7 +608,6 @@ div:where(#buildDirectBody) .right-workspace-mark{display:grid;place-items:cente
 div:where(#buildDirectBody) .right-workspace-copy{display:grid;gap:2px;min-width:0;flex:1;}
 div:where(#buildDirectBody) .right-workspace-head #dpsCompareOpen{flex:none;height:26px;min-height:26px;padding:0 10px;}
 div:where(#buildDirectBody) .right-workspace-copy strong{color:var(--ui-integrated-head-text);font-size:var(--ui-main-title-font);font-weight:var(--ui-main-title-weight);letter-spacing:.01em;text-shadow:none;}
-/* 헤더 내부로 연결되는 동일한 탭 패턴: 설정·룬·승단·빌드·유닛 */
 :where(#buildDirectPane) .integrated-tabs{display:flex;flex-wrap:nowrap;gap:0;width:100%;min-width:0;padding:0;margin:0;border:0;border-bottom:1px solid var(--ui-line);background:var(--ui-integrated-subhead-bg);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;}
 :where(#buildDirectPane) :is(.zero-score-calc,#unitDetailsPanel0)>.integrated-tabs{--ui-integrated-subhead-bg:var(--ui-panel-body-bg);border-top:1px solid var(--ui-accordion-line);}
 :where(#buildDirectPane) .integrated-tab{display:flex;flex:1 1 0;align-items:center;justify-content:center;min-width:0;height:44px;min-height:44px;padding:6px 5px;font-size:var(--ui-primary-tab-font);line-height:1.2;white-space:normal;word-break:keep-all;text-align:center;scroll-snap-align:start;}
@@ -669,7 +648,6 @@ div:where(#buildDirectBody) .right-analytics-workspace .damage-board-panel{gap:0
 div:where(#buildDirectBody) .right-analytics-workspace .analytics-group{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;padding:0 10px 12px;border:1px solid var(--ui-panel-border);border-radius:var(--ui-panel-radius);box-shadow:var(--ui-panel-shadow);overflow:hidden;box-sizing:border-box;background:var(--ui-panel-body-bg);}
 div:where(#buildDirectBody) .right-analytics-workspace .analytics-summary-group{overflow-x:auto;overscroll-behavior-x:contain;}
 div:where(#buildDirectBody) .right-analytics-workspace .analytics-unit-slots-group{padding:8px 0 0;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent;}
-/* 스펙 요약: 모드·난이도, 고행·라운드, DPS 3분할 */
 div:where(#buildDirectBody) .right-analytics-workspace .right-dps-hero{display:grid;grid-template-columns:2fr 1fr 1.55fr;grid-template-rows:minmax(112px,auto);align-items:stretch;min-width:470px;width:100%;margin:0;padding:0;border:1px solid #304158;border-radius:11px;background:transparent;background-image:none;overflow:hidden;box-shadow:none;box-sizing:border-box;}
 div:where(#buildDirectBody) .right-hero-context,div:where(#buildDirectBody) .right-hero-stage,div:where(#buildDirectBody) .right-dps-hero .right-hero-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:112px;height:auto;margin:0;padding:12px 8px;border:0;border-radius:0;background:transparent;background-image:none;box-shadow:none;text-align:center;box-sizing:border-box;}
 div:where(#buildDirectBody) .right-dps-hero .right-hero-context,div:where(#buildDirectBody) .right-hero-stage{border-right:1px solid #304158;}
@@ -706,7 +684,6 @@ div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-val:n
   div:where(#buildDirectBody) .right-spec-unified-table .stat-row > .sc-name,div:where(#buildDirectBody) .right-spec-unified-table .stat-row > .sc-val{min-height:33px;padding:8px 3px;font-size:calc(10.25px * var(--app-font-scale));}
   div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-name,div:where(#buildDirectBody) .right-spec-unified-table .stat-head-row > .sc-val{min-height:36px;font-size:calc(9.75px * var(--app-font-scale));}
 }
-/* 유닛 슬롯 관리: 섹션 헤더 / 슬롯 테이블 / 모바일 배치 */
 div:where(#buildDirectBody) .unit-list-collection{min-width:0;overflow:hidden;border:0;border-radius:0;background:transparent;}
 /* 독립 유닛 슬롯 설정 모달: 패널 내부 스크롤과 분리 */
 @media(max-width:780px){
@@ -727,7 +704,6 @@ div:where(#buildDirectBody):not(.is-mobile) .trait-board-panel .trait-dashboard-
 :where(#buildDirectPane) .ui-action-btn:where(:not(.ui-reset-btn)):active:not(:disabled),:where(#buildDirectPane) .ui-action-btn:where(:not(.ui-reset-btn)).is-pressed:not(:disabled),:where(#buildDirectPane) .ui-choice-btn:active:not(:disabled),:where(#buildDirectPane) .ui-choice-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-toggle-btn:active:not(:disabled),:where(#buildDirectPane) .ui-toggle-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-step-btn:active:not(:disabled),:where(#buildDirectPane) .ui-step-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-toolbar-btn:active:not(:disabled),:where(#buildDirectPane) .ui-toolbar-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-icon-btn:active:not(:disabled),:where(#buildDirectPane) .ui-icon-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-group .tr-ctrl button:active:not(:disabled),:where(#buildDirectPane) .trait-group .tr-ctrl button.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-master-btn:active:not(:disabled),:where(#buildDirectPane) .trait-master-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .btn:where(:not(.ui-reset-btn)):active:not(:disabled),:where(#buildDirectPane) .btn:where(:not(.ui-reset-btn)).is-pressed:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn:where(:not(.ui-reset-btn)):active:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn:where(:not(.ui-reset-btn)).is-pressed:not(:disabled){transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(0,0,0,.34);filter:saturate(1.12);}
 :where(#buildDirectPane) .btn.pri:active:not(:disabled),:where(#buildDirectPane) .btn.pri.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn.master:active:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn.master.is-pressed:not(:disabled){background:var(--ui-button-active-bg);border-color:var(--ui-button-active-border);color:var(--ui-button-active-text);}
 :where(#buildDirectPane) .trait-group .tr-ctrl button:active:not(:disabled),:where(#buildDirectPane) .trait-group .tr-ctrl button.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-master-btn:active:not(:disabled),:where(#buildDirectPane) .trait-master-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .btn.pri,:where(#buildDirectPane) .ui-action-btn.btn.pri,:where(#buildDirectPane) .ui-action-btn.is-active,:where(#buildDirectPane) .ui-action-btn[aria-pressed="true"],:where(#buildDirectPane) .ui-choice-btn.active,:where(#buildDirectPane) .ui-choice-btn.is-active,:where(#buildDirectPane) .ui-choice-btn[aria-pressed="true"],:where(#buildDirectPane) .ui-toggle-btn.active,:where(#buildDirectPane) .ui-toggle-btn.is-active,:where(#buildDirectPane) .ui-toggle-btn[aria-pressed="true"],:where(#buildDirectPane) .trait-tools .mini-btn.master{background:var(--ui-button-active-bg);border-color:var(--ui-button-active-border);color:var(--ui-button-active-text);box-shadow:var(--ui-button-active-shadow);}
-/* 초기화 공통: 기본/호버는 같은 무광 테두리, 키보드 포커스·비활성·확인 상태는 별도 유지. */
 :where(#buildDirectPane) button.ui-reset-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border:1px solid #a6747d;border-radius:7px;background:var(--ui-button-bg);color:#e0b1ba;box-shadow:none;text-shadow:none;white-space:nowrap;cursor:pointer;transition:none;}
 :where(#buildDirectPane) button.ui-reset-btn.is-confirming{border-color:#d5ad70;background:#3b3022;color:#ffedce;}
 :where(#buildDirectPane) button.ui-reset-btn:disabled{opacity:.42;cursor:not-allowed;}
@@ -744,14 +720,11 @@ div:where(#buildDirectBody).is-pc-landscape .col-left,div:where(#buildDirectBody
   div:where(#buildDirectBody).is-mobile input:not([type="hidden"]),div:where(#buildDirectBody).is-mobile select,div:where(#buildDirectBody).is-mobile .btn{min-height:29px;}
 }
 /* ── 06 · 반응형 화면 ── */
-/* 반응형 프레임 */
 :where(#buildDirectPane) .col-left > .sg{margin-bottom:var(--layout-card-gap);}
 :where(#buildDirectPane) .col-left > .sg:last-child{margin-bottom:0;}
-/* 기본정보 / 목표설정 · 특성 프리셋과 통일된 관리 카드 (입력 밝은 파랑 / 계산 어두운색) */
 :where(#buildDirectPane) .col-left > .basic-goal-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;min-width:0;margin:0 0 var(--layout-card-gap);border:1px solid var(--ui-panel-border);border-radius:var(--ui-panel-radius);background:var(--ui-panel-body-bg);overflow:clip;box-sizing:border-box;box-shadow:var(--ui-panel-shadow);column-gap:0;row-gap:0;padding:0;}
 :where(#buildDirectPane) .col-left > .basic-goal-cards > .basic-goal-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:8px 10px;border:0;border-radius:0;box-sizing:border-box;height:auto;min-height:var(--ui-integrated-head-height);max-height:none;background:var(--ui-integrated-head-bg);border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);margin:0;}
 :where(#buildDirectPane) .basic-goal-brand{display:flex;align-items:center;gap:10px;min-width:0;}
-/* 버스 성소: 기존 카드와 설정 입력을 기본 설정 탭의 본문에 통합 */
 :where(#buildDirectPane) .basic-settings-bus-panel{min-width:0;padding:0;container-type:inline-size;background:var(--ui-panel-body-bg);}
 :where(#buildDirectPane) .basic-settings-bus-panel .basic-tab-bus .bus-cut-card{box-sizing:border-box;min-width:0;max-width:100%;padding:var(--studio-group-gap) var(--studio-header-pad) 12px;}
 :where(#buildDirectPane) .basic-settings-bus-panel .basic-tab-bus .bus-cut-mode{border:0;border-bottom:1px solid var(--ui-accordion-line);border-radius:0;background:transparent;color:#e3efff;}
@@ -879,13 +852,11 @@ div:where(#buildDirectBody) input:disabled:not([type="hidden"]),div:where(#build
 @media (max-width:600px){
   div:where(#buildDirectBody).is-tabbed .col-work{padding:9px;gap:9px;}
 }
-/* 특성 보드·투자 제한 */
 div:where(#buildDirectBody) .trait-board-panel,div:where(#buildDirectBody):not(.is-mobile) .trait-board-panel,div:where(#buildDirectBody).is-tabbed .mobile-page > .trait-board-panel{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin:0;padding:0;overflow:visible;}
 div:where(#buildDirectBody) .trait-board-panel::before,div:where(#buildDirectBody) .trait-board-panel::after{content:none;display:none;}
 div:where(#buildDirectBody):not(.is-mobile) .clean-rune-card .enchant-combined .enchant-result-label > span{display:flex;align-items:center;justify-content:center;height:var(--builder-field-height);min-width:0;padding:0 7px;border-radius:0;font-size:calc(11.25px * var(--app-font-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 div:where(#buildDirectBody) .clean-rune-card .rune-stat-row > label,div:where(#buildDirectBody) .clean-rune-card .rune-option-grid > label,div:where(#buildDirectBody) .clean-rune-card .additional-row > label,div:where(#buildDirectBody):not(.is-mobile) .clean-rune-card .enchant-result-label > span,div:where(#buildDirectBody) .final-damage-card .skill-ir > label{border:0;border-radius:0;background:transparent;background-image:none;color:var(--field-label-text,#e5f3ff);box-shadow:none;text-shadow:none;}
 /* 중요한 동작과 상태만 움직이는 전역 강조 시스템. 입력이나 계산값은 애니메이션하지 않는다. */
-/* 입력과 결과를 방해하지 않는 기본 호버 반응만 유지 */
 div:where(#buildDirectBody) .col-left .sg > .sg-title,div:where(#buildDirectBody) .trait-group > h4{transition:filter .22s ease,box-shadow .22s ease;}
 :where(#buildDirectPane) .mobile-section-tab{border:1px solid var(--ui-button-border);border-radius:var(--ui-control-radius);background:var(--ui-button-bg);color:var(--ui-button-text);box-shadow:var(--ui-button-shadow);text-shadow:none;transform:none;transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .1s ease;}
 :where(#buildDirectPane) .mobile-section-tab:active{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.32);}
@@ -938,7 +909,6 @@ div:where(#buildDirectBody) .trait-utility-panel{width:100%;min-width:0;margin:0
 div:where(#buildDirectBody) .trait-utility-panel .tp-body{min-width:0;padding:0;}
 div:where(#buildDirectBody) .clean-rune-card > .sg-title > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15;}
 div:where(#buildDirectBody).is-tabbed .mobile-page > .clean-rune-card > .sg-title{max-height:none;overflow:visible;line-height:1.15;}
-/* 성소 스킬·버스 승객: 특성 유틸 관리의 내부 탭 구성 */
 div:where(#buildDirectBody) .basic-tab-sanctuary .skill-damage-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:stretch;--skill-row-height:var(--builder-field-height);--skill-row-gap:6px;}
 div:where(#buildDirectBody) .basic-tab-sanctuary .skill-setting-panel,div:where(#buildDirectBody) .basic-tab-sanctuary .skill-result-panel{min-width:0;border:0;border-radius:0;box-shadow:none;padding:var(--studio-group-gap) var(--studio-header-pad) 12px;background:transparent;}
 div:where(#buildDirectBody) .basic-tab-sanctuary .skill-result-panel{border-left:1px solid var(--ui-accordion-line);}
@@ -976,7 +946,6 @@ div:where(#buildDirectBody) .basic-tab-bus .bus-cut-value{border:1px solid #343b
   div:where(#buildDirectBody) .basic-tab-bus .bus-cut-stage,div:where(#buildDirectBody) .basic-tab-bus .bus-cut-value{padding:0 3px;font-size:calc(10.25px * var(--app-font-scale));}
 }
 div:where(#buildDirectBody) .board-modal-card{margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;}
-/* 더제로 승단표: 공통 헤더/본문 테마를 따르는 승단 기준·혜택 안내 */
 div:where(#buildDirectBody).is-mobile .basic-goal-title{flex-wrap:wrap;gap:8px;padding-top:9px;padding-bottom:9px;}
 div:where(#buildDirectBody).is-mobile .basic-goal-brand{flex:1 1 100%;}
 /* 모든 일반 select의 프리셋형 목록: 원본 select는 계산·저장용, 버튼은 표시·조작용 */
@@ -1075,7 +1044,6 @@ div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > inpu
 div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > input:not([type="hidden"]):disabled,div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > select:disabled{border-color:#31373d;background:#0b0c0f;color:#dbe7f5;box-shadow:inset 0 1px 3px rgba(0,0,0,.24);}
 div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > label{border:0;border-radius:0;background:transparent;color:var(--field-label-text);}
 div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > b,div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody) .basic-goal-cards .xp-sp-card .basic-info-row > select{min-height:var(--builder-field-height);height:var(--builder-field-height);}
-/* 모바일 스펙·유닛 요약: 상단 동일한 3칸, 유닛 결과 3칸 크기 축소 */
 div:where(#buildDirectBody).is-mobile .right-analytics-workspace .right-dps-hero,div:where(#buildDirectBody).is-mobile .dps-base-unit-summary-row{min-width:0;max-width:100%;}
 @container (max-width:425px){
   div:where(#buildDirectBody) .right-analytics-workspace .damage-board-tab-shell{--dps-tab-edge:9px;padding:0 9px 10px;}
@@ -1084,10 +1052,8 @@ div:where(#buildDirectBody).is-mobile .spec-dps-speed-switch-wrap,div:where(#bui
 div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > button,div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > b,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > button,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > b{min-height:var(--builder-field-height);height:var(--builder-field-height);font-size:calc(11.25px * var(--app-font-scale));}
 div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > label,div:where(#buildDirectBody).is-narrow-mobile .xp-sp-card .basic-info-row > label{min-height:28px;height:auto;font-size:var(--ui-item-label-font);}
 /* ── 09 · 더제로·유닛 모달 ── */
-/* 더제로 승단·확장 패널·모달 */
 :where(#buildDirectPane) .basic-settings-zero-panel.zero-rank-card{display:block;min-width:0;margin:0;padding:0;background:var(--ui-panel-body-bg);border:0;border-radius:0;box-shadow:none;overflow:hidden;}
 :where(#buildDirectPane) .basic-settings-zero-panel.zero-rank-card[hidden]{display:none!important;}
-/* 더제로 전당: 공통 하위 탭과 참고 정보 */
 :where(#buildDirectPane) .zero-rank-info-section{min-width:0;padding:12px 16px 16px;container-type:inline-size;}
 :where(#buildDirectPane) .zero-rank-info-section+.zero-rank-info-section{border-top:1px solid var(--ui-accordion-line);}
 :where(#buildDirectPane) .zero-rank-card .zero-inline-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:0;}
@@ -1124,7 +1090,6 @@ div:where(#buildDirectBody).is-mobile .xp-sp-card .basic-info-row > label,div:wh
 :where(#buildDirectPane) .zero-calc-details[hidden]{display:none;}
 :where(#buildDirectPane) .zero-calc-name{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap;color:#f2f8ff;flex:1 1 auto;}
 :where(#buildDirectPane) .zero-calc-name strong{min-width:0;font-weight:var(--studio-subheader-weight);font-size:var(--studio-subheader-font);line-height:var(--studio-subheader-line);overflow-wrap:anywhere;word-break:normal;}
-/* 펼친 승단 입력: 가로 2칸 × 세로 3줄(일반/명예/24스타·추가점수). */
 :where(#buildDirectPane) .zero-calc-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;padding:0 12px 12px;}
 :where(#buildDirectPane) .zero-calc-input-row{display:grid;grid-template-columns:minmax(72px,.8fr) repeat(2,minmax(0,1fr));align-items:center;gap:12px;padding:12px 0;}
 :where(#buildDirectPane) .zero-calc-input-row + .zero-calc-input-row{border-top:1px solid var(--ui-accordion-line);}
@@ -1159,7 +1124,6 @@ div:where(#buildDirectBody).is-mobile .zero-calc-result-card.zero-rank-result-ca
   :where(#buildDirectPane) .zero-rank-score-rate{font-size:calc(10px * var(--app-font-scale));}
 }
 /* 실제 승단은 변경하지 않고 혜택 정보만 전후 단계로 탐색합니다. */
-/* 타이틀 혜택: 단계 탐색은 타이틀 양옆의 텍스트 버튼, 혜택은 세로 읽기 순서의 2열. */
 :where(#buildDirectPane) .zero-current-benefits{min-width:0;margin:6px 0 0;border:0;border-radius:0;background:transparent;overflow:visible;}
 :where(#buildDirectPane) .zero-current-benefits-heading{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:2px;min-width:0;margin:0;padding:6px 0;border-bottom:1px solid var(--ui-accordion-line);background:transparent;text-align:center;}
 :where(#buildDirectPane) .zero-current-benefits-heading button{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:28px;padding:3px 0;border:0;border-radius:0;background:transparent;background-image:none;box-shadow:none;color:#adc9e6;font:inherit;font-size:calc(11px * var(--app-font-scale));white-space:nowrap;cursor:pointer;}
@@ -1171,7 +1135,6 @@ div:where(#buildDirectBody).is-mobile .zero-calc-result-card.zero-rank-result-ca
 :where(#buildDirectPane) .zero-benefits-meta small{color:inherit;font-size:inherit;font-weight:inherit;}
 :where(#buildDirectPane) .zero-current-benefits-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--benefits-rows,1),auto);grid-auto-flow:column;column-gap:10px;row-gap:1px;min-width:0;margin:0;padding:7px 0 1px;align-items:start;text-align:left;}
 :where(#buildDirectPane) .zero-current-benefits-items>span{display:flex;align-items:flex-start;gap:5px;min-width:0;margin:0;padding:8px 0;border:0;border-radius:0;background:transparent;color:#dceaf8;font-size:calc(11px * var(--app-font-scale));line-height:1.5;text-align:left;word-break:keep-all;overflow-wrap:anywhere;}
-/* 접힌 난이도 요약의 고정 열 정렬 */
 :where(#buildDirectPane) .zero-calc-table{--zero-progress-columns:calc(32px * var(--app-font-scale)) calc(24px * var(--app-font-scale)) calc(10px * var(--app-font-scale)) calc(24px * var(--app-font-scale)) calc(52px * var(--app-font-scale));--zero-progress-gap:3px;}
 :where(#buildDirectPane) .zero-calc-progress,:where(#buildDirectPane) .zero-calc-complete{display:grid;grid-template-columns:var(--zero-progress-columns);column-gap:var(--zero-progress-gap);align-items:center;flex:0 0 auto;white-space:nowrap;}
 :where(#buildDirectPane) .zero-calc-head-summary{display:flex;align-items:center;justify-content:flex-end;margin-left:auto;flex:0 0 auto;min-width:0;}
@@ -1188,13 +1151,11 @@ div:where(#buildDirectBody).is-mobile .zero-calc-result-card.zero-rank-result-ca
 @media(max-width:700px){
   :where(#buildDirectPane) .zero-calc-table{--zero-progress-columns:calc(28px * var(--app-font-scale)) calc(21px * var(--app-font-scale)) calc(10px * var(--app-font-scale)) calc(21px * var(--app-font-scale)) calc(52px * var(--app-font-scale));--zero-progress-gap:2px;}
 }
-/* 버스·성소·더제로: 표와 접기 제목의 얇은 경계 */
 div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 .bus-cut-row{box-shadow:none;border-color:var(--ui-accordion-line);}
 div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 :is(.bus-cut-stage,.bus-cut-value){min-width:0;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
 div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 .skill-damage-list :is(th,td){border-color:var(--ui-accordion-line);}
 div:where(#buildDirectBody) .build-polish #basicSettingsPanel2 .skill-damage-list thead{background:rgba(23,35,47,.3);}
 /* ── 10 · 공통 레이아웃·모바일 ── */
-/* 입력·설정 항목 라벨 */
 div:where(#buildDirectBody) .xp-sp-card .basic-info-row > label,div:where(#buildDirectBody) .col-left .ir > label,div:where(#buildDirectBody) .clean-rune-card .rune-stat-row > label,div:where(#buildDirectBody) .clean-rune-card .rune-option-grid > label,div:where(#buildDirectBody) .clean-rune-card .additional-row > label,div:where(#buildDirectBody) .clean-rune-card .enchant-result-label > span,div:where(#buildDirectBody) .skill-setting-panel .skill-ir > label,div:where(#buildDirectBody) .final-damage-card .skill-ir > label{border:0;border-radius:0;background:transparent;background-image:none;color:var(--field-label-text,#e5f3ff);box-shadow:none;text-shadow:none;}
 div:where(#buildDirectBody) .xp-sp-card .basic-info-row > input:not([type="hidden"]),div:where(#buildDirectBody) .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody) .xp-sp-card .basic-info-row > button:not(.app-select-trigger),div:where(#buildDirectBody) .trait-limit-grid input,div:where(#buildDirectBody) .trait-limit-grid select,div:where(#buildDirectBody) .clean-rune-card .rune-stat-row input:not([type="hidden"]),div:where(#buildDirectBody) .clean-rune-card .rune-stat-row select:not(:disabled),div:where(#buildDirectBody) .clean-rune-card .rune-option-grid select:not(:disabled),div:where(#buildDirectBody) .clean-rune-card .enchant-combined-row input:not([type="hidden"]),div:where(#buildDirectBody) .final-damage-card .skill-ir input:not([type="hidden"]),div:where(#buildDirectBody) .final-damage-card .skill-ir select:not(:disabled){border:1px solid var(--role-interactive-bd,#47566a);border-radius:var(--ui-control-radius);background:var(--role-manual-input-bg,var(--role-interactive-bg,#0d0e11));color:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.035);text-shadow:none;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;}
 div:where(#buildDirectBody) .xp-sp-card .basic-info-row > select,div:where(#buildDirectBody) .trait-limit-grid select,div:where(#buildDirectBody) .clean-rune-card .rune-stat-row select:not(:disabled),div:where(#buildDirectBody) .clean-rune-card .rune-option-grid select:not(:disabled),div:where(#buildDirectBody) .final-damage-card .skill-ir select:not(:disabled){background:var(--role-manual-select-bg,var(--role-interactive-bg,#0d0e11));}
@@ -1207,8 +1168,6 @@ div:where(#buildDirectBody) select:not(:disabled):not([aria-hidden="true"]):focu
 @media (hover:hover) and (pointer:fine){
   div#buildDirectBody select:not(.app-select-native-source):not(:disabled):not([aria-hidden="true"]):hover{background:var(--select-hover-bg);border-color:var(--select-hover-border);color:#fff;}
 }
-/* 수동 입력·Select의 포커스는 조작 중인 필드에만 표시한다. */
-/* 특성 보드: 구간 패널과 번호 없는 일체형 투자 목록 */
 div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel{overflow:hidden;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel>h4{height:auto;min-height:var(--studio-header-height);max-height:none;margin:0;padding:3px 12px;border:0;border-bottom:1px solid var(--ui-accordion-line);color:var(--ui-integrated-subhead-text);border-radius:0;}
 div:where(#buildDirectBody) .trait-board-panel .trait-tier-toggle{display:flex;align-items:center;justify-content:space-between;flex:1 1 auto;min-width:0;min-height:39px;gap:8px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;}
@@ -1267,13 +1226,11 @@ div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-max-val{
 }
 div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head,div:where(#buildDirectBody) .trait-limit-section>.optimizer-head{padding:8px 10px;border-radius:0;height:auto;min-height:var(--ui-integrated-head-height);max-height:none;background:var(--builder-header-bg);border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);}
 div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head-title::before{content:"";display:grid;place-items:center;box-sizing:border-box;flex:0 0 32px;width:32px;height:28px;min-width:32px;padding:0;border:0;border-radius:0;background:var(--ui-header-sparkles-image) center/18px no-repeat;color:var(--ui-header-mark-color);font-size:17.25px;line-height:1;box-shadow:none;}
-/* 중앙 제한·실행 영역: 필드 높이와 버튼 기준선을 동일하게 */
 div:where(#buildDirectBody) .build-polish .trait-limit-field{min-width:0;}
 div:where(#buildDirectBody) .build-polish .trait-limit-field>span{font-weight:400;line-height:1.4;color:#b5c1d2;}
 div:where(#buildDirectBody) .build-polish .trait-limit-field :is(input,.app-select-trigger){height:var(--trait-limit-height,38px);min-height:var(--trait-limit-height,38px);border-radius:6px;box-sizing:border-box;}
 div:where(#buildDirectBody) .build-polish .trait-limit-segments{height:var(--trait-limit-height,38px);min-height:var(--trait-limit-height,38px);border-radius:6px;box-sizing:border-box;box-shadow:none;}
 div:where(#buildDirectBody) .build-polish .trait-limit-segment{min-width:0;line-height:1.35;white-space:normal;overflow-wrap:anywhere;}
-/* 특성 목록: 기존 접기 구조와 카드 형태를 유지 */
 div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-title{gap:9px;}
 div:where(#buildDirectBody) .build-polish .trait-tier-name{font-weight:var(--studio-subheader-weight);}
 div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools{flex-shrink:0;}
@@ -1310,14 +1267,12 @@ section:where(#buildDirectPane)[data-dps-standalone-view] .trait-utility-panel .
 @container (max-width:340px){
   section:where(#buildDirectPane)[data-dps-standalone-view] .right-analytics-workspace .damage-board-tab-shell{--dps-tab-edge:6px;padding:0 6px 8px;}
 }
-/* 공통 헤더와 하위 기능 제목의 타이포그래피 기준 */
 div:where(#buildDirectBody) :is(.col-left>.basic-goal-cards>.basic-goal-title,.right-workspace-head,.trait-build-merged-panel>.integrated-build-heading){--v0030-head-font:calc(14px * var(--app-font-scale));--v0030-head-mark-width:28px;--v0030-head-mark-height:24px;--v0030-head-mark-font:15px;height:42px;min-height:42px;max-height:42px;padding:8px;gap:8px;box-sizing:border-box;border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);font-size:var(--v0030-head-font);font-weight:var(--ui-main-title-weight);line-height:1.25;background:linear-gradient(105deg,#161d26,#10151b 78%);border-bottom-color:#2a3541;}
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy,.right-workspace-copy){gap:0;}
 div:where(#buildDirectBody) .trait-preset-form-heading>small,div:where(#buildDirectBody) .unit-slot-modal-heading small{display:none;}
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy,.right-workspace-copy) > strong,div:where(#buildDirectBody) .trait-build-merged-panel .optimizer-head-title,div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head-title{font-size:var(--v0030-head-font);font-weight:var(--ui-main-title-weight);line-height:1.25;letter-spacing:-.2px;color:var(--ui-integrated-head-text);text-shadow:none;}
 div:where(#buildDirectBody) :is(.basic-goal-brand-mark,.right-workspace-mark){box-sizing:border-box;flex:0 0 var(--v0030-head-mark-width,32px);width:var(--v0030-head-mark-width,32px);height:var(--v0030-head-mark-height,28px);min-width:var(--v0030-head-mark-width,32px);min-height:var(--v0030-head-mark-height,28px);border:0;border-radius:0;background:transparent;color:var(--ui-header-mark-color);font-size:var(--v0030-head-mark-font,17.25px);line-height:1;}
 /* 11-C · 유닛 슬롯·분석 보드 */
-/* 유닛 보드 · 1~10번 슬롯·요약 카드·상세 설정 */
 @media(max-width:700px){
   div:where(#buildDirectBody) .col-left>.basic-goal-cards>.basic-goal-title,div:where(#buildDirectBody).is-mobile .basic-goal-title{flex-wrap:nowrap;gap:6px;}
   div:where(#buildDirectBody).is-mobile .basic-goal-brand,div:where(#buildDirectBody) .basic-goal-brand{flex:1 1 auto;min-width:0;gap:6px;}
@@ -1333,7 +1288,6 @@ div:where(#buildDirectBody) [data-nexus-control-name]:active::after,div:where(#b
 @media(hover:hover){div:where(#buildDirectBody) [data-nexus-control-name]:hover::after{opacity:1;visibility:visible;transition-delay:.4s;}}
 /* 11-E · 요약·상세 설정 및 모바일 */
 div:where(#buildDirectBody) #damageBoardUnitPanel{container-type:inline-size;}
-/* 분석 보드 · 세부 간격·가독성 */
 div:where(#buildDirectBody) .analytics-polish .right-workspace-head{gap:10px;}
 div:where(#buildDirectBody) .analytics-polish .right-workspace-copy{min-width:0;flex:1;}
 div:where(#buildDirectBody) .analytics-polish .right-workspace-copy strong{font-weight:500;letter-spacing:.01em;}

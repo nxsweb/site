@@ -83,9 +83,10 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         const requested = ctx.activeUnits.has(id)
             ? (baseMap.get(id) || ctx.activeUnits.get(id) || 0)
             : (reqMap.get(id) || 0);
-        const multi = ctx.isOneTime(unit) ? 1 : Math.max(requested, 1);
+        const oneTime = ctx.isOneTime(unit);
+        const multi = oneTime ? 1 : Math.max(requested, 1);
         const qtyLimit = ctx.getUnitQtyLimit(id);
-        const hasSpecialLimit = ctx.isOneTime(unit) || !!ctx.CLEAN_UNIT_QTY_CAPS[id];
+        const hasSpecialLimit = oneTime || !!ctx.CLEAN_UNIT_QTY_CAPS[id];
         const countLabel = hasSpecialLimit
             ? (multi === qtyLimit ? `${qtyLimit}개 제한` : `${multi}개 기준 · 최대 ${qtyLimit}개 제한`)
             : `${multi}개 기준`;
@@ -121,7 +122,6 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             tab.classList.toggle('is-active', selected);
             if (tab.getAttribute('aria-pressed') !== String(selected)) tab.setAttribute('aria-pressed', String(selected));
         });
-        // 선택된 정보 패널만 표시하고 다른 패널의 클릭을 비활성화합니다.
         for (const [panel, selected] of [
             [slotEl.querySelector('.d-reason-wrap'), activeView === 'usage'],
             [slotEl.querySelector('.d-recipe-wrap'), activeView === 'recipe']

@@ -1,6 +1,4 @@
-/* 프리셋 전용 스타일 */
 /* ── 01 · 입력·선택·저장 명령 ── */
-/* 글로벌 헤더에서 여는 독립 프리셋 관리 패널 */
 :where(#buildDirectPane) .trait-preset-manager-overlay{position:fixed;inset:0;z-index:19990;display:flex;justify-content:flex-end;align-items:flex-start;padding:12px 20px;box-sizing:border-box;background:rgba(0,0,0,.36);}
 :where(#buildDirectPane) .trait-preset-manager-overlay[hidden]{display:none;}
 :where(#buildDirectPane) .trait-preset-manager-overlay .trait-preset-panel{width:min(400px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #405163;border-radius:12px;background:var(--ui-panel-body-bg);box-shadow:0 16px 48px #0009;}

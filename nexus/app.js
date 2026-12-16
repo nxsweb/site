@@ -94,7 +94,6 @@
     const CLEAN_RESTRICTED_IDS = getUserConfigIds(SELECTION_CONFIG["검색제외"]);
     const CLEAN_UNITBOARD_VISIBLE_EXCEPTION_IDS = getUserConfigIds(USER_CONFIG["도감표시추가"]);
     const CLEAN_EXCLUDE_ESSENCE_UNITS = getUserConfigIds(USER_CONFIG["정수계산제외"]);
-    // 자동 완료 그룹의 재료 판정은 사용자 수동 설정이 아닌 내부 규칙이다.
     const AUTO_COST_SLOT_RAWS = ['갓오타', '메시브', '자동포탑'];
     const AUTO_COST_SLOT_IDS = AUTO_COST_SLOT_RAWS.map(clean);
     const AUTO_COST_SLOT_SET = new Set(AUTO_COST_SLOT_IDS);
@@ -145,7 +144,6 @@
     const GROUP_DEFS = SYSTEM_CONFIG.groupDefs;
     const titleToGridId = Object.fromEntries(GROUP_DEFS.map(g => [g.title, g.pid]));
     const FAVORITES_KEY = SYSTEM_CONFIG.storageKeys?.favorites || 'nexusFavorites';
-    /* 내부 안전장치·조작 정책 */
     const APP_INTERNAL = {
         maxLoopQueue: 1000,
         hapticDuration: 15,
@@ -170,7 +168,6 @@
        02. 공통 유틸리티
        ========================================================================== */
 
-    /* DOM·등급·검색 공통 유틸 */
     const getEl = (id) => document.getElementById(id);
     const setHTMLIfChanged = (element, html) => {
         if (element._lastHTML === html) return;
@@ -221,7 +218,6 @@
     const _checklistSlotElsByUid = new Map(), _unitCardElsByUid = new Map(), _favoriteBtnElsByUid = new Map(), _dirtyUnitCardIds = new Set();
     let _unitboardDomIndexed = false, _lastUnitboardStateByUid = new Map();
 
-    /* 선택·완료·화면 상태 */
     const _favorites = new Set((() => {
         try {
             const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
@@ -244,7 +240,6 @@
     const IS_STANDALONE_BUILD = ['nexus','combined'].includes(window.NEXUS_WINDOW_MODE);
     let _buildStandaloneWindow = null;
 
-    /* 선택 상태·수량 관리 */
     const getUnitQtyLimit = (uid) => {
         const u = unitMap.get(uid);
         if (!u) return 0;
@@ -276,7 +271,6 @@
         pausedUnits.delete(uid);
         return true;
     };
-    /* 상태 정규화·데이터 캐시 */
     const makeMapSignature = (map) => [...(map instanceof Map ? map : new Map(map || [])).entries()]
         .map(([uid, qty]) => [uid, Math.max(0, parseInt(qty, 10) || 0)]).filter(([, qty]) => qty > 0)
         .sort(([a], [b]) => String(a).localeCompare(String(b))).map(([uid, qty]) => `${uid}:${qty}`).join('|');
@@ -354,7 +348,6 @@
         return UNIT_ID_ALIASES[normalized] || normalized;
     };
 
-    /* 저장·검색·명령 */
     function hydrateSavedUnitMap(entries, targetMap, options = {}) {
         if (!Array.isArray(entries)) return;
         entries.forEach(entry => {
@@ -448,7 +441,6 @@
         if (changed) saveFavorites();
     }
 
-    /* 상태 변경·화면 동기화 */
     function debouncedUpdateAllPanels() {
         if (updateTimer !== null) return;
         updateTimer = requestAnimationFrame(() => {
@@ -753,7 +745,6 @@
        05. 조합·필요 재료 계산 엔진
        ========================================================================== */
 
-    /* 조합 사유·등급 공통 표시 정보 */
     const TOOL_REASON_LABEL_HTML = '<span class="tool-badge">[도구]</span>';
     const REASON_GRADE_ORDER = ["슈퍼히든", "고유히든", "히든", "레전드", "헬", "유니크", "에픽", "레어", "매직", "기초"];
     const REASON_GRADE_RANK = new Map(REASON_GRADE_ORDER.map((grade, index) => [grade, index]));
@@ -799,7 +790,6 @@
 
     const parseRecipePart = (part) => part.match(/^([^\(\[]+)(?:\(([^)]+)\))?(?:\[(\d+)\])?$/);
 
-    /* 조합식 표시 생성 */
     const formatConditionText = (raw) => String(raw || '').split(',').map(part => part.trim()).filter(Boolean).join(' · ');
     function renderStackedRecipeRow(name, conditions, qty = null, color = '', grade = '') {
         const style = color ? ` style="color:${color};"` : '';
@@ -842,7 +832,6 @@
         return `<div class="recipe-vertical">${partsHtml}</div>${specialCondInlineHtml}`;
     }
 
-    /* 계산 엔진 및 패널 갱신 */
     function calcEssenceRecursiveFast(uid, counts, visited) {
         if (visited.has(uid)) return;
         visited.add(uid);
@@ -1016,7 +1005,6 @@
         return changed;
     }
 
-    /* 완료·복구·초기화 */
     function getGroupRestoreIds(level) {
         const ids = new Set();
         if (level >= 5) {
@@ -1797,7 +1785,6 @@
     const isValidCartTab = (tab) => CART_TABS.includes(tab);
     const setCartTab = (tab) => { _cartTab = isValidCartTab(tab) ? tab : 'active'; };
 
-    /* 나의 조합 · 필요 재료 독립 창: 원본 탭에 의존하지 않는 자체 페이지 */
     function updateBuildWindowButton() {
         const button = getEl('btnBuildStandalone');
         if (button && !IS_STANDALONE_BUILD) {
@@ -1909,7 +1896,6 @@
         });
     }
 
-    /* 나의 조합: 선택·보류·완료 목록 */
     function pauseCartUnit(uid) {
         if (!activeUnits.has(uid) || !unitMap.has(uid)) return;
         const qty = activeUnits.get(uid) || 1;
@@ -2152,7 +2138,6 @@
         debouncedUpdateAllPanels();
     }
 
-    /* 화면 전환 */
     const MAIN_VIEW_STORAGE_KEY = 'nexusLastMainView';
     function setupInitialView() {
         if (IS_STANDALONE_BUILD) {
@@ -2162,14 +2147,14 @@
         let restoredView = 'unitboard';
         try {
             if (localStorage.getItem(MAIN_VIEW_STORAGE_KEY) === 'builder') restoredView = 'builder';
-        } catch { /* 저장소를 사용할 수 없으면 유닛도감 기본 화면 */ }
+        } catch {   }
         // 설치형 앱 아이콘 바로가기(?view=)로 연 화면을 우선하고, 새로고침 때 다시 적용되지 않게 주소에서 지운다.
         const startParams = new URLSearchParams(location.search), requestedView = startParams.get('view');
         if (['unitboard', 'checklist', 'builder'].includes(requestedView)) {
             restoredView = requestedView;
             startParams.delete('view');
             const rest = startParams.toString();
-            try { history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch { /* 주소 정리 실패 시 화면 전환만 유지 */ }
+            try { history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {   }
         }
         switchLayout(restoredView);
     }
@@ -2184,9 +2169,8 @@
         if (!IS_STANDALONE_BUILD) {
             // 체크리스트도 유닛도감 소속: 저장 대상 메인 탭은 유닛도감/빌더 두 가지뿐이다.
             const rememberedMainView = nextMode === 'builder' ? 'builder' : 'unitboard';
-            try { localStorage.setItem(MAIN_VIEW_STORAGE_KEY, rememberedMainView); } catch { /* 저장소 사용 불가 시 현재 화면 전환만 유지 */ }
+            try { localStorage.setItem(MAIN_VIEW_STORAGE_KEY, rememberedMainView); } catch {   }
         }
-        // 선택 배경·aria-current를 한 곳에서 처리해 3개 탭의 스타일을 동일하게 적용한다.
         const buttons = {
             unitboard: getEl('btnViewUnitboard'),
             checklist: getEl('btnViewChecklist'),
@@ -2319,7 +2303,6 @@
         tt?.classList.remove('active');
     }
 
-    /* 이벤트 바인딩 */
     ['pointerup','pointercancel','touchend','touchcancel','mouseup','contextmenu'].forEach(evt => { document.addEventListener(evt, stopSmartChange); document.addEventListener(evt, stopFontHold); });
     
     document.addEventListener('visibilitychange', () => {
@@ -2477,7 +2460,6 @@
     ({ completeGroup, completeUnit, renderChecklist, resetGroupCompleted, switchChecklistDetail, updateChecklist } = window.NEXUS_CHECKLIST(checklistModuleContext));
     ({ bindSwipeEvents, updatePivotColumns } = window.NEXUS_RESPONSIVE(checklistModuleContext));
 
-    /* 부팅 상태 전달 */
     const markNexusAppReady = () => {
         if (typeof window.nexusMarkAppReady === 'function') {
             window.nexusMarkAppReady();
@@ -2493,7 +2475,6 @@
         try { window.NEXUS_LAST_INIT_ERROR = { code, error, time: Date.now() }; } catch {}
         console.error("[NEXUS " + code + "]", error);
     };
-    /* 앱 초기화 */
     function startNexusApp(){
         try {
             document.documentElement.lang = 'ko';

@@ -247,7 +247,6 @@
 .nx-admin .nx-admin-note[data-state=pending] { color:var(--admin-blue); }
 .nx-admin .nx-admin-note[data-state=ok] { color:var(--admin-green); }
 .nx-admin .nx-admin-note[data-state=error] { color:var(--admin-red); }
-/* Dashboard tiles: the same title, number with unit and sub line on every surface; only the column count and scale change. */
 .nx-admin-metrics { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px 8px; padding:10px 0 2px; }
 .nx-admin-metrics>div { grid-column:span 2; position:relative; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; align-content:start; gap:6px 4px; min-width:0; text-align:center; }
 .nx-admin-metrics>div:nth-last-child(-n+2) { grid-column:span 3; }
@@ -303,7 +302,6 @@
 .nx-admin-category-tabs .nx-admin-icon { width:14px; height:14px; }
 .nx-admin-category-tabs [aria-pressed=true] .nx-admin-icon { color:var(--admin-blue); }
 .nx-admin-management-tabs #nxAdminPendingBadge { color:var(--admin-gold); }
-/* Wide consoles (940 baseline): dashboard metrics and services become cards. */
 @media(min-width:768px) {
   .nx-admin :is([data-list-layout=records],[data-list-layout=record-history]) { --admin-list-left:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.7fr); }
   .nx-admin :is([data-list-layout=records],[data-list-layout=record-history]) .nx-admin-list-head-left>span { display:block; }
@@ -557,7 +555,6 @@
   .nx-admin-request-history-actions>.nx-admin-deletion-state { text-align:right; flex:none; }
 }
 
-/* Shared management list and history navigation */
 .nx-admin-list-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:0 0 12px; }
 .nx-admin .nx-admin-list-toolbar>h3 { display:none; }
 .nx-admin .nx-admin-list-toolbar>form { order:3; flex:1 1 320px; justify-content:center; margin:0 auto; max-width:700px; }
@@ -707,7 +704,6 @@
   .nx-admin #nxAdminEmergencyDetail { font-size:10px; }
 }
 
-/* Compact console: stack form fields and expand touch controls. */
 @media (max-width: 600px) {
   #nxAdminCheckTools,.nx-admin #adminLog { grid-template-columns:minmax(0,1fr); gap:18px; }
   .nx-admin { --admin-control-height:38px; --admin-action-height:38px; --admin-period-width:44px; --admin-row-pad:8px; --admin-section-gap:16px; }

@@ -1,4 +1,3 @@
-/* 공통 건의하기 */
 (()=>{
     'use strict';
     if(window.NexusFeedback)return;

@@ -35,8 +35,8 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V9";
-        window.APP_BUILD = "2612161945"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
-        window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
+        window.APP_BUILD = "2612162114"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
         document.addEventListener('keydown', function(event){
@@ -327,7 +327,6 @@
         <!-- 07 · 리소스 로딩 및 헤더 초기화 -->
         <script>
         (function(){
-            // 브랜드 아이콘·매니페스트의 캐시 버전은 앱 리소스와 공유한다.
             [
                 ['icon', './asset/brand/favicon.ico', 'image/x-icon', ''],
                 ['icon', './asset/brand/favicon-48.png', 'image/png', '48x48'],

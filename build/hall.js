@@ -1,4 +1,3 @@
-/* 명예의 전당: 저장 프리셋의 독립 계산, SVG 카드, 공개 기록 API */
 (() => {
   'use strict';
   /* ── 01 · 분류·테마·상태 ── */
@@ -484,7 +483,8 @@ ${cardCore(r,rank,metrics)}
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
     try{
       const path=`/${encodeURIComponent(r.id)}`;
-      const lookup=window.NexusPlayer.confirmedLookup();
+      const player=window.NexusPlayer,lookup=player.storedLookup()?.creator?await player.ensureLookup():player.confirmedLookup();
+      if(rev!==state.revision)return;
       await postWithCreatorCheck(`${path}/deletion/${action}`,{...(requestId?{requestId}:{}),...(lookup?{player:lookup.player,handleLookup:lookup}:{})},rev);
       if(rev!==state.revision)return;
       resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast(success,'ok',undefined,'명예의 전당');

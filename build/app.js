@@ -1,4 +1,3 @@
-/* 빌더 앱 제어: 공통 상태·입력·계산 연동·보드·이벤트 (14개 기능 섹션) */
 /* ── 01 · 설정·공통 상태 ── */
 const DPS_CONFIG={
   storage:{
@@ -819,7 +818,6 @@ function renderCalculatedViews(s){
   renderResourceSummary(s);
   updateTraits();
 }
-/* 특성 투자 제한: 원본 ON/OFF 셀렉트와 좌우 선택 버튼 동기화 */
 const TRAIT_LIMIT_STATUS_FIELDS=['traitLimitAS','traitLimitCRI','traitLimitLifeBonus','traitLimitMagicAP','traitLimitMultiTarget','traitLimitInfinite'];
 function syncTraitLimitControlPresentation(){
   for(const id of ['traitLimitLifeBonus','traitLimitMagicAP','traitLimitMultiTarget','traitLimitInfinite']){
@@ -1088,7 +1086,6 @@ function selectedDpsTableTeamCount(coop=false){
   const teamCount=Number(normalizeTeamCountValue(vs('team'),coop?2:1));
   return coop ? Math.max(2,teamCount) : teamCount;
 }
-// 분석 보드 DPS표: 기존 입력값과 DPS 미리보기 캐시를 그대로 활용합니다.
 let activeDpsCompareMode='solo';
 function formatDpsCompareValue(value){
   if(!Number.isFinite(value)) return '—';
@@ -1289,7 +1286,6 @@ function createDpsClearReport(stats,artifactDps){
     const value=Number($(id)?.value || 0);
     return Number.isFinite(value) && value>0 ? `${label} ${value}` : null;
   };
-  // 이달의 룬 효과는 월별 항목명 / 적용 수치를 2열로 표시한다.
   const monthRuneRows=[
     {label:'4월',value:[activeNumber('aprRuneNormal','일반'),activeNumber('aprRunePlus','강화')].filter(Boolean).join(' · ')},
     {label:'9월',value:[activeNumber('sepRuneNormal','일반'),activeNumber('sepRunePlus','강화')].filter(Boolean).join(' · ')}
@@ -1427,7 +1423,6 @@ const FIELD_REGISTRY={
 
 /* ── 07~08 · 유닛·쥬얼·성소 (unit.js) ── */
 /* ── 09 · 통합 헤더·화면 전환 ── */
-/* 탭 공통: Home/End/좌우 화살표의 순환 이동 인덱스 */
 function nextHorizontalTabIndex(key,current,length){
   return key==='Home'?0:key==='End'?length-1:(current+(key==='ArrowRight'?1:-1)+length)%length;
 }
@@ -1473,7 +1468,6 @@ function bindIntegratedTabEvents(){
   });
 }
 
-/* 스펙·유닛 보드 전환 및 상태 이벤트 */
 let activeDamageBoardMode='spec';
 function setDamageBoardTab(active){
   const next=['spec','unit','jewel'].includes(active) ? active : activeDamageBoardMode;
@@ -1592,7 +1586,6 @@ function toggleTraitExpansionMode(){
   });
   updateTraits();
 }
-// 입력 요소를 DOM에 그대로 둔 채 높이만 애니메이션으로 전환한다.
 function setAccordionContentExpanded(content,expanded){
   if(!content) return;
   const oldAnimation=content.getAnimations?.().find(animation=>animation.id==='dpsAccordion');
@@ -1647,7 +1640,6 @@ function buildTraitBoard(){
       const n=INV[row]||0, mx=TMAX[row]||999;
       const isMax=n>=mx;
       const cost=nextCost(row);
-      // 어비스 난이도의 특성별 계수는 기존 DPS 계산과 동일하게 표시한다.
       const currentRate=abyss ? ({133:15,134:7.5,135:1.5,136:3}[row] ?? rate) : rate;
       const rStr=row===58?'강화수 +1':row===96?'2단 강화 +0.5':traitEffectText(row,type,currentRate);
       return `<article class="tr trait-invest-card${isMax?' is-mastered':''}" data-trait-id="${row}">
@@ -2317,7 +2309,6 @@ function bindZeroScoreCalculator(){
     const header=event.target.closest('.zero-calc-row-head');
     if(!header || !card.contains(header)) return;
     setZeroScoreRowExpanded(header,header.getAttribute('aria-expanded')!=='true');
-    // 마우스/터치 클릭 후 포커스 강조가 접힌 제목에 남지 않도록 정리합니다.
     // 키보드 클릭(detail=0)은 포커스를 유지해 접근성을 보존합니다.
     if(event.detail>0) header.blur();
   });
@@ -2426,7 +2417,7 @@ function bindReactiveInputs(){
     if(button.dataset.modeChoice==='battle'){
       const coop=$('coopMode');
       if(!coop || coop.value===(button.dataset.value==='coop'?'ON':'OFF')) return;
-      if(coop.value==='OFF' && $('team')) $('team').dataset.personalTeamValue=vs('team');
+      if(coop.value==='OFF'){const team=$('team');if(team)team.dataset.personalTeamValue=team.value;}
       coop.value=button.dataset.value==='coop' ? 'ON' : 'OFF';
       coop.dispatchEvent(new Event('change',{bubbles:true}));
     }else if(button.dataset.modeChoice==='sp-bank'){
@@ -2544,7 +2535,6 @@ function initAppSelectDropdowns(){
     const value=option?.textContent.trim() || '선택 안 함';
     const valueNode=button.querySelector('.app-select-button-value');
     if(valueNode.textContent!==value) valueNode.textContent=value;
-    // 옵션 배열 전체를 만들지 않고 실제 선택 가능 항목을 찾는 즉시 중단한다.
     let hasSelectableOption=false;
     if(!select.disabled){
       for(const item of select.options){
@@ -2583,7 +2573,6 @@ function initAppSelectDropdowns(){
     select.setAttribute('aria-hidden','true');
     select.tabIndex=-1;
     buttons.set(select,button);
-    // 현재 refresh()에서 등록된 항목을 한 번만 동기화한다.
   }
   function closeMenu(restoreFocus=false){
     if(!activeSelect) return;
@@ -2704,7 +2693,6 @@ function initAppSelectDropdowns(){
   }
   function refresh(){
     scheduled=false;
-    // 기존 버튼은 아래 등록 목록에서 동기화하므로 중복 검사하지 않는다.
     DPS_BODY.querySelectorAll(nativeSelector).forEach(select=>{
       if(!select.classList.contains('app-select-native-source')) enhance(select);
     });
@@ -2807,7 +2795,6 @@ function initAppSelectDropdowns(){
   window.addEventListener('resize',()=>{ if(activeSelect) placeMenu();requestSync(); },{passive:true});
   window.addEventListener('scroll',event=>{if(activeSelect && !menu.contains(event.target)) closeMenu();},{passive:true,capture:true});
   window.visualViewport?.addEventListener('resize',()=>{if(activeSelect) placeMenu();},{passive:true});
-  // 프리셋 로드 등 직접 .value를 변경하는 기존 코드와 화면 표시를 동기화합니다.
   window.addEventListener('dps:preset-loaded',requestSync);
   refresh();
 }
@@ -2815,15 +2802,11 @@ function initAppSelectDropdowns(){
 /* ── 14 · 앱 초기화 및 준비 상태 ── */
 function initApp(){
   loadFontScale();
-  // 기본 상태 수집에 필요한 입력 행과 이벤트만 먼저 준비한다.
-  // loadState()의 상태 적용·recalc()에서 컨트롤/계산 화면을 한 번에 동기화한다.
   renderZeroScoreCalculatorRows();
   bindAppEvents();
   // 유닛별 저장 필드는 복원 전에 준비해야 강화·한계 돌파·쥬얼 값이 유지된다.
-  // 화면 전체 재동기화 없이 필수 저장 입력만 생성하여 초기 최적화를 보존한다.
   ensureDpsBaseUnitStore();
   loadState();
-  // 저장값이 적용된 상태에서 성소 입력 UI를 최초 생성한다.
   renderDpsSanctuaryInfo();
   window.DpsPreset.init();
   initAppSelectDropdowns();

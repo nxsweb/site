@@ -1,11 +1,3 @@
-/* 계산 엔진
- * - 공통 유틸·입력 정규화
- * - 난이도/적 데이터: 일반·도전의 탑·행성탐사 데이터 선택
- * - 부담 배율: 물량·체력·실드·라운드 시간 기반 표시 DPS 보정
- * - 룬/강화/상위옵션: 표기 스탯과 개인 버프 산출
- * - 스펙 보드/유닛 보드: 표시 DPS, 클리어 기준, 클리어 기대값 산출
- * - 자원/특성/프리셋: 투자 비용, 잔여 재화, 최적화 보조 계산
- */
 /* ── 01 · 공통 계산 유틸 ── */
 /* 협동전 경험치 컷: 입력 SP × 0.8 */
 function xpCutCoopBase(sp){return Math.max(0,sp)*0.8;}
@@ -188,7 +180,6 @@ function erosionStoredValue(id){
 }
 
 /* ── 03 · DPS 표시값 ── */
-/* DPS표·스킬 표시값 */
 const SANCTUARY_SKILL_DAMAGE_DATA=Object.freeze([
   ['어스퀘이크',0.0223,0.000066,10],
   ['포이즌미스트',0.0432,0.0001755,15],
@@ -228,7 +219,6 @@ function currentEnchantStats(syncInputs=true){
 }
 
 /* ── 05 · 특성 비용·재화 ── */
-/* 특성 비용·재화 검증 */
 const FIXED_STEP_AFTER_150={93:76000,94:76000,95:114000};
 const STEP_COST_PREFIX=Object.freeze(Object.fromEntries(Object.entries(STEP_COST).map(([row,steps])=>{
   let total=0;
@@ -900,7 +890,6 @@ function growthGraduationAttackBonus(){
 }
 
 /* ── 08 · 유닛 보드 ── */
-/* 유닛 보드 데이터·입력 정규화 */
 const DPS_BASE_UNIT_STORAGE_SEPARATOR=',';
 const DPS_BASE_UNIT_SETTING_PREFIXES=Object.freeze({
   enhance:'dpsEnhance',
@@ -1313,7 +1302,6 @@ function dpsBaseUnitWeaponAttack(unit){
   let attack=nonNegativeNumber(tiers[tierIndex]);
   return attack;
 }
-/* 유닛 보드 전투 모드·적 방어 효과 */
 const DPS_BASE_UNIT_ENEMY_BUFF_DIFFICULTIES=new Set(['Hell','Inferno','Lunatic','Holic','Epic','Ultimate','Impossible','The Final','Hall Of Fame','Abyss road','Deep Abyss','도전의 탑','행성탐사-코랄','행성탐사-아이어','행성탐사-제루스']);
 const DPS_SPEC_FIXED_INVULNERABILITY_DIFFICULTIES=new Set(['Hall Of Fame','Abyss road','Deep Abyss']);
 const DPS_SPEC_FIXED_INVULNERABILITY_TIME_LOSS=4;
@@ -1563,7 +1551,6 @@ function dpsBaseUnitArtifactDpsParts(unit,context){
 
 
 /* ── 09 · 스펙·유닛 계산 조립 ── */
-/* 스펙 보드 / 유닛 보드 계산 결과 분리 */
 function computeSpecBoardResult(context){
   const {
     diff,targetRound,upperStats,M4,M7,M8,M10,M9,M16,M17,M18,M11,M12_dr,M13,
@@ -1734,7 +1721,6 @@ function computeDpsBaseUnitBoardResult(context){
   };
 }
 
-/* 메인 스탯·DPS 조립 */
 function buildStatsCoreRaw(options={}){
   const syncDerivedViews=options.syncDerived!==false;
   const autoEP=syncDerivedViews ? syncAutoEP() : autoEpValue();
@@ -1917,7 +1903,6 @@ function calculateArtifactDpsRaw(stats=computeLightweightStatsRaw()){
     round:ctx.targetRound
   };
 }
-/* 계산 미리보기 상태 */
 const ARTIFACT_DPS_PREVIEW_IDS=['diff','penance','round','challengeTowerFloor','planetExplorationFloor','soloMode','coopMode','coopPassenger2Dr','coopPassenger3Dr','team','prodArtifact','pbless',...EROSION_CONTROL_IDS];
 function applyPreviewPenanceState(penEl, penanceLevel, battleMode, signaturePrefix){
   if(!penEl) return;
@@ -2338,7 +2323,6 @@ function updateDpsContextSummary(){
   });
 }
 
-/* DPS표 미리보기 */
 const DPS_PREVIEW_IDS=['diff','penance','round','challengeTowerFloor','planetExplorationFloor','soloMode','coopMode','team','pbless',...EROSION_CONTROL_IDS];
 function computeDpsPreview(diffName, penanceLevel, round, options={}){
   try{
@@ -2350,7 +2334,6 @@ function computeDpsPreview(diffName, penanceLevel, round, options={}){
 }
 
 /* ── 11 · 특성 투자 최적화 ── */
-/* 특성 계산 및 투자 효율 평가 */
 const STAT_KO={
   AD:'공격력', AS:'공격속도', AP:'마법공격력', CRI:'크리 확률', CD:'크리 데미지',
   MC:'다중 크리티컬', TD:'총 데미지', DR:'방어력 감소', PIERCE:'방어력 관통', UA:'유닛 가속',

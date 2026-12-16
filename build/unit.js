@@ -1,4 +1,3 @@
-/* 유닛 보드: 상태 등록 → 표시 → 설정 → 동기화 → 대화상자 → 이벤트 */
 /* ── 01 · 필드 등록·공통 상태 ── */
 // 실행문과 상태 초기화는 기존 순서를 유지한다. 함수 선언은 파일 전체에 호이스팅된다.
 Object.assign(FIELD_REGISTRY, Object.fromEntries(dpsBaseUnitFieldEntries()));
@@ -151,7 +150,6 @@ function reconcileDpsBaseUnitSlots(currentSlots, selectedIds){
     const emptyIndex=slots.indexOf('');
     if(emptyIndex>=0) slots[emptyIndex]=id;
   });
-  // 설정되지 않은 슬롯은 카드로 보이지 않으며 선택된 유닛만 앞에서부터 배치한다.
   return compactDpsBaseUnitSlots(slots.filter(Boolean));
 }
 
@@ -370,7 +368,6 @@ function renderDpsBaseUnitSummary(s,hidden=false){
 }
 
 /* ── 04 · 쥬얼 표시·설정·배정 ── */
-/* 쥬얼 이미지·효과·적용 관리 */
 const JEWEL_IMAGE_NAMES=Object.freeze({
   '가넷':'garnet',
   '다이아몬드':'diamond',
@@ -815,7 +812,6 @@ function updateDpsBaseUnitJewelAssignment(select){
 
 /* ── 05 · 공허의 힘 제한·사용량 ── */
 // 사용자가 먼저 선택한 확정 나루드 슬롯만 선행 조건으로 인정한다.
-/* 공허의 힘·나루드 제약 */
 function dpsBaseUnitNarudReady(){
   const index=currentDpsBaseUnitSlots().indexOf('prodNarud');
   return index>=0 && (!!calculationControlRoot || dpsUnitSlotPending?.index!==index);
@@ -872,8 +868,6 @@ function dpsBaseUnitQuantityControlHtml(unit, slotIndex, idPrefix='dpsBaseUnitSl
   return `<div class="dps-base-unit-qty-control" data-dps-base-unit-qty-control="${escapeHtml(unit.id)}"><button class="ui-choice-btn dps-base-unit-qty-btn" data-dps-base-unit-qty-delta="-1" data-dps-base-unit-id="${escapeHtml(unit.id)}" type="button" aria-label="${label} 마리수 감소">−</button><input class="dps-base-unit-qty-input" id="${idPrefix}${slotIndex+1}" data-dps-base-unit-slot-quantity="${escapeHtml(unit.id)}" inputmode="numeric" type="text" min="0" max="${limit}" value="${escapeHtml(value)}" aria-label="${label} 마리수"/><button class="ui-choice-btn dps-base-unit-qty-btn" data-dps-base-unit-qty-delta="1" data-dps-base-unit-id="${escapeHtml(unit.id)}" type="button" aria-label="${label} 마리수 증가"${increaseDisabled}>+</button></div>`;
 }
 
-// 유닛 카드는 결과와 적용 설정을, 모달은 입력과 자동 계산 결과를 구분한다.
-/* 유닛 슬롯·확장 설정 UI */
 function dpsBaseUnitCompactFieldsHtml(unit,slotIndex,readOnly=false){
   const result=unit ? dpsBaseUnitResultDisplayMap.get(String(unit.id || '')) || null : null;
   const attack=result ? dpsBaseUnitAttackText(result) : '—';
@@ -956,7 +950,6 @@ function dpsBaseUnitSelectOptionsHtml(selectedId, selectedIds, raceFilter=dpsUni
     return `<option value="${escapeHtml(unit.id)}"${race?` data-unit-race-label="${escapeHtml(race)}" data-unit-name="${escapeHtml(name)}"`:''}${selected ? ' selected' : ''}${disabled ? ' disabled' : ''}${outside ? ' hidden' : ''}>${escapeHtml(label)}</option>`;
   };
   sortedDpsBaseUnits().forEach(unit=>{
-    // 행성탐사에서 사용할 수 없는 유닛은 선택 목록에 넣지 않는다.
     if(planetRestricted && !dpsBaseUnitAllowedForCurrentPlanet(unit)) return;
     const grade=unit.grade || '기타';
     if(raceFilter && unit.raceGroup!==raceFilter){
@@ -1048,7 +1041,6 @@ function dpsBaseUnitSlotsHtml(slots){
 }
 
 /* ── 07 · 성소 정보·스킬·요약 ── */
-/* 성소 스킬·횟수·입력 상태 */
 function normalizeDpsSanctuaryInfo(value){
   let source=value;
   if(typeof source==='string'){
@@ -1467,7 +1459,6 @@ function beginDpsUnitSlotAddition(index,initialUnitId=''){
   dpsUnitDetailOpen=true;
   if(initialUnitId) changeDpsBaseUnitSlot(index,initialUnitId,{notify:false});
   else syncDpsBaseUnitControl({skipJewelConfig:true});
-  // 비표시 원본 select 대신 화면에 생성된 실제 선택 버튼으로 포커스를 이동한다.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(!dpsUnitDetailOpen || dpsUnitSlotPending?.index!==index) return;
     const button=$('dpsBaseUnitSlot'+(index+1))?.nextElementSibling;
@@ -1506,7 +1497,6 @@ function dpsUnitVisibleCount(slots){
   return visible;
 }
 
-/* 유닛 상세 모달·수량·삭제 이벤트 */
 function syncDpsUnitSlotModal(slots){
   // 입력 blur/change가 렌더링 도중 다시 호출되어 DOM을 이중 교체하지 않도록 보호
   if(dpsUnitSlotModalSyncing) return;

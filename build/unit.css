@@ -1,4 +1,3 @@
-/* 유닛 보드·쥬얼·슬롯 전용 스타일: 기능별 CSS 순서 유지 */
 /* ── 01 · 유닛·쥬얼·성소 기본 화면 ── */
 div:where(#buildDirectBody) .right-analytics-workspace :is(.analytics-summary-group,.analytics-unit-summary-group){padding:10px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none;}
 div:where(#buildDirectBody) .right-analytics-workspace .analytics-unit-summary-group{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch;}
@@ -66,7 +65,6 @@ div:where(#buildDirectBody) .dps-base-unit-results > .unit-achievement{display:f
 div:where(#buildDirectBody) .unit-achievement-label{display:flex;align-items:center;justify-content:center;width:100%;color:#9daec5;font-size:calc(11px * var(--app-font-scale));line-height:1.2;}
 div:where(#buildDirectBody) .unit-achievement-value.dps-num{color:#bceef4;font-size:clamp(20px,calc(var(--dps-vw,1vw) * 2.4),31px);font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;}
 div:where(#buildDirectBody) .unit-slot-empty-guidance{grid-column:1/-1;margin:0;padding:8px 0;border:0;background:transparent;color:#c3dcf0;font-size:calc(12px * var(--app-font-scale));text-align:center;}
-/* 쥬얼 설정: 활성화·비활성화 목록, 공통 구분선 및 결과 요약 */
 div:where(#buildDirectBody) #unitDetailsPanel1{margin-inline:calc(-1 * var(--dps-tab-edge,12px));min-width:0;}
 div:where(#buildDirectBody) .trait-preset-unit-jewel-settings-panel{overflow:visible;}
 div:where(#buildDirectBody) .dps-jewel-settings-body{height:auto;min-height:0;padding:0;overflow:visible;box-sizing:border-box;}
@@ -456,7 +454,6 @@ div:where(#buildDirectBody) #dpsUnitSlotModal .ub-picker-heading .ub-planet-mont
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-race-select-wrap.is-planet-locked .app-select-trigger:disabled{opacity:1;color:#a3b5cb;}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-race-select-wrap.is-planet-locked .app-select-trigger:disabled .app-select-button-chevron{width:11px;height:13px;right:7px;border:0;transform:translateY(-50%);background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M4 7V5a4 4 0 0 1 8 0v2M3 7h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E") center/contain no-repeat;}
 div:where(#buildDirectBody) #dpsUnitSlotModal .ub-race-select-wrap.is-planet-locked .app-select-trigger:disabled .app-select-button-chevron .ui-command-glyph{display:none;}
-/* 유닛명 Select: 전체 너비의 등급 헤더와 선택 상태 강조 */
 div:where(#buildDirectBody) .app-select-menu.ub-unit-select-menu{gap:0;padding:0;overflow-x:hidden;}
 div:where(#buildDirectBody) .ub-unit-select-menu .ub-unit-select-group{display:flex;flex-direction:column;min-width:0;flex:0 0 auto;}
 div:where(#buildDirectBody) .ub-unit-select-menu .app-select-group-label{display:flex;align-items:center;justify-content:center;min-height:26px;padding:3px 4px;border-radius:0;background:#1c2530;color:#a7b8cc;font-size:calc(11px * var(--app-font-scale));font-weight:600;line-height:1.3;}
@@ -519,7 +516,6 @@ div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools { gap:8
 div:where(#buildDirectBody) .unit-sanctuary-card { margin-block:12px; }
 div:where(#buildDirectBody) .analytics-polish #statCompareGrid .stat-row { min-height:34px; }
 div:where(#buildDirectBody) .analytics-polish #statCompareGrid .stat-row > .sc-val { font-variant-numeric:tabular-nums; }
-/* 최적화 안내·성소 사용 방법 공통 본문 및 단계 */
 div:where(#buildDirectBody) :is(#battleModeGuideDetails,.sanctuary-guide-body) { --guide-text-inset:12px; color:var(--ui-text); }
 div:where(#buildDirectBody) #battleModeGuideDetails .battle-mode-guide-panel { width:100%; min-width:0; box-sizing:border-box; padding:12px 0 16px; }
 div:where(#buildDirectBody) :is(#battleModeGuideDetails,.sanctuary-guide-body) .guide-step { min-width:0; margin:0 var(--guide-text-inset); padding:12px 0; }
@@ -541,7 +537,6 @@ div:where(#buildDirectBody) #battleModeGuideDetails .battle-guide-traits td { co
 @media (prefers-reduced-motion:reduce) {
   :where(#buildDirectPane) *,:where(#buildDirectPane)  *::before,:where(#buildDirectPane)  *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
-/* 공통 헤더 스타일 */
 .builder-direct-pane {
   --studio-header-height:38px;
   --studio-header-pad:12px;
@@ -561,7 +556,6 @@ div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.rig
   background:var(--ui-integrated-head-bg) !important; color:var(--ui-integrated-head-text);
   border-bottom:1px solid var(--ui-line-strong) !important; box-shadow:none;
 }
-/* 세 작업 영역의 상위 헤더 크기만 별도로 통일한다. */
 div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head) {
   --workspace-header-height:38px;
   height:var(--workspace-header-height) !important;
@@ -622,7 +616,6 @@ div:where(#buildDirectBody) #basicSettingsPanel2 :is(.bus-cut-card,.final-damage
 }
 
 div:where(#buildDirectBody) .right-analytics-workspace #dpsBaseUnitSummary .board-context-header > div { border:0; }
-/* DPS표: 작은 모달 제목·닫기 버튼 규격. */
 div:where(#buildDirectBody) #dpsCompareModal > .dps-compare-header {
   min-height:var(--studio-header-height) !important; padding:2px var(--studio-header-pad) !important; height:auto !important;
   background:var(--ui-integrated-head-bg) !important; border-bottom:1px solid var(--ui-line-strong) !important;
@@ -640,7 +633,6 @@ div:where(#buildDirectBody) .sanctuary-guide-ranges td { text-align:right; color
   div:where(#buildDirectBody) #dpsCompareModal > .dps-compare-header { min-height:var(--studio-header-height) !important; padding:2px 12px !important; }
 }
 
-/* 유닛 구성·성소 정보 요약표: 모든 화면에서 같은 표 구조와 직선 구분선 사용. */
 div:where(#buildDirectBody) .right-analytics-workspace #unitSettingsInfoPanel .unit-basic-summary {
   padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
   overflow-x:auto; overflow-y:visible;
@@ -680,7 +672,6 @@ div:where(#buildDirectBody) #unitSettingsInfoPanel .sanctuary-summary-skill { wi
   div:where(#buildDirectBody) .right-analytics-workspace #unitSettingsInfoPanel .unit-basic-summary :is(th,td) { padding:8px 4px; font-size:calc(10px * var(--app-font-scale)); }
   div:where(#buildDirectBody) .right-analytics-workspace #unitSettingsInfoPanel .unit-basic-summary thead th { font-size:calc(10px * var(--app-font-scale)); }
 }
-/* 확장 유닛은 개체 열을 추가하고 슬롯·이름·마리수 셀을 병합한다. */
 div:where(#buildDirectBody) #unitSettingsInfoPanel .has-expanded-units .unit-basic-number{width:11%;}
 div:where(#buildDirectBody) #unitSettingsInfoPanel .has-expanded-units .unit-basic-name{width:22%;}
 div:where(#buildDirectBody) #unitSettingsInfoPanel .has-expanded-units .unit-basic-quantity{width:11%;}
@@ -716,7 +707,6 @@ div:where(#buildDirectBody).is-tabbed .mobile-page { scroll-padding-top:calc(var
 section:where(#buildDirectPane),div:where(#buildDirectBody),div:where(#buildDirectBody) * { scrollbar-width:none !important; -ms-overflow-style:none !important; }
 section:where(#buildDirectPane)::-webkit-scrollbar,div:where(#buildDirectBody)::-webkit-scrollbar,div:where(#buildDirectBody) *::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important; }
 
-/* 슬롯 자체는 분명한 카드로, 요약표·분석 결과의 바깥 프레임과 구분한다. */
 div:where(#buildDirectBody) .right-analytics-workspace :is(#dpsBaseUnitSlotStack,#unitSanctuaryPanel) :is(.unit-slot-overview-card,.unit-sanctuary-card) {
   box-sizing:border-box; min-width:0; width:100%; margin:0;
   border:1px solid var(--ui-unified-line-strong); border-radius:10px;
@@ -730,7 +720,6 @@ div:where(#buildDirectBody) .right-analytics-workspace :is(#dpsBaseUnitSlotStack
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-card-main { box-sizing:border-box; width:100%; padding:12px; border:0; border-radius:0; }
 div:where(#buildDirectBody) #unitSanctuaryPanel .unit-sanctuary-slots { gap:12px; }
 div:where(#buildDirectBody) #dpsBaseUnitSlotStack .unit-slot-overview-card.is-selected { border-color:var(--ui-button-active-border); }
-/* 검정 배경·원본 열 비율을 유지하는 기능별 구획. */
 div:where(#buildDirectBody) .workspace-section-title {
   min-width:0; min-height:var(--studio-group-height); box-sizing:border-box; display:flex; align-items:center; margin:0; padding:0 var(--studio-header-pad);
   color:#b5c6db; font-family:var(--font-main);
@@ -744,7 +733,6 @@ div:where(#buildDirectBody) .trait-build-merged-panel .trait-build-section > .tr
 div:where(#buildDirectBody) .trait-standalone-panel { margin-top:20px; }
 div:where(#buildDirectBody) .right-analytics-workspace .analytics-detail-group > .workspace-section-title { padding:0 var(--studio-header-pad); }
 
-/* 공통 헤더 테마 */
 div:where(#buildDirectBody) {
   --studio-head-line:#2c333d;
   --studio-head-accent:#7196c4;
@@ -764,7 +752,6 @@ div:where(#buildDirectBody) :is(.rune-card-heading,.buff-config-heading,
   .unit-sanctuary-heading) {
   background:var(--builder-header-bg); border-bottom-color:#252c35;
 }
-/* 공통 헤더 탭 */
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) { background:var(--ui-integrated-subhead-bg); }
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab] {
   appearance:none; border:0; border-bottom:2px solid transparent; border-radius:0;
@@ -779,7 +766,6 @@ div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[rol
 }
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus:not(:focus-visible) { outline:none; }
 div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[role=tab]:focus-visible { outline:1px solid #84a8d5; outline-offset:-3px; }
-/* 제목 안의 보조 기능은 같은 무광 버튼 문법을 사용한다. */
 div:where(#buildDirectBody) :is(.right-workspace-head,.trait-preset-modal-head,.unit-slot-modal-header,
   .dps-compare-header,.unit-sanctuary-heading,.unit-slot-card-head,.unit-sanctuary-card-head)
   :is(button:not(.additional-settings-button,.ui-reset-btn,.ui-x-button),a.ui-action-btn) {
@@ -802,7 +788,6 @@ div:where(#buildDirectBody) .right-analytics-workspace .unit-sanctuary-heading h
   color:#dbe4ef; font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);
 }
 
-/* DPS 비교표: 기존 행·열을 보존하고 읽는 기준과 교차 위치를 드러낸다. */
 div:where(#buildDirectBody) #dpsCompareModal .dps-compare-matrix tbody th {
   position:sticky; left:0; z-index:3; border-right:1px solid #40566c;
 }
@@ -856,7 +841,6 @@ div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-inline-title::b
 }
 
 /* ── 07 · 목표·투자 제한·최적화 화면 ── */
-/* 하나의 헤더 아래 제한 최적화·목록·버스 성소를 전환한다. */
 div:where(#buildDirectBody) .trait-workspace > .integrated-build-heading { justify-content:space-between; box-sizing:border-box; }
 div:where(#buildDirectBody) .trait-workspace #traitExpansionToggle { flex:none; margin-left:auto; }
 div:where(#buildDirectBody) .trait-workspace #traitExpansionToggle[hidden] { display:none !important; }

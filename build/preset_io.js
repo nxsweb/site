@@ -306,7 +306,6 @@ function traitPresetBackupTargetsHtml(plan){
     const commonHtml=common.length ? `<section class="trait-preset-backup-common"><h4>모든 프리셋에 적용 <span>수정 ${common.length}건</span></h4><p>전체 프리셋에 동일하게 반영되는 설정</p>${traitPresetBackupChangeListHtml(common.map(change=>change.key),common)}</section>` : '';
     const rows=recovery.rows.map(row=>{
       const changes=row.individualChanges || [];
-      // 변경사항과 오류가 있는 프리셋만 상세 목록에 표시한다.
       if(!row.error && !changes.length) return '';
       const content=row.error ? `<p class="trait-preset-backup-invalid">${escapeHtml(row.error)}</p>` :
         traitPresetBackupChangeListHtml(changes.map(change=>change.key),changes,row.raw?.id);
@@ -316,8 +315,8 @@ function traitPresetBackupTargetsHtml(plan){
     const conflicting=candidates.length>1 && new Set(candidates.map(row=>traitPresetSharedStateSignature(row.candidate.presets[0].state))).size>1;
     const choice=conflicting ? `<label class="trait-preset-backup-source"><span>모든 프리셋에 적용할 기준 선택</span><select id="traitPresetImportSharedSource"><option value="">기준 프리셋 선택</option>${candidates.map(row=>`<option value="${row.index}">${escapeHtml(row.name)} (${row.index+1}번째)</option>`).join('')}</select></label>` : '';
     const error=recovery.sharedError ? `<p class="trait-preset-backup-invalid">${escapeHtml(recovery.sharedError)}</p>` : '';
-    const invalid=recovery.rows.filter(row=>row.error).length;
-    const repair=recovery.rows.filter(row=>!row.error && (common.length || conflicting || row.individualChanges?.length)).length;
+    let invalid=0,repair=0;
+    for(const row of recovery.rows){if(row.error)invalid++;else if(common.length || conflicting || row.individualChanges?.length)repair++;}
     const replacement=plan.existingCount>0 ? `<li>기존에 저장된 프리셋 ${plan.existingCount}개는 가져온 데이터로 교체됩니다.</li>` : '';
     const handleNote='<li>상단 플레이어 인증의 핸들로 기록 소유권을 확인한 뒤 가져옵니다.</li><li>소유권이 포함된 백업 파일은 다른 사용자에게 공유하지 마세요.</li>';
     return `<section class="trait-preset-backup-targets"><div class="trait-preset-import-file"><header class="trait-preset-backup-list-head"><svg class="trait-preset-review-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><div><small>가져올 프리셋 파일</small><h3>${escapeHtml(recovery.fileName)}</h3></div><span>전체 ${recovery.rows.length}개</span></header>
@@ -708,7 +707,6 @@ function inspectTraitPresetImportCompatibility(parsed,options={}){
         // 구버전 백업은 미설정 카드를 표시 슬롯으로 세었다. 유효한 과거 값만 자동 정리한다.
         if(path.endsWith('.유닛 보드.visibleSlotCount') && typeof raw==='number' &&
           Number.isInteger(raw) && raw>=current && raw<=dpsBaseUnitSelectionLimit()) return;
-        // 숫자 표기만 다른 경우에는 의미를 바꾸지 않고 정리할 수 있다.
         if(typeof raw==='string' && raw.trim()!=='' && current.trim()!=='' && Number.isFinite(Number(raw)) && Number(raw)===Number(current)) issues.push(path);
         else invalid(path);
       }
@@ -955,8 +953,9 @@ function prepareTraitPresetImportRecovery(parsed,fileName=''){
       });
       if(hasOwn(raw.state.values,'donationBuffType')) row.changes.push({key:'donationMigration',label:'나눔 저장 방식',before:'기존 중복 저장',after:'통합 저장'});
       const missingInvestments=Object.keys(defaults.inv).filter(key=>!hasOwn(raw.state.inv || {},key));
-      if(missingInvestments.includes('116')) row.changes.push({key:'inv:116',label:'나눔 설정',before:'저장값 없음',after:traitPresetChangeValueText('inv:116',next.state.inv[116],next.state)});
-      if(missingInvestments.some(key=>key!=='116')) row.changes.push({key:'importRepair',label:`누락된 특성 투자 항목 ${missingInvestments.filter(key=>key!=='116').length}개`,before:'항목 없음',after:'기본값 0'});
+      const missingDonation=missingInvestments.includes('116'),missingCount=missingInvestments.length-Number(missingDonation);
+      if(missingDonation) row.changes.push({key:'inv:116',label:'나눔 설정',before:'저장값 없음',after:traitPresetChangeValueText('inv:116',next.state.inv[116],next.state)});
+      if(missingCount) row.changes.push({key:'importRepair',label:`누락된 특성 투자 항목 ${missingCount}개`,before:'항목 없음',after:'기본값 0'});
       if(raw.state.zeroScore===undefined) row.changes.push({key:'zeroScore',label:'더제로 전당 계산값',before:'항목 없음',after:'기본값'});
       if(!hasOwn(source.unitBoard?.presets,raw.id)) row.changes.push({key:'unitBoard',label:'유닛 보드',before:'항목 없음',after:'빈 보드'});
       else if(!hasOwn(source.unitBoard.presets[raw.id],'sanctuaryInfo')) row.changes.push({key:'sanctuaryInfo:init',label:'성소 정보 · 신규 항목',before:'저장 항목 없음',after:'기본 0슬롯'});
@@ -1057,7 +1056,6 @@ function replaceTraitPresetImport(imported){
 }
 /* ── 03 · 파일 읽기·가져오기 실행·롤백 ── */
 function isTraitPresetTextFile(file){
-  // 내보내기 기본 확장자는 .txt이며 같은 JSON 형식의 .json 파일도 허용한다.
   return /\.(?:txt|json)$/i.test(String(file?.name || ''));
 }
 function readTraitPresetFileAsText(file){
@@ -1156,13 +1154,15 @@ async function importTraitPresetFile(file){
     const parsed=safeJsonParse(raw);
     const recovery=prepareTraitPresetImportRecovery(parsed,file.name);
     if(DPS_ROOT.hidden || $('traitPresetManagerOverlay')?.hidden) return false;
-    const player=window.NexusPlayer,current=player.backupOwnership();
+    const player=window.NexusPlayer;
+    await player.refreshAuthStatus(true);
+    if(DPS_ROOT.hidden||$('traitPresetManagerOverlay')?.hidden)return false;
+    const current=player.backupOwnership();
     const existingCount=loadTraitPresetStore().presets.length;
     const plan={mode:'import',recovery,existingCount,hasPending:true,
       reviewedStore:localStorage.getItem(TRAIT_PRESET_STORAGE_KEY),reviewedDrafts:localStorage.getItem(TRAIT_PRESET_DRAFT_STORAGE_KEY),
       reviewedOwnership:JSON.stringify(player.ownershipKeys.map(key=>localStorage.getItem(key)))};
     if(!recovery.needsReview&&player.profileUsable()&&current?.ownerToken===recovery.ownership?.ownerToken&&current?.handleLookup?.handle===recovery.ownership?.handleLookup?.handle){
-      await player.refreshAuthStatus(true);
       const auth=player.authStatus();
       if(!auth?.emergency&&auth?.state!=='down'){
         try{

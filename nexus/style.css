@@ -27,7 +27,6 @@ svg:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:20p
 *:not(:where(#buildDirectBody, #buildDirectBody *)) { scrollbar-width:none; -ms-overflow-style:none; }
 *:not(:where(#buildDirectBody, #buildDirectBody *))::-webkit-scrollbar { display:none; width:0; height:0; }
 
-/* 공통 X 버튼: 넥서스·빌더의 삭제, 닫기 및 추적 해제 */
 :root { --ui-x-size:28px; --ui-command-size:14px; --ui-status-ok:#9fc9b4; --ui-status-warn:#e9b96e; --ui-status-error:#e3949b; }
 svg.ui-command-glyph { display:block; width:var(--ui-command-size); height:var(--ui-command-size); flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
 .ui-x-defs { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
@@ -218,7 +217,6 @@ html.nexus-builder-active {
 
 /* 작업 공간 구조 / 화면별 표시 */
 
-/* 넥서스의 3개 메인 화면 중 빌더: 단일 문서의 직접 실행 화면 */
 .main-layout[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)),.builder-direct-pane[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-independent-menu[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
 html.nexus-builder-active:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-builder-active body:not(:where(#buildDirectBody, #buildDirectBody *)){height:100%;height:100dvh;min-height:0;overflow:hidden;}
 html.nexus-builder-active body:not(:where(#buildDirectBody, #buildDirectBody *)){display:flex;flex-direction:column;}
@@ -284,7 +282,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 @media (min-width:1025px) and (max-width:1366px) and (min-height:601px) and (max-height:1024px) {
     .main-layout:not(:where(#buildDirectBody, #buildDirectBody *)) { margin-top:42px; height:calc(100dvh - 42px); }
 }
-/* 세로형 순서: 유닛도감 → 나의 조합 / 나의 조합(필요 재료) → 체크리스트 → 목록 */
 @media (max-width:1024px),
        (min-width:1025px) and (max-aspect-ratio:11/10),
        (hover:none) and (pointer:coarse) and (min-width:768px) and (max-width:1366px) and (min-height:600px) {
@@ -315,9 +312,7 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 /* 도감 검색 · 프리셋 */
 .archive-toolbar:not(:where(#buildDirectBody, #buildDirectBody *)) { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"search preset" "categories categories"; align-items:center; gap:8px; position:relative; flex-shrink:0; min-width:0; padding:4px 8px; background:transparent; }
 .left-search-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:search; position:relative; min-width:0; }
-/* 종족 분류는 검색·프리셋 영역 밖에 독립 중앙 정렬 */
 .left-tabs-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:categories; display:flex; justify-content:center; flex-shrink:0; min-width:0; margin-top:6px; border-bottom:1px solid #303139; }
-/* 프리셋 미니 패널 */
 .preset-disclosure:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:preset; justify-self:end; }
 .preset-disclosure > summary:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; gap:10px; min-height:36px; padding:0 11px; list-style:none; border:1px solid #78613d; border-radius:8px; background:#181610; color:#ead6b5; font-size:11px; cursor:pointer; white-space:nowrap; transition:background .15s,border-color .15s,color .15s; }
 .preset-disclosure > summary:not(:where(#buildDirectBody, #buildDirectBody *))::-webkit-details-marker { display:none; }
@@ -425,7 +420,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 .unitboard-page:not(:where(#buildDirectBody, #buildDirectBody *)) { display:contents; }
 .unit-card:not(:where(#buildDirectBody, #buildDirectBody *)),.checklist-slot:not(:where(#buildDirectBody, #buildDirectBody *)) { --card-surface:#111216; --card-surface-selected:var(--state-surface); --card-state-border:var(--state-ink); background:var(--card-surface); border:1px solid color-mix(in srgb,var(--card-tone,var(--accent)) 72%,transparent); border-radius:12px; }
 .unit-card:not(:where(#buildDirectBody, #buildDirectBody *)) { min-width:0; display:flex; flex-direction:column; position:relative; overflow:hidden; cursor:pointer; transition:background .18s,border-color .18s,box-shadow .18s,transform .18s; }
-/* 카드 등급별 색상 */
 .unit-card[data-grade="기초"]:not(:where(#buildDirectBody, #buildDirectBody *)),.checklist-slot:has(>.d-slot-main .grade-기초):not(:where(#buildDirectBody, #buildDirectBody *)),.cart-item:has(>.cart-unit-info .grade-기초):not(:where(#buildDirectBody, #buildDirectBody *)) { --card-tone:var(--grade-basic); }
 .unit-card[data-grade="매직"]:not(:where(#buildDirectBody, #buildDirectBody *)),.checklist-slot:has(>.d-slot-main .grade-매직):not(:where(#buildDirectBody, #buildDirectBody *)),.cart-item:has(>.cart-unit-info .grade-매직):not(:where(#buildDirectBody, #buildDirectBody *)) { --card-tone:var(--grade-magic); }
 .unit-card[data-grade="레어"]:not(:where(#buildDirectBody, #buildDirectBody *)),.checklist-slot:has(>.d-slot-main .grade-레어):not(:where(#buildDirectBody, #buildDirectBody *)),.cart-item:has(>.cart-unit-info .grade-레어):not(:where(#buildDirectBody, #buildDirectBody *)) { --card-tone:var(--grade-rare); }
@@ -522,7 +516,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 @container (max-width:590px) {
     .unitboard-category-grid:not(:where(#buildDirectBody, #buildDirectBody *)),.unitboard-fav-grid:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-/* PC 세로 및 태블릿 카드 2열 */
 @media (min-width:1025px) and (max-aspect-ratio:11/10),
        (min-width:768px) and (max-width:1024px) {
     .unitboard-category-grid:not(:where(#buildDirectBody, #buildDirectBody *)),.unitboard-fav-grid:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -560,7 +553,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
     .uc-limit:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:9px; }
 }
 
-/* 태블릿 세로형 도감 카드 열 수·고해상도 피벗 열 수 */
 @media (min-width:1440px) and (max-aspect-ratio:11/10) {
     .unitboard-category-grid:not(:where(#buildDirectBody, #buildDirectBody *)),.unitboard-fav-grid:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

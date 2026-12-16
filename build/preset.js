@@ -1,10 +1,3 @@
-/* 프리셋 관리 레이어
- * - 저장값 정규화: 숫자/룬/유닛 보드/재화 상태
- * - 파일 입출력·최신화: preset_io.js
- * - 프리셋 목록: 필터, 정렬, 선택, 삭제, 갱신
- * - 현재 상태 적용: 특성/유닛 보드/기본 정보 동기화
- * - 변경 상태: 업데이트됨/백업 필요 표시
- */
 /* ── 01 · 버전·저장값 정규화 ── */
 const STORAGE_VERSION=DPS_CONFIG.storage.version;
 const STORAGE_SCOPE=DPS_CONFIG.storage.scope;
@@ -630,7 +623,6 @@ function applyStateObject(data, options={}){
       const masterEl=$('enhanceMaster');
       if(masterEl) writeElementValue(masterEl, sanitizedValues.enhanceMaster);
     }
-    // 프리셋을 바꿀 때 이전 룬 입력이 남지 않게 초기화한다.
     if(!hasOwn(sanitizedValues,'additionalRuneSlots')) $('additionalRuneSlots').value='[]';
     Object.entries(sanitizedValues).forEach(([id,val])=>{
       if(id==='team') return;
@@ -1087,7 +1079,6 @@ function normalizeTraitPresetStore(data){
     if(targetId) unitBoard.presets[targetId]=normalizeTraitPresetUnitBoardState(state);
   });
   const normalizedUnitBoard=normalizeTraitPresetUnitBoardStore(unitBoard,presets.map(preset=>preset.id));
-  // 별도로 저장된 표시 슬롯 수도 유닛 보드의 실제 카드 수와 일치시킨다.
   presets.forEach(preset=>{
     const board=normalizedUnitBoard.presets[preset.id];
     if(board && hasOwn(preset.state.values,'dpsBaseUnitVisibleSlotCount')){
@@ -1328,7 +1319,6 @@ function appendTraitPresetCustomOption(menu, select, option){
   text.className='trait-preset-custom-option-text';
   text.textContent=traitPresetOptionLabel(option);
   item.append(text);
-  // 선택과 삭제는 별도 버튼입니다. 삭제를 눌러도 해당 프리셋이 로드되지 않습니다.
   if(!option.disabled && option.value){
     const row=document.createElement('div');
     row.className='trait-preset-custom-row';
@@ -1451,7 +1441,6 @@ function refreshTraitPresetControls(selectedId){
   qsa('[data-action="saveTraitPreset"]').forEach(btn=>{ btn.disabled=!ready || !!compatibility.error || compatibility.requiresUpdate; });
   $('traitPresetResetAllBtn').disabled=!store.presets.length;
   qsa('[data-action="backupTraitPresets"]').forEach(btn=>{ btn.disabled=!ready || !store.presets.length || !!compatibility.error; });
-  // 최초 사용 상태에서 기존 프리셋 가져오기 / 직접 신규 저장 중 하나를 안내한다.
   const noPresets=store.presets.length===0;
   qsa('[data-action="importTraitPresets"],[data-action="saveTraitPreset"]').forEach(btn=>{
     btn.classList.toggle('is-first-use',noPresets);
@@ -1755,7 +1744,6 @@ function traitPresetUnitBoardDetailedChanges(beforeBoard,afterBoard,presetId){
     Object.entries(fields).forEach(([field,name])=>{
       const before=previous?.[field],after=current?.[field];
       if(before===undefined && after===undefined)return;
-      // 슬롯이 교체되는 경우에도 옵션 변경을 누락하지 않고 기록한다.
       add(`unitBoard:slot:${slot}:${field}`,before===undefined?'없음':before,after===undefined?'없음':after,`${prefix} · ${name}`);
     });
   });
@@ -1962,7 +1950,6 @@ function traitPresetStateChangeSummary(previousState,currentState){
   };
 }
 /* ── 07 · 변경 감지·업데이트 ── */
-/* 프리셋 업데이트 상태 · 화면값과 저장된 프리셋을 실제 비교 */
 let traitPresetChangePromptTimer=0;
 function scheduleTraitPresetChangePrompt(event){
   const target=event.target;
@@ -2358,7 +2345,6 @@ function handleTraitPresetClick(e){
     e.preventDefault();
     e.stopPropagation();
     const id=deleteButton.dataset.traitPresetCustomDelete;
-    // 삭제 버튼은 선택 동작과 독립적이며 삭제 확인은 기존 2회 클릭 규칙을 따릅니다.
     if(deleteTraitPreset(id,deleteButton)) closeTraitPresetCustomSelects();
     return;
   }

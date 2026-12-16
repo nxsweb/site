@@ -1,4 +1,3 @@
-/* Shared Hall / ADMIN read-only record presentation. */
 (() => {
   'use strict';
   if(window.NexusRecordReport)return;

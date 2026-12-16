@@ -1,7 +1,3 @@
-/* 반응형 레이아웃
- * - 뷰포트 상태 클래스 관리
- * - 모바일/태블릿/세로 화면 전환 보조
- */
 (() => {
   'use strict';
   const MODES=['is-pc-landscape','is-pc-portrait','is-tablet','is-mobile','is-portrait-view','is-mobile-device','is-tablet-device','is-narrow-mobile','is-tabbed'];

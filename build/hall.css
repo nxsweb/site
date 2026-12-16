@@ -5,7 +5,6 @@ div:where(#buildDirectBody) .right-workspace-head #hofOpen:not([hidden]){margin-
 div:where(#buildDirectBody).is-mobile #hofOpen{display:none;}
 div:where(#buildDirectBody) .right-workspace-head #hofOpen svg{width:14px;height:14px;color:#e6c68f;}
 
-/* 명예의 전당: 빌더 블랙 테마 및 등급별 SVG 강조 */
 :where(#buildDirectPane) .hof-overlay{position:fixed;inset:0;z-index:20020;display:grid;place-items:center;padding:20px 24px;background:var(--ui-modal-backdrop-bg);backdrop-filter:var(--ui-modal-backdrop-blur);-webkit-backdrop-filter:var(--ui-modal-backdrop-blur);}
 html:not(.nexus-builder-standalone,.nexus-combined-standalone) :where(#buildDirectPane) .hof-overlay{position:absolute;}
 :where(#buildDirectPane) .hof-overlay[hidden]{display:none;}
@@ -288,7 +287,6 @@ div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-card-metrics strong{color:#f0f3f7;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 :where(#buildDirectPane) [data-hof-record] .hof-card-player>.hof-glyph:last-child{color:#aeb4bf;}
 
-/* PC 창 크기에 따른 밀도 조정 */
 @media(max-height:840px){
   :where(#buildDirectPane) .hof-overlay{padding-block:8px;}
   :where(#buildDirectPane) .hof-header{min-height:48px;padding-block:6px;}
