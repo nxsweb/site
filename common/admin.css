@@ -173,10 +173,10 @@
 .nx-admin .nx-admin-player-risk[data-level=restricted] { color:var(--admin-red); }
 .nx-admin [data-list-layout=player-visits] time { font-size:12px; white-space:nowrap; }
 .nx-admin [data-list-layout=player-visits]>.nx-admin-ip-player>time { white-space:pre-line; line-height:1.4; font-variant-numeric:tabular-nums; }
-.nx-admin .nx-admin-player-detail { display:grid; grid-column:1/-1; gap:6px; min-width:0; width:100%; padding:12px; margin-top:4px; background:var(--admin-input); border:0; border-top:1px solid var(--admin-rule); border-radius:4px; text-align:left; cursor:default; overflow-wrap:anywhere; box-sizing:border-box; }
+.nx-admin .nx-admin-player-detail { display:grid; grid-column:1/-1; gap:4px; min-width:0; width:100%; padding:8px; margin-top:2px; container-type:inline-size; background:var(--admin-input); border:0; border-top:1px solid var(--admin-rule); border-radius:4px; text-align:left; cursor:default; overflow-wrap:anywhere; box-sizing:border-box; }
 .nx-admin .nx-admin-player-detail h4 { margin:0; font-size:13px; }
 .nx-admin .nx-admin-player-detail p { margin:4px 0; }
-.nx-admin .nx-admin-player-ip-entry { display:grid; gap:8px; min-width:0; padding:9px 0; border-top:1px solid var(--admin-rule); overflow-wrap:anywhere; text-align:left; }
+.nx-admin .nx-admin-player-ip-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px; min-width:0; padding:5px 0; border-top:1px solid var(--admin-rule); overflow-wrap:anywhere; text-align:left; }
 .nx-admin .nx-admin-player-ip-entry small { color:var(--admin-muted); }
 .nx-admin .nx-admin-player-ip-entry .nx-admin-control { justify-self:end; }
 .nx-admin .nx-admin-player-filter { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:0 12px 8px; }
@@ -187,25 +187,30 @@
 .nx-admin .nx-admin-player-segments>button { display:flex; justify-content:center; align-items:center; gap:6px; padding:0 10px; height:26px; min-height:26px; border:0; border-radius:5px; background:transparent; color:var(--admin-muted); font-size:12px; white-space:nowrap; }
 .nx-admin .nx-admin-player-segments>button[aria-pressed=true] { background:var(--admin-selected); color:var(--admin-ink); font-weight:650; }
 .nx-admin .nx-admin-player-segments>button[aria-pressed=true]>strong { color:var(--admin-blue); }
-.nx-admin .nx-admin-player-sources,.nx-admin .nx-admin-player-ip-meta { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; }
-.nx-admin .nx-admin-player-sources>div { text-align:center; display:grid; gap:4px; padding:6px 0; }
-.nx-admin .nx-admin-player-sources dt,.nx-admin .nx-admin-player-ip-meta dt { color:var(--admin-muted); font-size:11px; }
-.nx-admin .nx-admin-player-sources dd { color:var(--admin-blue); margin:0; font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
-.nx-admin .nx-admin-player-ip-meta dd { margin:3px 0 0; font-size:12px; font-variant-numeric:tabular-nums; }
-.nx-admin .nx-admin-player-ip-entry .nx-admin-line { flex-wrap:wrap; align-items:center; }
-.nx-admin .nx-admin-player-ip-identity { display:grid; gap:2px; flex:1 1 140px; min-width:0; }
+.nx-admin .nx-admin-player-ip-meta { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns:minmax(0,72px) repeat(2,minmax(0,90px)); gap:6px; margin:0; }
+.nx-admin .nx-admin-player-ip-meta dt { color:var(--admin-muted); font-size:11px; }
+.nx-admin .nx-admin-player-ip-meta dd { margin:1px 0 0; font-size:12px; font-variant-numeric:tabular-nums; }
+.nx-admin .nx-admin-player-ip-identity { display:grid; gap:1px; min-width:0; }
 .nx-admin .nx-admin-player-ip-identity strong { color:var(--admin-blue); font-size:13px; overflow-wrap:anywhere; }
-.nx-admin .nx-admin-player-ip-tools { display:flex; align-items:center; gap:6px; margin-left:auto; }
+.nx-admin .nx-admin-player-ip-tools { grid-column:2; grid-row:1; display:flex; align-items:center; justify-content:flex-end; gap:4px; }
+.nx-admin .nx-admin-player-ip-tools .nx-admin-touch-label { display:none; }
+.nx-admin .nx-admin-player-ip-tools button.nx-admin-row-icon { padding:0 6px; }
 .nx-admin .nx-admin-player-ip-tools .nx-admin-tag[data-tone=green] { color:var(--admin-green); background:#15291f; }
-.nx-admin .nx-admin-player-shared { padding:8px; background:var(--admin-soft); border-radius:5px; display:grid; gap:5px; }
+.nx-admin .nx-admin-player-shared { grid-column:1/-1; padding:5px 6px; background:var(--admin-soft); border-radius:5px; display:grid; gap:3px; }
 .nx-admin .nx-admin-player-shared .nx-admin-line { flex-wrap:wrap; }
-.nx-admin .nx-admin-player-activity { display:grid; grid-template-columns:minmax(0,1fr) 58px minmax(82px,auto); align-items:center; gap:8px; border-bottom:1px solid var(--admin-rule); padding:5px 0; font-size:12px; }
+.nx-admin .nx-admin-player-activity { display:grid; grid-template-columns:minmax(0,260px) 72px minmax(82px,100px); align-items:center; gap:6px; border-bottom:1px solid var(--admin-rule); padding:3px 0; font-size:12px; }
 .nx-admin .nx-admin-player-activity>:nth-child(2) { text-align:center; }
 .nx-admin .nx-admin-player-activity-head { color:var(--admin-muted); font-weight:400; }
 .nx-admin .nx-admin-player-activity>:last-child { text-align:right; }
 .nx-admin .nx-admin-player-activity time { color:var(--admin-muted); text-align:right; }
-.nx-admin .nx-admin-player-detail .nx-admin-player-detail-actions { border-top:1px solid var(--admin-rule); padding-top:10px; justify-content:flex-end; flex-wrap:wrap; }
+.nx-admin .nx-admin-player-detail .nx-admin-player-detail-actions { border-top:1px solid var(--admin-rule); padding-top:6px; justify-content:flex-end; flex-wrap:wrap; }
 .nx-admin .nx-admin-player-detail-pages { display:flex; align-items:center; gap:6px; margin-right:auto; }
+@container (min-width:560px) {
+  .nx-admin .nx-admin-player-ip-entry { grid-template-columns:minmax(120px,260px) 268px auto; justify-content:start; }
+  .nx-admin .nx-admin-player-ip-meta { grid-column:2; grid-row:1; }
+  .nx-admin .nx-admin-player-ip-tools { grid-column:3; }
+}
+
 @media(max-width:767px) {
   .nx-admin [data-list-layout=player-visits]>.nx-admin-ip-player { grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:7px 10px; padding-inline:10px; }
   .nx-admin [data-list-layout=player-visits]>.nx-admin-ip-player>.nx-admin-ip-player-who { grid-column:1/3; align-items:flex-start; }
@@ -216,7 +221,6 @@
   .nx-admin [data-list-layout=player-visits]>.nx-admin-ip-player>.nx-admin-player-visits { grid-column:1; grid-row:3; text-align:left; font-size:12px; }
   .nx-admin [data-list-layout=player-visits]>.nx-admin-ip-player>.nx-admin-player-visits::before { content:"방문 "; color:var(--admin-muted); }
   .nx-admin [data-list-layout=player-visits]>.nx-admin-ip-player>time { grid-column:2/4; grid-row:3; justify-self:end; color:var(--admin-muted); }
-  .nx-admin .nx-admin-player-detail { padding:10px; }
   .nx-admin .nx-admin-player-filter { padding-inline:10px; }
 }
 .nx-admin-request-reason { color:var(--admin-dim); }

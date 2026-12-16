@@ -1117,7 +1117,6 @@
     const current=state.moderation;if(current.busy)return;
     clearTimeout(searchTimer);get('nxRestrictionHandle').value=value;Object.assign(current,{verified:null,ipQuery:null,playerQuery:null,ipConfirm:''});selectRestrictionTab('register',true,ipOnly);
   }
-  const sourceLabels={gh:'GitHub',cf:'Cloudflare','cf-test':'Cloudflare Test',unknown:'출처 미확인'};
   async function loadPlayerDetail(entry,current,page=1){
     const epoch=generation,request={handle:entry.handle,page,loading:true};current.playerDetail=request;renderModeration('restrictions');
     try{const data=await api('players/detail?'+new URLSearchParams({handle:entry.handle,page}));if(active(epoch)&&current.playerDetail===request){request.data=data;request.loading=false;renderModeration('restrictions');}}
@@ -1127,18 +1126,14 @@
     const detail=current.playerDetail,section=element('section',undefined,'nx-admin-player-detail');
     if(detail.loading){section.append(emptyMessage('조회 중…'));return section;}
     if(detail.error){section.append(element('p',detail.error,'nx-admin-note'),button('다시 조회',()=>void loadPlayerDetail(entry,current,detail.page),'nx-admin-control'));return section;}
-    const data=detail.data,activity=data.activity||[],hits=key=>activity.find(item=>item.action===key)?.hits||0;
-      const sources=element('dl',undefined,'nx-admin-player-sources');
-      const collected=activity.some(item=>item.action.startsWith('visit:'));
-      for(const [label,value] of [['GitHub',collected?fmt.format(hits('visit:gh'))+'회':'—'],['Cloudflare',collected?fmt.format(hits('visit:cf'))+'회':'—'],['수집 IP',Number.isFinite(entry.ipCount)?fmt.format(entry.ipCount)+'개':'—']]){const metric=element('div');metric.append(element('dt',label),element('dd',value));sources.append(metric);}section.append(sources);
-      section.append(element('small',collected?['출처별 60분 집계 · 전체 방문 합계와 다를 수 있음',...(['cf-test','unknown'].filter(key=>hits('visit:'+key)>0).map(key=>sourceLabels[key]+' '+fmt.format(hits('visit:'+key))+'회'))].join(' · '):'접속 출처 수집 이력 없음','nx-admin-muted'));
+    const data=detail.data,activity=data.activity||[];
       const heading=element('div',undefined,'nx-admin-line nx-admin-player-detail-head');heading.append(element('h4','IP 사용 내역'),element('small',data.ips?.length?fmt.format(data.ips.length)+'개 표시':'내역 없음','nx-admin-muted'));section.append(heading);
       for(const ip of data.ips||[]){
-        const card=element('div',undefined,'nx-admin-player-ip-entry'),head=element('div',undefined,'nx-admin-line'),identity=element('div',undefined,'nx-admin-player-ip-identity');
-        const address=element('strong',ip.ip);identity.append(address,element('small',ip.ip===entry.ip?'대표 IP':'추가 IP'));head.append(identity);
+        const card=element('div',undefined,'nx-admin-player-ip-entry'),identity=element('div',undefined,'nx-admin-player-ip-identity');
+        const address=element('strong',ip.ip);identity.append(address,element('small',ip.ip===entry.ip?'대표 IP':'추가 IP'));card.append(identity);
         const tools=element('div',undefined,'nx-admin-player-ip-tools'),shared=Boolean(ip.others?.length);tools.append(ipBadge(shared?'공유 관측':'단독 관측',shared?'gold':'green'));
-        tools.append(rowIconButton('IP 복사','copy',e=>{e.stopPropagation();void copyText(ip.ip,'nxRestrictionNote','IP를 복사했습니다.');},undefined,false,'복사'));head.append(tools);card.append(head);
-        const meta=element('dl',undefined,'nx-admin-player-ip-meta');for(const [label,value] of [['방문',fmt.format(ip.hits||0)+'회'],['최초 접속',ipWhen(ip.firstAt)||'—'],['최근 접속',ipWhen(ip.lastAt)||'—']]){const item=element('div');item.append(element('dt',label),element('dd',value));meta.append(item);}card.append(meta);
+        const copy=rowIconButton('IP 복사','copy',e=>{e.stopPropagation();void copyText(ip.ip,'nxRestrictionNote','IP를 복사했습니다.');});copy.title='IP 복사';tools.append(copy);
+        const meta=element('dl',undefined,'nx-admin-player-ip-meta');for(const [label,value] of [['방문',fmt.format(ip.hits||0)+'회'],['최초 접속',ipWhen(ip.firstAt)||'—'],['최근 접속',ipWhen(ip.lastAt)||'—']]){const item=element('div');item.append(element('dt',label),element('dd',value));meta.append(item);}card.append(meta,tools);
         if(shared){const others=element('div',undefined,'nx-admin-player-shared');others.append(element('small','다른 핸들 '+fmt.format(ip.others.length)+'개'));for(const other of ip.others){const row=element('div',undefined,'nx-admin-line');row.append(element('strong',other.player||'이름 기록 없음'),element('small',other.handle));others.append(row);}card.append(others);}section.append(card);
       }
       if(!data.ips?.length)section.append(emptyMessage('수집된 IP 내역 없음'));
