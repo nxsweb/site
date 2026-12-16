@@ -44,8 +44,9 @@
       let next=null,restrictionChanged=false;
       try{
         const response=await fetch(API_URL+'/auth-status',{...(handle?{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({handle,player:lookup.player,checkedAt:lookup.proofCheckedAt,proof:lookup.proof})}:{}),cache:'no-store',signal:AbortSignal.timeout(5000)});
-        if(response.ok){const data=await response.json();if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction);}}
+        if(response.ok){const data=await response.json();if(lookupKey(owner(),storedLookup())!==key)return authState;if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction);}}
       }catch{}
+      if(lookupKey(owner(),storedLookup())!==key)return authState;
       const nextCreatorKey=next?.creator===true?key:'',changed=authCreatorKey!==nextCreatorKey||restrictionChanged||JSON.stringify(authState&&[authState.state,authState.emergency,authState.outageSince,authState.creatorAuthRequired])!==JSON.stringify(next&&[next.state,next.emergency,next.outageSince,next.creatorAuthRequired])||!!(next?.emergency&&Date.now()-authFetchedAt>=120000);
       if(next?.creatorAuthRequired&&handle)challengedHandle=handle;
       authCreatorKey=nextCreatorKey;authState=next;authFetchedAt=Date.now();if(changed)notifyProfile();return authState;
@@ -120,6 +121,7 @@
     const observed={handle,player,checkedAt};
     localStorage.setItem(LOOKUP_KEY,JSON.stringify({...observed,checkedAt:Math.max(checkedAt,latest?.checkedAt||0),proof:data.proof,proofCheckedAt:checkedAt,...(data.creator===true?{creator:true}:{}),nicknameHistory:nicknameHistory(history,current,observed)}));
     localStorage.setItem(PLAYER_KEY,player);
+    if(data.creator===true)applyIpBlock(null);
     notifyProfile();void refreshAuthStatus(true);
     return {...data,previousPlayer:latest?.player};
   }
@@ -338,12 +340,12 @@
 .nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>button[data-player-lookup],.nx-player-pop [data-player-editor] button[data-player-cancel]{background:#222222;color:#f0f0f0;border-color:#4a4a4a}
 .nx-player-pop [data-player-editor-root] .player-input-group>input[data-player-handle]{color:#f5f5f5}
 .nx-player-pop [data-player-editor-root] .player-input-group>input[data-player-handle]::placeholder{color:#bcbcbc}
-.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;border-color:#414141;background:#141414;align-items:center;gap:8px;padding:8px}
-.nx-player-pop .nx-auth-lines{display:grid;grid-template-columns:minmax(0,100%);flex:1 1 auto;justify-items:start;align-content:center;gap:3px;min-width:0;padding:0;text-align:left}
+.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:flex;flex-direction:column;border:0;background:transparent;align-items:center;gap:8px;padding:4px 0 0}
+.nx-player-pop .nx-auth-lines{display:grid;grid-template-columns:minmax(0,100%);flex:1 1 auto;justify-items:center;align-content:center;gap:3px;min-width:0;width:100%;padding:0;text-align:center}
 .nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;flex:none;max-width:100%;padding:0;font-size:15px;line-height:1.4;font-weight:700;color:#fff;text-shadow:0 0 4px rgba(255,255,255,.15)}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]{display:block;flex:none;max-width:100%;padding:0;border-left:0;border-bottom:0;width:100%;text-align:left}
+.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]{display:block;flex:none;max-width:100%;padding:0;border-left:0;border-bottom:0;width:100%;text-align:center}
 .nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]>strong{font:500 12px/1.4 ui-monospace,Menlo,monospace;color:#bcbcbc;white-space:nowrap}
-.nx-player-pop .nx-auth-actions{flex:0 0 auto;display:grid;gap:4px;width:88px}
+.nx-player-pop .nx-auth-actions{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;width:100%}
 .nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-actions button{width:100%;min-height:32px;height:auto;flex:none;padding:6px 3px;border:1px solid #4a4a4a;border-radius:6px;background:#222222;color:#f0f0f0;font:600 12px/1.25 var(--font-sans,sans-serif);white-space:nowrap;cursor:pointer}
 .nx-player-pop [data-player-summary] .nx-auth-actions #adminOpen{background:#303030;color:#ffffff;border-color:#686868}
 .nx-player-pop [data-player-summary] .nx-auth-actions button:hover:not(:disabled){filter:brightness(1.2)}
@@ -362,21 +364,22 @@
     for(let months=1;months<=120;months++){const end=addMonths(restriction.createdAt,months);if(end===restriction.endsAt)return months+'개월';if(end>restriction.endsAt)break;}
     const days=Math.round((restriction.endsAt-restriction.createdAt)/DAY_MS);return days>0?days+'일':'';
   }
-  let gate=null,gateKey='',gateTimer=0,gateRequest=null,gateEntered=null,gateRejected=null,gateEnterTimer=0,gateObserver=null;
+  let gate=null,gateKey='',gateTimer=0,gateRequest=null,gateEntered=null,gateRejected=null,gateEnterTimer=0,gateObserver=null,gateCreatorRecovery=false;
   function gateStyle(){if(!document.getElementById('nexusGateStyle')){const style=document.createElement('style');style.id='nexusGateStyle';style.textContent=GATE_CSS;document.head.append(style);}}
   function gateMode(){
     const profile=playerProfile();
+    if(gateCreatorRecovery)return 'auth';
     if(ipBlock||restrictionFor(profile))return 'blocked';
     if(gateRejected)return 'rejected';
     if(gateEntered)return 'done';
     return localProfileUsable(profile)?'':'auth';
   }
-  function gateInputMode(){return authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';}
+  function gateInputMode(){return gateCreatorRecovery?'handle':authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';}
   function element(tag,props={},...children){const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(child=>child!=null));return node;}
   function gateBrand(sub,welcome=false){return element('div',{className:'ng-brand'},element('img',{src:'./asset/brand/android-chrome-192.png',alt:'',width:64,height:64}),element('h2',{id:'nexusGateTitle',textContent:'개복디 넥서스'}),welcome?element('div',{className:'ng-welcome',textContent:'어서 오세요!'}):null,element('p',{textContent:sub}));}
   function gateFoot(){return element('p',{className:'ng-foot',textContent:'by VAERON'});}
   function gateAuthCard(){
-    const mode=gateInputMode(),profile=playerProfile(),emergency=mode==='emergency';
+    const mode=gateInputMode(),profile=playerProfile(),emergency=mode==='emergency',recovery=gateCreatorRecovery;
     const warn=element('p',{className:'ng-msg ng-warn',hidden:mode==='handle'&&profile?.handle!==TEMP_HANDLE,textContent:emergency?'Blizzard 인증 서비스 장애 중입니다. 제작자에게 받은 비상 인증키로 입장할 수 있습니다.':mode==='down'?'Blizzard 인증 서비스 장애 중입니다. 복구되거나 제작자가 비상 인증을 열 때까지 기다려 주세요.':'비상 인증이 종료되었습니다. 핸들로 다시 인증해 주세요.'});
     const input=element('input',{id:'nexusGateInput',autocomplete:'off',spellcheck:false,type:emergency?'password':'text',inputMode:emergency?'text':'numeric',maxLength:emergency?128:15,placeholder:emergency?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'뒷자리 숫자 6~8자리',disabled:mode==='down'});
     const field=element('div',{className:'ng-field'},element('span',{className:'ng-prefix',textContent:HANDLE_PREFIX,hidden:emergency}),input),password=creatorPasswordField();
@@ -386,23 +389,26 @@
     const button=element('button',{type:'submit',className:'ng-btn',textContent:label,disabled:true});
     const hint=element('p',{className:'ng-hint',textContent:emergency?'비상 인증은 장애가 끝나면 종료되며, 그 뒤에는 핸들로 다시 인증해야 합니다.':'배틀넷 프로필의 핸들 뒷자리 숫자 6~8자리를 입력하세요. 인증은 이 브라우저에 저장되어 다음부터는 바로 입장합니다.'});
     const form=element('form',{className:'ng-card',noValidate:true},gateBrand('플레이어 인증 후 입장해 주세요.',true),warn,element('label',{className:'ng-label',htmlFor:'nexusGateInput',textContent:emergency?'비상 인증키':'스타크래프트 II 핸들'}),field,password.field,error,button,hint,gateFoot());
+    if(recovery){const cancel=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'취소'});cancel.addEventListener('click',()=>{gateRequest?.abort();gateRequest=null;gateCreatorRecovery=false;renderGate();});button.after(cancel);}
     const showError=text=>{error.textContent=text||'';error.hidden=!text;field.toggleAttribute('data-error',!!text);};
-    const passwordState=()=>{const needed=creatorInputRequired(input.value);password.field.hidden=!needed;password.input.disabled=!!gateRequest;if(!needed)password.input.value='';button.disabled=!!gateRequest||!validInput(input.value)||needed&&!password.input.value;};
+    const valid=()=>recovery?HANDLE_SUFFIX.test(input.value.trim()):validInput(input.value);
+    const passwordState=()=>{const needed=recovery||creatorInputRequired(input.value);password.field.hidden=!needed;password.input.disabled=!!gateRequest;if(!needed)password.input.value='';button.disabled=!!gateRequest||!valid()||needed&&!password.input.value;};
     input.addEventListener('input',()=>{if(!emergency)input.value=input.value.trim().replace(/^3-S2-1-/i,'');showError('');passwordState();});
     password.input.addEventListener('input',()=>{showError('');passwordState();});passwordState();
     form.addEventListener('submit',async event=>{
       event.preventDefault();
-      if(gateRequest||button.disabled||!validInput(input.value))return;
+      if(gateRequest||button.disabled||!valid())return;
       const pending=new AbortController(),entered=input.value.trim();gateRequest=pending;showError('');input.disabled=true;passwordState();button.replaceChildren(element('span',{className:'ng-spin'}),'인증 중…');
       try{
-        const result=await savePlayerHandle(entered,pending.signal,password.input.value);
+        let result;
+        if(recovery){const token=owner(true),data=await requestHandleLookup(HANDLE_PREFIX+entered,token,pending.signal,undefined,password.input.value);pending.signal.throwIfAborted();if(!data.creator||owner()!==token)throw Error('제작자 인증을 확인하지 못했습니다.');result=storeLookup(data);}else result=await savePlayerHandle(entered,pending.signal,password.input.value);
         if(gateRequest!==pending)return;
-        gateRequest=null;gateEntered={player:result.player,handle:result.handle};renderGate();
+        gateRequest=null;gateCreatorRecovery=false;gateRejected=null;gateEntered=result.handle===TEMP_HANDLE?{player:result.player,handle:result.handle}:null;renderGate();
       }catch(error){
         if(gateRequest!==pending)return;
         gateRequest=null;
-        if(error.code==='ip_restricted'&&ipBlock){renderGate();return;}
-        if(error.status===403&&error.code==='upload_restricted'){gateRejected={handle:emergency?'':HANDLE_PREFIX+entered.replace(/^3-S2-1-/i,'')};renderGate();return;}
+        if(error.code==='ip_restricted'&&ipBlock&&!recovery){renderGate();return;}
+        if(!recovery&&error.status===403&&error.code==='upload_restricted'){gateRejected={handle:emergency?'':HANDLE_PREFIX+entered.replace(/^3-S2-1-/i,'')};renderGate();return;}
         if(gateKey!==gateCurrentKey()){renderGate();return;}
         input.disabled=gateInputMode()==='down';button.replaceChildren(label);password.input.value='';passwordState();showError(error.message||'인증에 실패했습니다. 다시 시도해 주세요.');(password.field.hidden?input:password.input).focus();
       }
@@ -420,14 +426,15 @@
     const row=(name,value,permanent)=>{const b=element('b',{textContent:value});if(permanent)b.dataset.permanent='';rows.append(element('div',{},element('span',{textContent:name}),b));};
     if(detailed){row('제한 사유',restriction.reason||'입력 없음');const period=restriction.endsAt===null&&(auto||ipBlock)?'무기한':restrictionPeriod(restriction);if(period)row('정지 기간',period,restriction.endsAt===null);row('만료일',restriction.endsAt===null?'없음':kstTime(restriction.endsAt));}
     const who=auto?element('p',{className:'ng-sub',textContent:'부정 행위가 감지되어 서비스 이용이 제한되었습니다.'}):profile?element('p',{className:'ng-who',textContent:profile.handle===TEMP_HANDLE?profile.player:profile.player+' · '+profile.handle}):null;
-    return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,element('p',{className:'ng-note',textContent:restriction.endsAt===null||!detailed?'제작자 Discord로 문의해 주세요.':'만료일이 지나면 자동으로 풀립니다.'}),gateFoot());
+    const retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'제작자 재인증'});retry.addEventListener('click',()=>{gateCreatorRecovery=true;renderGate();});
+    return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,element('p',{className:'ng-note',textContent:restriction.endsAt===null||!detailed?'제작자 Discord로 문의해 주세요.':'만료일이 지나면 자동으로 풀립니다.'}),retry,gateFoot());
   }
   function gateRejectedCard(){
     const retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'다시 인증'});
     retry.addEventListener('click',()=>{gateRejected=null;renderGate();});
     return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:'이용이 제한된 핸들입니다'}),gateRejected.handle?element('p',{className:'ng-who',textContent:gateRejected.handle}):null,element('p',{className:'ng-note',style:'margin-top:0',textContent:'이 핸들은 현재 서비스 이용이 제한되어 입장할 수 없습니다.'}),retry,gateFoot());
   }
-  function gateCurrentKey(){const mode=gateMode(),profile=playerProfile();return mode+'|'+(mode==='auth'?gateInputMode()+'|'+(profile?.handle===TEMP_HANDLE):mode==='blocked'?JSON.stringify([profile?.player,profile?.handle,ipBlock||restrictionFor(profile)]):'');}
+  function gateCurrentKey(){const mode=gateMode(),profile=playerProfile();return mode+'|'+(mode==='auth'?gateInputMode()+'|'+gateCreatorRecovery+'|'+(profile?.handle===TEMP_HANDLE):mode==='blocked'?JSON.stringify([profile?.player,profile?.handle,ipBlock||restrictionFor(profile)]):'');}
   function lockPage(locked){
     document.documentElement.style.overflow=locked?'hidden':'';
     for(const node of document.body.children)node.inert=locked&&node!==gate;

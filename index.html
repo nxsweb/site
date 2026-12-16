@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V8";
-        window.APP_BUILD = "2612161301"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612161410"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -503,8 +503,8 @@
                         <p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p>
                         <div class="nx-admin-dashboard-grid">
                         <section class="nx-admin-section nx-admin-recent">
-                            <div class="nx-admin-line"><h3>최근 알림</h3><button type="button" id="nxAdminRecentClear" class="nx-admin-recent-clear" data-admin-action="recent-clear" title="최근 알림 표시만 제거" aria-label="최근 기록 제거"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7H20 M9 7V4H15V7 M6 7L7.5 21H16.5L18 7 M10 11V17 M14 11V17"/></svg>기록 제거</button></div>
-                            <div id="nxAdminRecent" class="nx-admin-recent-list"></div>
+                            <div class="nx-admin-line"><h3>최근 알림 <small id="nxAdminRecentCount">0건</small></h3><button type="button" id="nxAdminRecentClear" class="nx-admin-recent-clear" data-admin-action="recent-clear" title="최근 알림 표시만 제거" aria-label="최근 알림 표시 제거"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7H20 M9 7V4H15V7 M6 7L7.5 21H16.5L18 7 M10 11V17 M14 11V17"/></svg>표시 제거</button></div>
+                            <div id="nxAdminRecent" class="nx-admin-recent-list"></div><button type="button" class="nx-admin-control nx-admin-recent-all" data-admin-action="open-events">전체 알림 보기</button>
                         </section>
                         <section class="nx-admin-section">
                             <div class="nx-admin-line"><h3>서비스 상태</h3><small id="nxAdminStatusTime"></small></div>
@@ -515,7 +515,7 @@
                     <section id="nxAdminEvents" role="tabpanel" data-admin-pane="events" aria-labelledby="nxAdminTabEvents" hidden>
                         <p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
                         <div id="nxAdminHistoryPane" class="nx-admin-card">
-                        <div class="nx-admin-line nx-admin-alert-heading"><div><h3>오늘 알림</h3><small id="nxAdminTodayCount">—</small></div><button type="button" id="nxAdminMarkAll" class="nx-admin-control" data-admin-action="mark-all" aria-label="모든 알림 읽음 처리" disabled>모두 읽음</button></div>
+                        <div class="nx-admin-line nx-admin-alert-heading"><div><h3>오늘 알림</h3><small id="nxAdminTodayCount">—</small></div><div class="nx-admin-actions"><button type="button" id="nxAdminMarkAll" class="nx-admin-control" data-admin-action="mark-all" aria-label="모든 알림 읽음 처리" disabled>모두 읽음</button><button type="button" class="nx-admin-control nx-admin-danger" data-admin-action="clear-events">전체 삭제</button></div></div>
                         <div id="nxAdminHistory" class="nx-admin-events"></div><div id="nxEventPages"></div>
                         </div>
                     </section>
@@ -538,7 +538,7 @@
                         
                         <p id="nxRestrictionNote" class="nx-admin-note" role="status" hidden></p>
                         <form id="nxRestrictionForm" aria-label="이용 제한 등록" hidden>
-                            <label for="nxRestrictionHandle" class="nx-admin-handle-label">플레이어 · IP 조회</label>
+                            
                             <div class="nx-admin-management-form nx-admin-handle-field">
                                 <input id="nxRestrictionHandle" placeholder="플레이어명 · SC2 핸들 · IP" aria-label="플레이어 · IP 조회" maxlength="45">
                                 <button id="nxRestrictionClear" type="button" class="nx-admin-handle-clear" aria-label="입력 지우기" data-admin-tooltip="입력 지우기" hidden><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 6 6 L 18 18 M 18 6 L 6 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -566,7 +566,7 @@
                                     <input name="q" type="search" placeholder="유저명 또는 핸들 검색" aria-label="이용 제한 검색" maxlength="80">
                                     <button type="submit" class="nx-admin-control">검색</button>
                                 </form>
-                                <div id="nxPlayerScope" class="nx-admin-player-filter" hidden><div class="nx-admin-player-list-title"><strong>플레이어 목록</strong><small id="nxPlayerScopeCount" class="nx-admin-muted" role="status"></small></div><div class="nx-admin-player-segments" role="group" aria-label="플레이어 조회 범위"><button type="button" data-player-scope="all" aria-pressed="true">전체 <strong id="nxPlayerCountAll">—</strong></button><button type="button" data-player-scope="today" aria-pressed="false">오늘 <strong id="nxPlayerCountToday">—</strong></button></div></div>
+                                <div id="nxPlayerScope" class="nx-admin-player-filter" hidden><div class="nx-admin-player-list-title"><strong>플레이어 목록</strong><small id="nxPlayerScopeCount" class="nx-admin-muted" role="status"></small></div><div class="nx-admin-player-segments" role="group" aria-label="플레이어 조회 범위"><button type="button" data-player-scope="today" aria-pressed="false">오늘 <strong id="nxPlayerCountToday">—</strong></button><button type="button" data-player-scope="all" aria-pressed="true">전체 <strong id="nxPlayerCountAll">—</strong></button></div></div>
                                 <div id="nxRestrictionRows"></div>
                             </div>
                             <div id="nxRestrictionFocus" class="nx-admin-focus" hidden></div>
@@ -580,22 +580,21 @@
                         <section id="nxWebSettings" class="nx-admin-settings-panel" hidden><h3>서버 환경설정</h3><p class="nx-admin-muted">환경변수는 Cloudflare Workers에서 관리합니다.</p><button type="button" class="nx-admin-control nx-admin-accent" data-admin-check="config">설정 점검</button></section>
                         <div id="nxAdminCheckTools">
                             <div class="nx-admin-check-primary">
-                                <div class="nx-admin-check-title"><h3>서비스</h3><button type="button" data-admin-check="all" class="nx-admin-control nx-admin-accent"><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 3 12 L 7 12 L 9.5 6 L 14.5 18 L 17 12 L 21 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>전체 점검</button><button id="nxAdminOpenResults" type="button" data-admin-action="check-results" class="nx-admin-control nx-admin-accent" hidden><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 9 5.5 L 15.5 12 L 9 18.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>최근 결과</button></div>
+                                <div class="nx-admin-check-title"><h3>서비스</h3><div class="nx-admin-actions"><button type="button" data-admin-check="all" class="nx-admin-control nx-admin-accent"><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 3 12 L 7 12 L 9.5 6 L 14.5 18 L 17 12 L 21 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>전체 점검</button><button id="nxAdminOpenResults" type="button" data-admin-action="check-results" class="nx-admin-control nx-admin-accent" hidden><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 9 5.5 L 15.5 12 L 9 18.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>최근 결과</button></div></div>
                                 <div id="nxAdminServiceCards" class="nx-admin-service-cards"></div>
                         </div>
                         <div id="nxAdminCheckResults" class="nx-admin-check-log" hidden>
                             <div class="nx-admin-check-title nx-admin-check-header">
-                                <button type="button" class="nx-admin-control" data-admin-action="check-back"><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 20 12 L 4 12 M 10 6 L 4 12 L 10 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>서비스 상태</button>
                                 <h3>점검 결과</h3>
                                 <div class="nx-admin-actions">
-                                    <button type="button" class="nx-admin-control nx-admin-copy" data-admin-action="copy" disabled><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 10.5 8.5 L 18.5 8.5 L 18.5 8.5 C 19.6 8.5 20.5 9.4 20.5 10.5 L 20.5 18.5 L 20.5 18.5 C 20.5 19.6 19.6 20.5 18.5 20.5 L 10.5 20.5 L 10.5 20.5 C 9.4 20.5 8.5 19.6 8.5 18.5 L 8.5 10.5 L 8.5 10.5 C 8.5 9.4 9.4 8.5 10.5 8.5 Z M 15.5 5.5 L 15.5 5 C 15.5 3.9 14.6 3 13.5 3 L 5.5 3 C 4.4 3 3.5 3.9 3.5 5 L 3.5 13.5 C 3.5 14.6 4.4 15.5 5.5 15.5 L 5.5 15.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>결과 복사</span></button>
+                                    <button type="button" class="nx-admin-control nx-admin-copy" data-admin-action="copy" disabled><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 10.5 8.5 L 18.5 8.5 L 18.5 8.5 C 19.6 8.5 20.5 9.4 20.5 10.5 L 20.5 18.5 L 20.5 18.5 C 20.5 19.6 19.6 20.5 18.5 20.5 L 10.5 20.5 L 10.5 20.5 C 9.4 20.5 8.5 19.6 8.5 18.5 L 8.5 10.5 L 8.5 10.5 C 8.5 9.4 9.4 8.5 10.5 8.5 Z M 15.5 5.5 L 15.5 5 C 15.5 3.9 14.6 3 13.5 3 L 5.5 3 C 4.4 3 3.5 3.9 3.5 5 L 3.5 13.5 C 3.5 14.6 4.4 15.5 5.5 15.5 L 5.5 15.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>결과 복사</span></button><button type="button" class="nx-admin-control" data-admin-action="check-back" aria-label="점검 결과 닫기" title="닫기"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 6L18 18 M18 6L6 18"/></svg></button>
                                 </div>
                             </div>
                             <p class="nx-admin-note" id="nxAdminCheckNote" role="status" hidden></p>
                             <div id="adminLog" role="log" aria-live="polite"></div>
                                 <section class="nx-admin-check-section nx-admin-check-emergency" aria-label="비상 인증" hidden>
                                     <div class="nx-admin-check-title"><h3><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 7 11 L 17 11 L 17 11 C 18.1 11 19 11.9 19 13 L 19 19 L 19 19 C 19 20.1 18.1 21 17 21 L 7 21 L 7 21 C 5.9 21 5 20.1 5 19 L 5 13 L 5 13 C 5 11.9 5.9 11 7 11 Z M 8 11 L 8 8 L 8 8 C 8 5.79 9.79 4 12 4 C 14.21 4 16 5.79 16 8 L 16 11 M 12 15 L 12 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>비상 인증 <small id="nxAdminEmergencyState"></small></h3><small id="nxAdminEmergencyDetail"></small></div>
-                                    <button type="button" class="nx-admin-control" data-admin-action="emergency-close">닫기</button><form id="nxAdminEmergencyForm">
+                                    <form id="nxAdminEmergencyForm">
                                         <label class="nx-admin-search"><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 7 11 L 17 11 L 17 11 C 18.1 11 19 11.9 19 13 L 19 19 L 19 19 C 19 20.1 18.1 21 17 21 L 7 21 L 7 21 C 5.9 21 5 20.1 5 19 L 5 13 L 5 13 C 5 11.9 5.9 11 7 11 Z M 8 11 L 8 8 L 8 8 C 8 5.79 9.79 4 12 4 C 14.21 4 16 5.79 16 8 L 16 11 M 12 15 L 12 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="adminEmergencyKey" type="password" maxlength="128" autocomplete="off" aria-label="비상 인증키" placeholder="비상 인증키"></label>
                                         <button type="submit" class="nx-admin-control nx-admin-accent" data-admin-action="emergency"><svg class="nx-admin-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M 5 12.5 L 9.5 17 L 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>비상키 검사</button>
                                         <output id="nxAdminEmergencyNote" role="status">검사 결과 —</output>
