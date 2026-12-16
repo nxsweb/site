@@ -44,7 +44,8 @@
 .nx-admin .nx-admin-nav-badge[data-admin-badge=pending] { background:#3a2d16; color:var(--admin-gold); }
 .nx-admin .nx-admin-nav-badge[data-admin-badge=restricted] { background:#3d1d22; color:var(--admin-red); }
 .nx-admin .nx-admin-bar-status { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 10px; border-radius:12px; background:var(--admin-inset); font-size:12px; font-weight:600; white-space:nowrap; }
-.nx-admin :is(.nx-admin-bar-status,#nxAdminNavStatus,#nxAdminMetricHealth,#nxSecurityStatus)[data-state=ok] { color:var(--admin-green); }
+.nx-admin :is(.nx-admin-bar-status,#nxAdminNavStatus)[data-state=ok] { display:none; }
+.nx-admin :is(#nxAdminMetricHealth,#nxSecurityStatus)[data-state=ok] { color:var(--admin-green); }
 .nx-admin :is(.nx-admin-bar-status,#nxAdminNavStatus,#nxAdminMetricHealth,#nxSecurityStatus)[data-state=warn] { color:var(--admin-gold); }
 .nx-admin :is(.nx-admin-bar-status,#nxAdminNavStatus,#nxAdminMetricHealth,#nxSecurityStatus)[data-state=error] { color:var(--admin-red); }
 .nx-admin .nx-admin-bar-status::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }

@@ -361,7 +361,7 @@
     }));
     const health=statuses.some(s=>s.state==='error')?'error':statuses.some(s=>s.state==='warn')?'warn':statuses.some(s=>s.state==='unknown')?'unknown':!fresh?'stale':statuses.some(s=>s.state==='waiting')?'waiting':'ok';
     const count=statuses.filter(s=>s.state==='ok'&&fresh).length,issues=statuses.filter(s=>s.state!=='ok'&&(state.statusAt||s.state==='error'||s.state==='warn')),names=issues.map(s=>s.displayName||(s.name==='Worker'?'NEXUS API':s.name));
-    const overall={ok:'모든 시스템 정상',error:'시스템 오류',warn:'주의',unknown:'상태 미확인',waiting:'실행 대기',stale:'갱신 대기'}[health];
+    const overall={ok:'',error:'시스템 오류',warn:'주의',unknown:'상태 미확인',waiting:'실행 대기',stale:'갱신 대기'}[health];
     const bar=get('nxAdminBarStatus');bar.dataset.state=health;bar.textContent=overall;
     const navStatus=get('nxAdminNavStatus');navStatus.dataset.state=health;navStatus.textContent=overall;
     get('nxAdminStatusTime').textContent=state.statusAt?formatDate(state.statusAt):'';
