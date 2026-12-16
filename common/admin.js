@@ -64,7 +64,6 @@
   const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
   let authToken = '', generation = 0, expires = 0, idle = 0, lastActivity = 0, expiryTimer, pollTimer, busy = false, polling = false;
   let pendingPush=null, pushSerial=0;
-  let systemSection='checks';
   const moderationTabs=['records','restrictions'];
   const moderationViews={records:['nxRecordRows','nxRecordNote','nxMoreRecords'],restrictions:['nxRestrictionRows','nxRestrictionNote','nxMoreRestrictions']};
   const alertDay=()=>Math.floor((Date.now()+32400000)/86400000)*86400000-32400000;
@@ -262,12 +261,11 @@
     scroll.scrollTop=0;renderPageHead();
   }
   function renderPageHead(){
-    const values={...state.counts},view=tab==='checks'?systemSection:tab;
-    const title={dashboard:'대시보드',events:'알림 센터',records:'기록 관리',restrictions:'이용 제한',checks:'시스템 점검',settings:'환경설정',auth:'비상 인증',tests:'알림 테스트'}[view];
+    const values={...state.counts},view=tab;
+    const title={dashboard:'대시보드',events:'알림 센터',records:'기록 관리',restrictions:'이용 제한',checks:'시스템 점검',auth:'비상 인증',tests:'알림 테스트'}[view];
     const sub={records:['전체 ',values.total,'건'],restrictions:['제한 중 ',values.restricted]}[view];
-    for(const control of dialog.querySelectorAll('.nx-admin-nav [data-native-settings-tab]'))control.setAttribute('aria-pressed',String(tab==='checks'&&control.dataset.nativeSettingsTab===systemSection));
     get('nxAdminPageTitle').textContent=title||'';
-    get('nxAdminPageSub').textContent=sub&&Number.isFinite(sub[1])?sub[0]+fmt.format(sub[1])+(sub[2]||''):view==='settings'?'서버 환경변수 확인':'';
+    get('nxAdminPageSub').textContent=sub&&Number.isFinite(sub[1])?sub[0]+fmt.format(sub[1])+(sub[2]||''):'';
   }
   function resetView(value) {
     const current=state.moderation,clear=keys=>{for(const key of keys)Object.assign(listState(key),{page:1,q:'',filter:'all'});};
@@ -275,7 +273,7 @@
     if(value==='events'){state.openedEvent=null;listState('events').page=1;}
     if(value==='records'){Object.assign(state,{management:'records',pendingOnly:false,recordTarget:null,recordConfirm:null});current.focus.records=null;clear(['records']);}
     if(value==='restrictions'){current.mode='register';current.playerDetail=null;current.focus.restrictions=null;resetRestrictionForm(current);clear(['restrictions','restriction-history','ip-players','player-visits']);get('nxRestrictionSearch').elements.q.value='';}
-    if(value==='checks'){systemSection='checks';state.showingChecks=false;state.emergencyPanel=false;get('adminEmergencyKey').value='';renderChecks();}
+    if(value==='checks'){state.showingChecks=false;state.emergencyPanel=false;get('adminEmergencyKey').value='';renderChecks();}
   }
   function openTab(value,focus=false) {
     if(busy||state.moderation.busy||state.feedbackFocus?.busy)return;
@@ -284,7 +282,7 @@
     if(value==='events')void loadEvents();
     if(value==='records')selectManagement('records');
     if(value==='restrictions')void loadModeration(value);
-    if(value==='checks'){systemSection='checks';renderChecks();renderPageHead();}
+    if(value==='checks'){renderChecks();renderPageHead();}
   }
   function openAlertFilter(category='all') {
     if(busy||state.feedbackFocus?.busy||state.moderation.busy)return;
@@ -301,7 +299,7 @@
       if(!active(epoch)||view!==viewRevision)return;
       if(found)return;
     }
-    selectTab('checks',true);systemSection='checks';state.emergencyPanel=false;renderPageHead();renderChecks();
+    selectTab('checks',true);state.emergencyPanel=false;renderPageHead();renderChecks();
     if(service&&service.state!=='ok'){
       const key=serviceChecks[name];if(key&&key!=='emergency')void run('check',{kind:key});
     }
@@ -690,8 +688,8 @@
   const serviceChecks={Worker:'worker',D1:'d1',Blizzard:'blizzard',Discord:'discord',Cron:'cron',FCM:'fcm','설정':'config','전송 대기열':'queue','관리자 세션':'sessions','예약 작업':'scheduled','비상 인증':'emergency','관리 API':'management'};
   function renderChecks() {
     const results=[...state.checks.values()],resultPanel=get('nxAdminCheckResults'),openResults=get('nxAdminOpenResults');
-    get('nxAdminCheckTools').hidden=systemSection!=='checks';resultPanel.hidden=systemSection!=='checks'||!(state.showingChecks||state.emergencyPanel);
-    dialog.querySelector('.nx-admin-check-emergency').hidden=systemSection!=='checks'||!state.emergencyPanel;get('nxWebSettings').hidden=systemSection!=='settings';for(const control of dialog.querySelectorAll('.nx-native-settings-tabs [data-native-settings-tab]'))control.setAttribute('aria-pressed',String(control.dataset.nativeSettingsTab===systemSection));
+    resultPanel.hidden=!(state.showingChecks||state.emergencyPanel);
+    dialog.querySelector('.nx-admin-check-emergency').hidden=!state.emergencyPanel;
     openResults.hidden=state.showingChecks||!results.length;openResults.disabled=Boolean(state.activeCheck);renderServiceCards();
     const copy=dialog.querySelector('[data-admin-action="copy"]');
     resultPanel.querySelector('h3').textContent=state.emergencyPanel?'비상 인증 검사':'점검 결과';
@@ -1361,7 +1359,7 @@
     if(busy||!token())return;
     const epoch=generation,messageId={check:'nxAdminCheckNote',test:'nxAdminTestNote',emergency:'nxAdminEmergencyNote'}[path];
     if(path==='check'){
-      systemSection='checks';selectTab('checks',true);state.showingChecks=true;state.activeCheck=body.kind;state.checks.clear();renderPageHead();
+      selectTab('checks',true);state.showingChecks=true;state.activeCheck=body.kind;state.checks.clear();renderPageHead();
       scroll.scrollTop=0;
       renderChecks();
     }
@@ -1441,14 +1439,14 @@
     if(!button||!token())return;
     if(button.dataset.adminEvent){pendingPush=Number(button.dataset.adminEvent);pushSerial++;void revealPush();return;}
     if(button.dataset.adminTab){openTab(button.dataset.adminTab,true);return;}
-    if(button.dataset.nativeSettingsTab){selectTab('checks',true);state.emergencyPanel=false;get('adminEmergencyKey').value='';systemSection=button.dataset.nativeSettingsTab;renderChecks();renderPageHead();return;}
     if(button.dataset.managementTab){selectManagement(button.dataset.managementTab);return;}
     if(button.dataset.restrictionUnit){state.moderation.unit=button.dataset.restrictionUnit;renderModeration('restrictions');return;}
-    if(button.dataset.adminCheck) {if(tab==='dashboard'){selectTab('checks',true);systemSection='checks';}if(button.dataset.adminCheck==='emergency'){state.emergencyPanel=true;state.showingChecks=false;renderChecks();get('nxAdminCheckResults').scrollIntoView({block:'nearest'});get('adminEmergencyKey').focus();return;}state.emergencyPanel=false;get('adminEmergencyKey').value='';void run('check',{kind:button.dataset.adminCheck});return;}
+    if(button.dataset.adminCheck) {if(tab==='dashboard')selectTab('checks',true);if(button.dataset.adminCheck==='emergency'){state.emergencyPanel=true;state.showingChecks=false;renderChecks();get('nxAdminCheckResults').scrollIntoView({block:'nearest'});get('adminEmergencyKey').focus();return;}state.emergencyPanel=false;get('adminEmergencyKey').value='';void run('check',{kind:button.dataset.adminCheck});return;}
     if(button.dataset.adminTest) {void run('test',{kind:button.dataset.adminTest});return;}
     switch(button.dataset.adminAction){
       case 'clear-events':{const existing=get('nxAdminClearConfirm');if(existing){existing.remove();break;}const box=element('div',undefined,'nx-admin-clear-confirm');box.id='nxAdminClearConfirm';box.append(element('p','모든 알림 기록을 삭제하시겠습니까? 실제 기록, 건의사항, 이용 제한 등 운영 데이터는 삭제되지 않습니다.'));const actions=element('div',undefined,'nx-admin-actions');const cancel=element('button','취소','nx-admin-control'),confirm=element('button','전체 삭제','nx-admin-control nx-admin-danger');cancel.type=confirm.type='button';cancel.addEventListener('click',()=>box.remove());confirm.addEventListener('click',()=>void clearEvents(box));actions.append(cancel,confirm);box.append(actions);get('nxAdminTodayCount').closest('.nx-admin-alert-heading').after(box);break;}
       case 'mark-all':state.unread.clear();renderCounts();renderEvents();break;
+      case 'open-checks':openTab('checks',true);break;
       case 'open-records':selectManagement('records');break;
       case 'open-deletions':selectManagement('deletions');break;
       case 'open-deletion-history':selectManagement('records');break;
@@ -1500,7 +1498,6 @@
   window.addEventListener('pageshow',event=>{if(event.persisted)logout();});
   try{sessionStorage.removeItem('nexus.hall.admin.v1');}catch{/* Credentials never use web storage. */}
   for(const control of dialog.querySelectorAll('[data-management-tab]'))control.prepend(icon({records:'database',deletions:'deletion',history:'clock',feedback:'feedback'}[control.dataset.managementTab]));
-  for(const control of dialog.querySelectorAll('.nx-admin-nav [data-native-settings-tab]'))control.prepend(icon({checks:'activity',settings:'settings'}[control.dataset.nativeSettingsTab]));
   for(const title of dialog.querySelectorAll('[data-test-icon]'))title.prepend(icon(eventIcons[title.dataset.testIcon]||'key'));
   bindModeration();
   async function revealPush(){

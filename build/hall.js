@@ -44,7 +44,15 @@ ${cardCore(r,rank,metrics)}
   /* ── 03 · 기록 API ── */
   async function api(path='',options={}){
     const headers={'Accept':'application/json'};
-    if(options.auth){const token=owner(options.method==='POST'&&path==='');if(!token)throw Error('이 브라우저에 등록된 기록 소유권이 없습니다.');headers.Authorization=`Bearer ${token}`;}
+    if(options.auth){
+      const token=owner(options.method==='POST'&&path==='');if(!token)throw Error('플레이어 인증을 먼저 완료해 주세요.');
+      headers.Authorization=`Bearer ${token}`;
+      const player=window.NexusPlayer;
+      let lookup=options.data?.handleLookup;
+      if(!options.method&&playerProfile()?.handle!==player.TEMP_HANDLE&&(path.startsWith('?')||path.startsWith('/stats?')))lookup=await player.ensureLookup(options.signal);
+      if(lookup&&lookup.handle!==player.TEMP_HANDLE)headers['X-Nexus-Player']=encodeURIComponent(JSON.stringify(lookup));
+      if(owner()!==token)throw Error('플레이어 인증 정보가 변경되었습니다. 다시 시도해 주세요.');
+    }
     if(options.data)headers['Content-Type']='application/json';
     const res=await fetch(`${API_URL}${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
     const data=await res.json().catch(()=>null);
@@ -54,7 +62,7 @@ ${cardCore(r,rank,metrics)}
   /* ── 04 · 조회 상태·분류·검색 ── */
   function notifyError(error,fallback){
     const message=String(error?.message||'');
-    const warnings=[[/유닛 보드 정보가 없는/,'프리셋 최신화 필요'],[/사용할 수 없는 프리셋/,'유효하지 않은 프리셋'],[/협동전 3인/,'협동전 3인만 지원'],[/기록 소유권/,'기록 소유권 없음']];
+    const warnings=[[/유닛 보드 정보가 없는/,'프리셋 최신화 필요'],[/사용할 수 없는 프리셋/,'유효하지 않은 프리셋'],[/협동전 3인/,'협동전 3인만 지원'],[/플레이어 인증/,'플레이어 인증 필요']];
     const warning=warnings.find(([pattern])=>pattern.test(message));
     if(error?.status===409&&fallback==='기록 등록 실패')showToast('내 기록에서 기존 기록의 삭제를 요청해 주세요.','warn',5600,'중복 기록');
     else if(error?.status===429)showToast(message,'warn',undefined,'명예의 전당');
@@ -153,7 +161,7 @@ ${cardCore(r,rank,metrics)}
   function renderList(){
     stopCardMetrics();
     renderListCount();
-    const emptyText=state.tab==='mine'&&!owner()?'이 브라우저에서 등록한 기록이 없습니다.':state.search||state.searchTab==='detail'?'검색 조건과 일치하는 기록이 없습니다.':'등록된 기록이 없습니다.';
+    const emptyText=state.tab==='mine'&&!owner()?'플레이어 인증을 먼저 완료해 주세요.':state.search||state.searchTab==='detail'?'검색 조건과 일치하는 기록이 없습니다.':'등록된 기록이 없습니다.';
     body.innerHTML=`${state.records.length?`<div class="hof-grid">${state.records.map(r=>card(r)).join('')}</div>`:state.listError?`<div class="hof-empty hof-retry">${glyph('trophy')}<p>기록을 불러오지 못했습니다.</p><button class="hof-action" type="button" data-hof-retry>다시 조회</button></div>`:`<div class="hof-empty">${glyph('trophy')}<h3>${emptyText}</h3></div>`}${state.cursor?`<button class="hof-action hof-more" type="button" data-hof-more ${state.loading?'disabled':''}>더 보기</button>`:''}`;
     observeCardMetrics();
   }
@@ -483,7 +491,7 @@ ${cardCore(r,rank,metrics)}
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
     try{
       const path=`/${encodeURIComponent(r.id)}`;
-      const player=window.NexusPlayer,lookup=player.storedLookup()?.creator?await player.ensureLookup():player.confirmedLookup();
+      const player=window.NexusPlayer,lookup=playerProfile()?await player.ensureLookup():null;
       if(rev!==state.revision)return;
       await postWithCreatorCheck(`${path}/deletion/${action}`,{...(requestId?{requestId}:{}),...(lookup?{player:lookup.player,handleLookup:lookup}:{})},rev);
       if(rev!==state.revision)return;

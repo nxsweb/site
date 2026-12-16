@@ -101,7 +101,7 @@
   async function requestHandleLookup(handle,ownerToken,signal,emergencyCode,adminPassword,creatorGrant){
     const timeout=AbortSignal.timeout(9000);
     const token=ownerToken||owner(true);
-    if(!token)throw Error('기록 소유권을 확인할 수 없습니다.');
+    if(!token)throw Error('플레이어 인증 정보를 확인할 수 없습니다.');
     const res=await fetch(API_URL+'/handle-lookup',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({handle,...(typeof emergencyCode==='string'?{emergencyCode}:{}),...(adminPassword?{adminPassword}:{}),...(creatorGrant?{creatorGrant}:{})}),cache:'no-store',signal:signal?AbortSignal.any([signal,timeout]):timeout});
     const data=await res.json().catch(()=>null);
     if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;if(data?.code)error.code=data.code;if(['creator_auth_required','creator_auth_invalid'].includes(error.code))challengedHandle=handle;if(data?.code==='ip_restricted'&&data.restriction&&applyIpBlock(data.restriction))notifyProfile();if(data?.code==='upload_restricted'&&handle===playerProfile()?.handle&&owner()===token)await refreshAuthStatus(true);throw error;}
@@ -118,7 +118,7 @@
     const token=owner(true);
     const data=await requestHandleLookup(handle,token,signal);
     signal?.throwIfAborted();
-    if(owner()!==token)throw Error('기록 소유권이 변경되었습니다. 다시 조회해 주세요.');
+    if(owner()!==token)throw Error('플레이어 인증 정보가 변경되었습니다. 다시 조회해 주세요.');
     return storeLookup(data);
   }
   function storeLookup(data){
@@ -144,7 +144,7 @@
   }
   async function savePlayerHandle(value,signal,adminPassword){
     const token=owner(true),data=await requestEnteredHandle(value,token,signal,adminPassword);signal?.throwIfAborted();
-    if(owner()!==token)throw Error('기록 소유권이 변경되었습니다. 다시 조회해 주세요.');
+    if(owner()!==token)throw Error('플레이어 인증 정보가 변경되었습니다. 다시 조회해 주세요.');
     applyRestriction(data.handle,null);return storeLookup(data);
   }
   function lookupProofUsable(data,checkedAt=data?.checkedAt){
@@ -230,46 +230,6 @@
     });
     refresh();
     return {refresh,sync(){if(restrictionFor(getProfile())){refresh();return;}if(request){onChange();return;}if(editing&&shownKey===profileKey(getProfile())){lookupState();message();onChange();return;}refresh();},get editing(){return editing;},dispose(){request?.abort();request=null;observer.disconnect();lookupState();},message};
-  }
-
-  /* 소유권 검증·백업·복원 */
-  function validateOwnership(data){
-    if(!data||typeof data!=='object'||Array.isArray(data)||typeof data.ownerToken!=='string'||!OWNER_TOKEN_PATTERN.test(data.ownerToken)||typeof data.player!=='string'||data.player.length>40||Object.keys(data).some(key=>!['ownerToken','player','handleLookup','nicknameHistory'].includes(key)))throw Error('명예의 전당 소유권 정보가 올바르지 않습니다. 기존 저장값은 유지됩니다.');
-    const {ownerToken,player,handleLookup,nicknameHistory:history}=data;
-    const hasHistory=Object.hasOwn(data,'nicknameHistory');
-    if(!Object.hasOwn(data,'handleLookup')&&!hasHistory)return {ownerToken,player};
-    if(!validLookup({...handleLookup,player})||Object.keys(handleLookup).some(key=>!['handle','checkedAt'].includes(key))||
-      hasHistory&&(!Array.isArray(history)||history.some(entry=>!validLookup(entry)||Object.keys(entry).some(key=>!['handle','player','checkedAt'].includes(key)))))throw Error('명예의 전당 핸들 조회 정보가 올바르지 않습니다. 기존 저장값은 유지됩니다.');
-    return {ownerToken,player,handleLookup:{handle:handleLookup.handle,checkedAt:handleLookup.checkedAt},...(hasHistory?{nicknameHistory:nicknameHistory(history)}:{})};
-  }
-  function backupOwnership(){
-    const token=owner();
-    if(!token)return null;
-    const lookup=storedLookup();
-    if(!lookup)return validateOwnership({ownerToken:token,player:localStorage.getItem(PLAYER_KEY)||''});
-    const {player,handle,checkedAt,nicknameHistory}=lookup;
-    return validateOwnership({ownerToken:token,player,handleLookup:{handle,checkedAt},...(nicknameHistory.length>(handle===TEMP_HANDLE?0:1)?{nicknameHistory}:{})});
-  }
-  function restoreOwnership(data,verified){
-    const {ownerToken,player,handleLookup,nicknameHistory:history=[]}=validateOwnership(data);
-    if(ownerToken.startsWith('7e570000')||/^3-S2-1-0000000[012]$/.test(handleLookup?.handle||''))throw Error('폐기된 계정의 소유권 백업입니다.');
-    if(!validLookup(verified)||verified.handle!==handleLookup?.handle||verified.player!==player||verified.checkedAt!==handleLookup.checkedAt||!lookupProofUsable(verified))throw Error('플레이어 인증이 유효하지 않습니다. 다시 인증해 주세요.');
-    const current=owner()===ownerToken?storedLookup():null;
-    const observed={handle:verified.handle,player,checkedAt:verified.checkedAt};
-    const merged=nicknameHistory(history,current?.nicknameHistory||[],current,observed).filter(entry=>entry.checkedAt<=verified.checkedAt);
-    localStorage.setItem(OWNER_KEY,ownerToken);
-    localStorage.setItem(PLAYER_KEY,player);
-    localStorage.setItem(LOOKUP_KEY,JSON.stringify({...observed,proof:verified.proof,proofCheckedAt:verified.checkedAt,...(verified.creator===true?{creator:true,...(OWNER_TOKEN_PATTERN.test(verified.creatorPlayerGrant||'')?{creatorPlayerGrant:verified.creatorPlayerGrant}:{})}:{}),nicknameHistory:merged}));
-    if(owner()!==ownerToken||localStorage.getItem(PLAYER_KEY)!==player||!confirmedLookup())throw Error('플레이어 인증 및 소유권을 저장하지 못했습니다.');
-    notifyProfile();
-  }
-  async function linkBackupHandle(suffix,ownership,signal){
-    if(ownership.ownerToken.startsWith('7e570000')||/^3-S2-1-0000000[012]$/.test(ownership.handleLookup?.handle||''))throw Error('폐기된 계정의 소유권 백업입니다.');
-    const creatorGrant=currentCreatorGrant();
-    const verified=await requestEnteredHandle(suffix,ownership.ownerToken,signal,undefined,creatorGrant);
-    const {handle,player,checkedAt}=verified;
-    const history=nicknameHistory(ownership.nicknameHistory||[],ownership.handleLookup?{...ownership.handleLookup,player:ownership.player}:null,verified).filter(entry=>entry.checkedAt<=checkedAt);
-    return {ownership:validateOwnership({ownerToken:ownership.ownerToken,player,handleLookup:{handle,checkedAt},...(history.length>(handle===TEMP_HANDLE?0:1)?{nicknameHistory:history}:{})}),verified};
   }
 
   /* 이벤트 연결 및 공통 인터페이스 */
@@ -546,6 +506,6 @@
   function closePlayerPop(){if(!playerPop||playerPop.hidden)return;playerPop.hidden=true;const password=playerPop.querySelector('.nx-creator-password input');if(password)password.value='';chip?.setAttribute('aria-expanded','false');}
   window.addEventListener('nexus-player-change',()=>{renderGate();if(playerPop&&!playerPop.hidden)playerPopEditor.sync();});
   if(document.body)renderGate();else document.addEventListener('DOMContentLoaded',renderGate,{once:true});
-  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,lookupProofUsable,ensureLookup,notifyProfile,bindProfileEditor});
+  window.NexusPlayer=Object.freeze({API_URL,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,lookupProofUsable,ensureLookup,notifyProfile,bindProfileEditor});
   void refreshAuthStatus();
 })();

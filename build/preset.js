@@ -6,6 +6,17 @@ const CLIENT_KEY=DPS_CONFIG.storage.clientKey;
 const TRAIT_PRESET_STORAGE_KEY=DPS_CONFIG.storage.traitPresetKey || 'gbd_dps_calculator:trait_presets';
 const TRAIT_PRESET_FILE_TYPE='sld_dps_total_preset';
 const TRAIT_PRESET_MANAGEMENT_VERSION=4;
+// 백업 파일 자체의 변경 이력은 프리셋 데이터 스키마와 독립적으로 관리한다.
+const TRAIT_PRESET_FILE_CHANGES=Object.freeze([
+  {revision:1,removedField:'hallOfFame',key:'file:ownership',label:'소유권 정보',before:'기존 소유권',after:'블리자드 인증으로 통합'}
+]);
+const TRAIT_PRESET_FILE_REVISION=TRAIT_PRESET_FILE_CHANGES.at(-1).revision;
+function traitPresetFileChanges(status,store){
+  return store.presets.length ? TRAIT_PRESET_FILE_CHANGES.filter(change=>change.revision>status.backupFileRevision) : [];
+}
+function traitPresetStoredBackupPending(status,store,fileChanges=traitPresetFileChanges(status,store)){
+  return store.presets.length>0 && (status.backupNeeded || status.updatedPresetIds.length>0 || status.pendingUnitBoardPresetIds.length>0 || fileChanges.length>0);
+}
 const PRESET_BATTLE_MODE_VALUE_ID='battleDpsMode';
 function normalizePresetBattleMode(value){return value==='artifact' ? 'artifact' : 'normal';}
 const APP_STATE_SCHEMA_VERSION=2;
@@ -708,7 +719,7 @@ function safeJsonParse(raw){
 const TRAIT_PRESET_STATUS_STORAGE_KEY=DPS_CONFIG.storage.traitPresetStatusKey || 'gbd_dps_calculator:trait_preset_status';
 const TRAIT_PRESET_DRAFT_STORAGE_KEY=DPS_CONFIG.storage.traitPresetDraftKey || 'gbd_dps_calculator:trait_preset_drafts';
 function emptyTraitPresetStatusData(){
-  return {updatedPresetIds:[],backupNeeded:false,lastAction:'latest',selectedTraitPresetId:'',pendingJewelSettings:false,pendingUnitBoardPresetIds:[],pendingCommonPresetIds:[],pendingCommonChangeKeys:[],pendingSingleChangeKeysByPreset:{},pendingChangeDetails:[]};
+  return {backupFileRevision:0,updatedPresetIds:[],backupNeeded:false,lastAction:'latest',selectedTraitPresetId:'',pendingJewelSettings:false,pendingUnitBoardPresetIds:[],pendingCommonPresetIds:[],pendingCommonChangeKeys:[],pendingSingleChangeKeysByPreset:{},pendingChangeDetails:[]};
 }
 const TRAIT_PRESET_OBSOLETE_SANCTUARY_CHANGE_KEY='value:dpsSanctuaryInfo';
 function normalizeTraitPresetStatusData(data){
@@ -716,6 +727,7 @@ function normalizeTraitPresetStatusData(data){
   if(!data || typeof data!=='object' || Array.isArray(data)) return base;
   const uniqueStrings=values=>Array.isArray(values)
     ? [...new Set(values.map(value=>String(value || '').trim()).filter(Boolean))] : [];
+  const backupFileRevision=Number.isSafeInteger(data.backupFileRevision) && data.backupFileRevision>=0 ? data.backupFileRevision : base.backupFileRevision;
   let updatedPresetIds=uniqueStrings(data.updatedPresetIds);
   let backupNeeded=data.backupNeeded===true || updatedPresetIds.length>0;
   const lastAction=String(data.lastAction || base.lastAction || 'latest');
@@ -751,7 +763,7 @@ function normalizeTraitPresetStatusData(data){
     updatedPresetIds=updatedPresetIds.filter(id=>independentIds.has(id));
     backupNeeded=updatedPresetIds.length>0 || independentIds.size>0;
   }
-  return {updatedPresetIds,backupNeeded,lastAction,selectedTraitPresetId,pendingJewelSettings,pendingUnitBoardPresetIds,pendingCommonPresetIds,pendingCommonChangeKeys,pendingSingleChangeKeysByPreset,pendingChangeDetails};
+  return {backupFileRevision,updatedPresetIds,backupNeeded,lastAction,selectedTraitPresetId,pendingJewelSettings,pendingUnitBoardPresetIds,pendingCommonPresetIds,pendingCommonChangeKeys,pendingSingleChangeKeysByPreset,pendingChangeDetails};
 }
 /* ── 05 · 저장 상태 ── */
 function loadTraitPresetStatusData(){
@@ -787,6 +799,7 @@ function cleanTraitPresetFileBaseName(value=''){
 function currentTraitPresetStatusData(partial={}){
   const status=normalizeTraitPresetStatusData({...loadTraitPresetStatusData(), ...partial});
   const store=loadTraitPresetStore();
+  if(!store.presets.length) status.backupFileRevision=TRAIT_PRESET_FILE_REVISION;
   const validIds=new Set(store.presets.map(preset=>preset.id));
   status.updatedPresetIds=status.updatedPresetIds.filter(id=>validIds.has(id));
   status.pendingUnitBoardPresetIds=status.pendingUnitBoardPresetIds.filter(id=>validIds.has(id));
@@ -822,19 +835,9 @@ function storedTraitPresetCompatibility(){
 function requireCompatibleTraitPreset(compatibility){
   if(compatibility.error || compatibility.requiresUpdate) throw new Error(compatibility.error || '백업 버튼에서 프리셋 변환을 먼저 완료해 주세요.');
 }
-function setTraitPresetActionDisplay(action,state){
-  qsa(`[data-action="${action}"]`).forEach(btn=>{
-    if(btn.classList.contains('preset-command')) btn.dataset.state=state;
-  });
-}
-function renderTraitPresetStatus(status,store){
-  const backup=store.presets.length>0 && (status.backupNeeded || status.updatedPresetIds.length>0 || status.pendingUnitBoardPresetIds.length>0);
-  setTraitPresetActionDisplay('backupTraitPresets',store.presets.length ? (backup?'pending':'done'):'idle');
-  renderTraitPresetUpdateStatus(store,status);
-}
 function updateTraitPresetStatus(partial={}, options={}){
   const {status,store}=currentTraitPresetStatusData(partial);
-  renderTraitPresetStatus(status,store);
+  renderTraitPresetUpdateStatus(store,status);
   if(options.persist) saveTraitPresetStatusData(status);
 }
 function restoreTraitPresetStatus(){
@@ -880,6 +883,7 @@ function markTraitPresetUpdated(ids, action='update', options={}){
 }
 function clearTraitPresetUpdatedStatus(action='latest',options={}){
   const partial={updatedPresetIds:[],backupNeeded:false,lastAction:action};
+  if(typeof options.fileCurrent==='boolean') partial.backupFileRevision=options.fileCurrent ? TRAIT_PRESET_FILE_REVISION : 0;
   if(options.keepPending!==true){
     partial.pendingJewelSettings=false;
     partial.pendingUnitBoardPresetIds=[];
@@ -926,7 +930,7 @@ function scheduleAutoSave(){
   },550);
 }
 function notifyTraitPresetBackupComplete(){
-  clearTraitPresetUpdatedStatus('backup');
+  clearTraitPresetUpdatedStatus('backup',{fileCurrent:true});
   refreshTraitPresetControls(selectedTraitPresetId());
 }
 function saveState(options={}){
@@ -1101,19 +1105,22 @@ function loadTraitPresetStore(){
   }
 }
 function saveTraitPresetStore(store,options={}){
-  const compatibility=storedTraitPresetCompatibility();
   const canReplace=options.source==='import' || options.source==='schemaUpdate';
-  if(!canReplace && (compatibility.error || compatibility.requiresUpdate)) throw new Error(compatibility.error || '백업 버튼에서 프리셋 변환을 먼저 완료해 주세요.');
+  if(!canReplace){
+    const compatibility=storedTraitPresetCompatibility();
+    if(compatibility.error || compatibility.requiresUpdate) throw new Error(compatibility.error || '백업 버튼에서 프리셋 변환을 먼저 완료해 주세요.');
+  }
   const result=inspectTraitPresetImportCompatibility(store);
   if(result.requiresUpdate && !(options.source==='import' && options.allowPending===true)) throw new Error(`프리셋 구조 검증 실패: ${result.issues[0]}`);
   const normalized=result.requiresUpdate ? store : normalizeTraitPresetStore(store);
   const verified=inspectTraitPresetImportCompatibility(normalized);
   if(verified.requiresUpdate && !options.allowPending) throw new Error('저장할 프리셋이 현재 형식을 만족하지 않습니다.');
-  const previous=localStorage.getItem(TRAIT_PRESET_STORAGE_KEY);
+  const previous=localStorage.getItem(TRAIT_PRESET_STORAGE_KEY),serialized=JSON.stringify(normalized);
   try{
-    localStorage.setItem(TRAIT_PRESET_STORAGE_KEY, JSON.stringify(normalized));
-    const saved=inspectTraitPresetImportCompatibility(safeJsonParse(localStorage.getItem(TRAIT_PRESET_STORAGE_KEY)));
-    if(saved.requiresUpdate && !options.allowPending) throw new Error('저장 결과 검증에 실패했습니다.');
+    if(previous!==serialized){
+      localStorage.setItem(TRAIT_PRESET_STORAGE_KEY,serialized);
+      if(localStorage.getItem(TRAIT_PRESET_STORAGE_KEY)!==serialized) throw new Error('저장 결과 검증에 실패했습니다.');
+    }
   }catch(error){
     if(localStorage.getItem(TRAIT_PRESET_STORAGE_KEY)!==previous){
       if(previous===null) localStorage.removeItem(TRAIT_PRESET_STORAGE_KEY);
@@ -1448,7 +1455,7 @@ function refreshTraitPresetControls(selectedId){
   qsa('[data-action="importTraitPresets"],[data-action="saveTraitPreset"]').forEach(btn=>{
     btn.classList.toggle('is-first-use',noPresets);
   });
-  renderTraitPresetStatus(status, store);
+  renderTraitPresetUpdateStatus(store,status);
   if(nameInput) nameInput.placeholder=TRAIT_PRESET_NAME_PLACEHOLDER;
 }
 
@@ -1672,7 +1679,9 @@ const TRAIT_PRESET_CHANGE_LABEL_OVERRIDES=Object.freeze({
   spBankApply:'SP 은행 반영',
   jewelErosionRes:'어비스 심연 내성',
   skillRound:'버스 성소 · 계산 라운드',
-  skillMode:'버스 성소 · 계산 모드'
+  skillMode:'버스 성소 · 계산 모드',
+  specDpsSpeedMode:'특수 유닛 DPS · 스피드 모드',
+  dpsBaseUnitSpeedMode:'기본 유닛 DPS · 스피드 모드'
 });
 const TRAIT_PRESET_INVESTMENT_SWITCH_IDS=new Set(['traitLimitLifeBonus','traitLimitMagicAP','traitLimitMultiTarget','traitLimitInfinite']);
 function traitPresetChangeValueText(key,value,state=null){
@@ -2004,9 +2013,9 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
     if(traitPresetDetectedId!==currentId || !traitPresetDetectedAt){traitPresetDetectedId=currentId;traitPresetDetectedAt=Date.now();}
   }else{traitPresetDetectedId='';traitPresetDetectedAt=0;}
   const updateReady=hasChanges;
-  const backup=store.presets.length>0 && (status.backupNeeded || status.updatedPresetIds.length>0 || status.pendingUnitBoardPresetIds.length>0);
+  const backup=traitPresetStoredBackupPending(status,store);
   const needsApply=!hasApplied && store.presets.length>0 && !compatibility.error && !compatibility.requiresUpdate;
-  const type=compatibility.error?'error':compatibility.requiresUpdate?'migration':hasChanges?'changed':!hasApplied?'empty':backup?'backup':'normal';
+  const type=compatibility.error?'error':compatibility.requiresUpdate?'migration':hasChanges?'changed':backup?'backup':!hasApplied?'empty':'normal';
   const displayType=type==='empty' && store.presets.length?'unloaded':type;
   const statusCopy={
     empty:['저장된 프리셋이 없습니다.','가져오거나 새로 저장해 주세요.'],
@@ -2063,6 +2072,7 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
     btn.setAttribute('aria-label',hasChanges?'프리셋 되돌리기':'프리셋 적용');
   });
   qsa('[data-action="backupTraitPresets"]').forEach(btn=>{
+    if(btn.classList.contains('preset-command')) btn.dataset.state=store.presets.length ? (backup || compatibility.requiresUpdate ? 'pending':'done'):'idle';
     btn.classList.toggle('is-backup-needed',backup);
     btn.classList.toggle('is-migration-needed',compatibility.requiresUpdate);
     btn.title=compatibility.requiresUpdate?'프리셋 변환 필요':backup?'변경 사항 백업 필요':'프리셋 백업';

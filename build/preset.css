@@ -163,14 +163,10 @@ div:where(#buildDirectBody).trait-preset-backup-open{overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-backup-list-head>span{flex:0 0 auto;padding:4px 9px;border:1px solid var(--ui-unified-line-strong);border-radius:8px;background:var(--ui-input);color:var(--ui-unified-text);font-size:calc(10.75px * var(--app-font-scale));white-space:nowrap;font-variant-numeric:tabular-nums;}
 :where(#buildDirectPane) .trait-preset-backup-list-head>span strong{color:#f5f9ff;}
 :where(#buildDirectPane) .trait-preset-review-glyph{width:20px;height:20px;flex:none;color:#b4dafa;}
-:where(#buildDirectPane) .trait-preset-review-section{display:flex;align-items:center;gap:8px;margin:0;color:var(--ui-integrated-subhead-text);font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight);line-height:1.5;}
-:where(#buildDirectPane) .trait-preset-review-section small{margin-left:auto;color:#b4dafa;font-size:11px;}
-:where(#buildDirectPane) .trait-preset-review-section.is-analysis{margin:4px 16px 0;}
 :where(#buildDirectPane) .trait-preset-import-file{margin:14px 15px 0;border:1px solid var(--ui-unified-line-strong);border-radius:10px;background:var(--ui-integrated-subhead-bg);}
 :where(#buildDirectPane) .trait-preset-import-file .trait-preset-backup-list-head{justify-content:flex-start;gap:12px;padding:12px;min-height:54px;border:0;border-radius:10px;background:transparent;}
 :where(#buildDirectPane) .trait-preset-import-file .trait-preset-backup-list-head>svg{width:32px;height:32px;padding:6px;border:1px solid var(--ui-unified-line-strong);border-radius:8px;background:var(--ui-input);}
 :where(#buildDirectPane) .trait-preset-import-file .trait-preset-backup-list-head>div{flex:1;min-width:0;}
-:where(#buildDirectPane) .trait-preset-import-file .trait-preset-backup-list-head small{display:block;margin-bottom:4px;color:#a3b1c0;font-size:11px;}
 :where(#buildDirectPane) .trait-preset-import-file .trait-preset-import-guide{margin:0 12px;padding:0;border-top:1px solid var(--ui-accordion-line);border-bottom:0;}
 :where(#buildDirectPane) .trait-preset-import-file ~ .trait-preset-review-stats{margin:4px 16px 10px;}
 :where(#buildDirectPane) .trait-preset-review-stats .trait-preset-review-glyph{flex:none;width:15px;height:15px;}
@@ -179,7 +175,7 @@ div:where(#buildDirectBody).trait-preset-backup-open{overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-import-guide{flex:none;padding:0 15px;border-bottom:1px solid var(--ui-accordion-line);color:#b9cde2;font-size:calc(11.5px * var(--app-font-scale));line-height:1.5;}
 :where(#buildDirectPane) .trait-preset-import-guide summary{width:fit-content;padding:8px 0;cursor:pointer;color:var(--ui-unified-text);}
 :where(#buildDirectPane) .trait-preset-import-guide ul{display:grid;gap:4px;margin:0;padding:0 0 10px 18px;overflow-wrap:anywhere;}
-:where(#buildDirectPane) .trait-preset-import-handle{flex:none;margin:8px 16px;color:#c6d4e4;font-size:calc(12px * var(--app-font-scale));}
+:where(#buildDirectPane) .trait-preset-import-handle{flex:none;display:block;margin:8px 16px;color:#c6d4e4;font-size:calc(12px * var(--app-font-scale));}
 :where(#buildDirectPane) .trait-preset-backup-cards{display:grid;flex:0 0 auto;grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;gap:8px;min-width:0;padding:12px;}
 :where(#buildDirectPane) .trait-preset-backup-common{display:grid;flex:0 0 auto;align-content:start;gap:0;min-width:0;margin:12px 12px 0;padding:0;border:1px solid #56728e;border-radius:10px;background:var(--ui-panel-body-bg);overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-backup-common h4{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:4px 12px;min-height:var(--studio-header-height);box-sizing:border-box;background:#192530;color:#d0e5fc;font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);}
@@ -187,7 +183,7 @@ div:where(#buildDirectBody).trait-preset-backup-open{overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-backup-common p{margin:0;padding:8px 12px;color:#c2cfde;font-size:calc(12px * var(--app-font-scale));line-height:1.5;}
 :where(#buildDirectPane) .trait-preset-backup-card{display:grid;align-content:start;gap:0;min-width:0;padding:0;border:1px solid #4a6078;border-radius:10px;box-shadow:none;background:var(--ui-panel-body-bg);overflow:hidden;}
 :where(#buildDirectPane) .trait-preset-backup-card-head{display:flex;align-items:center;gap:9px;min-width:0;padding:4px 12px;min-height:var(--studio-header-height);box-sizing:border-box;background:#192530;border-bottom:1px solid #4a6078;color:#dce6f2;}
-:where(#buildDirectPane) .trait-preset-backup-card-identity{display:grid;flex:1 1 auto;gap:4px;min-width:0;}
+:where(#buildDirectPane) .trait-preset-backup-card-identity{display:flex;flex:1 1 auto;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0;}
 :where(#buildDirectPane) .trait-preset-backup-card-identity>span{color:#aac1db;font-size:calc(12px * var(--app-font-scale));line-height:1.4;}
 :where(#buildDirectPane) .trait-preset-backup-card-identity h3{margin:0;color:#eff5fc;font-size:var(--studio-subheader-font);font-weight:var(--studio-subheader-weight);line-height:var(--studio-subheader-line);overflow-wrap:anywhere;}
 :where(#buildDirectPane) .trait-preset-backup-card-changes{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;}
