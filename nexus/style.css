@@ -11,7 +11,7 @@
 }
 
 /* 전역 / 입력 */
-html.nexus-tab-focus { --nexus-focus-outline:none; --nexus-focus-shadow:0 0 0 0 transparent; }
+html.nexus-tab-focus { --nexus-focus-outline:1px solid var(--g); --nexus-focus-shadow:0 0 0 1px var(--g); }
 *:not(:where(#buildDirectBody, #buildDirectBody *)),*:not(:where(#buildDirectBody, #buildDirectBody *))::before,*:not(:where(#buildDirectBody, #buildDirectBody *))::after { box-sizing:border-box; margin:0; padding:0; font-weight:400; }
 html:not(:where(#buildDirectBody, #buildDirectBody *)) { height:100%; font-size:15px; overflow:hidden; background:var(--bg); caret-color:transparent; }
 /* 공통 캐럿: 비입력 영역에서는 숨기고 실제 편집 영역만 표시한다. */
@@ -21,7 +21,7 @@ button:not(:where(#buildDirectBody, #buildDirectBody *)),input:not(:where(#build
 button:not(:where(#buildDirectBody, #buildDirectBody *)),a:not(:where(#buildDirectBody, #buildDirectBody *)) { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 button:not(:where(#buildDirectBody, #buildDirectBody *)) { cursor:pointer; color:inherit; }
 button:disabled:not(:where(#buildDirectBody, #buildDirectBody *)) { cursor:default; opacity:.38; }
-button:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)),a:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)),[tabindex]:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-tab-focus :is(input,select,textarea,summary):focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:var(--nexus-focus-outline,2px solid var(--g)); outline-offset:3px; }
+button:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)),a:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)),[tabindex]:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-tab-focus :is(input,select,textarea,summary):focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:var(--nexus-focus-outline,1px solid var(--g)); outline-offset:-1px; }
 svg:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:20px; height:20px; flex-shrink:0; }
 :not(:where(#buildDirectBody, #buildDirectBody *))::selection { background:#b28b3a70; }
 *:not(:where(#buildDirectBody, #buildDirectBody *)) { scrollbar-width:none; -ms-overflow-style:none; }
@@ -107,7 +107,8 @@ html.nexus-builder-active {
 .gh-tool-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)),.gh-tool-btn:active:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)) { border-color:var(--gh-hover-border); background:var(--gh-hover-bg); color:var(--gh-text); }
 .gh-tool-btn[aria-expanded="true"]:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)) { border-color:var(--gh-active-border); background:var(--gh-active-bg); color:var(--gh-active-text); }
 .gh-tool-btn > svg:not(:where(#buildDirectBody, #buildDirectBody *)) { width:22px; height:22px; pointer-events:none; }
-.global-header :is(.gh-tool-btn,.gh-nav-btn,.gh-icon-btn):focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:2px solid var(--gh-active-border); outline-offset:2px; }
+.global-header :is(.gh-tool-btn,.gh-icon-btn):focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:1px solid var(--gh-active-border); outline-offset:-1px; }
+.global-header .gh-nav-btn:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:1px solid var(--gh-active-border); outline-offset:-1px; box-shadow:none; }
 
 .gh-right .gh-preset-trigger{position:relative;box-sizing:border-box;width:94px;flex:0 0 94px;justify-content:center;gap:4px;padding:0 13px 0 5px;color:#dce9f7;font:600 12px var(--font-sans, sans-serif);border-color:#405163;background:var(--builder-control-bg);white-space:nowrap;}
 .gh-preset-trigger .trait-preset-trigger-glyph{width:18px;height:18px;flex:none;}

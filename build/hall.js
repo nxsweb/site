@@ -450,7 +450,7 @@ ${cardCore(r,rank,metrics)}
     const {category,difficulty,mode,penance,stage,reportText}=state.preview;
     try{
       const {player,...handleLookup}=await window.NexusPlayer.ensureLookup();if(rev!==state.revision)return;
-      await postWithCreatorCheck('',{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true},rev);
+      await api('',{method:'POST',auth:true,data:{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true}});
     }catch(error){
       if(rev!==state.revision)return;
       state.loading=false;preset.disabled=!!window.NexusPlayer.restrictionFor();setBusy(button,false);syncUploadPlayer();
@@ -484,7 +484,8 @@ ${cardCore(r,rank,metrics)}
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);
     try{
       const path=`/${encodeURIComponent(r.id)}`;
-      await postWithCreatorCheck(`${path}/deletion/${action}`,requestId?{requestId}:{},rev);
+      const lookup=window.NexusPlayer.confirmedLookup();
+      await postWithCreatorCheck(`${path}/deletion/${action}`,{...(requestId?{requestId}:{}),...(lookup?{player:lookup.player,handleLookup:lookup}:{})},rev);
       if(rev!==state.revision)return;
       resetView();const listRev=state.revision+1;await loadList();if(listRev===state.revision)showToast(success,'ok',undefined,'명예의 전당');
     }catch(error){if(rev===state.revision&&error.name!=='CreatorCheckCancelled'){if([404,409].includes(error.status)){showToast('기록 또는 삭제 요청 상태가 변경되었습니다.','warn',undefined,'명예의 전당');resetView();await loadList();}else notifyError(error,`${label} 실패`);}}finally{if(rev===state.revision){state.loading=false;setBusy(button,false);button.disabled=!!window.NexusPlayer.restrictionFor();}}
@@ -495,7 +496,7 @@ ${cardCore(r,rank,metrics)}
   function open(){if(!supported()||DPS_ROOT.hidden||window.DpsPreset?.closeManager()===false)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');if(suspended){suspended=false;if(state.tab==='upload'&&!state.loading)syncUploadPlayer();overlay.querySelector('[role=dialog]').focus({preventScroll:true});return;}suspended=false;state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
   function init(){
     const trigger=document.getElementById('hofOpen');overlay=$('hofOverlay');if(!trigger||!overlay)return;
-    if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';const admin=document.getElementById('adminOpen');admin.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);if(window.DPS_STANDALONE_VIEW==='utility')$('traitExpansionToggle').after(admin);else $('dpsCompareOpen').before(admin);}
+    if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);}
     body=el('[data-hof-body]');
     const creatorPrompt=$('hofCreatorAuthDialog');
     creatorPrompt.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});

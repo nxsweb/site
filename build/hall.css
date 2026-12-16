@@ -1,9 +1,9 @@
 /* 명예의 전당: 진입 버튼 */
-div:where(#buildDirectBody) .right-workspace-head :is(#hofOpen,#adminOpen),div:where(#buildDirectBody) .integrated-build-heading #adminOpen{flex:none;height:26px;min-height:26px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;}
+div:where(#buildDirectBody) .right-workspace-head #hofOpen{flex:none;height:26px;min-height:26px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;}
 div:where(#buildDirectBody) .right-workspace-head #hofOpen[hidden]{display:none;}
-div:where(#buildDirectBody) .right-workspace-head #hofOpen:not([hidden]),div:where(#buildDirectBody) .right-workspace-head #hofOpen[hidden]+#adminOpen{margin-left:auto;}
+div:where(#buildDirectBody) .right-workspace-head #hofOpen:not([hidden]){margin-left:auto;}
 div:where(#buildDirectBody).is-mobile #hofOpen{display:none;}
-div:where(#buildDirectBody) .right-workspace-head :is(#hofOpen,#adminOpen) svg,div:where(#buildDirectBody) .integrated-build-heading #adminOpen svg{width:14px;height:14px;color:#e6c68f;}
+div:where(#buildDirectBody) .right-workspace-head #hofOpen svg{width:14px;height:14px;color:#e6c68f;}
 
 /* 명예의 전당: 빌더 블랙 테마 및 등급별 SVG 강조 */
 :where(#buildDirectPane) .hof-overlay{position:fixed;inset:0;z-index:20020;display:grid;place-items:center;padding:20px 24px;background:var(--ui-modal-backdrop-bg);backdrop-filter:var(--ui-modal-backdrop-blur);-webkit-backdrop-filter:var(--ui-modal-backdrop-blur);}

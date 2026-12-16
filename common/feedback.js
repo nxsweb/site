@@ -5,7 +5,7 @@
     const getEl=id=>document.getElementById(id);
     const dialog=getEl('creatorInfoDialog'),form=getEl('feedbackForm'),trigger=getEl('btnGlobalFeedback'),presetTrigger=getEl('traitPresetFeedbackOpen');
     const subjectCount=getEl('feedbackSubjectCount'),contentCount=getEl('feedbackCount'),submitButton=form.querySelector('[type="submit"]');
-    const card=dialog.querySelector('.gh-creator-card'),done=getEl('feedbackDone'),meta=getEl('feedbackMeta'),viewLabels={unitboard:'유닛도감',checklist:'체크리스트',builder:'빌더'};
+    const card=dialog.querySelector('.gh-creator-card'),done=getEl('feedbackDone');
 
     /* 진입 및 화면 상태 */
     function syncFeedbackButton(){
@@ -20,7 +20,6 @@
         if(window.DpsPreset?.closeManager()===false)return;
         if(dialog.open)return;
         const view=window.NEXUS_WINDOW_MODE==='builder'?'builder':document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view||'unitboard';
-        form.dataset.view=view;
         form.elements.category.value=view==='builder'?'builder':'unit';
         card.hidden=false;done.hidden=true;refreshFeedback();dialog.showModal();
     }
@@ -31,7 +30,6 @@
         const usable=player.profileUsable(profile),restricted=!!player.restrictionFor(profile)||!!player.ipRestriction?.();
         for(const el of form.querySelectorAll('[name=category],[name=subject],[name=content]'))el.disabled=!!form.dataset.sending||restricted;
         form.elements.player.value=usable?profile.player:'';
-        meta.textContent=['함께 전달: 작성자 '+(usable?profile.player:'확인 전'),viewLabels[form.dataset.view],window.APP_VERSION].filter(Boolean).join(' · ');
         submitButton.disabled=!!form.dataset.sending||!usable||!form.elements.category.value||!['player','subject','content'].every(name=>form.elements[name].value.trim());
     }
 
@@ -40,7 +38,7 @@
         event.preventDefault();
         if(form.dataset.sending||submitButton.disabled)return;
         const data=Object.fromEntries(new FormData(form));for(const name of ['player','subject','content'])data[name]=data[name].trim();
-        data.view=form.dataset.view;data.version=window.APP_VERSION;
+        data.view=data.category==='builder'?'builder':'unitboard';data.version=window.APP_VERSION;
         form.dataset.sending='1';refreshFeedback();submitButton.querySelector('span').textContent='전송 중…';
         for(const el of form.elements)el.disabled=true;
         try{
