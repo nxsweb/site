@@ -318,18 +318,7 @@
     if(at&&Math.floor((at+32400000)/86400000)!==Math.floor((Date.now()+32400000)/86400000))today=Number.isFinite(today)?0:today;
     get('nxPlayerCountAll').textContent=Number.isFinite(all)?fmt.format(all):'—';get('nxPlayerCountToday').textContent=Number.isFinite(today)?fmt.format(today):'—';
   }
-  function renderFeatures(){
-    const root=get('nxAdminFeatureUsage'),values=state.counts?.features;root.replaceChildren();
-    if(!values||!['unitboard','checklist','builder'].every(key=>Number.isSafeInteger(values[key])&&values[key]>=0)){root.append(element('small',values===undefined?'집계 대기':'기능 이용 집계 조회 실패 · D1 집계 상태 확인','nx-admin-muted'));return;}
-    const items=[['unitboard','유닛도감','#83baf4'],['checklist','체크리스트','#b29bea'],['builder','빌더','#6dcab2']].map(([key,label,color])=>({label,color,hits:values[key]})).sort((a,b)=>b.hits-a.hits);
-    const total=items.reduce((sum,item)=>sum+item.hits,0),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 140 140');svg.setAttribute('role','img');svg.setAttribute('aria-label',items.map(item=>item.label+' '+fmt.format(item.hits)+'회').join(', '));
-    const make=(tag,attrs,text)=>{const node=document.createElementNS(svg.namespaceURI,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));if(text)node.textContent=text;svg.append(node);return node;};
-    const circle={cx:70,cy:70,r:54,fill:'none','stroke-width':15};make('circle',{...circle,stroke:'#292e35'});let offset=0;
-    for(const item of items){if(!item.hits)continue;const share=item.hits/total*100;make('circle',{...circle,stroke:item.color,pathLength:100,'stroke-dasharray':share+' '+(100-share),'stroke-dashoffset':-offset,transform:'rotate(-90 70 70)'});offset+=share;}
-    make('text',{x:70,y:66,'text-anchor':'middle','font-size':10,fill:'var(--admin-muted)'},total?'가장 많이 이용':'이용 현황');make('text',{x:70,y:84,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--admin-ink)'},total?items[0].label:'집계 없음');
-    const legend=element('div',undefined,'nx-admin-feature-legend');for(const item of items){const row=element('div',undefined,'nx-admin-line'),dot=element('i');dot.style.backgroundColor=item.color;row.append(dot,element('span',item.label),element('strong',fmt.format(item.hits)+'회'));legend.append(row);}root.append(svg,legend);
-  }
-  function renderCounts() {renderFeatures();
+  function renderCounts() {
     const values={...state.counts,unread:state.unread.size};get('nxAdminMarkAll').disabled=state.unread.size===0;if(state.summaryAt!==null&&Math.floor((state.summaryAt+32400000)/86400000)!==Math.floor((Date.now()+32400000)/86400000)){values.playersToday=0;}
     for(const el of countFields) {
       const value=values[el.dataset.adminCount];
@@ -702,7 +691,7 @@
   function renderChecks() {
     const results=[...state.checks.values()],resultPanel=get('nxAdminCheckResults'),openResults=get('nxAdminOpenResults');
     get('nxAdminCheckTools').hidden=systemSection!=='checks';resultPanel.hidden=systemSection!=='checks'||!(state.showingChecks||state.emergencyPanel);
-    dialog.querySelector('.nx-admin-check-emergency').hidden=systemSection!=='checks'||!state.emergencyPanel;dialog.querySelector('.nx-admin-check-tests').hidden=systemSection!=='settings';get('nxWebSettings').hidden=systemSection!=='settings';for(const control of dialog.querySelectorAll('.nx-native-settings-tabs [data-native-settings-tab]'))control.setAttribute('aria-pressed',String(control.dataset.nativeSettingsTab===systemSection));
+    dialog.querySelector('.nx-admin-check-emergency').hidden=systemSection!=='checks'||!state.emergencyPanel;get('nxWebSettings').hidden=systemSection!=='settings';for(const control of dialog.querySelectorAll('.nx-native-settings-tabs [data-native-settings-tab]'))control.setAttribute('aria-pressed',String(control.dataset.nativeSettingsTab===systemSection));
     openResults.hidden=state.showingChecks||!results.length;openResults.disabled=Boolean(state.activeCheck);renderServiceCards();
     const copy=dialog.querySelector('[data-admin-action="copy"]');
     resultPanel.querySelector('h3').textContent=state.emergencyPanel?'비상 인증 검사':'점검 결과';
@@ -1156,9 +1145,8 @@
       }
       if(!data.ips?.length)section.append(emptyMessage('수집된 IP 내역 없음'));
       section.append(element('h4','활동 이력'));
-      if(data.featureAvailable===false)section.append(element('small','기능 이용 집계 조회 실패','nx-admin-muted'));
       const activityHead=element('div',undefined,'nx-admin-player-activity nx-admin-player-activity-head');activityHead.append(element('small','활동'),element('small','횟수'),element('small','최근 시각'));section.append(activityHead);
-      const types={visit:'방문',auth:'인증',record:'기록 등록',feedback:'건의사항',deletion:'삭제 요청',unitboard:'유닛도감',checklist:'체크리스트',builder:'빌더'};
+      const types={visit:'방문',auth:'인증',record:'기록 등록',feedback:'건의사항',deletion:'삭제 요청'};
       const rows=activity.filter(item=>!item.action.startsWith('visit:'));
       if(!rows.length)section.append(emptyMessage('수집된 활동 이력 없음'));
       for(const item of rows){const row=element('div',undefined,'nx-admin-player-activity');row.append(element('strong',types[item.action]||item.action),element('span',fmt.format(item.hits)+'회'),element('time',ipWhen(item.lastAt)||'—'));section.append(row);}

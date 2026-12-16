@@ -232,13 +232,6 @@
 .nx-admin .nx-admin-note { flex:0 0 auto; margin:4px 0 8px; padding:10px 12px; border-left:3px solid currentColor; border-radius:4px; background:var(--admin-input); color:var(--admin-gold); white-space:pre-wrap; text-align:left; overflow-wrap:anywhere; line-height:1.5; font-size:13px; }
 .nx-admin .nx-admin-note.nx-admin-toast { position:absolute; z-index:50; bottom:12px; right:12px; width:max-content; max-width:calc(100% - 24px); margin:0; padding:10px 36px 10px 12px; box-shadow:0 3px 18px #0008; }
 .nx-admin .nx-admin-toast-close { position:absolute; top:4px; right:4px; width:28px; min-height:28px; }
- .nx-admin .nx-admin-feature-usage { border-top:1px solid var(--admin-rule); margin-top:14px; padding-top:12px; }
-.nx-admin .nx-admin-feature-chart { display:flex; align-items:center; gap:14px; padding:8px 0; min-width:0; }
-.nx-admin .nx-admin-feature-chart>svg { width:clamp(100px,35%,140px); height:auto; aspect-ratio:1; flex:none; }
-.nx-admin .nx-admin-feature-legend { flex:1; min-width:0; display:grid; gap:12px; }
-.nx-admin .nx-admin-feature-legend .nx-admin-line { display:grid; grid-template-columns:8px minmax(0,1fr) auto; gap:7px; align-items:center; font-size:12px; }
-.nx-admin .nx-admin-feature-legend i { width:8px; height:8px; border-radius:50%; }
-.nx-admin .nx-admin-feature-legend strong { font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
 .nx-admin .nx-admin-clear-confirm { padding:10px; border:1px solid var(--admin-rule); border-radius:5px; }
 .nx-admin .nx-admin-clear-confirm .nx-admin-actions { justify-content:flex-end; margin-top:8px; }
 .nx-admin .nx-admin-note[data-state]::before { display:inline-block; margin-right:7px; font-weight:700; content:"!"; }

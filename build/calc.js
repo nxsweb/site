@@ -2398,6 +2398,7 @@ function prepareTraitLimitInputForEdit(el){
   }
 }
 function traitLimitSwitchOn(id){
+  if(id==='traitLimitMultiTarget' && traitV1IsArtifactMode()) return false;
   const el=$(id);
   const fallback=hasOwn(TRAIT_LIMIT_DEFAULTS,id) ? TRAIT_LIMIT_DEFAULTS[id] : 'ON';
   const value=String((el ? el.value : fallback) ?? fallback).trim().toUpperCase();

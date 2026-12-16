@@ -823,7 +823,11 @@ function syncTraitLimitControlPresentation(){
   for(const id of ['traitLimitLifeBonus','traitLimitMagicAP','traitLimitMultiTarget','traitLimitInfinite']){
     const field=$(id);
     if(!field) continue;
+    const locked=id==='traitLimitMultiTarget' && traitV1IsArtifactMode();
+    if(locked) field.value='OFF';
+    if(id==='traitLimitMultiTarget') field.disabled=locked;
     DPS_BODY.querySelectorAll(`[data-limit-select="${id}"]`).forEach(button=>{
+      if(id==='traitLimitMultiTarget') button.disabled=locked && button.dataset.limitValue==='ON';
       button.setAttribute('aria-pressed',String(button.dataset.limitValue===field.value));
     });
   }
@@ -955,6 +959,7 @@ function syncArtifactDpsViewSwitch(){
   const disabled=artifactDpsUnavailableDifficulty();
   if(disabled) toggle.setAttribute('aria-checked','false');
   const active=isArtifactDpsViewEnabled();
+  if($('traitLimitMultiTarget')?.disabled!==active) syncTraitLimitControlPresentation();
   const dpsTableTitle=active ? '유물 DPS표' : 'DPS표';
   setText('dpsCompareOpen',dpsTableTitle);
   setText('dpsCompareModalLabel',dpsTableTitle);
@@ -1894,6 +1899,7 @@ function isUtilityOptimizationTrait(t, maxTierIndex=null){
   if(row===45 && !isCoopMode()) return false;
   if(row===51 && !traitLimitSwitchOn('traitLimitLifeBonus')) return false;
   if(type==='AP' && !traitLimitSwitchOn('traitLimitMagicAP')) return false;
+  if(TRAIT_LIMIT_MULTI_TYPES.has(type) && !traitLimitSwitchOn('traitLimitMultiTarget')) return false;
   const tierIdx=UTILITY_OPT_TIERS.indexOf(tier);
   if(tierIdx<0) return false;
   if(maxTierIndex!==null && tierIdx>maxTierIndex) return false;

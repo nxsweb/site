@@ -2185,7 +2185,6 @@
         });
         const presetTrigger = getEl('btnGlobalPreset');
         if (presetTrigger) presetTrigger.hidden = nextMode !== 'builder' || window.NEXUS_WINDOW_MODE !== 'main';
-        if(!IS_STANDALONE_BUILD)window.NexusPlayer?.markFeature(nextMode);
         window.NexusFeedback.sync();
         if (nextMode !== 'builder') window.DpsPreset?.closeManager();
         if (nextMode === 'builder') {

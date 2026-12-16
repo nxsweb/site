@@ -257,6 +257,7 @@ function makeStateObject(){
   // 에디셔널은 룬 10칸만 저장한다. 표시되는 7개 평균값은 매번 계산한다.
   values.additionalRuneSlots=normalizeAdditionalRuneSlotsValue(vs('additionalRuneSlots'));
   Object.entries(TRAIT_LIMIT_DEFAULTS).forEach(([id,value])=>{ values[id]=vs(id) || values[id] || value; });
+  if(values[PRESET_BATTLE_MODE_VALUE_ID]==='artifact') values.traitLimitMultiTarget='OFF';
   if(hasOwn(values,'spBankApply')) values.spBankApply=normalizeSpBankApplyValue(values.spBankApply);
   TRAIT_LIMIT_INPUT_IDS.forEach(id=>{ values[id]=normalizeTraitLimitStorageValue(values[id] ?? TRAIT_LIMIT_DEFAULTS[id] ?? '0'); });
   const normalizedRune=normalizeRuneChoiceValues(values);
@@ -284,6 +285,7 @@ function sanitizeSavedValues(values){
   IGNORED_SAVED_VALUE_IDS.forEach(id=>delete out[id]);
   Object.keys(out).forEach(id=>{ if(!isUserStateValueId(id)) delete out[id]; });
   out[PRESET_BATTLE_MODE_VALUE_ID]=normalizePresetBattleMode(out[PRESET_BATTLE_MODE_VALUE_ID]);
+  if(out[PRESET_BATTLE_MODE_VALUE_ID]==='artifact') out.traitLimitMultiTarget='OFF';
   out.challengeTowerFloor=savedTowerFloorValue(out);
   if(hasOwn(out,'overEnhance')) out.overEnhance=String(normalizeOverEnhanceValue(out.overEnhance));
   const coopMode=normalizeOnOffValue(out.coopMode,'OFF')==='ON';
