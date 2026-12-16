@@ -234,7 +234,7 @@
 .nx-admin .nx-admin-toast-close { position:absolute; top:4px; right:4px; width:28px; min-height:28px; }
  .nx-admin .nx-admin-feature-usage { border-top:1px solid var(--admin-rule); margin-top:14px; padding-top:12px; }
 .nx-admin .nx-admin-feature-chart { display:flex; align-items:center; gap:14px; padding:8px 0; min-width:0; }
-.nx-admin .nx-admin-feature-chart>svg { width:clamp(100px,35%,140px); flex:none; }
+.nx-admin .nx-admin-feature-chart>svg { width:clamp(100px,35%,140px); height:auto; aspect-ratio:1; flex:none; }
 .nx-admin .nx-admin-feature-legend { flex:1; min-width:0; display:grid; gap:12px; }
 .nx-admin .nx-admin-feature-legend .nx-admin-line { display:grid; grid-template-columns:8px minmax(0,1fr) auto; gap:7px; align-items:center; font-size:12px; }
 .nx-admin .nx-admin-feature-legend i { width:8px; height:8px; border-radius:50%; }
@@ -328,7 +328,7 @@
   .nx-admin .nx-admin-event-title .nx-admin-icon { width:30px; height:30px; padding:7px; }
   .nx-admin-list-toolbar h3 { font-size:13.5px; font-weight:700; }
   .nx-admin #nxAdminRequestRows .nx-admin-request { padding-right:12px; border-bottom-color:var(--admin-soft); }
-  .nx-admin :is(.nx-admin-check-primary,.nx-admin-check-tests,#nxAdminCheckResults) { padding:16px 0 0; border-top:1px solid var(--admin-rule); }
+  .nx-admin :is(.nx-admin-check-primary,#nxAdminCheckResults) { padding:16px 0 0; border-top:1px solid var(--admin-rule); }
   .nx-admin .nx-admin-check-section { border-top-color:var(--admin-soft); }
 }
 @media(min-width:768px) {
@@ -357,7 +357,7 @@
   .nx-admin :is([data-list-layout=restrictions],[data-list-layout=restriction-history]) .nx-admin-list-head-left { display:grid; grid-template-columns:var(--admin-list-left); gap:8px; }
   .nx-admin .nx-admin-focus-bar { background:var(--admin-content); gap:10px; }
   .nx-admin .nx-admin-focus-meta { margin:-4px 0 14px; }
-  #nxAdminChecks:not([hidden]) { height:100%; min-height:0; }
+  #nxAdminChecks:not([hidden]):has(>#nxAdminCheckTools:not([hidden])) { height:100%; min-height:0; }
   #nxAdminCheckTools:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; flex:1 1 0; min-height:0; }
   #nxAdminCheckTools:not([hidden]):has(>#nxAdminCheckResults:not([hidden])) { grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr); }
   #nxAdminCheckTools>.nx-admin-check-primary,#nxAdminCheckTools>#nxAdminCheckResults { min-height:0; overflow:auto; padding:0 8px 4px; border-top:0; }
@@ -490,8 +490,11 @@
 .nx-admin .nx-admin-alert-heading { justify-content:space-between; }
 .nx-admin .nx-admin-diagnostic-report { display:grid; gap:5px; text-align:left; overflow-wrap:anywhere; }
 .nx-admin .nx-admin-diagnostic-report>div { display:grid; grid-template-columns:minmax(78px,112px) minmax(0,1fr); gap:8px; }
-.nx-admin .nx-admin-check-emergency,.nx-admin .nx-admin-check-tests,.nx-admin .nx-admin-settings-panel { width:100%; max-width:440px; margin:18px auto; padding:16px; text-align:left; }
-.nx-admin .nx-native-settings-tabs { display:flex; gap:0; justify-content:center; margin-bottom:16px; }
+.nx-admin .nx-admin-check-emergency { width:100%; max-width:440px; margin:18px auto; padding:16px; text-align:left; }
+.nx-admin :is(.nx-admin-check-tests,.nx-admin-settings-panel) { width:100%; min-width:0; flex:none; margin:0; padding:12px 0; text-align:left; }
+.nx-admin .nx-admin-settings-panel { display:grid; justify-items:start; gap:8px; }
+.nx-admin .nx-admin-check-tests { border-top:1px solid var(--admin-rule); }
+.nx-admin .nx-native-settings-tabs { display:flex; flex:none; gap:0; justify-content:center; margin-bottom:12px; }
 .nx-admin .nx-native-settings-tabs>button { flex:1; background:transparent; border:0; border-bottom:1px solid var(--admin-rule); border-radius:0; color:var(--admin-muted); }
 .nx-admin .nx-native-settings-tabs>button[aria-pressed=true] { color:var(--admin-ink); border-bottom-color:var(--admin-blue); background:transparent; }
 .nx-admin .nx-admin-pending { color:var(--admin-gold); }

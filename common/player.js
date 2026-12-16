@@ -149,9 +149,12 @@
     if(owner()!==token)throw Error('기록 소유권이 변경되었습니다. 다시 조회해 주세요.');
     applyRestriction(data.handle,null);return storeLookup(data);
   }
+  function lookupProofUsable(data,checkedAt=data?.checkedAt){
+    return !!data&&profileUsable(data)&&OWNER_TOKEN_PATTERN.test(data.proof||'')&&Number.isSafeInteger(checkedAt)&&checkedAt>0&&checkedAt<=Date.now()&&Date.now()-checkedAt<(data.creator?CREATOR_PROOF_MS:29*60*1000);
+  }
   function confirmedLookup(){
     const data=owner()?storedLookup():null;
-    if(!data||!profileUsable(data)||!OWNER_TOKEN_PATTERN.test(data.proof||'')||!Number.isSafeInteger(data.proofCheckedAt)||Date.now()-data.proofCheckedAt>=(data.creator?CREATOR_PROOF_MS:29*60*1000)||data.proofCheckedAt>Date.now())return null;
+    if(!data||!lookupProofUsable(data,data.proofCheckedAt))return null;
     return {handle:data.handle,player:data.player,checkedAt:data.proofCheckedAt,proof:data.proof};
   }
   async function ensureLookup(signal){
@@ -249,7 +252,7 @@
   function restoreOwnership(data,verified){
     const {ownerToken,player,handleLookup,nicknameHistory:history=[]}=validateOwnership(data);
     if(ownerToken.startsWith('7e570000')||/^3-S2-1-0000000[012]$/.test(handleLookup?.handle||''))throw Error('폐기된 계정의 소유권 백업입니다.');
-    if(!validLookup(verified)||verified.handle!==handleLookup?.handle||verified.player!==player||verified.checkedAt!==handleLookup.checkedAt||!OWNER_TOKEN_PATTERN.test(verified.proof||'')||verified.checkedAt>Date.now()||Date.now()-verified.checkedAt>=(verified.creator?CREATOR_PROOF_MS:29*60*1000)||!profileUsable(verified))throw Error('플레이어 인증이 유효하지 않습니다. 다시 인증해 주세요.');
+    if(!validLookup(verified)||verified.handle!==handleLookup?.handle||verified.player!==player||verified.checkedAt!==handleLookup.checkedAt||!lookupProofUsable(verified))throw Error('플레이어 인증이 유효하지 않습니다. 다시 인증해 주세요.');
     const current=owner()===ownerToken?storedLookup():null;
     const observed={handle:verified.handle,player,checkedAt:verified.checkedAt};
     const merged=nicknameHistory(history,current?.nicknameHistory||[],current,observed).filter(entry=>entry.checkedAt<=verified.checkedAt);
@@ -542,6 +545,6 @@
   function closePlayerPop(){if(!playerPop||playerPop.hidden)return;playerPop.hidden=true;const password=playerPop.querySelector('.nx-creator-password input');if(password)password.value='';chip?.setAttribute('aria-expanded','false');}
   window.addEventListener('nexus-player-change',()=>{renderGate();if(playerPop&&!playerPop.hidden)playerPopEditor.sync();});
   if(document.body)renderGate();else document.addEventListener('DOMContentLoaded',renderGate,{once:true});
-  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,markFeature,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,ensureLookup,notifyProfile,bindProfileEditor});
+  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,markFeature,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,lookupProofUsable,ensureLookup,notifyProfile,bindProfileEditor});
   void refreshAuthStatus();
 })();

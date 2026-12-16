@@ -612,7 +612,7 @@ async function runTraitPresetBackup(){
     return true;
   }catch(e){
     restoreTraitPresetMutationSnapshot(snapshot,'[trait preset backup rollback failed]');
-    rememberAppIssue('error','[trait preset backup failed]',e);
+    rememberAppIssue('error',plan.mode==='import'?'[trait preset import failed]':'[trait preset backup failed]',e);
     renderTraitPresetBackupError(e?.message || '특성 프리셋 백업 실패');
     return false;
   }finally{
@@ -1102,10 +1102,9 @@ function restoreTraitPresetMutationSnapshot(snapshot,issueLabel='[trait preset r
 }
 async function runTraitPresetImport(plan,customName,createBackup=true){
   const recovery=plan.recovery;
-  const player=window.NexusPlayer,ownership=plan.linkedOwnership;
-  let verified=plan.verified;
+  const player=window.NexusPlayer;
+  let ownership=plan.linkedOwnership,verified=plan.verified;
   if(!ownership||!verified)throw Error('플레이어 인증을 완료해 주세요.');
-  if(!player.profileUsable(verified)||Date.now()-verified.checkedAt>=29*60*1000||verified.checkedAt>Date.now())throw Error('플레이어 인증이 만료되었습니다. 다시 인증해 주세요.');
   const source=$('traitPresetImportSharedSource')?.value || '';
   const resolved=resolveTraitPresetRecoveryPlan(recovery,source);
   const imported=normalizeTraitPresetImportData(resolved.data);
@@ -1120,9 +1119,13 @@ async function runTraitPresetImport(plan,customName,createBackup=true){
     if(!player.profileUsable(verified))throw Error('비상 인증이 종료되었습니다. 실제 핸들을 등록해 주세요.');
     verified=await player.requestHandleLookup(player.TEMP_HANDLE,ownership.ownerToken);
     ownership.handleLookup.checkedAt=verified.checkedAt;
+  }else if(!player.lookupProofUsable(verified)){
+    const linked=await player.linkBackupHandle(verified.handle,ownership);
+    if(linked.verified.handle!==verified.handle||linked.verified.player!==verified.player)throw Error('플레이어 정보가 변경되었습니다. 닫고 다시 실행해 주세요.');
+    ownership=linked.ownership;verified=linked.verified;
   }
   if(plan.reviewedOwnership!==JSON.stringify(window.NexusPlayer.ownershipKeys.map(key=>localStorage.getItem(key)))||plan.reviewedStore!==localStorage.getItem(TRAIT_PRESET_STORAGE_KEY)||plan.reviewedDrafts!==localStorage.getItem(TRAIT_PRESET_DRAFT_STORAGE_KEY))throw Error('검토 중 데이터가 변경되었습니다. 닫고 다시 실행해 주세요.');
-  if(!player.profileUsable(verified)||Date.now()-verified.checkedAt>=29*60*1000)throw Error('플레이어 인증을 다시 확인해 주세요.');
+  if(!player.lookupProofUsable(verified))throw Error('플레이어 인증을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   cancelScheduledAutoSave();
   const snapshot=captureTraitPresetMutationSnapshot(true);
   try{
