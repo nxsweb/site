@@ -5,16 +5,20 @@
   const API_URL='https://nexus-hall-api.nexus-db.workers.dev/api/hof';
   const OWNER_KEY='nexus.hall.owner.v1', PLAYER_KEY='nexus.hall.player', LOOKUP_KEY='nexus.hall.handle-lookup.v1';
   const HANDLE_PREFIX='3-S2-1-', HANDLE_SUFFIX=/^\d{6,8}$/, OWNER_TOKEN_PATTERN=/^[a-f0-9]{64}$/;
-  const testSuffix=value=>String(value||'').trim().replace(/^3-S2-1-/i,'')==='00000000';
-  let testMode=sessionStorage.getItem('nexus.test.mode')==='1';
-  sessionStorage.removeItem('nexus.test.ip');
-  const profileStore=()=>testMode?sessionStorage:localStorage;
-  function testOwner(){let token=sessionStorage.getItem('nexus.test.owner');if(!/^7e570000[a-f0-9]{56}$/.test(token||'')){token='7e570000'+Array.from(crypto.getRandomValues(new Uint8Array(28)),b=>b.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('nexus.test.owner',token);}return token;}
+  try{
+    const wasTest=sessionStorage.getItem('nexus.test.mode')==='1';
+    for(const storage of [localStorage,sessionStorage])for(const key of Object.keys(storage))if(key.startsWith('nexus.test.')||/^nexus\.feature\.3-S2-1-0000000[012]\./.test(key))storage.removeItem(key);
+    if(wasTest){sessionStorage.removeItem(OWNER_KEY);sessionStorage.removeItem(PLAYER_KEY);sessionStorage.removeItem(LOOKUP_KEY);}
+    const retiredOwner=(localStorage.getItem(OWNER_KEY)||'').startsWith('7e570000');
+    if(retiredOwner)localStorage.removeItem(OWNER_KEY);
+    const retiredLookup=/^3-S2-1-0000000[012]$/.test(JSON.parse(localStorage.getItem(LOOKUP_KEY))?.handle||'');
+    if(retiredOwner||retiredLookup){localStorage.removeItem(PLAYER_KEY);localStorage.removeItem(LOOKUP_KEY);}
+  }catch{}
   function featureDay(){return Math.floor((Date.now()+32400000)/86400000);}
   let featureTimer=0,featureInFlight=[];
   function featureKey(handle,feature){return 'nexus.feature.'+handle+'.'+feature;}
-  function pendingFeatures(handle){return ['unitboard','checklist','builder'].filter(feature=>{const key=featureKey(handle,feature);return sessionStorage.getItem(key+'.pending')===String(featureDay())&&profileStore().getItem(key)!==String(featureDay());});}
-  function markFeature(feature){const profile=playerProfile();if(document.hidden||!profile||!localProfileUsable(profile)||ipBlock||restrictionFor(profile)||storedLookup()?.creator||profile.handle===TEMP_HANDLE||!['unitboard','checklist','builder'].includes(feature))return;const key=featureKey(profile.handle,feature);if(profileStore().getItem(key)===String(featureDay())||sessionStorage.getItem(key+'.pending')===String(featureDay()))return;sessionStorage.setItem(key+'.pending',String(featureDay()));if(!featureTimer)featureTimer=setTimeout(()=>{featureTimer=0;void refreshAuthStatus(true);},8000);}
+  function pendingFeatures(handle){return ['unitboard','checklist','builder'].filter(feature=>{const key=featureKey(handle,feature);return sessionStorage.getItem(key+'.pending')===String(featureDay())&&localStorage.getItem(key)!==String(featureDay());});}
+  function markFeature(feature){const profile=playerProfile();if(document.hidden||!profile||!localProfileUsable(profile)||ipBlock||restrictionFor(profile)||storedLookup()?.creator||profile.handle===TEMP_HANDLE||!['unitboard','checklist','builder'].includes(feature))return;const key=featureKey(profile.handle,feature);if(localStorage.getItem(key)===String(featureDay())||sessionStorage.getItem(key+'.pending')===String(featureDay()))return;sessionStorage.setItem(key+'.pending',String(featureDay()));if(!featureTimer)featureTimer=setTimeout(()=>{featureTimer=0;void refreshAuthStatus(true);},8000);}
   const TEMP_HANDLE='TEMP',TEMP_PLAYER='임시 사용자',CREATOR_PROOF_MS=24*60*60*1000;
   let challengedHandle='';
   let authState=null,authFetchedAt=0,authPending=null,authKey='',authCreatorKey='';
@@ -43,7 +47,7 @@
     if(key&&applyRestriction(key,data.restriction))notifyProfile();
   }
   function lookupKey(token,lookup){return token&&lookup?[token,lookup.handle,lookup.player,lookup.proofCheckedAt,lookup.proof].join('|'):'';}
-  function canOpenAdmin(){return !testMode&&!!authCreatorKey&&authCreatorKey===lookupKey(owner(),storedLookup())&&Date.now()-authFetchedAt<120000&&!ipBlock&&profileUsable();}
+  function canOpenAdmin(){return !!authCreatorKey&&authCreatorKey===lookupKey(owner(),storedLookup())&&Date.now()-authFetchedAt<120000&&!ipBlock&&profileUsable();}
   async function refreshAuthStatus(force=false){
     const token=owner(),lookup=token?storedLookup():null,handle=lookup?.handle,key=lookupKey(token,lookup);
     if(authPending){const sent=featureInFlight;await authPending;if(key!==authKey)return refreshAuthStatus(force);if(force&&handle&&pendingFeatures(handle).some(feature=>!sent.includes(feature)))return refreshAuthStatus(true);return authState;}
@@ -54,7 +58,7 @@
       let next=null,restrictionChanged=false;
       try{
         const response=await fetch(API_URL+'/auth-status',{...(handle?{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({handle,player:lookup.player,checkedAt:lookup.proofCheckedAt,proof:lookup.proof,...(features.length?{features}:{})})}:{}),cache:'no-store',keepalive:features.length>0,signal:AbortSignal.timeout(5000)});
-        if([401,503].includes(response.status)&&testMode&&lookupKey(owner(),storedLookup())===key){sessionStorage.removeItem(LOOKUP_KEY);restrictions.clear();applyIpBlock(null);notifyProfile();return null;}if(response.ok){const data=await response.json();if(lookupKey(owner(),storedLookup())!==key)return authState;if(Array.isArray(data.features))for(const feature of features)if(data.features.includes(feature)){const k=featureKey(handle,feature);profileStore().setItem(k,String(featureDate));if(sessionStorage.getItem(k+'.pending')===String(featureDate))sessionStorage.removeItem(k+'.pending');}if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction);}}
+        if(response.ok){const data=await response.json();if(lookupKey(owner(),storedLookup())!==key)return authState;if(Array.isArray(data.features))for(const feature of features)if(data.features.includes(feature)){const k=featureKey(handle,feature);localStorage.setItem(k,String(featureDate));if(sessionStorage.getItem(k+'.pending')===String(featureDate))sessionStorage.removeItem(k+'.pending');}if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction);}}
       }catch{}
       if(lookupKey(owner(),storedLookup())!==key)return authState;
       const nextCreatorKey=next?.creator===true?key:'',changed=authCreatorKey!==nextCreatorKey||restrictionChanged||JSON.stringify(authState&&[authState.state,authState.emergency,authState.outageSince,authState.creatorAuthRequired])!==JSON.stringify(next&&[next.state,next.emergency,next.outageSince,next.creatorAuthRequired])||!!(next?.emergency&&Date.now()-authFetchedAt>=120000);
@@ -73,13 +77,12 @@
 
   /* 플레이어 정보·인증 증명 */
   function owner(create=false){
-    let token=profileStore().getItem(OWNER_KEY);
-    if(testMode)return testOwner();
-    if(!token&&create){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');if(token.startsWith('7e570000'))token='0'+token.slice(1);profileStore().setItem(OWNER_KEY,token);}
-    return OWNER_TOKEN_PATTERN.test(token||'')?token:'';
+    let token=localStorage.getItem(OWNER_KEY);
+    if((!token||token.startsWith('7e570000'))&&create){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');if(token.startsWith('7e570000'))token='0'+token.slice(1);localStorage.setItem(OWNER_KEY,token);}
+    return OWNER_TOKEN_PATTERN.test(token||'')&&!token.startsWith('7e570000')?token:'';
   }
   function validLookup(data){
-    return !!data&&typeof data.handle==='string'&&(data.handle.startsWith(HANDLE_PREFIX)&&HANDLE_SUFFIX.test(data.handle.slice(HANDLE_PREFIX.length))||data.handle===TEMP_HANDLE&&data.player===TEMP_PLAYER)&&
+    return !!data&&typeof data.handle==='string'&&(data.handle.startsWith(HANDLE_PREFIX)&&HANDLE_SUFFIX.test(data.handle.slice(HANDLE_PREFIX.length))&&!/^3-S2-1-0000000[012]$/.test(data.handle)||data.handle===TEMP_HANDLE&&data.player===TEMP_PLAYER)&&
       typeof data.player==='string'&&data.player.length>0&&data.player.length<=40&&data.player.trim()===data.player&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(data.player)&&
       Number.isSafeInteger(data.checkedAt)&&data.checkedAt>0;
   }
@@ -93,7 +96,7 @@
   }
   function storedLookup(){
     try{
-      const data=JSON.parse(profileStore().getItem(LOOKUP_KEY));
+      const data=JSON.parse(localStorage.getItem(LOOKUP_KEY));
       return validLookup(data)?{...data,nicknameHistory:nicknameHistory(Array.isArray(data.nicknameHistory)?data.nicknameHistory:[],data)}:null;
     }catch{return null;}
   }
@@ -101,9 +104,9 @@
     const timeout=AbortSignal.timeout(9000);
     const token=ownerToken||owner(true);
     if(!token)throw Error('기록 소유권을 확인할 수 없습니다.');
-    const res=await fetch(API_URL+'/handle-lookup',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({handle,...(typeof emergencyCode==='string'?{emergencyCode}:{}),...(adminPassword?(testSuffix(handle)?{testPassword:adminPassword}:{adminPassword}):{}),...(creatorGrant?{creatorGrant}:{})}),cache:'no-store',signal:signal?AbortSignal.any([signal,timeout]):timeout});
+    const res=await fetch(API_URL+'/handle-lookup',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({handle,...(typeof emergencyCode==='string'?{emergencyCode}:{}),...(adminPassword?{adminPassword}:{}),...(creatorGrant?{creatorGrant}:{})}),cache:'no-store',signal:signal?AbortSignal.any([signal,timeout]):timeout});
     const data=await res.json().catch(()=>null);
-    if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;if(data?.code)error.code=data.code;if(['creator_auth_required','creator_auth_invalid'].includes(error.code))challengedHandle=handle;if(data?.code==='ip_restricted'&&data.restriction&&(!testSuffix(handle)||testMode)&&applyIpBlock(data.restriction))notifyProfile();if(data?.code==='upload_restricted'&&handle===playerProfile()?.handle&&owner()===token)await refreshAuthStatus(true);throw error;}
+    if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;if(data?.code)error.code=data.code;if(['creator_auth_required','creator_auth_invalid'].includes(error.code))challengedHandle=handle;if(data?.code==='ip_restricted'&&data.restriction&&applyIpBlock(data.restriction))notifyProfile();if(data?.code==='upload_restricted'&&handle===playerProfile()?.handle&&owner()===token)await refreshAuthStatus(true);throw error;}
     if((data.handle!==handle&&!(typeof emergencyCode==='string'&&data.handle===TEMP_HANDLE))||!validLookup(data)||!OWNER_TOKEN_PATTERN.test(data.proof||''))throw Error('핸들 조회 응답이 올바르지 않습니다.');
     if(data.creator===true)challengedHandle=data.handle;
     applyRestriction(data.handle,null);
@@ -130,9 +133,9 @@
       throw error;
     }
     const observed={handle,player,checkedAt};
-    profileStore().setItem(LOOKUP_KEY,JSON.stringify({...observed,checkedAt:Math.max(checkedAt,latest?.checkedAt||0),proof:data.proof,proofCheckedAt:checkedAt,...(data.creator===true?{creator:true}:{}),nicknameHistory:nicknameHistory(history,current,observed)}));
-    profileStore().setItem(PLAYER_KEY,player);
-    if(data.creator===true||data.test===true)applyIpBlock(null);
+    localStorage.setItem(LOOKUP_KEY,JSON.stringify({...observed,checkedAt:Math.max(checkedAt,latest?.checkedAt||0),proof:data.proof,proofCheckedAt:checkedAt,...(data.creator===true?{creator:true}:{}),nicknameHistory:nicknameHistory(history,current,observed)}));
+    localStorage.setItem(PLAYER_KEY,player);
+    if(data.creator===true)applyIpBlock(null);
     notifyProfile();void refreshAuthStatus(true);
     return {...data,previousPlayer:latest?.player};
   }
@@ -142,12 +145,8 @@
     try{return await requestHandleLookup(authState?.emergency?'':HANDLE_PREFIX+suffix,ownerToken,signal,authState?.emergency?text:undefined,adminPassword,creatorGrant);}catch(error){if(!signal?.aborted&&!(error.status===403&&restrictionFor()))await refreshAuthStatus(true);throw error;}
   }
   async function savePlayerHandle(value,signal,adminPassword){
-    const targetTest=testSuffix(value),previousMode=testMode,previousToken=owner();
-    let token=targetTest?testOwner():localStorage.getItem(OWNER_KEY);
-    if(!OWNER_TOKEN_PATTERN.test(token||'')||(!targetTest&&token.startsWith('7e570000'))){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');if(token.startsWith('7e570000'))token='0'+token.slice(1);localStorage.setItem(OWNER_KEY,token);}
-    const data=targetTest?await requestHandleLookup(HANDLE_PREFIX+value.trim().replace(/^3-S2-1-/i,''),token,signal,undefined,adminPassword):await requestEnteredHandle(value,token,signal,adminPassword);signal?.throwIfAborted();
-    if(testMode!==previousMode||(previousToken&&owner()!==previousToken))throw Error('기록 소유권이 변경되었습니다. 다시 조회해 주세요.');
-    if(targetTest!==testMode){testMode=targetTest;sessionStorage.setItem('nexus.test.mode',targetTest?'1':'0');restrictions.clear();applyIpBlock(null);authCreatorKey='';authFetchedAt=0;}
+    const token=owner(true),data=await requestEnteredHandle(value,token,signal,adminPassword);signal?.throwIfAborted();
+    if(owner()!==token)throw Error('기록 소유권이 변경되었습니다. 다시 조회해 주세요.');
     applyRestriction(data.handle,null);return storeLookup(data);
   }
   function confirmedLookup(){
@@ -167,7 +166,7 @@
   }
   function notifyProfile(){window.dispatchEvent(new Event('nexus-player-change'));}
 
-  function creatorInputRequired(value){return testSuffix(value)||!authState?.emergency&&!!challengedHandle&&HANDLE_PREFIX+value.trim().replace(/^3-S2-1-/i,'')===challengedHandle;}
+  function creatorInputRequired(value){return !authState?.emergency&&!!challengedHandle&&HANDLE_PREFIX+value.trim().replace(/^3-S2-1-/i,'')===challengedHandle;}
   function creatorPasswordField(){
     const field=document.createElement('div');field.className='nx-creator-password';field.hidden=true;
     const input=document.createElement('input');Object.assign(input,{type:'password',autocomplete:'current-password',placeholder:'관리자 암호',maxLength:1024});input.setAttribute('aria-label','관리자 암호');
@@ -179,7 +178,7 @@
     const summary=find('summary'),editor=find('editor'),name=find('name'),suffix=find('suffix'),edit=find('edit'),input=find('handle'),lookup=find('lookup'),cancel=find('cancel'),status=find('status');
     const lookupLabel=lookup.textContent.trim(),password=creatorPasswordField();
     input.closest('.player-input-group').after(password.field);
-    function passwordState(busy=false){const test=testSuffix(input.value);password.input.placeholder=test?'테스트 비밀번호':'관리자 암호';password.input.setAttribute('aria-label',password.input.placeholder);const needed=creatorInputRequired(input.value);editor.toggleAttribute('data-password',needed);password.field.hidden=!needed;password.input.disabled=busy;if(!needed)password.input.value='';lookup.disabled=busy||!validInput(input.value)||needed&&(!password.input.value||test&&password.input.value.length<4);}
+    function passwordState(busy=false){const needed=creatorInputRequired(input.value);editor.toggleAttribute('data-password',needed);password.field.hidden=!needed;password.input.disabled=busy;if(!needed)password.input.value='';lookup.disabled=busy||!validInput(input.value)||needed&&!password.input.value;}
     password.input.addEventListener('input',()=>passwordState(!!request));password.input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!lookup.disabled)lookup.click();}});
     let request,editing=false,shownKey='',lastWidth=-1,inputMode='';
     // 번호 전체를 먼저 확보한 뒤 이름을 가용 너비에 맞춘다. 긴 이름은 최소 크기와 title을 유지한다.
@@ -240,28 +239,28 @@
     return {ownerToken,player,handleLookup:{handle:handleLookup.handle,checkedAt:handleLookup.checkedAt},...(hasHistory?{nicknameHistory:nicknameHistory(history)}:{})};
   }
   function backupOwnership(){
-    if(testMode)throw Error('테스트 세션에서는 운영 소유권 백업을 변경할 수 없습니다.');
     const token=owner();
     if(!token)return null;
     const lookup=storedLookup();
-    if(!lookup)return validateOwnership({ownerToken:token,player:profileStore().getItem(PLAYER_KEY)||''});
+    if(!lookup)return validateOwnership({ownerToken:token,player:localStorage.getItem(PLAYER_KEY)||''});
     const {player,handle,checkedAt,nicknameHistory}=lookup;
     return validateOwnership({ownerToken:token,player,handleLookup:{handle,checkedAt},...(nicknameHistory.length>(handle===TEMP_HANDLE?0:1)?{nicknameHistory}:{})});
   }
   function restoreOwnership(data,verified){
-    if(testMode)throw Error('테스트 세션에서는 운영 소유권 백업을 변경할 수 없습니다.');
     const {ownerToken,player,handleLookup,nicknameHistory:history=[]}=validateOwnership(data);
+    if(ownerToken.startsWith('7e570000')||/^3-S2-1-0000000[012]$/.test(handleLookup?.handle||''))throw Error('폐기된 계정의 소유권 백업입니다.');
     if(!validLookup(verified)||verified.handle!==handleLookup?.handle||verified.player!==player||verified.checkedAt!==handleLookup.checkedAt||!OWNER_TOKEN_PATTERN.test(verified.proof||'')||verified.checkedAt>Date.now()||Date.now()-verified.checkedAt>=(verified.creator?CREATOR_PROOF_MS:29*60*1000)||!profileUsable(verified))throw Error('플레이어 인증이 유효하지 않습니다. 다시 인증해 주세요.');
     const current=owner()===ownerToken?storedLookup():null;
     const observed={handle:verified.handle,player,checkedAt:verified.checkedAt};
     const merged=nicknameHistory(history,current?.nicknameHistory||[],current,observed).filter(entry=>entry.checkedAt<=verified.checkedAt);
-    profileStore().setItem(OWNER_KEY,ownerToken);
-    profileStore().setItem(PLAYER_KEY,player);
-    profileStore().setItem(LOOKUP_KEY,JSON.stringify({...observed,proof:verified.proof,proofCheckedAt:verified.checkedAt,...(verified.creator===true?{creator:true}:{}),nicknameHistory:merged}));
-    if(owner()!==ownerToken||profileStore().getItem(PLAYER_KEY)!==player||!confirmedLookup())throw Error('플레이어 인증 및 소유권을 저장하지 못했습니다.');
+    localStorage.setItem(OWNER_KEY,ownerToken);
+    localStorage.setItem(PLAYER_KEY,player);
+    localStorage.setItem(LOOKUP_KEY,JSON.stringify({...observed,proof:verified.proof,proofCheckedAt:verified.checkedAt,...(verified.creator===true?{creator:true}:{}),nicknameHistory:merged}));
+    if(owner()!==ownerToken||localStorage.getItem(PLAYER_KEY)!==player||!confirmedLookup())throw Error('플레이어 인증 및 소유권을 저장하지 못했습니다.');
     notifyProfile();
   }
   async function linkBackupHandle(suffix,ownership,signal){
+    if(ownership.ownerToken.startsWith('7e570000')||/^3-S2-1-0000000[012]$/.test(ownership.handleLookup?.handle||''))throw Error('폐기된 계정의 소유권 백업입니다.');
     const current=confirmedLookup(),creatorGrant=storedLookup()?.creator&&current?{...current,ownerToken:owner()}:undefined;
     const verified=await requestEnteredHandle(suffix,ownership.ownerToken,signal,undefined,creatorGrant);
     const {handle,player,checkedAt}=verified;
@@ -385,17 +384,17 @@
     for(let months=1;months<=120;months++){const end=addMonths(restriction.createdAt,months);if(end===restriction.endsAt)return months+'개월';if(end>restriction.endsAt)break;}
     const days=Math.round((restriction.endsAt-restriction.createdAt)/DAY_MS);return days>0?days+'일':'';
   }
-  let gate=null,gateKey='',gateTimer=0,gateRequest=null,gateEntered=null,gateRejected=null,gateEnterTimer=0,gateObserver=null,gateCreatorRecovery=false,gateTestChange=false;
+  let gate=null,gateKey='',gateTimer=0,gateRequest=null,gateEntered=null,gateRejected=null,gateEnterTimer=0,gateObserver=null,gateCreatorRecovery=false;
   function gateStyle(){if(!document.getElementById('nexusGateStyle')){const style=document.createElement('style');style.id='nexusGateStyle';style.textContent=GATE_CSS;document.head.append(style);}}
   function gateMode(){
     const profile=playerProfile();
-    if(gateCreatorRecovery||gateTestChange)return 'auth';
+    if(gateCreatorRecovery)return 'auth';
     if(ipBlock||restrictionFor(profile))return 'blocked';
     if(gateRejected)return 'rejected';
     if(gateEntered)return 'done';
     return localProfileUsable(profile)?'':'auth';
   }
-  function gateInputMode(){return gateCreatorRecovery||gateTestChange||testMode?'handle':authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';}
+  function gateInputMode(){return gateCreatorRecovery?'handle':authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';}
   function element(tag,props={},...children){const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(child=>child!=null));return node;}
   function gateBrand(sub,welcome=false){return element('div',{className:'ng-brand'},element('img',{src:'./asset/brand/android-chrome-192.png',alt:'',width:64,height:64}),element('h2',{id:'nexusGateTitle',textContent:'개복디 넥서스'}),welcome?element('div',{className:'ng-welcome',textContent:'어서 오세요!'}):null,element('p',{textContent:sub}));}
   function gateFoot(){return element('p',{className:'ng-foot',textContent:'by VAERON'});}
@@ -413,7 +412,7 @@
     if(recovery){const cancel=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'취소'});cancel.addEventListener('click',()=>{gateRequest?.abort();gateRequest=null;gateCreatorRecovery=false;renderGate();});button.after(cancel);}
     const showError=text=>{error.textContent=text||'';error.hidden=!text;field.toggleAttribute('data-error',!!text);};
     const valid=()=>recovery?HANDLE_SUFFIX.test(input.value.trim()):validInput(input.value);
-    const passwordState=()=>{const test=testSuffix(input.value);password.input.placeholder=test?'테스트 비밀번호':'관리자 암호';password.input.setAttribute('aria-label',password.input.placeholder);const needed=recovery||creatorInputRequired(input.value);password.field.hidden=!needed;password.input.disabled=!!gateRequest;if(!needed)password.input.value='';button.disabled=!!gateRequest||!valid()||needed&&(!password.input.value||test&&password.input.value.length<4);};
+    const passwordState=()=>{const needed=recovery||creatorInputRequired(input.value);password.field.hidden=!needed;password.input.disabled=!!gateRequest;if(!needed)password.input.value='';button.disabled=!!gateRequest||!valid()||needed&&!password.input.value;};
     input.addEventListener('input',()=>{if(!emergency)input.value=input.value.trim().replace(/^3-S2-1-/i,'');showError('');passwordState();});
     password.input.addEventListener('input',()=>{showError('');passwordState();});passwordState();
     form.addEventListener('submit',async event=>{
@@ -424,7 +423,7 @@
         let result;
         if(recovery){const token=owner(true),data=await requestHandleLookup(HANDLE_PREFIX+entered,token,pending.signal,undefined,password.input.value);pending.signal.throwIfAborted();if(!data.creator||owner()!==token)throw Error('제작자 인증을 확인하지 못했습니다.');result=storeLookup(data);}else result=await savePlayerHandle(entered,pending.signal,password.input.value);
         if(gateRequest!==pending)return;
-        gateRequest=null;gateCreatorRecovery=false;gateTestChange=false;gateRejected=null;gateEntered=result.handle===TEMP_HANDLE?{player:result.player,handle:result.handle}:null;renderGate();
+        gateRequest=null;gateCreatorRecovery=false;gateRejected=null;gateEntered=result.handle===TEMP_HANDLE?{player:result.player,handle:result.handle}:null;renderGate();
       }catch(error){
         if(gateRequest!==pending)return;
         gateRequest=null;
@@ -447,7 +446,7 @@
     const row=(name,value,permanent)=>{const b=element('b',{textContent:value});if(permanent)b.dataset.permanent='';rows.append(element('div',{},element('span',{textContent:name}),b));};
     if(detailed){row('제한 사유',restriction.reason||'입력 없음');const period=restriction.endsAt===null&&(auto||ipBlock)?'무기한':restrictionPeriod(restriction);if(period)row('정지 기간',period,restriction.endsAt===null);row('만료일',restriction.endsAt===null?'없음':kstTime(restriction.endsAt));}
     const who=auto?element('p',{className:'ng-sub',textContent:'부정 행위가 감지되어 서비스 이용이 제한되었습니다.'}):profile?element('p',{className:'ng-who',textContent:profile.handle===TEMP_HANDLE?profile.player:profile.player+' · '+profile.handle}):null;
-    const retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:testMode?'테스트 인증 변경':'제작자 재인증'});retry.addEventListener('click',()=>{if(testMode)gateTestChange=true;else gateCreatorRecovery=true;renderGate();});
+    const retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'제작자 재인증'});retry.addEventListener('click',()=>{gateCreatorRecovery=true;renderGate();});
     return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,element('p',{className:'ng-note',textContent:restriction.endsAt===null||!detailed?'제작자 Discord로 문의해 주세요.':'만료일이 지나면 자동으로 풀립니다.'}),retry,gateFoot());
   }
   function gateRejectedCard(){
@@ -469,7 +468,7 @@
     if(restriction&&Number.isSafeInteger(restriction.endsAt))gateTimer=setTimeout(()=>void refreshAuthStatus(true),Math.min(Math.max(restriction.endsAt-Date.now()+1000,1000),2147483647));
     if(!mode&&!gateRequest){
       if(gate){gateRequest?.abort();gateRequest=null;gate.remove();gate=null;gateKey='';lockPage(false);}
-      if(profileUsable(profile)){const mode=window.NEXUS_WINDOW_MODE;markFeature(mode==='builder'?'builder':mode==='nexus'||mode==='combined'?'unitboard':document.querySelector('[data-action=switchMainView][aria-current=page]')?.dataset.view);if(mode==='combined')markFeature('builder');}renderChip();return;
+      renderChip();return;
     }
     if(gateRequest&&mode!=='blocked')return;
     const key=gateCurrentKey();
@@ -543,6 +542,6 @@
   function closePlayerPop(){if(!playerPop||playerPop.hidden)return;playerPop.hidden=true;const password=playerPop.querySelector('.nx-creator-password input');if(password)password.value='';chip?.setAttribute('aria-expanded','false');}
   window.addEventListener('nexus-player-change',()=>{renderGate();if(playerPop&&!playerPop.hidden)playerPopEditor.sync();});
   if(document.body)renderGate();else document.addEventListener('DOMContentLoaded',renderGate,{once:true});
-  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,isTest:()=>testMode,markFeature,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,ensureLookup,notifyProfile,bindProfileEditor});
+  window.NexusPlayer=Object.freeze({validateOwnership,backupOwnership,restoreOwnership,linkBackupHandle,ownershipKeys:Object.freeze([OWNER_KEY,PLAYER_KEY,LOOKUP_KEY]),API_URL,markFeature,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,ensureLookup,notifyProfile,bindProfileEditor});
   void refreshAuthStatus();
 })();

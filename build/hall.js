@@ -44,7 +44,7 @@ ${cardCore(r,rank,metrics)}
   }
   /* ── 03 · 기록 API ── */
   async function api(path='',options={}){
-    const headers={'Accept':'application/json'};if(window.NexusPlayer.isTest())headers.Authorization='Bearer '+owner();
+    const headers={'Accept':'application/json'};
     if(options.auth){const token=owner(options.method==='POST'&&path==='');if(!token)throw Error('이 브라우저에 등록된 기록 소유권이 없습니다.');headers.Authorization=`Bearer ${token}`;}
     if(options.data)headers['Content-Type']='application/json';
     const res=await fetch(`${API_URL}${path}`,{method:options.method||'GET',headers,body:options.data?JSON.stringify(options.data):undefined,cache:'no-store',signal:options.signal});
