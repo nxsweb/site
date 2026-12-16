@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V8";
-        window.APP_BUILD = "2612160932"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612161016"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false; // GitHub Pages 웹 배포에서는 기존 버전 확인을 유지한다.
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -500,11 +500,12 @@
                         </dl>
 
                         <section class="nx-admin-section nx-admin-security-summary">
-                            <div class="nx-admin-line"><h3>보안 현황</h3><small id="nxSecurityStatus" class="nx-admin-bar-status" data-state="unknown" role="status">감지 미확인</small></div>
+                            <div class="nx-admin-line"><h3>보안 현황</h3></div>
                             <dl class="nx-admin-metrics nx-admin-security-metrics">
-                                <div data-tone="blue"><dt><button type="button" data-admin-action="open-security">오늘 감지</button></dt><dd data-admin-count="securityToday">—</dd></div>
-                                <div data-tone="gold"><dt><button type="button" data-admin-action="security-warn">주의</button></dt><dd data-admin-count="securityWarn">—</dd></div>
-                                <div data-tone="red"><dt><button type="button" data-admin-action="security-suspect">의심</button></dt><dd data-admin-count="securitySuspect">—</dd></div>
+                                <div data-tone="blue"><dt><button type="button" data-admin-action="open-security"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L19 6V11C19 16 16 19 12 21C8 19 5 16 5 11V6Z M12 8V13 M12 16H12.01"/></svg>오늘 감지</button></dt><dd data-admin-count="securityToday">—</dd><small class="nx-admin-tile-unit nx-admin-metric-caption">감지 건수</small></div>
+                                <div data-tone="gold"><dt><button type="button" data-admin-action="security-warn"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L22 20H2Z M12 9V13 M12 16H12.01"/></svg>주의</button></dt><dd data-admin-count="securityWarn">—</dd><small class="nx-admin-tile-unit nx-admin-metric-caption">플레이어</small></div>
+                                <div data-tone="red"><dt><button type="button" data-admin-action="security-suspect"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11H17V21H7Z M8 11V8A4 4 0 0 1 16 8V11 M12 15V17"/></svg>의심</button></dt><dd data-admin-count="securitySuspect">—</dd><small class="nx-admin-tile-unit nx-admin-metric-caption">플레이어</small></div>
+                            <div><dt><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12H7L9.5 6L14.5 18L17 12H21"/></svg>보안 점검</dt><dd id="nxSecurityStatus" data-state="unknown" role="status">미확인</dd><small class="nx-admin-tile-unit nx-admin-metric-caption" id="nxSecurityStatusTime">미확인</small></div>
                             </dl>
                             <div id="nxSecurityFeed" hidden></div>
                         </section>
@@ -512,7 +513,7 @@
                         <p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p>
                         <div class="nx-admin-dashboard-grid">
                         <section class="nx-admin-section nx-admin-recent">
-                            <div class="nx-admin-line"><h3>최근 알림</h3><button type="button" id="nxAdminRecentClear" class="nx-admin-control" data-admin-action="recent-clear">최근 기록 제거</button></div>
+                            <div class="nx-admin-line"><h3>최근 알림</h3><button type="button" id="nxAdminRecentClear" class="nx-admin-recent-clear" data-admin-action="recent-clear" title="최근 알림 표시만 제거" aria-label="최근 기록 제거"><svg class="nx-admin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7H20 M9 7V4H15V7 M6 7L7.5 21H16.5L18 7 M10 11V17 M14 11V17"/></svg>기록 제거</button></div>
                             <div id="nxAdminRecent" class="nx-admin-recent-list"></div>
                         </section>
                         <section class="nx-admin-section">
@@ -583,9 +584,8 @@
                                 <form id="nxRestrictionSearch" class="nx-admin-management-form nx-admin-list-search">
                                     <input name="q" type="search" placeholder="유저명 또는 핸들 검색" aria-label="이용 제한 검색" maxlength="80">
                                     <button type="submit" class="nx-admin-control">검색</button>
-                                    <label id="nxPlayerScope" hidden><input type="checkbox" role="switch" aria-label="오늘 방문자만 보기"><span>오늘</span></label>
                                 </form>
-                                <div class="nx-admin-security-filter"><small id="nxPlayerScopeCount" class="nx-admin-muted"></small><button type="button" id="nxSecurityRiskClear" class="nx-admin-control" data-admin-action="security-filter-clear" hidden>필터 해제</button></div>
+                                <div id="nxPlayerScope" class="nx-admin-security-filter" hidden><div class="nx-admin-player-list-title"><strong>플레이어 목록</strong><small id="nxPlayerScopeCount" class="nx-admin-muted" role="status"></small><button type="button" id="nxSecurityRiskClear" class="nx-admin-control" data-admin-action="security-filter-clear" hidden>필터 해제</button></div><div class="nx-admin-player-segments" role="group" aria-label="플레이어 조회 범위"><button type="button" data-player-scope="all" aria-pressed="true">전체 <strong id="nxPlayerCountAll">—</strong></button><button type="button" data-player-scope="today" aria-pressed="false">오늘 <strong id="nxPlayerCountToday">—</strong></button></div></div>
                                 <div id="nxRestrictionRows"></div>
                             </div>
                             <div id="nxRestrictionFocus" class="nx-admin-focus" hidden></div>
