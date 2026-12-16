@@ -71,7 +71,7 @@
   let tab, state = initialState();
   const pollIntervalMs = 30_000;
 
-  let recentHiddenThrough=0,viewRevision=0,eventRevision=0;
+  let recentHiddenThrough=0,viewRevision=0,eventRevision=0,testMode=false;
   try{recentHiddenThrough=Number(localStorage.getItem('nexus-admin-recent-hidden-through')||0);}catch{}
   function initialState() {
     return {counts:null,summaryAt:null,feedAt:0,statuses:[],statusAt:0,cursor:null,checks:new Map(),
@@ -190,7 +190,7 @@
     return authToken;
   }
   function active(epoch) { return epoch===generation && Boolean(token()); }
-  function updateAuth() {
+  function updateAuth() {const modeButton=dialog.querySelector('[data-admin-action=test-mode]');modeButton.hidden=!authToken;if(!authToken){testMode=false;modeButton.textContent='테스트 모드';modeButton.setAttribute('aria-pressed','false');get('nxAdminTestReset').hidden=true;}
     form.hidden=Boolean(authToken);
     panel.hidden=!authToken;
     for(const button of authButtons) button.hidden=!authToken;
@@ -232,7 +232,7 @@
   async function api(path,body,auth=true) {
     const current=token(),epoch=generation;
     if(auth&&!current) throw Error('제작자 인증이 필요합니다.');
-    const response=await fetch(window.NexusPlayer.API_URL+'/admin/'+path,{
+    const scoped=testMode&&/^(?:events|players\/detail|lists|feedback|records|record-removals|restrictions|ip-restrictions|ips\/lookup|players\/lookup|auto-restrictions|deletions|history|test-reset)(?:[/?]|$)/.test(path);const response=await fetch(window.NexusPlayer.API_URL+'/admin/'+path+(scoped?(path.includes('?')?'&':'?')+'test=1':''),{
       method:body===undefined?'GET':'POST',headers:{Accept:'application/json',...(auth?{Authorization:'Bearer '+current}:{}),
         ...(body===undefined?{}:{'Content-Type':'application/json'})},
       body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(35000)
@@ -318,7 +318,18 @@
     if(at&&Math.floor((at+32400000)/86400000)!==Math.floor((Date.now()+32400000)/86400000))today=Number.isFinite(today)?0:today;
     get('nxPlayerCountAll').textContent=Number.isFinite(all)?fmt.format(all):'—';get('nxPlayerCountToday').textContent=Number.isFinite(today)?fmt.format(today):'—';
   }
-  function renderCounts() {
+  function renderFeatures(){
+    const root=get('nxAdminFeatureUsage'),values=state.counts?.features;root.replaceChildren();
+    if(!values){root.append(element('small','집계 대기','nx-admin-muted'));return;}
+    const items=[['unitboard','유닛도감','#83baf4'],['checklist','체크리스트','#b29bea'],['builder','빌더','#6dcab2']].map(([key,label,color])=>({label,color,hits:Math.max(0,Number(values[key])||0)})).sort((a,b)=>b.hits-a.hits);
+    const total=items.reduce((sum,item)=>sum+item.hits,0),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 140 140');svg.setAttribute('role','img');svg.setAttribute('aria-label',items.map(item=>item.label+' '+fmt.format(item.hits)+'회').join(', '));
+    const make=(tag,attrs,text)=>{const node=document.createElementNS(svg.namespaceURI,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));if(text)node.textContent=text;svg.append(node);return node;};
+    const circle={cx:70,cy:70,r:54,fill:'none','stroke-width':15};make('circle',{...circle,stroke:'#292e35'});let offset=0;
+    for(const item of items){if(!item.hits)continue;const share=item.hits/total*100;make('circle',{...circle,stroke:item.color,pathLength:100,'stroke-dasharray':share+' '+(100-share),'stroke-dashoffset':-offset,transform:'rotate(-90 70 70)'});offset+=share;}
+    make('text',{x:70,y:66,'text-anchor':'middle','font-size':10,fill:'var(--admin-muted)'},total?'가장 많이 이용':'이용 현황');make('text',{x:70,y:84,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--admin-ink)'},total?items[0].label:'집계 없음');
+    const legend=element('div',undefined,'nx-admin-feature-legend');for(const item of items){const row=element('div',undefined,'nx-admin-line'),dot=element('i');dot.style.backgroundColor=item.color;row.append(dot,element('span',item.label),element('strong',fmt.format(item.hits)+'회'));legend.append(row);}root.append(svg,legend);
+  }
+  function renderCounts() {renderFeatures();
     const values={...state.counts,unread:state.unread.size};get('nxAdminMarkAll').disabled=state.unread.size===0;if(state.summaryAt!==null&&Math.floor((state.summaryAt+32400000)/86400000)!==Math.floor((Date.now()+32400000)/86400000)){values.playersToday=0;}
     for(const el of countFields) {
       const value=values[el.dataset.adminCount];
@@ -580,7 +591,8 @@
     renderPagination(get('nxEventPages'),data,page=>void loadEvents(page));
     const rows=data.rows.filter(event=>event.kind==='feedback'||Number(event.createdAt)>=alertDay());
     if(!rows.length){root.append(emptyMessage(data.loading?'조회 중…':data.loaded?'표시할 알림이 없습니다.':'알림 조회 대기 중'));return;}
-    for(const event of rows){
+    const groups=[['시스템 알림',rows.filter(e=>['error','outage','recovery'].includes(e.kind))],['확인 필요',rows.filter(e=>!['error','outage','recovery'].includes(e.kind)&&eventCanExpand(e,eventPresentation(e)))],['일반 알림',rows.filter(e=>!['error','outage','recovery'].includes(e.kind)&&!eventCanExpand(e,eventPresentation(e)))]];
+    for(const [label,items] of groups){if(!items.length)continue;root.append(element('h4',label+' · '+fmt.format(items.length)+'건','nx-admin-event-day'));for(const event of items){
       const presentation=eventPresentation(event),expandable=eventCanExpand(event,presentation),expanded=expandable&&state.openedEvent===event.id,unread=state.unread.has(event.id);
       const entry=element('article',undefined,'nx-admin-event-entry'),row=button('',()=>openEvent(event),'nx-admin-event');
       row.dataset.eventId=event.id;row.dataset.kind=event.kind;
@@ -609,7 +621,7 @@
         detail.append(actions);entry.append(detail);
       }
       root.append(entry);
-    }
+    }}
   }
   async function loadEvents(page=listState('events').page,preserve=false,focus={}){
     if(!token())return;
@@ -1142,7 +1154,7 @@
       if(!data.ips?.length)section.append(emptyMessage('수집된 IP 내역 없음'));
       section.append(element('h4','활동 이력'));
       const activityHead=element('div',undefined,'nx-admin-player-activity nx-admin-player-activity-head');activityHead.append(element('small','활동'),element('small','횟수'),element('small','최근 시각'));section.append(activityHead);
-      const types={visit:'방문',auth:'인증',record:'기록 등록',feedback:'건의사항',deletion:'삭제 요청'};
+      const types={visit:'방문',auth:'인증',record:'기록 등록',feedback:'건의사항',deletion:'삭제 요청',unitboard:'유닛도감',checklist:'체크리스트',builder:'빌더'};
       const rows=activity.filter(item=>!item.action.startsWith('visit:'));
       if(!rows.length)section.append(emptyMessage('수집된 활동 이력 없음'));
       for(const item of rows){const row=element('div',undefined,'nx-admin-player-activity');row.append(element('strong',types[item.action]||item.action),element('span',fmt.format(item.hits)+'회'),element('time',ipWhen(item.lastAt)||'—'));section.append(row);}
@@ -1235,17 +1247,17 @@
         const rows=ban.source==='auto'?auto.handles.map(h=>ipLeaf([element('b',h.player||'-'),' '+h.handle],[ipWhen(h.at)],ipBadge(h.source==='bypass'?'우회 시도로 추가':'시도',h.source==='bypass'?'gold':'red'))):[];
         card.append(ipTree(head,rows));
       }
-      if(live){const key='auto:'+auto.id,release=moderationButton(current.ipConfirm===key?'해제 확정':'해제',()=>{if(current.ipConfirm!==key){current.ipConfirm=key;renderModeration('restrictions');return;}void ipMutation('auto-restrictions/'+auto.id+'/release',{});},'nx-admin-control nx-admin-success',current.busy);const line=element('div',undefined,'nx-admin-row-controls');line.append(release);card.append(line);}
-      const actions=element('div',undefined,'nx-admin-row-controls');if(!live&&auto.ip)actions.append(moderationButton('재등록',()=>openRestrictionLookup(auto.ip,true),'nx-admin-control',current.busy));actions.append(restrictionDeleteControl('auto-restrictions/'+auto.id+'/remove',current));card.append(actions);root.append(card);
+      const actions=element('div',undefined,'nx-admin-row-controls');if(live){const key='auto:'+auto.id,release=moderationButton(current.ipConfirm===key?'해제 확정':'해제',()=>{if(current.ipConfirm!==key){current.ipConfirm=key;renderModeration('restrictions');return;}void ipMutation('auto-restrictions/'+auto.id+'/release',{});},'nx-admin-control nx-admin-success',current.busy);actions.append(release);}
+      if(!live&&auto.ip)actions.append(moderationButton('재등록',()=>openRestrictionLookup(auto.ip,true),'nx-admin-control',current.busy));actions.append(restrictionDeleteControl('auto-restrictions/'+auto.id+'/remove',current));card.append(actions);root.append(card);
     }
     const bans=data.ips;
     if(bans.length){
       const card=element('section',undefined,'nx-admin-ip-card');card.append(element('h3','IP 제한 기록'));
       for(const ban of bans){
         const live=!ban.releasedAt,head=element('div',undefined,'nx-admin-ip-head');head.append(element('strong',ban.ip||'(보관 기간 경과)'),element('small',(ban.reason||'사유 없음')+' · '+formatDate(ban.createdAt)));
-        head.append(live?ipBadge('정지','red'):ipBadge('해제','green'));
-        if(live){const key='ip:'+ban.id,release=rowIconButton(current.ipConfirm===key?'해제 확정':'해제','unlock',()=>{if(current.ipConfirm!==key){current.ipConfirm=key;renderModeration('restrictions');return;}void ipMutation('ip-restrictions/'+ban.id+'/release',{});},'nx-admin-control nx-admin-success'+(current.ipConfirm===key?' is-confirm':''),current.busy);head.append(release);}
-        if(!live&&ban.ip)head.append(moderationButton('재등록',()=>openRestrictionLookup(ban.ip,true),'nx-admin-control',current.busy));head.append(restrictionDeleteControl('ip-restrictions/'+ban.id+'/remove',current));
+        head.append(live?ipBadge('정지','red'):ipBadge('해제','green'));const actions=element('div',undefined,'nx-admin-row-controls');
+        if(live){const key='ip:'+ban.id,release=rowIconButton(current.ipConfirm===key?'해제 확정':'해제','unlock',()=>{if(current.ipConfirm!==key){current.ipConfirm=key;renderModeration('restrictions');return;}void ipMutation('ip-restrictions/'+ban.id+'/release',{});},'nx-admin-control nx-admin-success'+(current.ipConfirm===key?' is-confirm':''),current.busy);actions.append(release);}
+        if(!live&&ban.ip)actions.append(moderationButton('재등록',()=>openRestrictionLookup(ban.ip,true),'nx-admin-control',current.busy));actions.append(restrictionDeleteControl('ip-restrictions/'+ban.id+'/remove',current));head.append(actions);
         card.append(ipTree(head,ban.handles.map(h=>ipLeaf([element('b',h.player||'-'),' '+h.handle],[ipWhen(h.at)],ipBadge('우회 시도','gold')))));
       }
       root.append(card);
@@ -1315,7 +1327,7 @@
       if(!active(epoch))return;
       if(!Array.isArray(data.items))throw Error('서비스 상태 응답 형식 오류');
       state.statuses=services.map(name=>data.items.find(item=>item.name===name)||{name,state:'unknown',detail:'미점검'});state.statusAt=Date.now();
-      if(!state.counts) {
+      if(!state.counts&&!testMode) {
         const match=state.statuses.find(item=>item.name==='D1'&&item.state==='ok')?.detail.match(/^기록 (\d+) · 삭제 대기 (\d+) · \d+ms$/);
         if(match){state.counts={total:Number(match[1]),pending:Number(match[2])};renderCounts();}
       }
@@ -1340,7 +1352,7 @@
         if(!initial)query.set('after',state.cursor);if(!withSummary)query.set('summary','0');else query.set('players','1');
         const revision=eventRevision,data=await api('events?'+query);if(!active(epoch)||revision!==eventRevision)return;
         if(!Array.isArray(data.events)||!Number.isSafeInteger(data.latest))throw Error('운영 알림 응답 형식 오류');
-        if(!initial&&data.latest<state.cursor){state.cursor=null;state.recent=[];state.summaryAt=null;recentHiddenThrough=0;try{localStorage.removeItem('nexus-admin-recent-hidden-through');}catch{}continue;}
+        if(!initial&&data.latest<state.cursor){state.cursor=null;state.recent=[];state.summaryAt=null;recentHiddenThrough=0;try{if(!testMode)localStorage.removeItem('nexus-admin-recent-hidden-through');}catch{}continue;}
         const valid=data.events.filter(event=>event.kind!=='security'&&Number.isSafeInteger(event.id)&&event.id>(state.cursor||0));
         if(!initial)for(const event of valid)state.unread.add(event.id);if(valid.length){const known=new Set(valid.map(event=>event.id));state.recent=[...valid,...state.recent.filter(event=>!known.has(event.id))].sort((a,b)=>b.id-a.id).slice(0,10);}
         if(Number.isSafeInteger(data.oldestToday)){const before=state.recent.length;state.recent=state.recent.filter(e=>data.oldestToday>0&&e.id>=data.oldestToday);for(const id of state.unread)if(!data.oldestToday||id<data.oldestToday)state.unread.delete(id);changed ||= before!==state.recent.length;}
@@ -1442,7 +1454,8 @@
     if(button.dataset.adminCheck) {if(tab==='dashboard'){selectTab('checks',true);systemSection='checks';}if(button.dataset.adminCheck==='emergency'){state.emergencyPanel=true;state.showingChecks=false;renderChecks();get('nxAdminCheckResults').scrollIntoView({block:'nearest'});get('adminEmergencyKey').focus();return;}state.emergencyPanel=false;get('adminEmergencyKey').value='';void run('check',{kind:button.dataset.adminCheck});return;}
     if(button.dataset.adminTest) {void run('test',{kind:button.dataset.adminTest});return;}
     switch(button.dataset.adminAction){
-      case 'open-events':selectTab('events',true);void loadEvents(1);break;
+      case 'test-mode':{if(busy||state.moderation.busy||state.feedbackFocus?.busy)return;get('nxAdminTestResetConfirm')?.remove();testMode=!testMode;generation++;eventRevision++;polling=false;state=initialState();recentHiddenThrough=testMode?0:Number(localStorage.getItem('nexus-admin-recent-hidden-through')||0);button.setAttribute('aria-pressed',String(testMode));button.textContent=testMode?'테스트 중':'테스트 모드';get('nxAdminTestReset').hidden=!testMode;selectTab('dashboard');renderCounts();renderDashboard();renderRecent();renderEvents();renderManagement();void refresh(true);break;}
+      case 'test-reset':{if(!testMode||busy)break;const existing=get('nxAdminTestResetConfirm');if(existing){existing.remove();break;}const box=element('div',undefined,'nx-admin-clear-confirm');box.id='nxAdminTestResetConfirm';box.append(element('p','테스트 기록·건의사항·이용 제한·세션만 초기화하시겠습니까?'));const actions=element('div',undefined,'nx-admin-actions'),cancel=element('button','취소','nx-admin-control'),confirm=element('button','초기화','nx-admin-control nx-admin-danger');cancel.type=confirm.type='button';cancel.addEventListener('click',()=>box.remove());confirm.addEventListener('click',()=>{box.remove();if(!testMode||busy)return;const epoch=generation;setBusy(true);void api('test-reset',{confirm:true}).then(()=>{if(active(epoch)){state=initialState();eventRevision++;recentHiddenThrough=0;renderCounts();renderRecent();renderEvents();void refresh(true);note('nxAdminTestNote','테스트 데이터 초기화 완료','ok');}}).catch(error=>note('nxAdminTestNote',error.message,'error')).finally(()=>{if(active(epoch))setBusy(false);});});actions.append(cancel,confirm);box.append(actions);get('nxAdminTestReset').after(box);break;}
       case 'clear-events':{const existing=get('nxAdminClearConfirm');if(existing){existing.remove();break;}const box=element('div',undefined,'nx-admin-clear-confirm');box.id='nxAdminClearConfirm';box.append(element('p','모든 알림 기록을 삭제하시겠습니까? 실제 기록, 건의사항, 이용 제한 등 운영 데이터는 삭제되지 않습니다.'));const actions=element('div',undefined,'nx-admin-actions');const cancel=element('button','취소','nx-admin-control'),confirm=element('button','전체 삭제','nx-admin-control nx-admin-danger');cancel.type=confirm.type='button';cancel.addEventListener('click',()=>box.remove());confirm.addEventListener('click',()=>void clearEvents(box));actions.append(cancel,confirm);box.append(actions);get('nxAdminTodayCount').closest('.nx-admin-alert-heading').after(box);break;}
       case 'mark-all':state.unread.clear();renderCounts();renderEvents();break;
       case 'open-records':selectManagement('records');break;
@@ -1453,7 +1466,7 @@
       case 'open-players':void openPlayers();break;
       case 'logout':logout();break;
       case 'status':void refresh(true);break;
-      case 'recent-clear':{const cutoff=Math.max(0,...state.recent.map(item=>item.id));if(cutoff){recentHiddenThrough=Math.max(recentHiddenThrough,cutoff);try{localStorage.setItem('nexus-admin-recent-hidden-through',String(recentHiddenThrough));}catch{}}renderRecent();break;}
+      case 'recent-clear':{const cutoff=Math.max(0,...state.recent.map(item=>item.id));if(cutoff){recentHiddenThrough=Math.max(recentHiddenThrough,cutoff);try{if(!testMode)localStorage.setItem('nexus-admin-recent-hidden-through',String(recentHiddenThrough));}catch{}}renderRecent();break;}
       case 'emergency-close':state.emergencyPanel=false;get('adminEmergencyKey').value='';emergencyResult('검사 결과 —');renderChecks();break;
       case 'check-back':state.showingChecks=false;state.emergencyPanel=false;get('adminEmergencyKey').value='';emergencyResult('검사 결과 —');renderChecks();break;
       case 'check-results':state.emergencyPanel=false;get('adminEmergencyKey').value='';state.showingChecks=true;renderChecks();get('nxAdminCheckResults').scrollIntoView({block:'nearest'});break;

@@ -44,7 +44,7 @@
         try{
             const verified=await window.NexusPlayer.ensureLookup();const {handle,player,checkedAt,proof}=verified;
             data.player=player;data.handleLookup={handle,checkedAt,proof};
-            const headers={'Content-Type':'application/json',Authorization:`Bearer ${window.NexusPlayer.owner()}`};
+            const headers={'Content-Type':'application/json',Authorization:`Bearer ${window.NexusPlayer.owner()}`,...window.NexusPlayer.testHeaders()};
             const res=await fetch(window.NexusPlayer.API_URL+'/feedback',{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
             const result=await res.json();if(!res.ok||!result.ok){window.NexusPlayer.restrictionResponse(result);throw Error(res.status===422?'플레이어 정보를 다시 확인해 주세요.':result.error||'전송에 실패했습니다.');}
             form.elements.subject.value='';form.elements.content.value='';card.hidden=true;done.hidden=false;done.querySelector('button').focus();
