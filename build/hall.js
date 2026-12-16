@@ -450,7 +450,7 @@ ${cardCore(r,rank,metrics)}
     const {category,difficulty,mode,penance,stage,reportText}=state.preview;
     try{
       const {player,...handleLookup}=await window.NexusPlayer.ensureLookup();if(rev!==state.revision)return;
-      await api('',{method:'POST',auth:true,data:{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true}});
+      await postWithCreatorCheck('',{player,handleLookup,category,difficulty,mode,penance,stage,reportText,consent:true},rev);
     }catch(error){
       if(rev!==state.revision)return;
       state.loading=false;preset.disabled=!!window.NexusPlayer.restrictionFor();setBusy(button,false);syncUploadPlayer();
@@ -495,7 +495,7 @@ ${cardCore(r,rank,metrics)}
   function open(){if(!supported()||DPS_ROOT.hidden||window.DpsPreset?.closeManager()===false)return;overlay.hidden=false;DPS_BODY.classList.add('hof-modal-open');if(suspended){suspended=false;if(state.tab==='upload'&&!state.loading)syncUploadPlayer();overlay.querySelector('[role=dialog]').focus({preventScroll:true});return;}suspended=false;state.tab='all';state.searchTab='group';state.scope='all';state.group=state.category='all';state.battle='';state.search='';state.filters={};resetView();renderNav();loadList();overlay.querySelector('[role="dialog"]').focus({preventScroll:true});}
   function init(){
     const trigger=document.getElementById('hofOpen');overlay=$('hofOverlay');if(!trigger||!overlay)return;
-    if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);}
+    if(window.NEXUS_WINDOW_MODE!=='main'){trigger.className='ui-toolbar-btn';const admin=document.getElementById('adminOpen');admin.className='ui-toolbar-btn';$('dpsCompareOpen').before(trigger);if(window.DPS_STANDALONE_VIEW==='utility')$('traitExpansionToggle').after(admin);else $('dpsCompareOpen').before(admin);}
     body=el('[data-hof-body]');
     const creatorPrompt=$('hofCreatorAuthDialog');
     creatorPrompt.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
