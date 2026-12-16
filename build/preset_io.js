@@ -745,6 +745,10 @@ function inspectTraitPresetImportCompatibility(parsed,options={}){
         if(!value.trim() || !Number.isFinite(number) ||
            (el.min!=='' && number<Number(el.min)) || (maximum!=='' && number>Number(maximum))) invalid(`${path}.${id}`);
       }
+      if(id==='traitLimitMultiTarget' && value==='ON' && values[PRESET_BATTLE_MODE_VALUE_ID]==='artifact' && canonical[id]==='OFF'){
+        issues.push(`${path}.${id}`);
+        return;
+      }
       checkShape(value,canonical[id] ?? value,`${path}.${id}`);
     });
     // V47/V48 중복 저장 필드: 성소 정보의 권위 있는 위치는 유닛 보드 프리셋이다.
@@ -863,6 +867,10 @@ function traitPresetMigrationChanges(raw){
     }
     inspected.issues.filter(path=>path.startsWith(prefix)).forEach(path=>{
       const id=path.slice(prefix.length).split(/[.\[]/)[0];
+      if(id==='traitLimitMultiTarget' && rawValues[id]==='ON' && rawValues[PRESET_BATTLE_MODE_VALUE_ID]==='artifact'){
+        add(changes,{key:`value:${id}`,label:traitPresetImportReadableName(id),before:traitPresetChangeValueText(`value:${id}`,'ON'),after:`${traitPresetChangeValueText(`value:${id}`,'OFF')} (전투 모드 유물에 따른 OFF 적용)`});
+        return;
+      }
       if(id==='inv' || id==='zeroScore' || hasOwn(rawValues,id)) return;
       if(hasOwn(defaults.values,id)){
         const isInvestmentSwitch=TRAIT_PRESET_INVESTMENT_SWITCH_IDS.has(id);

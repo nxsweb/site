@@ -25,7 +25,7 @@ const TRAIT_PRESET_NAME_PLACEHOLDER='프리셋 이름 입력';
 const TRAIT_PRESET_INVALID_FILE_MESSAGE='특성 프리셋 파일 형식이 아닙니다.';
 const TRAIT_PRESET_SINGLE_UPDATE_VALUE_IDS=new Set([
   'diff','penance','round','soloMode','coopMode','honorMode','coopPassenger2Dr','coopPassenger3Dr','team','pbless','spBankApply',
-  'specDpsSpeedMode','dpsBaseUnitSpeedMode',PRESET_BATTLE_MODE_VALUE_ID,
+  'specDpsSpeedMode','dpsBaseUnitSpeedMode',PRESET_BATTLE_MODE_VALUE_ID,'traitLimitMultiTarget',
   'overEnhance','repairEnhance','enhanceMaster',
   'prodArtifact','prodNova','prodTeratron','prodAmon','prodAdun','prodKerrigan','prodOvermind','prodNarud',
   'flowerSkill1','flowerSkill2','flowerSkill3'
@@ -586,6 +586,7 @@ function mergeTraitPresetWithLocalState(presetState, localState, options={}){
   values.additionalRuneSlots=preset.values.additionalRuneSlots ?? '[]';
   // 전투 모드는 공통 설정 유지 여부와 무관하게 해당 프리셋의 값으로 복원한다.
   values[PRESET_BATTLE_MODE_VALUE_ID]=normalizePresetBattleMode(preset.values[PRESET_BATTLE_MODE_VALUE_ID]);
+  values.traitLimitMultiTarget=preset.values.traitLimitMultiTarget ?? TRAIT_LIMIT_DEFAULTS.traitLimitMultiTarget;
   values.honorMode=preset.values.honorMode;
   return makeStorageEnvelope({
     values,
