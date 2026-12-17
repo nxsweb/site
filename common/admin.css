@@ -592,6 +592,15 @@
  #adminDialog .nx-admin-shared-options{margin-top:12px}
 }
 
+/* Restriction reasons, including records saved before the length limit. */
+#adminDialog .reasonCaption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#adminDialog .reasonCaption .reasonCount{font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted);font-size:12px;white-space:nowrap}
+#adminDialog .reasonCaption .reasonCount.overLimit{color:var(--coral)}
+#adminDialog textarea[aria-invalid=true]{border-color:var(--coral);outline-color:var(--coral)}
+#adminDialog :is(.nx-admin-reason-text,.pharosFacts dd,.nx-admin-record-cell,.nx-admin-reason,.reasonCaption){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#adminDialog .nx-admin-reason-text,#adminDialog .pharosFacts dd{white-space:pre-wrap;line-height:1.6}
+#adminDialog .nx-admin-reason textarea{resize:vertical;min-height:96px;white-space:pre-wrap;overflow-wrap:anywhere}
+
 /* Pharos web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
 #adminDialog:not(.is-authenticated){width:min(430px,100vw);height:min(510px,100dvh);border-radius:18px}

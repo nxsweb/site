@@ -15,7 +15,7 @@
   }catch{}
   const TEMP_HANDLE='TEMP',TEMP_PLAYER='임시 사용자',CREATOR_PROOF_MS=24*60*60*1000;
   let challengedHandle='';
-  let authState=null,authFetchedAt=0,authPending=null,authKey='',authCreatorKey='';
+  let authState=null,authFetchedAt=0,authPending=null,authKey='',authCreatorKey='',creatorChallengeKey='';
   const restrictions=new Map();
   let ipBlock=null;
 
@@ -59,9 +59,10 @@
         const current=storedLookup();
         if(current&&current.creatorPlayerGrant===lookup.creatorPlayerGrant)localStorage.setItem(LOOKUP_KEY,JSON.stringify({...current,creatorPlayerGrant:next.creatorPlayerGrant}));
       }
-      const nextCreatorKey=next?.creator===true?key:'',changed=authCreatorKey!==nextCreatorKey||restrictionChanged||JSON.stringify(authState&&[authState.state,authState.emergency,authState.outageSince,authState.creatorAuthRequired])!==JSON.stringify(next&&[next.state,next.emergency,next.outageSince,next.creatorAuthRequired])||!!(next?.emergency&&Date.now()-authFetchedAt>=120000);
+      const challenge=next?.creatorAuthRequired===true&&lookup?.creator===true?key:'';
+      const nextCreatorKey=next?.creator===true?key:'',changed=creatorChallengeKey!==challenge||authCreatorKey!==nextCreatorKey||restrictionChanged||JSON.stringify(authState&&[authState.state,authState.emergency,authState.outageSince,authState.creatorAuthRequired])!==JSON.stringify(next&&[next.state,next.emergency,next.outageSince,next.creatorAuthRequired])||!!(next?.emergency&&Date.now()-authFetchedAt>=120000);
       if(next?.creatorAuthRequired&&handle)challengedHandle=handle;
-      authCreatorKey=nextCreatorKey;authState=next;authFetchedAt=Date.now();if(changed)notifyProfile();return authState;
+      creatorChallengeKey=challenge;authCreatorKey=nextCreatorKey;authState=next;authFetchedAt=Date.now();if(changed)notifyProfile();return authState;
     })();
     try{return await authPending;}finally{authPending=null;}
   }
@@ -292,7 +293,10 @@
 #nexusGate .ng-rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:12.5px}
 #nexusGate .ng-rows div+div{border-top:1px solid #2a1c1c}
 #nexusGate .ng-rows span{color:#b5b5b5;flex:none}
-#nexusGate .ng-rows b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+#nexusGate .ng-rows b{min-width:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+#nexusGate .ng-rows .ng-reason{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#nexusGate[data-mode=blocked][tabindex="-1"]:focus{outline:none}
+#nexusGate .ng-reason b{word-break:keep-all;white-space:pre-wrap;text-align:left;line-height:1.6;font-size:13px}
 #nexusGate .ng-rows b[data-permanent]{color:#ff9a9a}
 #nexusGate .ng-note{margin:14px 0 0;color:#b5b5b5;font-size:11.5px;line-height:1.55}
 #nexusGate .ng-foot{margin:20px 0 0;padding-top:14px;border-top:1px solid #2b2b2b;color:#a1a1a1;font-size:11px}
@@ -350,8 +354,14 @@
   }
   let gate=null,gateKey='',gateTimer=0,gateRequest=null,gateEntered=null,gateRejected=null,gateEnterTimer=0,gateObserver=null,gateCreatorRecovery=false;
   function gateStyle(){if(!document.getElementById('nexusGateStyle')){const style=document.createElement('style');style.id='nexusGateStyle';style.textContent=GATE_CSS;document.head.append(style);}}
+  // Only resume a previous creator login challenged by the API for this exact profile.
+  function creatorRecoveryAvailable(){
+    const lookup=storedLookup();
+    return !!creatorChallengeKey&&lookup?.creator===true&&creatorChallengeKey===lookupKey(owner(),lookup);
+  }
   function gateMode(){
     const profile=playerProfile();
+    if(gateCreatorRecovery&&!creatorRecoveryAvailable())gateCreatorRecovery=false;
     if(gateCreatorRecovery)return 'auth';
     if(ipBlock||restrictionFor(profile))return 'blocked';
     if(gateRejected)return 'rejected';
@@ -408,9 +418,13 @@
   function gateBlockedCard(){
     const profile=playerProfile(),restriction=ipBlock||restrictionFor(profile),rows=element('div',{className:'ng-rows'}),detailed=restriction.endsAt!==undefined,auto=!!restriction.auto;
     const row=(name,value,permanent)=>{const b=element('b',{textContent:value});if(permanent)b.dataset.permanent='';rows.append(element('div',{},element('span',{textContent:name}),b));};
-    if(detailed){row('제한 사유',restriction.reason||'입력 없음');const period=restriction.endsAt===null&&(auto||ipBlock)?'무기한':restrictionPeriod(restriction);if(period)row('정지 기간',period,restriction.endsAt===null);row('만료일',restriction.endsAt===null?'없음':kstTime(restriction.endsAt));}
+    if(detailed){row('제한 사유',restriction.reason||'입력 없음');rows.lastElementChild.className='ng-reason';const period=restriction.endsAt===null&&(auto||ipBlock)?'무기한':restrictionPeriod(restriction);if(period)row('정지 기간',period,restriction.endsAt===null);row('만료일',restriction.endsAt===null?'없음':kstTime(restriction.endsAt));}
     const who=auto?element('p',{className:'ng-sub',textContent:'부정 행위가 감지되어 서비스 이용이 제한되었습니다.'}):profile?element('p',{className:'ng-who',textContent:profile.handle===TEMP_HANDLE?profile.player:profile.player+' · '+profile.handle}):null;
-    const retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'제작자 재인증'});retry.addEventListener('click',()=>{gateCreatorRecovery=true;renderGate();});
+    let retry=null;
+    if(creatorRecoveryAvailable()){
+      retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'제작자 재인증'});
+      retry.addEventListener('click',()=>{gateCreatorRecovery=creatorRecoveryAvailable();renderGate();});
+    }
     return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,element('p',{className:'ng-note',textContent:restriction.endsAt===null||!detailed?'제작자 Discord로 문의해 주세요.':'만료일이 지나면 자동으로 풀립니다.'}),retry,gateFoot());
   }
   function gateRejectedCard(){
@@ -418,7 +432,7 @@
     retry.addEventListener('click',()=>{gateRejected=null;renderGate();});
     return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:'이용이 제한된 핸들입니다'}),gateRejected.handle?element('p',{className:'ng-who',textContent:gateRejected.handle}):null,element('p',{className:'ng-note',style:'margin-top:0',textContent:'이 핸들은 현재 서비스 이용이 제한되어 입장할 수 없습니다.'}),retry,gateFoot());
   }
-  function gateCurrentKey(){const mode=gateMode(),profile=playerProfile();return mode+'|'+(mode==='auth'?gateInputMode()+'|'+gateCreatorRecovery+'|'+(profile?.handle===TEMP_HANDLE):mode==='blocked'?JSON.stringify([profile?.player,profile?.handle,ipBlock||restrictionFor(profile)]):'');}
+  function gateCurrentKey(){const mode=gateMode(),profile=playerProfile();return mode+'|'+(mode==='auth'?gateInputMode()+'|'+gateCreatorRecovery+'|'+(profile?.handle===TEMP_HANDLE):mode==='blocked'?JSON.stringify([creatorRecoveryAvailable(),profile?.player,profile?.handle,ipBlock||restrictionFor(profile)]):'');}
   function lockPage(locked){
     document.documentElement.style.overflow=locked?'hidden':'';
     for(const node of document.body.children)node.inert=locked&&node!==gate;
@@ -447,7 +461,9 @@
     lockPage(true);closePlayerPop();renderChip();
     const input=gate.querySelector('#nexusGateInput');
     if(input){if(keepValue){input.value=keepValue;input.dispatchEvent(new Event('input'));}if(!input.disabled)input.focus();}
-    else gate.querySelector('button')?.focus();
+    else if(mode==='blocked'&&!gate.querySelector('button')){
+      gate.tabIndex=-1;gate.focus({preventScroll:true});
+    }else gate.querySelector('button')?.focus();
     clearTimeout(gateEnterTimer);if(mode==='done')gateEnterTimer=setTimeout(enterSite,1200);
   }
 

@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612172045"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612172114"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -519,8 +519,8 @@
             <div class="duration"><input type="text" id="nxRestrictionAmount" value="1" inputmode="numeric" enterkeyhint="next" maxlength="4">
             <div id="nxRestrictionUnits"><button type="button" data-restriction-unit="days" aria-pressed="true">일</button><button type="button" data-restriction-unit="months" aria-pressed="false">개월</button><button type="button" data-restriction-unit="years" aria-pressed="false">년</button><button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button></div></div></div>
             <p id="nxRestrictionIpPeriod" hidden>IP 단독 제한은 직접 해제할 때까지 유지됩니다.</p>
-            <label for="nxRestrictionReason">등록 사유 <small>선택 사항</small></label>
-            <textarea id="nxRestrictionReason" rows="4" placeholder="근거와 확인 내용을 입력하세요"></textarea>
+            <label class="reasonCaption" for="nxRestrictionReason"><span>등록 사유 <small>선택</small></span><small class="reasonCount" id="nxReasonCount">0 / 100</small></label>
+            <textarea id="nxRestrictionReason" aria-describedby="nxReasonCount" rows="4" placeholder="근거와 확인 내용을 입력하세요"></textarea>
             <button type="button" id="nxRestrictionReview">등록 내용 확인</button>
           </section>
         </div>
