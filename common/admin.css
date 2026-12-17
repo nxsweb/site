@@ -664,7 +664,7 @@
 /* Home metrics stay in view without a horizontal scroller. */
 #adminDialog .watch{display:flex;flex-direction:column;gap:17px;min-width:0}
 #adminDialog .indicators{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px}
-#adminDialog .indicators button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;border-radius:0;border-bottom:1px solid var(--line);padding:8px 3px;background:none;text-align:left}
+#adminDialog .indicators button{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0;border-bottom:1px solid var(--line);padding:8px 3px;background:none;text-align:center}
 #adminDialog .indicators button:focus-visible{outline-offset:-2px}
 #adminDialog .indicators strong{font-size:18px;line-height:1.3;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 #adminDialog .indicators small{font-size:11.5px;line-height:1.4}
