@@ -125,7 +125,7 @@
  #adminDialog.is-authenticated #adminTitle small,#adminDialog .utility span{display:none}
  #adminDialog .utility{display:flex;flex-direction:row;gap:2px;width:auto;border:0;padding:0}
  #adminDialog .utility button{width:39px;height:40px;min-height:40px;padding:0;align-items:center;justify-content:center}
- #adminDialog nav{grid-row:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}
+ #adminDialog nav{grid-row:2;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}
  #adminDialog #adminPanel nav button{font-size:11.5px;flex-direction:column;gap:4px;padding:6px 0;position:relative;min-width:0;justify-content:center}
  #adminDialog #adminPanel nav button>span{white-space:nowrap}
  #adminDialog nav [data-admin-badge]{position:absolute;top:2px;right:9%;padding:0 5px}
@@ -912,6 +912,47 @@
  #adminDialog .playerSheet .nx-admin-player-ip-meta{display:grid;grid-template-columns:minmax(45px,.52fr) repeat(2,minmax(0,1fr));gap:10px}
  #adminDialog .playerSheet .nx-admin-player-ip-meta>div{display:grid;grid-column:auto;gap:4px}
 }
+/* Home and persistent notification center */
+#adminDialog #homeServices{margin-top:8px}
+#adminDialog #homeServices header,#adminDialog #homeTotals{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#adminDialog #homeServices header{justify-content:space-between;row-gap:4px}
+#adminDialog #homeServices h2,#adminDialog #nxAdminHistoryPane>.line h3{font-size:19px;font-weight:750;line-height:32px}
+#adminDialog #homeTotals{color:var(--muted);font-size:12px}
+#adminDialog #homeTotals b{font-variant-numeric:tabular-nums;margin-left:2px}
+#adminDialog #homeServices [data-state=ok]{color:var(--accent)}
+#adminDialog #homeServices [data-state=warn],#adminDialog #homeServices [data-state=waiting]{color:#ffca87}
+#adminDialog #homeServices [data-state=error]{color:#ff9e96}
+#adminDialog #homeServices [data-state=unknown]{color:var(--muted)}
+#adminDialog #homeGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:14px}
+#adminDialog #homeGroups h3{color:var(--muted);font-size:12px;line-height:28px;border-bottom:1px solid var(--line)}
+#adminDialog #homeGroups .serviceLink{display:flex;width:100%;align-items:center;min-height:45px;gap:9px;background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:6px 2px;font-size:13px;text-align:left}
+#adminDialog #homeGroups .serviceLink svg{width:15px;height:15px;color:var(--muted)}
+#adminDialog #homeGroups .serviceLink .nx-admin-service-state{margin-left:auto;font-size:12px;white-space:nowrap;font-weight:600}
+#adminDialog #homeGroups .serviceLink:hover{border-color:var(--accent)}
+#adminDialog #nxAdminEvents .nx-admin-event-day{display:flex;gap:8px;align-items:center;min-height:37px;font-size:12px;padding-top:8px}
+#adminDialog #nxAdminEvents .nx-admin-event-day strong{color:var(--text)}
+#adminDialog #nxAdminEvents .nx-admin-event-day time{font-variant-numeric:tabular-nums;font-weight:500}
+#adminDialog #nxAdminEvents .nx-admin-alert-targets h4:not(:first-child){margin-top:13px}
+#adminDialog #nxAdminClearConfirm strong{font-size:15px}
+#adminDialog #nxAdminClearConfirm p{line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:760px),(max-height:540px){
+ #adminDialog #adminPanel nav{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2px}
+ #adminDialog #adminPanel nav button{font-size:clamp(10px,3vw,12px);letter-spacing:-.25px}
+}
+@container content (max-width:600px){
+ #adminDialog #homeGroups{gap:14px;margin-top:9px}
+ #adminDialog #homeGroups .serviceLink{font-size:12px;padding-inline:0;gap:3px;letter-spacing:-.35px;line-height:1.4}
+ #adminDialog #homeGroups .serviceLink svg{display:none}
+ #adminDialog #homeGroups .serviceLink .nx-admin-service-state{font-size:11px}
+ #adminDialog #homeTotals{font-size:11.5px;gap:7px}
+ #adminDialog #homeServices h2,#adminDialog #nxAdminHistoryPane>.line h3{font-size:16px}
+}
+@container content (max-width:340px){
+ #adminDialog #homeGroups{gap:10px}
+ #adminDialog #homeGroups .serviceLink{font-size:11.5px}
+ #adminDialog #homeGroups .serviceLink .nx-admin-service-state{font-size:10.5px}
+}
+#adminDialog #nxAdminEvents{padding-top:14px}
 
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
