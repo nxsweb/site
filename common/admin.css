@@ -146,12 +146,22 @@
 #adminDialog .switches{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);margin-bottom:17px}
 #adminDialog .switches button{background:none;border-radius:0;min-height:46px;padding:6px 4px;color:var(--muted);border-bottom:2px solid transparent}
 #adminDialog .switches button[aria-pressed=true]{background:none;border-color:var(--sea);color:var(--sea)}
-#adminDialog #nxAdminHistoryPane .line h3 small{margin-left:5px}
+/* Size the heading from its text, independent of which actions are available. */
+#adminDialog #nxAdminHistoryPane{overflow-anchor:none}
+#adminDialog #nxAdminHistoryPane>.line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+#adminDialog #nxAdminHistoryPane>.line h3{white-space:nowrap;margin:0}
+#adminDialog #nxAdminHistoryPane>.line h3 small{margin-left:5px}
+#adminDialog #nxAdminHistoryPane>.line .nx-admin-actions{height:0;align-items:center;flex-wrap:nowrap;overflow:visible;gap:6px}
+#adminDialog #nxAdminHistoryPane>.line button{white-space:nowrap;min-height:36px;align-self:center}
+@container content (max-width:370px){
+ #adminDialog #nxAdminHistoryPane>.line .nx-admin-actions{gap:1px}
+ #adminDialog #nxAdminHistoryPane>.line button{padding-inline:4px}
+}
 #adminDialog #nxAdminHistoryPane .switches{margin:8px 0 0}
 #adminDialog #nxAdminHistoryPane .line button{background:none;padding:5px;font-size:12px}
 #adminDialog .nx-admin-event-entry{border-bottom:1px solid var(--line)}
 #adminDialog .nx-admin-event-day{color:var(--muted);font-size:12px;padding-top:15px}
-#adminDialog .nx-admin-event{display:grid;grid-template-columns:6px 24px 1fr auto 16px;gap:9px;align-items:center;width:100%;padding:14px 4px;text-align:left;background:none;font-weight:500}
+#adminDialog .nx-admin-event{display:grid;min-height:70px;grid-template-columns:6px 24px 1fr auto 16px;gap:9px;align-items:center;width:100%;padding:14px 4px;text-align:left;background:none;font-weight:500}
 #adminDialog .nx-admin-event-content{display:grid;gap:3px}
 #adminDialog .nx-admin-event [data-unread=true]{color:var(--sea)}
 #adminDialog .nx-admin-recent-dot[data-unread]{width:6px;height:6px;background:currentColor;border-radius:50%}
@@ -657,6 +667,59 @@
  #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls{grid-column:1/-1;grid-row:5;width:100%}
  #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls button{flex:1}
  #adminDialog #nxRecordRows .recordHead .nx-admin-record-progress,#adminDialog #nxRecordRows .recordHead .recordStats{grid-column:1/-1}
+}
+
+/* The same six operations precede the inbox at every width. */
+#adminDialog .watch{display:flex;flex-direction:column;gap:22px}
+#adminDialog .indicators{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(8px,2cqw,24px)}
+#adminDialog .indicators button{min-width:0}
+#adminDialog .indicators strong{overflow-wrap:anywhere}
+#adminDialog #nxAdminHistory .nx-admin-event{min-height:70px;grid-template-columns:6px 24px minmax(0,1fr) auto 16px}
+#adminDialog .nx-admin-alert-grid{display:grid;gap:14px}
+#adminDialog .nx-admin-alert-ip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#adminDialog .nx-admin-alert-targets h4{margin-bottom:6px}
+#adminDialog .nx-admin-alert-reason{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:12px}
+#adminDialog .nx-admin-alert-reason .nx-admin-reason-text{color:var(--ink);max-height:8em;overflow:auto}
+#adminDialog .nx-admin-alert-peer>span:first-child{margin-left:0}
+#adminDialog .nx-admin-event-description .priority{display:inline-flex;vertical-align:1px;align-items:center;padding:2px 6px;margin-right:7px;border-radius:5px;font-size:11.5px;line-height:1.35;font-weight:700;white-space:nowrap;letter-spacing:0;color:#ffb0aa;background:#482628}
+#adminDialog .nx-admin-event-description .caution{color:#ffd28f;background:#42321c}
+#adminDialog .reviews{margin:8px 0 16px;padding:10px 14px;background:#101d25;border:1px solid #263c4b;border-radius:10px}
+#adminDialog .reviews h4{color:#a9d6ff}
+#adminDialog .reviews summary{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;background:none;gap:10px;padding:9px 0;cursor:pointer;align-items:center}
+#adminDialog .reviews summary::-webkit-details-marker{display:none}
+#adminDialog .reviews summary span{display:flex;gap:3px 10px;align-items:baseline;flex-wrap:wrap}
+#adminDialog .reviews details{border-top:1px solid #293942;margin-top:6px}
+#adminDialog .reviews details[open] summary svg{transform:rotate(180deg)}
+#adminDialog .reviews p{margin:10px 0;line-height:1.6;max-height:11em;overflow:auto;white-space:pre-wrap}
+#adminDialog .reviews .nx-admin-actions{justify-content:flex-end;gap:8px}
+#adminDialog .reviews .reviewReason{display:block;max-height:6em;overflow:auto;white-space:pre-wrap}
+#adminDialog .reviewDecision .reviewError{color:var(--coral)}
+#adminDialog .reviewDecision .reviewError:empty{display:none}
+#adminDialog .reviewDecision .nx-admin-actions{justify-content:flex-end}
+#adminDialog .reviewDecision .nx-admin-actions button{flex:1}
+#adminDialog .duration #nxRestrictionAmount{width:clamp(42px,12%,78px);padding-inline:4px}
+#adminDialog #nxRestrictionUnits button{white-space:nowrap;min-width:32px}
+#adminDialog #reviewHint{color:#afd6ff}
+@container content (max-width:420px){
+ #adminDialog #nxAdminHistory .nx-admin-event{grid-template-columns:5px 19px minmax(0,1fr) auto 13px;gap:6px}
+ #adminDialog .indicators strong{font-size:14px}
+ #adminDialog .indicators button{font-size:13px}
+ #adminDialog .duration,#adminDialog #nxRestrictionUnits{gap:4px}
+ #adminDialog .reviews summary{gap:5px}
+ #adminDialog .reviews summary span{flex-direction:column}
+ #adminDialog .reviews time{font-size:11px}
+}
+
+#adminDialog .reviews{max-height:min(50dvh,420px);overflow:auto;scrollbar-gutter:stable}
+#adminDialog .reviews summary:focus-visible{outline-offset:-2px}
+#adminDialog .reviews summary>span small{white-space:nowrap}
+#adminDialog .duration #nxRestrictionAmount:disabled{color:var(--muted);opacity:.65}
+@container content (max-width:370px){
+ #adminDialog .lookup{gap:5px}
+ #adminDialog #nxRestrictionHandle{padding-inline:8px}
+ #adminDialog #nxRestrictionLookup{padding-inline:10px}
+ #adminDialog #nxRestrictionLookup svg{display:none}
+ #adminDialog #nxRestrictionClear{padding-inline:9px}
 }
 
 /* Pharos web host */
