@@ -343,14 +343,18 @@ function traitPresetBackupTargetsHtml(plan){
   const visibleCommonKeys=commonKeys.filter(key=>!['jewelSettings','zeroScore'].some(group=>key===group && allDetails.some(row=>row.scope==='common' && row.key.startsWith(group+':'))));
   const commonSummary=visibleCommonKeys.length ? `<section class="trait-preset-backup-common"><h4>모든 프리셋에 적용 <span>수정 ${visibleCommonKeys.length}건</span></h4>
     ${traitPresetBackupChangeListHtml(visibleCommonKeys,allDetails)}</section>` : '';
+  const presetById=new Map();
+  for(const preset of plan.store?.presets || []){
+    if(!presetById.has(preset.id))presetById.set(preset.id,preset);
+  }
   const cards=rows.map((row,index)=>{
     const migrationChanges=migration?.byPreset?.get(row.id) || [];
     const pendingKeys=singleChanges.get(row.id) || [];
     const keys=[...new Set([...pendingKeys,...migrationChanges.map(change=>change.key)])].filter(key=>
       key!=='unitBoard' || !allDetails.some(item=>item.scope==='single' && item.presetId===row.id && item.key.startsWith('unitBoard:')));
     if(!keys.length) return '';
-    const preset=plan.store.presets.find(item=>item.id===row.id);
-    const group=TRAIT_PRESET_SELECT_GROUPS.find(item=>item.key===traitPresetCategoryKey(preset));
+    const category=traitPresetCategoryKey(presetById.get(row.id));
+    const group=TRAIT_PRESET_SELECT_GROUPS.find(item=>item.key===category);
     const mode=group?.label || '개인전';
     const individualDetails=[...allDetails,...migrationChanges.map(change=>({...traitPresetChangeDetail(change.key,change.before,change.after,'single',row.id),label:change.label}))];
     return `<article class="trait-preset-backup-card"><header class="trait-preset-backup-card-head">

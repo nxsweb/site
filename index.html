@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612180108"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612180114"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -124,7 +124,7 @@
                 var latestBuild = html.match(/window\.APP_BUILD\s*=\s*["']([^"']+)["']/)?.[1];
                 if(!latestVersion || !latestBuild) return;
                 var latest = latestVersion + '-' + latestBuild;
-                if(latest === current) return;
+                if(latest === current || document.getElementById('adminDialog')?.open) return;
                 var next = new URL(window.location.href);
                 next.searchParams.set('fresh', latest);
                 next.searchParams.delete('__nexus_check');
@@ -443,9 +443,9 @@
             </aside></div>
             <div class="gh-feedback-done" id="feedbackDone" role="status" hidden><span class="gh-feedback-done-mark"><svg class="ui-command-glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#uiCheckGlyph"/></svg></span><strong>건의를 보냈습니다</strong><p>관리자가 확인한 뒤 처리합니다.<br>같은 내용은 다시 보내지 않아도 됩니다.</p><button type="button" data-action="closeCreatorInfo">닫기</button></div>
         </dialog>
-        <dialog id="adminDialog" class="nx-admin" aria-labelledby="adminTitle">
+        <dialog id="adminDialog" closedby="closerequest" class="nx-admin" aria-labelledby="adminTitle">
             <header class="nx-admin-bar">
-  <h2 id="adminTitle"><img src="./asset/brand/logo/admin-icon.png?v=admin-300" alt="" width="36" height="36"><span>NEXUS ADMIN<small>V10</small></span></h2>
+  <h2 id="adminTitle"><img src="./asset/brand/logo/admin-icon.png?v=admin-301" alt="" width="36" height="36"><span>NEXUS ADMIN<small>V10</small></span></h2>
   <div class="utility">
     <button type="button" data-admin-action="status" aria-label="새로고침" data-symbol="sync" hidden><span>새로고침</span></button>
     <button type="button" id="quickSettings" data-native-settings-tab="settings" aria-label="환경설정" aria-pressed="false" hidden></button>

@@ -2791,7 +2791,8 @@ function zeroPenanceScore(level){
 }
 const ZERO_HONOR_STAGES=[{key:'b', point:2},{key:'a', point:4},{key:'s', point:6},{key:'x', point:8},{key:'xd', point:10}];
 function zeroHonorScore(stage){
-  const found=ZERO_HONOR_STAGES.find(item=>item.key===normalizeZeroHonorValue(stage));
+  const key=normalizeZeroHonorValue(stage);
+  const found=ZERO_HONOR_STAGES.find(item=>item.key===key);
   return found ? found.point : 0;
 }
 function zeroTowerScore(floor){
@@ -2810,7 +2811,6 @@ function normalizeZeroHonorValue(value){
   if(ZERO_HONOR_STAGES.some(item=>item.key===text)) return text;
   const first=text.charAt(0);
   if(['b','a','s','x'].includes(first)) return first;
-  if(['없음','none','off','n','0','-',''].includes(text)) return '0';
   return '0';
 }
 function firstOwnedValue(row, keys, fallback, mapper=value=>value){

@@ -49,7 +49,7 @@ svg.ui-x-glyph { display:block; width:12px; height:12px; flex:none; fill:none; s
     --gh-active-bg:#3c3021; --gh-active-border:#e3c28c; --gh-active-text:#fff0cb;
     --gh-nav-active-bg:linear-gradient(180deg,#463824,#211b13); --gh-nav-active-text:#efd2a0;
     --gh-popup-bg:#19191d; --gh-popup-border:#625440; --gh-divider:#443b30;
-    --gh-logo-glow:#f5c5663d; --gh-title-glow:#efd3a412;
+    --gh-title-glow:#efd3a412;
 }
 html.nexus-builder-active {
     --gh-title:#e6edf7; --gh-muted:#9ca9bf; --gh-accent:#b2cee4; --gh-text:#dbe5f4;
@@ -57,13 +57,11 @@ html.nexus-builder-active {
     --gh-active-bg:#293e54; --gh-active-border:#8da8c3; --gh-active-text:#f2f8ff;
     --gh-nav-active-bg:linear-gradient(180deg,#354b62,#233448); --gh-nav-active-text:#dce9f7;
     --gh-popup-bg:#151b24; --gh-popup-border:#46566e; --gh-divider:#344150;
-    --gh-logo-glow:#a9c8ff33; --gh-title-glow:#a9c8ff12;
+    --gh-title-glow:#a9c8ff12;
 }
 .global-header:not(:where(#buildDirectBody, #buildDirectBody *)) { position:fixed; inset:0 0 auto; z-index:9000; width:100%; height:48px; display:flex; flex-direction:row; align-items:center; gap:20px; padding:4px 26px; background:var(--bg); color:#d8dce6; border-bottom:0; }
 .gh-left:not(:where(#buildDirectBody, #buildDirectBody *)) { min-width:0; height:40px; flex:0 1 240px; margin:0; }
 .gh-logo-text:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; gap:10px; height:40px; }
-.gh-brand-mark:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; flex:0 0 30px; width:30px; height:30px; }
-.gh-brand-mark :is(svg,img):not(:where(#buildDirectBody, #buildDirectBody *)) { width:100%; height:100%; filter:drop-shadow(0 0 5px var(--gh-logo-glow)); }
 .gh-title-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; flex:1; height:40px; }
 .gh-title:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-width:0; width:100%; height:100%; overflow:hidden; text-align:left; color:var(--gh-title); text-shadow:0 0 12px var(--gh-title-glow); }
 .gh-title-mainline:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:100%; overflow:hidden; text-overflow:ellipsis; padding-top:1px; font-size:18px; line-height:1.18; color:var(--gh-title); letter-spacing:-.04em; white-space:nowrap; }
@@ -110,7 +108,6 @@ html.nexus-builder-active {
 .global-header .gh-nav-btn:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)) { outline:1px solid var(--gh-active-border); outline-offset:-1px; box-shadow:none; }
 
 .gh-right .gh-preset-trigger{position:relative;box-sizing:border-box;width:94px;flex:0 0 94px;justify-content:center;gap:4px;padding:0 13px 0 5px;color:#dce9f7;font:600 12px var(--font-sans, sans-serif);border-color:#405163;background:var(--builder-control-bg);white-space:nowrap;}
-.gh-preset-trigger .trait-preset-trigger-glyph{width:18px;height:18px;flex:none;}
 .gh-right .gh-preset-trigger:hover:is([data-status="normal"],:not([data-status])){background:var(--gh-hover-bg);border-color:var(--gh-hover-border);}
 .gh-right .gh-preset-trigger[aria-expanded="true"]:is([data-status="normal"],:not([data-status])){background:var(--gh-nav-active-bg);border-color:var(--gh-active-border);color:var(--gh-active-text);}
 .gh-tool-btn[hidden]{display:none!important;}
@@ -145,7 +142,6 @@ html.nexus-builder-active {
 @media (max-width:1100px) and (min-width:768px) {
     .global-header:not(:where(#buildDirectBody, #buildDirectBody *)) { padding:1px 12px; }
     .gh-logo-text:not(:where(#buildDirectBody, #buildDirectBody *)) { gap:8px; }
-    .gh-brand-mark:not(:where(#buildDirectBody, #buildDirectBody *)),.gh-brand-mark :is(svg,img):not(:where(#buildDirectBody, #buildDirectBody *)) { width:30px; height:30px; flex-basis:30px; }
     .gh-title-mainline:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:15.5px; }
     .gh-nav-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { gap:9px; padding:12px 10px; max-width:none; }
 }
@@ -166,7 +162,6 @@ html.nexus-builder-active {
     .global-header:not(:where(#buildDirectBody, #buildDirectBody *)) { inset:0 0 auto; width:100%; height:auto; flex-direction:column; align-items:stretch; padding:6px 16px 2px; gap:6px; }
     .gh-left:not(:where(#buildDirectBody, #buildDirectBody *)) { margin:0; height:30px; flex:0 0 30px; }
     .gh-logo-text:not(:where(#buildDirectBody, #buildDirectBody *)) { gap:9px; height:30px; }
-    .gh-brand-mark:not(:where(#buildDirectBody, #buildDirectBody *)),.gh-brand-mark :is(svg,img):not(:where(#buildDirectBody, #buildDirectBody *)) { width:30px; height:30px; flex-basis:30px; }
     .gh-title-wrap:not(:where(#buildDirectBody, #buildDirectBody *)) { flex-direction:column; align-items:flex-start; justify-content:center; height:30px; }
     .gh-title-mainline:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:13.5px; padding:0; }
     .gh-title-subline:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:8.75px; }

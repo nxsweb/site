@@ -2450,7 +2450,6 @@ function handleTraitPresetKeydown(e){
     const index=options.indexOf(customOption);
     const next=options[index + (e.key==='ArrowDown'?1:-1)] || options[e.key==='ArrowDown'?0:options.length-1];
     next?.focus();
-    return;
   }
 }
 let traitPresetEventsBound=false;

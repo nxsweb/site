@@ -2419,7 +2419,7 @@
             return;
         }
         if (e.target.closest('[data-action="increaseFont"]')) { e.preventDefault(); startFontHold(APP_INTERNAL.fontScaleStep); return; }
-        if (e.target.closest('[data-action="decreaseFont"]')) { e.preventDefault(); startFontHold(-(APP_INTERNAL.fontScaleStep)); return; }
+        if (e.target.closest('[data-action="decreaseFont"]')) { e.preventDefault(); startFontHold(-APP_INTERNAL.fontScaleStep); }
     });
     document.addEventListener('keydown', e => {
         if (e.target?.closest?.('#buildDirectPane'))return;
