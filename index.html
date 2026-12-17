@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612180020"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612180050"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -445,7 +445,7 @@
         </dialog>
         <dialog id="adminDialog" class="nx-admin" aria-labelledby="adminTitle">
             <header class="nx-admin-bar">
-  <h2 id="adminTitle"><img src="./asset/brand/logo/admin-icon.png?v=admin-299" alt="" width="36" height="36"><span>NEXUS ADMIN<small>V10</small></span></h2>
+  <h2 id="adminTitle"><img src="./asset/brand/logo/admin-icon.png?v=admin-300" alt="" width="36" height="36"><span>NEXUS ADMIN<small>V10</small></span></h2>
   <div class="utility">
     <button type="button" data-admin-action="status" aria-label="새로고침" data-symbol="sync" hidden><span>새로고침</span></button>
     <button type="button" id="quickSettings" data-native-settings-tab="settings" aria-label="환경설정" aria-pressed="false" hidden></button>
@@ -462,8 +462,7 @@
   <button type="submit" disabled>로그인</button>
 </form>
 <div id="adminPanel" hidden>
-  <nav aria-label="주 메뉴" role="tablist"><button type="button" role="tab" id="nxAdminTabDashboard" data-admin-tab="dashboard" aria-controls="nxAdminDashboard" aria-selected="true" tabindex="0" data-symbol="dashboard"><span>홈</span></button>
-<button type="button" role="tab" id="nxAdminTabEvents" data-admin-tab="events" aria-controls="nxAdminEvents" aria-selected="false" tabindex="-1" data-symbol="bell"><span>알림 센터</span></button>
+  <nav aria-label="주 메뉴" role="tablist"><button type="button" role="tab" id="nxAdminTabEvents" data-admin-tab="events" aria-controls="nxAdminEvents" aria-selected="true" tabindex="0" data-symbol="bell"><span>알림 센터</span></button>
 <button type="button" role="tab" id="nxAdminTabRecords" data-admin-tab="records" aria-controls="nxAdminRecords" aria-selected="false" tabindex="-1" data-symbol="database"><span>기록 관리</span><small data-admin-badge="pending" hidden></small></button>
 <button type="button" role="tab" id="nxAdminTabRestrictions" data-admin-tab="restrictions" aria-controls="nxAdminRestrictions" aria-selected="false" tabindex="-1" data-symbol="shield"><span>이용 제한</span><small data-admin-badge="restricted" hidden></small></button>
 <button type="button" role="tab" id="nxAdminTabChecks" data-admin-tab="checks" aria-controls="nxAdminChecks" aria-selected="false" tabindex="-1" data-symbol="activity"><span>시스템</span></button>
@@ -471,7 +470,7 @@
   <div class="nx-admin-scroll">
     <div class="nx-admin-pull" aria-hidden="true" data-symbol="sync"></div>
     <div class="pageTitle"><h2 id="nxAdminPageTitle"></h2><span id="nxAdminPageSub"></span></div>
-    <section id="nxAdminDashboard" role="tabpanel" data-admin-pane="dashboard" aria-labelledby="nxAdminTabDashboard" >
+    <section id="nxAdminEvents" role="tabpanel" data-admin-pane="events" aria-labelledby="nxAdminTabEvents" >
     <header class="coast">
       <div class="signal"><span id="nxAdminBarStatus" role="status"></span><small id="nxOverviewTime"></small></div>
       <h1>운영 현황</h1>
@@ -486,12 +485,7 @@
         <button type="button" data-admin-action="open-restrictions" data-symbol="shield"><span>이용 제한</span><strong id="nxAdminMetricRestricted"><b data-admin-count="restricted">—</b> / <b data-admin-count="ipBanned">—</b></strong><small>핸들 / IP</small></button>
         <button type="button" data-native-settings-tab="checks" data-symbol="activity"><span>시스템</span><strong id="nxAdminMetricHealth">—</strong><small id="nxAdminMetricHealthTime">확인 중</small></button>
       </aside>
-      <section id="homeServices" aria-labelledby="homeServicesTitle">
-        <header><h2 id="homeServicesTitle">서비스 상태</h2><div id="homeTotals"></div></header>
-        <div id="homeGroups"></div>
-      </section>
-    </div></section>
-    <section id="nxAdminEvents" role="tabpanel" data-admin-pane="events" aria-labelledby="nxAdminTabEvents" hidden>
+    </div>
       <div id="nxAdminHistoryPane">
         <p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
         <header class="line"><h3>알림 센터 <small id="nxAdminTodayCount" aria-live="polite"></small></h3>

@@ -125,7 +125,7 @@
  #adminDialog.is-authenticated #adminTitle small,#adminDialog .utility span{display:none}
  #adminDialog .utility{display:flex;flex-direction:row;gap:2px;width:auto;border:0;padding:0}
  #adminDialog .utility button{width:39px;height:40px;min-height:40px;padding:0;align-items:center;justify-content:center}
- #adminDialog nav{grid-row:2;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}
+ #adminDialog nav{grid-row:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}
  #adminDialog #adminPanel nav button{font-size:11.5px;flex-direction:column;gap:4px;padding:6px 0;position:relative;min-width:0;justify-content:center}
  #adminDialog #adminPanel nav button>span{white-space:nowrap}
  #adminDialog nav [data-admin-badge]{position:absolute;top:2px;right:9%;padding:0 5px}
@@ -913,22 +913,7 @@
  #adminDialog .playerSheet .nx-admin-player-ip-meta>div{display:grid;grid-column:auto;gap:4px}
 }
 /* Home and persistent notification center */
-#adminDialog #homeServices{margin-top:8px}
-#adminDialog #homeServices header,#adminDialog #homeTotals{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-#adminDialog #homeServices header{justify-content:space-between;row-gap:4px}
-#adminDialog #homeServices h2,#adminDialog #nxAdminHistoryPane>.line h3{font-size:19px;font-weight:750;line-height:32px}
-#adminDialog #homeTotals{color:var(--muted);font-size:12px}
-#adminDialog #homeTotals b{font-variant-numeric:tabular-nums;margin-left:2px}
-#adminDialog #homeServices [data-state=ok]{color:var(--accent)}
-#adminDialog #homeServices [data-state=warn],#adminDialog #homeServices [data-state=waiting]{color:#ffca87}
-#adminDialog #homeServices [data-state=error]{color:#ff9e96}
-#adminDialog #homeServices [data-state=unknown]{color:var(--muted)}
-#adminDialog #homeGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:14px}
-#adminDialog #homeGroups h3{color:var(--muted);font-size:12px;line-height:28px;border-bottom:1px solid var(--line)}
-#adminDialog #homeGroups .serviceLink{display:flex;width:100%;align-items:center;min-height:45px;gap:9px;background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:6px 2px;font-size:13px;text-align:left}
-#adminDialog #homeGroups .serviceLink svg{width:15px;height:15px;color:var(--muted)}
-#adminDialog #homeGroups .serviceLink .nx-admin-service-state{margin-left:auto;font-size:12px;white-space:nowrap;font-weight:600}
-#adminDialog #homeGroups .serviceLink:hover{border-color:var(--accent)}
+#adminDialog #nxAdminHistoryPane>.line h3{font-size:19px;font-weight:750;line-height:32px}
 #adminDialog #nxAdminEvents .nx-admin-event-day{display:flex;gap:8px;align-items:center;min-height:37px;font-size:12px;padding-top:8px}
 #adminDialog #nxAdminEvents .nx-admin-event-day strong{color:var(--text)}
 #adminDialog #nxAdminEvents .nx-admin-event-day time{font-variant-numeric:tabular-nums;font-weight:500}
@@ -936,23 +921,85 @@
 #adminDialog #nxAdminClearConfirm strong{font-size:15px}
 #adminDialog #nxAdminClearConfirm p{line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:760px),(max-height:540px){
- #adminDialog #adminPanel nav{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2px}
+ #adminDialog #adminPanel nav{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:2px}
  #adminDialog #adminPanel nav button{font-size:clamp(10px,3vw,12px);letter-spacing:-.25px}
 }
 @container content (max-width:600px){
- #adminDialog #homeGroups{gap:14px;margin-top:9px}
- #adminDialog #homeGroups .serviceLink{font-size:12px;padding-inline:0;gap:3px;letter-spacing:-.35px;line-height:1.4}
- #adminDialog #homeGroups .serviceLink svg{display:none}
- #adminDialog #homeGroups .serviceLink .nx-admin-service-state{font-size:11px}
- #adminDialog #homeTotals{font-size:11.5px;gap:7px}
- #adminDialog #homeServices h2,#adminDialog #nxAdminHistoryPane>.line h3{font-size:16px}
+ #adminDialog #nxAdminHistoryPane>.line h3{font-size:16px}
 }
 @container content (max-width:340px){
- #adminDialog #homeGroups{gap:10px}
- #adminDialog #homeGroups .serviceLink{font-size:11.5px}
- #adminDialog #homeGroups .serviceLink .nx-admin-service-state{font-size:10.5px}
 }
-#adminDialog #nxAdminEvents{padding-top:14px}
+#adminDialog #nxAdminHistoryPane{padding-top:16px;scroll-margin-top:12px}
+/* One row per registration. Use available panel width, including rotated console windows. */
+#adminDialog :is(.actionRecord,.actionLabels,.visitMember,.visitLabels){
+ display:grid;grid-template-columns:minmax(215px,1fr) 75px 58px 108px 214px;align-items:center;gap:10px;
+ padding:12px 6px;font-size:13px;text-align:left;border-bottom:1px solid var(--line)
+}
+#adminDialog :is(.visitMember,.visitLabels){grid-template-columns:minmax(212px,1.4fr) minmax(116px,1fr) 49px 104px 110px}
+#adminDialog :is(.actionLabels,.visitLabels){color:var(--muted);font-size:12px;padding-block:10px;border-top:1px solid var(--line)}
+#adminDialog :is(.actionLabels,.visitLabels)>:last-child,#adminDialog .visitMember>.nx-admin-tag{justify-self:end}
+#adminDialog .visitSet{padding-block:10px;border-bottom:1px solid var(--line)}
+#adminDialog .visitMember{padding-block:0;border:none;min-height:36px}
+#adminDialog .visitMember .visitIp{display:grid;color:#85ccff;overflow-wrap:anywhere}
+#adminDialog .visitMember .visitIp small{color:var(--amber);font-size:11.5px}
+#adminDialog .actionRecord .nx-admin-tag{justify-self:start}
+#adminDialog :is(.actionPeriod,.actionScope,.visitMember time){color:#c4d6d1;font-size:12.5px}
+#adminDialog .actionTools{display:flex;justify-content:end;gap:6px}
+#adminDialog .actionTools button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:64px;min-height:38px;font-size:13px;padding:6px 9px}
+#adminDialog .actionTools .nx-admin-icon{width:15px;height:15px}
+#adminDialog .actionIdentity button.actionInfo,#adminDialog .visitSet button.visitWho{
+ display:grid;width:100%;height:auto;min-height:34px;gap:5px;align-content:center;justify-content:stretch;padding:3px 0;
+ text-align:left;background:transparent;white-space:normal;border:0;color:inherit;line-height:1.5;overflow:visible
+}
+#adminDialog .actionName{display:grid;align-items:center;grid-template-columns:minmax(68px,.85fr) minmax(114px,1.15fr) auto;gap:5px;overflow-wrap:anywhere}
+#adminDialog .actionName strong{font-size:14px;color:#8fd1ff}
+#adminDialog .actionName small,#adminDialog .actionAddress small,#adminDialog .visitWho>small{font-size:12px;color:var(--muted);font-weight:550}
+#adminDialog .actionName.companion strong{padding-left:19px;position:relative}
+#adminDialog .actionName.companion strong:before{position:absolute;content:"";width:9px;height:12px;left:4px;top:3px;border:solid #57867c;border-width:0 0 1px 1px;border-bottom-left-radius:4px}
+#adminDialog :is(.actionInfo,.visitWho):hover strong{text-decoration:underline;text-underline-offset:3px}
+#adminDialog .actionAddress{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;color:#c0d4ce;font-size:13px;padding-top:3px}
+#adminDialog .actionRecord .inlineRequest{grid-column:1/-1}
+#adminDialog dialog.actionDialog[open]{width:min(534px,calc(100vw - 28px));gap:12px;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:#0e1715}
+#adminDialog .actionTitle,#adminDialog .actionMeta,#adminDialog .actionPerson{display:flex;align-items:center;gap:10px}
+#adminDialog .actionTitle{border-bottom:1px solid var(--line);padding-bottom:12px}
+#adminDialog .actionTitle strong{font-size:18px}
+#adminDialog .actionDialog[open] button.actionClose{margin-left:auto;min-height:36px;min-width:36px;background:transparent;display:grid;place-items:center;padding:0;color:var(--muted)}
+#adminDialog .actionMeta{flex-wrap:wrap}
+#adminDialog .actionMeta time,#adminDialog .actionDialog[open] small{font-size:12px;color:var(--muted)}
+#adminDialog .actionMeta time{margin-left:auto}
+#adminDialog .actionDialog .actionPeople{display:grid;gap:9px;padding-block:14px;border-block:1px solid var(--line)}
+#adminDialog .actionPerson{min-height:26px;gap:8px}
+#adminDialog .actionPerson>small:first-of-type{min-width:30px}
+#adminDialog .actionPerson .actionName{flex:1;grid-template-columns:1fr auto;gap:5px}
+#adminDialog .actionPerson>strong{color:#8fd1ff;white-space:pre-line}
+#adminDialog .actionDialog .actionText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}
+#adminDialog .actionDialog small.actionWarning{color:var(--amber)}
+#adminDialog .actionDialog label.actionPerson{min-height:40px;cursor:pointer}
+#adminDialog .actionDialog .actionPerson input[type=checkbox]{appearance:auto;accent-color:var(--accent);width:19px;height:19px;flex:none;margin:0}
+#adminDialog .actionDialog .nx-admin-reason{display:grid;gap:6px}
+@container content (max-width:740px){
+ #adminDialog :is(.actionLabels,.visitLabels){display:none}
+ #adminDialog .actionRecord{grid-template-columns:auto auto 1fr;gap:10px;padding:14px 0}
+ #adminDialog .actionRecord .actionIdentity,#adminDialog .actionRecord .actionTools{grid-column:1/-1}
+ #adminDialog .actionScope{justify-self:end}
+ #adminDialog .actionRecord .actionTools{display:grid;grid-auto-columns:1fr;grid-auto-flow:column}
+ #adminDialog .actionRecord .actionTools button{min-height:42px}
+ #adminDialog .visitMember{grid-template-columns:1fr auto;gap:4px 10px;padding:6px 0}
+ #adminDialog .visitSet .visitMember .visitWho{grid-column:1/-1}
+ #adminDialog .visitMember .visitIp{grid-column:1;grid-row:2/4}
+ #adminDialog .visitMember .visitHits,#adminDialog .visitMember time{grid-column:2;justify-self:end}
+ #adminDialog .visitMember>.nx-admin-tag{grid-column:1;justify-self:start}
+ #adminDialog .visitSet .visitMember:has(.visitIp:empty) .visitWho{grid-column:1;grid-row:1/3}
+ #adminDialog .visitSet .visitMember:has(.visitIp:empty) .actionName{grid-template-columns:1fr;gap:2px}
+ #adminDialog .visitMember .visitIp:empty{display:none}
+}
+@media (max-width:440px){
+ #adminDialog .actionDialog[open]{padding:14px;gap:10px}
+ #adminDialog .actionDialog .actionPerson .actionName{grid-template-columns:1fr;gap:1px}
+ #adminDialog .actionDialog .actionTitle{gap:6px}
+ #adminDialog .actionTitle strong{font-size:16px}
+ #adminDialog .actionDialog .actionMeta{gap:6px}
+}
 
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
