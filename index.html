@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612171940"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612172010"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -444,203 +444,145 @@
         </dialog>
         <dialog id="adminDialog" class="nx-admin" aria-labelledby="adminTitle">
             <header class="nx-admin-bar">
-                <h2 id="adminTitle"><img class="nexus-wordmark" src="./asset/brand/logo/admin-icon.png?v=GH-V10-2612171544" width="110" height="30" alt="NEXUS ADMIN"> <small>V10</small></h2>
-                <small id="nxAdminBarStatus" class="nx-admin-bar-status" data-state="unknown" role="status" hidden></small>
-                <button type="button" class="nx-admin-control nx-admin-icon-button" data-admin-action="status" aria-label="상태 및 알림 새로고침" data-admin-tooltip="상태 및 알림 새로고침" hidden><svg class="nx-admin-icon" data-nexus-icon="sync" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L5 6L10 3H14L20 7 M20 2V7H15 M21 14L19 18L14 21H10L4 17 M4 22V17H9"/></svg></button>
-                <button type="button" id="quickSettings" data-native-settings-tab="settings" class="nx-admin-control nx-admin-icon-button" aria-label="환경설정" data-admin-tooltip="환경설정" aria-pressed="false" hidden></button>
-                <button type="button" class="nx-admin-control nx-admin-icon-button" data-admin-action="logout" aria-label="로그아웃" data-admin-tooltip="로그아웃" hidden><svg class="nx-admin-icon" data-nexus-icon="logout" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5L3 5V19L5 21H10 M9 12H22 M17 7L22 12L17 17"/></svg></button>
-                <button type="button" class="nx-admin-control nx-admin-icon-button" data-admin-close aria-label="닫기" data-admin-tooltip="닫기"><svg class="nx-admin-icon" data-nexus-icon="close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19 M19 5L5 19"/></svg></button>
-            </header>
-            <form id="adminLogin" novalidate>
-                <h3><span class="nx-admin-login-key"><svg class="nx-admin-icon" data-nexus-icon="key" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V6L7 3H12L15 6V11L12 14H9Z M13 13L21 21 M18 18L21 15 M8 8H9"/></svg></span>관리자 인증</h3>
-                <div class="nx-admin-login-form">
-                    <div class="nx-admin-login-row">
-                        <div class="nx-admin-login-input"><input id="nxAdminPassword" type="password" name="password" required maxlength="1024" autocomplete="current-password" aria-label="관리자 암호" placeholder="관리자 암호 입력"></div>
-                        <button type="submit" class="nx-admin-primary" aria-label="로그인" data-admin-tooltip="로그인" disabled></button>
-                    </div>
-                    <div class="nx-admin-login-notice is-error" id="nxAdminLoginError" hidden>
-                        <svg class="nx-admin-icon" data-nexus-icon="error" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H14L22 18L20 21H4L2 18Z M12 9V13 M12 16.5V17"/></svg><p id="adminLoginStatus" role="alert"></p>
-                    </div>
-                </div>
-            </form>
-            <div id="adminPanel" hidden>
-                <nav class="nx-admin-nav" role="tablist" aria-label="관리 콘솔 메뉴">
-                    <div class="nx-admin-nav-brand" aria-hidden="true"><img class="nexus-wordmark" src="./asset/brand/logo/admin-icon.png?v=GH-V10-2612171544" width="110" height="30" alt="NEXUS ADMIN"> <small>V10</small></div>
-                    <button id="nxAdminTabDashboard" type="button" role="tab" data-admin-tab="dashboard" aria-controls="nxAdminDashboard" aria-selected="true"><svg class="nx-admin-icon" data-nexus-icon="dashboard" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6L6 3H10V12H3Z M14 3H21V8H14Z M3 16H10V21H3Z M14 12H21V18L18 21H14Z"/></svg><span>대시보드</span><small class="nx-admin-nav-badge" data-admin-badge="unread" hidden></small></button>
+  <h2 id="adminTitle"><img src="./asset/brand/logo/admin-icon.png?v=pharos-1" alt="" width="36" height="36"><span>Pharos<small>V10</small></span></h2>
+  <div class="utility">
+    <button type="button" data-admin-action="status" aria-label="새로고침" data-symbol="sync" hidden><span>새로고침</span></button>
+    <button type="button" id="quickSettings" data-native-settings-tab="settings" aria-label="환경설정" aria-pressed="false" hidden></button>
+    <button type="button" data-admin-action="logout" aria-label="로그아웃" data-symbol="logout" hidden><span>로그아웃</span></button>
+  </div>
+<button type="button" data-admin-close aria-label="닫기" data-symbol="close"></button></header>
 
-                    <button id="nxAdminTabRecords" type="button" role="tab" data-admin-tab="records" aria-controls="nxAdminRecords" aria-selected="false" tabindex="-1"><svg class="nx-admin-icon" data-nexus-icon="database" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17"/></svg><span>기록 관리</span><small class="nx-admin-nav-badge" data-admin-badge="pending" hidden></small></button>
-                    <span class="nx-admin-nav-rule" aria-hidden="true"></span>
-
-                    <button id="nxAdminTabRestrictions" type="button" role="tab" data-admin-tab="restrictions" aria-controls="nxAdminRestrictions" aria-selected="false" tabindex="-1"><svg class="nx-admin-icon" data-nexus-icon="lock" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10H19L21 12V19L19 21H5L3 19V12Z M7 10V6L10 3H14L17 6V10 M12 14V17"/></svg><span>이용 제한</span><small class="nx-admin-nav-badge" data-admin-badge="restricted" hidden></small></button>
-                    <span class="nx-admin-nav-rule" aria-hidden="true"></span>
-                    <button id="nxAdminTabChecks" type="button" role="tab" data-admin-tab="checks" aria-controls="nxAdminChecks" aria-selected="false" tabindex="-1"><svg class="nx-admin-icon" data-nexus-icon="activity" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12H6L10 4L14 20L18 12H22"/></svg><span>시스템 점검</span></button>
-                    <div class="nx-admin-nav-foot">
-                        <strong id="nxAdminNavStatus" data-state="unknown" role="status">상태 미확인</strong>
-                        <div><small id="nxAdminNavTime"></small><button type="button" class="nx-admin-icon-button" data-admin-action="status" aria-label="상태 및 알림 새로고침" data-admin-tooltip="상태 및 알림 새로고침"><svg class="nx-admin-icon" data-nexus-icon="sync" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L5 6L10 3H14L20 7 M20 2V7H15 M21 14L19 18L14 21H10L4 17 M4 22V17H9"/></svg></button><button type="button" class="nx-admin-icon-button" data-admin-action="logout" aria-label="로그아웃" data-admin-tooltip="로그아웃"><svg class="nx-admin-icon" data-nexus-icon="logout" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5L3 5V19L5 21H10 M9 12H22 M17 7L22 12L17 17"/></svg></button><button type="button" class="nx-admin-icon-button" data-admin-close aria-label="닫기" data-admin-tooltip="닫기"><svg class="nx-admin-icon" data-nexus-icon="close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19 M19 5L5 19"/></svg></button></div>
-                    </div>
-                </nav>
-                <header class="nx-admin-page-head"><h2 id="nxAdminPageTitle">대시보드</h2><small id="nxAdminPageSub"></small></header>
-                <div class="nx-admin-scroll">
-                    <div class="nx-admin-pull" aria-hidden="true"><svg class="nx-admin-icon" data-nexus-icon="sync" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L5 6L10 3H14L20 7 M20 2V7H15 M21 14L19 18L14 21H10L4 17 M4 22V17H9"/></svg></div>
-                    <section id="nxAdminDashboard" role="tabpanel" data-admin-pane="dashboard" aria-labelledby="nxAdminTabDashboard">
-                        <div class="nx-admin-line"><h3>운영 현황</h3></div>
-                        <dl class="nx-admin-metrics nx-admin-tiles">
-
-                            <div data-tone="blue"><dt><button type="button" data-admin-action="open-players">플레이어</button></dt><dd class="nx-admin-metric-pair"><span data-admin-count="playersToday">—</span><span class="nx-admin-pair-separator">·</span><span data-admin-count="players30">—</span></dd><small class="nx-admin-tile-unit nx-admin-metric-caption">오늘 · 30일</small></div>
-                            <div data-tone="blue"><dt><button type="button" data-admin-action="open-records" aria-describedby="nxAdminMetricTotal">전체 기록</button></dt><dd id="nxAdminMetricTotal" data-admin-count="total">—</dd><small class="nx-admin-tile-unit">등록 기록</small></div>
-                            <div data-tone="gold"><dt><button type="button" data-admin-action="open-deletions" aria-describedby="nxAdminMetricPending">삭제 요청</button></dt><dd id="nxAdminMetricPending" data-admin-count="pending">—</dd><small class="nx-admin-tile-unit">승인 대기</small></div>
-                            <div data-tone="blue"><dt><button type="button" data-admin-action="open-feedback" aria-describedby="nxAdminMetricFeedback"><svg class="nx-admin-icon" data-nexus-icon="feedback" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6L6 3H21V15L18 18H11L5 22V18H3Z M8 8H16 M8 12H13"/></svg>건의사항</button></dt><dd id="nxAdminMetricFeedback" data-admin-count="feedbackOpen">—</dd><small class="nx-admin-tile-unit">미처리</small></div>
-                            <div data-tone="red"><dt><button type="button" data-admin-action="open-restrictions" aria-describedby="nxAdminMetricRestricted"><svg class="nx-admin-icon" data-nexus-icon="lock" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10H19L21 12V19L19 21H5L3 19V12Z M7 10V6L10 3H14L17 6V10 M12 14V17"/></svg>이용 제한</button></dt><dd id="nxAdminMetricRestricted" data-admin-count="restricted">—</dd><small class="nx-admin-tile-unit">제한 중</small></div>
-                            <div><dt><button type="button" data-native-settings-tab="checks" aria-describedby="nxAdminMetricHealth"><svg class="nx-admin-icon" data-nexus-icon="activity" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12H6L10 4L14 20L18 12H22"/></svg>시스템 점검</button></dt><dd id="nxAdminMetricHealth">—</dd><small class="nx-admin-tile-unit nx-admin-metric-caption" id="nxAdminMetricHealthTime">—</small></div>
-                        </dl>
-                        <p class="nx-admin-note" id="nxAdminStatusNote" role="status" hidden></p>
-                        <p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p>
-                        <p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
-                        <div id="nxAdminHistoryPane" class="nx-admin-card">
-                        <div class="nx-admin-line nx-admin-alert-heading">
-                            <div class="nx-inbox-label"><h3>알림 센터</h3><small id="nxAdminTodayCount" aria-live="polite">—</small></div>
-                            <div class="nx-admin-category-tabs quickFilter" role="group" aria-label="알림 분류">
-                                <button type="button" data-stream="all" aria-pressed="true">오늘 알림</button>
-                                <button type="button" data-stream="unread" aria-pressed="false">미확인</button>
-                                <button type="button" data-stream="feedback" aria-pressed="false">건의사항</button>
-                            </div>
-                            <div class="nx-admin-actions"><button type="button" id="nxAdminMarkAll" class="nx-admin-control" data-admin-action="mark-all" aria-label="모든 알림 읽음 처리" disabled>모두 읽음</button><button type="button" class="nx-admin-control nx-admin-danger" data-admin-action="clear-events">전체 삭제</button></div>
-                        </div>
-                        <div id="nxAdminHistory" class="nx-admin-events"></div><div id="nxEventPages"></div>
-                        </div>
-                    </section>
-                    <section id="nxAdminRecords" role="tabpanel" data-admin-pane="records" aria-labelledby="nxAdminTabRecords" hidden>
-                        <div data-management-pane="records">
-                            <div class="nx-admin-list-toolbar"><div class="nx-admin-category-tabs quickFilter" role="group" aria-label="기록 분류"><button type="button" data-management-tab="records" aria-pressed="true">전체 기록</button><button type="button" data-management-tab="deletions" aria-pressed="false">삭제 요청</button></div><h3 id="nxRecordHeading" hidden>전체 기록</h3><form id="nxRecordSearch" class="nx-admin-management-form nx-admin-list-search">
-                                        <input name="q" type="search" placeholder="유저명 또는 핸들 검색" aria-label="기록 검색" maxlength="80">
-                                        <button type="submit" class="nx-admin-control">검색</button>
-                                    </form></div>
-                            <p id="nxRecordNote" class="nx-admin-note" role="status" hidden></p>
-                            <div class="nx-admin-management-layout">
-                                <div id="nxRecordListing" class="nx-admin-listing">
-                                    <div id="nxRecordRows"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    <section id="nxAdminRestrictions" role="tabpanel" data-admin-pane="restrictions" aria-labelledby="nxAdminTabRestrictions" hidden>
-                        <div class="nx-admin-list-toolbar"><h3 id="nxRestrictionHeading">등록·해제</h3><div id="nxRestrictionHistoryToggle" class="nx-admin-category-tabs" role="group" aria-label="이용 제한 메뉴"><button type="button" data-restriction-mode="register" aria-pressed="true">등록</button><button type="button" data-restriction-mode="release" aria-pressed="false">해제</button><button type="button" data-restriction-mode="players" aria-pressed="false">플레이어</button></div></div>
-                        
-                        <p id="nxRestrictionNote" class="nx-admin-note" role="status" hidden></p>
-                        <form id="nxRestrictionForm" aria-label="이용 제한 등록" hidden>
-                            
-                            <div class="nx-admin-management-form nx-admin-handle-field">
-                                <input id="nxRestrictionHandle" placeholder="플레이어명 · SC2 핸들 · IP" aria-label="플레이어 · IP 조회" maxlength="45">
-                                <button id="nxRestrictionClear" type="button" class="nx-admin-handle-clear" aria-label="입력 지우기" data-admin-tooltip="입력 지우기" hidden><svg class="nx-admin-icon" data-nexus-icon="close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19 M19 5L5 19"/></svg></button>
-                                <button id="nxRestrictionLookup" type="submit" aria-label="플레이어 조회" data-admin-tooltip="플레이어 조회"><svg class="nx-admin-icon" data-nexus-icon="search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3A7 7 0 1 1 9.99 3Z M15 15L21 21"/></svg></button>
-                            </div>
-                            <div id="nxRestrictionFields" hidden>
-                                <section class="restrictionSubject"><h4>제한 대상</h4><div id="nxRestrictionIdentity"></div>
-                                <div id="nxRestrictionIps" class="nx-admin-ip-picks" hidden></div></section>
-                                <section class="restrictionOptions"><h4>제한 설정</h4><div id="restrictionScope"></div>
-                                <div class="nx-admin-management-form"><label for="nxRestrictionAmount">제한 기간</label>
-                                    <input id="nxRestrictionAmount" type="text" inputmode="numeric" value="1" maxlength="4" aria-label="제한 기간">
-                                    <div id="nxRestrictionUnits" class="nx-admin-actions">
-                                        <button type="button" data-restriction-unit="days" aria-pressed="true">일</button>
-                                        <button type="button" data-restriction-unit="months" aria-pressed="false">개월</button>
-                                        <button type="button" data-restriction-unit="years" aria-pressed="false">년</button>
-                                        <button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button>
-                                    </div>
-                                </div>
-                                <p id="nxRestrictionIpPeriod" class="nx-admin-muted" hidden>IP 단독 제한 기간 · 영구 (직접 해제)</p><div class="nx-admin-management-form"><label for="nxRestrictionReason">등록 사유 (선택)</label><textarea id="nxRestrictionReason" rows="3" placeholder="제한 사유를 입력하세요"></textarea></div><div class="nx-admin-actions"><button id="nxRestrictionReview" type="button" class="nx-admin-control nx-admin-danger">등록 내용 확인</button></div></section>
-                            </div>
-                        </form>
-                        <div id="nxRestrictionIpPane" class="nx-admin-ip-pane" hidden></div>
-                        <div class="nx-admin-management-layout">
-                            <div id="nxRestrictionListing" class="nx-admin-listing">
-                                <form id="nxRestrictionSearch" class="nx-admin-management-form nx-admin-list-search">
-                                    <input name="q" type="search" placeholder="유저명 또는 핸들 검색" aria-label="이용 제한 검색" maxlength="80">
-                                    <button type="submit" class="nx-admin-control">검색</button>
-                                </form>
-                                <div id="nxPlayerScope" class="nx-admin-player-filter" hidden><div class="nx-admin-player-list-title"><strong>플레이어 목록</strong><small id="nxPlayerScopeCount" class="nx-admin-muted" role="status"></small></div><div class="nx-admin-player-segments" role="group" aria-label="플레이어 조회 범위"><button type="button" data-player-scope="today" aria-pressed="false">오늘 <strong id="nxPlayerCountToday">—</strong></button><button type="button" data-player-scope="all" aria-pressed="true">전체 <strong id="nxPlayerCountAll">—</strong></button></div></div>
-                                <div id="nxRestrictionRows"></div>
-                            </div>
-                            <div id="nxRestrictionFocus" class="nx-admin-focus" hidden></div>
-                        </div>
-                    </section>
-                    <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
-                        <div id="nxSystemNav" class="nx-native-settings-tabs" role="group" aria-label="시스템 메뉴"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 점검</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
-                        <section id="discordTests" hidden aria-label="Discord 알림 테스트">
-                          <h3>Discord 알림 테스트</h3>
-                          <p id="nxTestServer"></p>
-                          <div id="nxTestFilters" role="group" aria-label="테스트 분류"><button type="button" data-test-group="all" aria-pressed="true">전체</button><button type="button" data-test-group="records" aria-pressed="false">기록·건의</button><button type="button" data-test-group="system" aria-pressed="false">시스템</button><button type="button" data-test-group="limits" aria-pressed="false">이용 제한</button></div>
-                          <p class="nx-admin-note" id="nxAdminTestNote" role="status" hidden></p>
-                          <div id="nxAdminTestRows">
-                                        
-                                        <div class="nx-admin-test-row"><strong data-test-icon="record">기록 등록</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="record" aria-label="기록 등록 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="deletion">삭제 요청</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="deletion" aria-label="삭제 요청 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="feedback">건의사항</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="feedback" aria-label="건의사항 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="outage">시스템 장애</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="outage" aria-label="시스템 장애 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="recovery">시스템 복구</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="recovery" aria-label="시스템 복구 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="error">시스템 오류</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="error" aria-label="시스템 오류 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-add">제한 등록</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-add" aria-label="제한 등록 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-release">제한 해제</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-release" aria-label="제한 해제 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="deletion">기록 직접 삭제</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="record-removal" aria-label="기록 직접 삭제 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="deletion">삭제 승인</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="deletion-approve" aria-label="삭제 승인 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="deletion">삭제 반려</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="deletion-reject" aria-label="삭제 반려 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="deletion">삭제 요청 취소</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="deletion-cancel" aria-label="삭제 요청 취소 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-add">IP 정지 등록</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="ip-add" aria-label="IP 정지 등록 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-release">IP 정지 해제</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="ip-release" aria-label="IP 정지 해제 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-auto">자동 임시 제한</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-auto" aria-label="자동 임시 제한 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-release">자동 임시 제한 해제</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="auto-release" aria-label="자동 임시 제한 해제 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-auto">제한 우회 시도</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-bypass" aria-label="제한 우회 시도 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-suspect">공유 IP 알림</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-suspect" aria-label="공유 IP 알림 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                    </div>
-                        </section>
-                        <h3 id="settingsTitle" hidden>환경설정</h3>
-                        <section id="nxWebSettings" hidden aria-label="환경설정">
+<form id="adminLogin" novalidate hidden>
+  <h3>관리자 로그인</h3>
+  <label for="nxAdminPassword">관리자 암호</label>
+  <input type="password" id="nxAdminPassword" name="password" autocomplete="current-password" maxlength="1024" required>
+  
+  <div id="nxAdminLoginError" hidden><p id="adminLoginStatus" role="alert"></p></div>
+  <button type="submit" disabled>로그인</button>
+</form>
+<div id="adminPanel" hidden>
+  <nav aria-label="주 메뉴" role="tablist"><button type="button" role="tab" id="nxAdminTabDashboard" data-admin-tab="dashboard" aria-controls="nxAdminDashboard" aria-selected="true" tabindex="0" data-symbol="dashboard"><span>홈</span><small data-admin-badge="unread" hidden></small></button>
+<button type="button" role="tab" id="nxAdminTabRecords" data-admin-tab="records" aria-controls="nxAdminRecords" aria-selected="false" tabindex="-1" data-symbol="database"><span>기록 관리</span><small data-admin-badge="pending" hidden></small></button>
+<button type="button" role="tab" id="nxAdminTabRestrictions" data-admin-tab="restrictions" aria-controls="nxAdminRestrictions" aria-selected="false" tabindex="-1" data-symbol="shield"><span>이용 제한</span><small data-admin-badge="restricted" hidden></small></button>
+<button type="button" role="tab" id="nxAdminTabChecks" data-admin-tab="checks" aria-controls="nxAdminChecks" aria-selected="false" tabindex="-1" data-symbol="activity"><span>시스템</span></button>
+</nav>
+  <div class="nx-admin-scroll">
+    <div class="nx-admin-pull" aria-hidden="true" data-symbol="sync"></div>
+    <div class="pageTitle"><h2 id="nxAdminPageTitle"></h2><span id="nxAdminPageSub"></span></div>
+    <section id="nxAdminDashboard" role="tabpanel" data-admin-pane="dashboard" aria-labelledby="nxAdminTabDashboard" >
+    <header class="coast">
+      <div class="signal"><span id="nxAdminBarStatus" role="status"></span><small id="nxOverviewTime"></small></div>
+      <h1>운영 현황</h1>
+      <button type="button" data-admin-action="show-inbox" data-symbol="bell">미확인 알림 <b data-admin-count="unread">0</b></button>
+    </header>
+    <p class="nx-admin-note" id="nxAdminStatusNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
+    <div class="watch">
+      <aside class="indicators" aria-label="운영 지표">
+        <button type="button" data-admin-action="open-players" data-symbol="players"><span>플레이어</span><strong><b data-admin-count="playersToday">—</b> / <b data-admin-count="players30">—</b></strong><small>오늘 / 30일</small></button>
+        <button type="button" data-admin-action="open-records" data-symbol="database"><span>전체 기록</span><strong id="nxAdminMetricTotal" data-admin-count="total">—</strong><small>등록 완료</small></button>
+        <button type="button" data-admin-action="open-deletions" data-symbol="deletion"><span>삭제 요청</span><strong id="nxAdminMetricPending" data-admin-count="pending">—</strong><small>승인 대기</small></button>
+        <button type="button" data-admin-action="open-feedback" data-symbol="feedback"><span>건의사항</span><strong id="nxAdminMetricFeedback" data-admin-count="feedbackOpen">—</strong><small>미처리</small></button>
+        <button type="button" data-admin-action="open-restrictions" data-symbol="shield"><span>이용 제한</span><strong id="nxAdminMetricRestricted"><b data-admin-count="restricted">—</b> / <b data-admin-count="ipBanned">—</b></strong><small>핸들 / IP</small></button>
+        <button type="button" data-native-settings-tab="checks" data-symbol="activity"><span>시스템</span><strong id="nxAdminMetricHealth">—</strong><small id="nxAdminMetricHealthTime">확인 중</small></button>
+      </aside>
+      <section id="nxAdminHistoryPane">
+        <header class="line"><h3>알림 센터 <small id="nxAdminTodayCount" aria-live="polite"></small></h3>
+        <div class="nx-admin-actions"><button id="nxAdminMarkAll" data-symbol="double-check" data-admin-action="mark-all" disabled>모두 읽음</button><button data-admin-action="clear-events" class="nx-admin-danger">전체 삭제</button></div></header>
+        <div class="switches" aria-label="알림 분류" role="group"><button type="button" data-stream="all" aria-pressed="true">오늘</button><button type="button" data-stream="unread" aria-pressed="false">미확인</button><button type="button" data-stream="feedback" aria-pressed="false">건의사항</button></div>
+        <div id="nxAdminHistory"></div><div id="nxEventPages"></div>
+      </section>
+    </div></section>
+    <section id="nxAdminRecords" role="tabpanel" data-admin-pane="records" aria-labelledby="nxAdminTabRecords" hidden>
+      <div data-management-pane="records">
+        <div class="nx-admin-list-toolbar">
+          <div class="switches" role="group" aria-label="기록 종류"><button type="button" data-management-tab="records" aria-pressed="true">전체 기록</button><button type="button" data-management-tab="deletions" aria-pressed="false">삭제 요청</button></div>
+          <h3 id="nxRecordHeading" hidden></h3><form id="nxRecordSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 또는 핸들 검색" aria-label="플레이어 또는 핸들 검색"><button type="submit">찾기</button></form>
+        </div>
+        <p class="nx-admin-note" id="nxRecordNote" role="status" hidden></p><section id="nxRecordListing"><div id="nxRecordRows"></div><div id="nxMoreRecords"></div></section>
+      </div>
+    </section>
+    <section id="nxAdminRestrictions" role="tabpanel" data-admin-pane="restrictions" aria-labelledby="nxAdminTabRestrictions" hidden>
+      <div class="nx-admin-list-toolbar">
+        <h3 id="nxRestrictionHeading" hidden></h3>
+        <div id="nxRestrictionHistoryToggle" class="switches" role="group" aria-label="이용 제한 메뉴"><button type="button" data-restriction-mode="register" aria-pressed="true">제한 등록</button><button type="button" data-restriction-mode="release" aria-pressed="false">해제 및 이력</button><button type="button" data-restriction-mode="players" aria-pressed="false">플레이어</button></div>
+      </div>
+      <p class="nx-admin-note" id="nxRestrictionNote" role="status" hidden></p>
+      <form id="nxRestrictionForm" hidden>
+        <div class="lookup"><input id="nxRestrictionHandle" placeholder="플레이어 이름, 핸들 또는 IP 주소" aria-label="대상 검색" maxlength="80">
+        <button type="button" id="nxRestrictionClear" data-symbol="close" aria-label="입력 지우기" hidden></button>
+        <button type="submit" id="nxRestrictionLookup" data-symbol="search"></button></div>
+        <div id="nxRestrictionFields" hidden>
+          <section class="restrictionSubject"><h3>선택한 대상</h3><div id="nxRestrictionIdentity"></div><div id="nxRestrictionIps" hidden></div></section>
+          <section class="restrictionOptions"><h3>제한 설정</h3>
+            <div id="restrictionScope"></div>
+            <div class="nx-admin-management-form"><label for="nxRestrictionAmount">제한 기간</label>
+            <div class="duration"><input type="text" id="nxRestrictionAmount" value="1" inputmode="numeric" maxlength="4">
+            <div id="nxRestrictionUnits"><button type="button" data-restriction-unit="days" aria-pressed="true">일</button><button type="button" data-restriction-unit="months" aria-pressed="false">개월</button><button type="button" data-restriction-unit="years" aria-pressed="false">년</button><button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button></div></div></div>
+            <p id="nxRestrictionIpPeriod" hidden>IP 단독 제한은 직접 해제할 때까지 유지됩니다.</p>
+            <label for="nxRestrictionReason">등록 사유 <small>선택</small></label>
+            <textarea id="nxRestrictionReason" rows="4" placeholder="근거와 확인 내용을 입력하세요"></textarea>
+            <button type="button" id="nxRestrictionReview">등록 내용 확인</button>
+          </section>
+        </div>
+      </form>
+      <div id="nxRestrictionIpPane" hidden></div>
+      <div class="workbench">
+        <section id="nxRestrictionListing">
+          <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
+          <div id="nxPlayerScope" class="line" hidden><strong>플레이어</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button></div>
+          <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들 · IP 검색" aria-label="플레이어 · 핸들 · IP 검색"><button type="submit">찾기</button></form>
+          <div id="nxRestrictionRows"></div><div id="nxMoreRestrictions"></div>
+        </section>
+        <section id="nxRestrictionFocus" hidden></section><div id="nxRestrictionEntryPages" hidden></div>
+      </div>
+    </section>
+    <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
+      <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
+      <section id="discordTests" hidden><h3>Discord 알림 테스트</h3><p id="nxTestServer"></p>
+      <div id="nxTestFilters" class="line"><button type="button" data-test-group="all" aria-pressed="true">전체</button><button type="button" data-test-group="records" aria-pressed="false">기록·건의</button><button type="button" data-test-group="system" aria-pressed="false">시스템</button><button type="button" data-test-group="limits" aria-pressed="false">이용 제한</button></div>
+      <p class="nx-admin-note" id="nxAdminTestNote" role="status" hidden></p><div id="nxAdminTestRows"><div class="delivery"><strong data-test-icon="record">기록 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record" aria-label="기록 등록 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="deletion">삭제 요청</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion" aria-label="삭제 요청 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="feedback">건의사항</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="feedback" aria-label="건의사항 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="outage">시스템 장애</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="outage" aria-label="시스템 장애 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="recovery">시스템 복구</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="recovery" aria-label="시스템 복구 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">시스템 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="error" aria-label="시스템 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-add">제한 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-add" aria-label="제한 등록 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-release">제한 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-release" aria-label="제한 해제 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="deletion">기록 직접 삭제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record-removal" aria-label="기록 직접 삭제 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="deletion">삭제 승인</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion-approve" aria-label="삭제 승인 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="deletion">삭제 반려</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion-reject" aria-label="삭제 반려 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="deletion">삭제 요청 취소</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion-cancel" aria-label="삭제 요청 취소 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-add">IP 정지 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="ip-add" aria-label="IP 정지 등록 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-release">IP 정지 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="ip-release" aria-label="IP 정지 해제 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-auto">자동 임시 제한</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-auto" aria-label="자동 임시 제한 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-release">자동 임시 제한 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="auto-release" aria-label="자동 임시 제한 해제 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-auto">제한 우회 시도</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-bypass" aria-label="제한 우회 시도 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="restriction-suspect">공유 IP 알림</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-suspect" aria-label="공유 IP 알림 Discord 테스트">보내기</button></div>
+</div></section>
+      <h3 id="settingsTitle" hidden>환경설정</h3>
+      <section id="nxWebSettings" hidden aria-label="환경설정">
                             <h3>점검 화면</h3>
                             <label>문제가 있는 서비스만 기본 표시<input type="checkbox" role="switch" id="nxDefaultIssues"></label>
                             <label>알림 테스트 기본 분류<select id="nxDefaultGroup"><option value="all">전체</option><option value="records">기록·건의</option><option value="system">시스템</option><option value="limits">이용 제한</option></select></label>
                             <small id="nxPrefsNote" role="status">이 브라우저에만 저장됩니다.</small>
                         </section>
                         <div id="nxAdminCheckTools">
-                            <div class="nx-admin-check-primary">
-                                <div class="nx-admin-check-title"><h3>서비스 상태</h3><div class="nx-admin-actions"><button type="button" data-admin-check="all" class="nx-admin-control nx-admin-accent"><svg class="nx-admin-icon" data-nexus-icon="activity" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12H6L10 4L14 20L18 12H22"/></svg>전체 점검</button><button id="nxAdminOpenResults" type="button" data-admin-action="check-results" class="nx-admin-control nx-admin-accent" hidden><svg class="nx-admin-icon" data-nexus-icon="clock" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L20 7V17L12 22L4 17V7Z M12 7V12L16 14"/></svg>최근 결과</button></div></div>
-                                <div id="nxHealthOverview"><strong id="nxHealthCount"></strong><small id="nxHealthTime"></small><button type="button" class="nx-admin-control" id="nxIssueOnly" aria-pressed="false">문제만 보기</button></div>
-                                <div id="nxAdminServiceCards" class="nx-admin-service-cards"></div>
-                                
-                        </div>
-                        <div id="nxAdminCheckResults" class="nx-admin-check-log" hidden>
-                            <div class="nx-admin-check-title nx-admin-check-header">
-                                <h3>점검 결과</h3>
-                                <div class="nx-admin-actions">
-                                    <button type="button" class="nx-admin-control nx-admin-copy" data-admin-action="copy" disabled><svg class="nx-admin-icon" data-nexus-icon="copy" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10L10 8H21V19L19 21H8Z M3 16V5L5 3H16"/></svg><span>결과 복사</span></button><button type="button" class="nx-admin-control" data-admin-action="check-back" aria-label="점검 결과 닫기" title="닫기"><svg class="nx-admin-icon" data-nexus-icon="close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19 M19 5L5 19"/></svg></button>
-                                </div>
-                            </div>
-                            <p class="nx-admin-note" id="nxAdminCheckNote" role="status" hidden></p>
-                            <div id="adminLog" role="log" aria-live="polite"></div>
-                                <section class="nx-admin-check-section nx-admin-check-emergency" aria-label="비상 인증" hidden>
-                                    <div class="nx-admin-check-title"><h3><svg class="nx-admin-icon" data-nexus-icon="key" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V6L7 3H12L15 6V11L12 14H9Z M13 13L21 21 M18 18L21 15 M8 8H9"/></svg>비상 인증 <small id="nxAdminEmergencyState"></small></h3><small id="nxAdminEmergencyDetail"></small></div>
-                                    <form id="nxAdminEmergencyForm">
-                                        <label class="nx-admin-search"><svg class="nx-admin-icon" data-nexus-icon="key" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V6L7 3H12L15 6V11L12 14H9Z M13 13L21 21 M18 18L21 15 M8 8H9"/></svg><input id="adminEmergencyKey" type="password" maxlength="128" autocomplete="off" aria-label="비상 인증키" placeholder="비상 인증키"></label>
-                                        <button type="submit" class="nx-admin-control nx-admin-accent" data-admin-action="emergency"><svg class="nx-admin-icon" data-nexus-icon="key" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V6L7 3H12L15 6V11L12 14H9Z M13 13L21 21 M18 18L21 15 M8 8H9"/></svg>비상키 검사</button>
-                                        <output id="nxAdminEmergencyNote" role="status">검사 결과 —</output>
-                                    </form>
-                                </section>
-                        </div>
-                            </div>
-                            
-                                
-                            
-                    </section>
-                </div>
-                <div class="nx-admin-page-footer">
-
-                    <div id="nxMoreRecords" class="nx-admin-pagination" hidden></div>
-
-                    <div id="nxMoreRestrictions" class="nx-admin-pagination" hidden></div>
-                    <div id="nxRestrictionEntryPages" class="nx-admin-pagination" hidden></div>
-                </div>
-            </div>
-        <div id="nxAdminKindOptions" class="nx-admin-select-menu" role="listbox" aria-label="목록 분류" hidden></div>
-            <div id="nxAdminTooltip" class="nx-admin-tooltip" role="tooltip" hidden></div>
-        </dialog>
+        <section id="nxAdminCheckResults" hidden><div class="line"><h3>점검 결과</h3><button data-admin-action="copy" disabled><span>결과 복사</span></button><button data-admin-action="check-back" data-symbol="close" aria-label="결과 닫기"></button></div>
+          <p class="nx-admin-note" id="nxAdminCheckNote" role="status" hidden></p><div id="adminLog" role="log"></div>
+          <section class="nx-admin-check-emergency" hidden><h4>비상 인증 <small id="nxAdminEmergencyState"></small></h4><p id="nxAdminEmergencyDetail"></p>
+            <form id="nxAdminEmergencyForm"><input id="adminEmergencyKey" type="password" maxlength="128" autocomplete="off" aria-label="비상 인증키" placeholder="비상 인증키">
+            <button type="submit" data-admin-action="emergency">비상키 검사</button><output id="nxAdminEmergencyNote"></output></form>
+          </section>
+        </section>
+        <div class="line"><h3 id="nxHealthCount"></h3><small id="nxHealthTime"></small>
+        <button id="nxIssueOnly" aria-pressed="false">문제만 보기</button><button id="nxAdminOpenResults" data-admin-action="check-results" hidden>최근 결과</button><button data-admin-check="all" data-symbol="activity">전체 점검</button></div>
+        <div id="nxAdminServiceCards"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="nxAdminKindOptions" role="listbox" aria-label="목록 조건" hidden></div><div id="nxAdminTooltip" role="tooltip" hidden></div>
+</dialog>
         <div id="independentWindowMenu" class="nexus-independent-menu" role="menu" aria-label="독립창 선택" hidden>
             <div class="gh-popup-heading" role="presentation"><span>독립창 실행</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></div>
             <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="nexus"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7 12 2.5 21 7 12 11.5 3 7ZM3 7v10l9 4.5 9-4.5V7M12 11.5v10M7.5 4.8l9 4.5v3.7"/></svg><span>넥서스 · 필요 재료</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
