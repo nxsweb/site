@@ -210,7 +210,7 @@
     function layout(){requestAnimationFrame(fit);}
     function updateInputMode(){const mode=authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';if(inputMode&&inputMode!==mode)input.value='';inputMode=mode;input.type=mode==='emergency'?'password':'text';input.inputMode=mode==='emergency'?'text':'numeric';input.maxLength=mode==='emergency'?128:15;input.placeholder=mode==='emergency'?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'핸들 뒷자리를 입력하세요.';input.setAttribute('aria-label',mode==='emergency'?'비상 인증키':'핸들 고유번호 뒷자리');}
     function profileKey(profile){return profile?profile.handle+'|'+profile.player+'|'+(profile.checkedAt||0):'';}
-    function message(text='',error=false){const profile=getProfile(),restriction=restrictionFor(profile);if(restriction){text='';error=false;}const guidance=authState?.emergency?'Blizzard API 장애 · 제작자에게 비상 인증키를 받아 입력해 주세요.':authState?.state==='down'?'Blizzard API 장애 · 제작자 안내를 확인해 주세요.':profile?.handle===TEMP_HANDLE&&!profileUsable(profile)?'핸들을 다시 인증해 주세요.':'';status.textContent=text||(editing?guidance:'');status.hidden=!status.textContent;status.toggleAttribute('data-error',error);}
+    function message(text='',error=false){const profile=getProfile(),restriction=restrictionFor(profile);if(restriction){text='';error=false;}const guidance=authState?.emergency?'Blizzard API 장애 · 관리자에게 비상 인증키를 받아 입력해 주세요.':authState?.state==='down'?'Blizzard API 장애 · 관리자 안내를 확인해 주세요.':profile?.handle===TEMP_HANDLE&&!profileUsable(profile)?'핸들을 다시 인증해 주세요.':'';status.textContent=text||(editing?guidance:'');status.hidden=!status.textContent;status.toggleAttribute('data-error',error);}
     function lookupState(busy=false){updateInputMode();lookup.textContent=busy?'인증 중…':lookupLabel;if(busy)lookup.setAttribute('aria-busy','true');else lookup.removeAttribute('aria-busy');input.disabled=busy||inputMode==='down';passwordState(busy);}
     function refresh(change=false){
       request?.abort();request=null;
@@ -388,7 +388,7 @@
   function gateFoot(){return element('p',{className:'ng-foot',textContent:'by VAERON'});}
   function gateAuthCard(){
     const mode=gateInputMode(),profile=playerProfile(),emergency=mode==='emergency',recovery=gateCreatorRecovery;
-    const warn=element('p',{className:'ng-msg ng-warn',hidden:mode==='handle'&&profile?.handle!==TEMP_HANDLE,textContent:emergency?'Blizzard 인증 서비스 장애 중입니다. 제작자에게 받은 비상 인증키로 입장할 수 있습니다.':mode==='down'?'Blizzard 인증 서비스 장애 중입니다. 복구되거나 제작자가 비상 인증을 열 때까지 기다려 주세요.':'비상 인증이 종료되었습니다. 핸들로 다시 인증해 주세요.'});
+    const warn=element('p',{className:'ng-msg ng-warn',hidden:mode==='handle'&&profile?.handle!==TEMP_HANDLE,textContent:emergency?'Blizzard 인증 서비스 장애 중입니다. 관리자에게 받은 비상 인증키로 입장할 수 있습니다.':mode==='down'?'Blizzard 인증 서비스 장애 중입니다. 복구되거나 관리자가 비상 인증을 열 때까지 기다려 주세요.':'비상 인증이 종료되었습니다. 핸들로 다시 인증해 주세요.'});
     const input=element('input',{id:'nexusGateInput',autocomplete:'off',spellcheck:false,type:emergency?'password':'text',inputMode:emergency?'text':'numeric',maxLength:emergency?128:15,placeholder:emergency?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'뒷자리 숫자 6~8자리',disabled:mode==='down'});
     const field=element('div',{className:'ng-field'},element('span',{className:'ng-prefix',textContent:HANDLE_PREFIX,hidden:emergency}),input),password=creatorPasswordField();
     if(!emergency&&profile&&!localProfileUsable(profile)&&profile.handle!==TEMP_HANDLE){challengedHandle=profile.handle;input.value=profile.handle.slice(HANDLE_PREFIX.length);}
@@ -409,7 +409,7 @@
       const pending=new AbortController(),entered=input.value.trim();gateRequest=pending;showError('');input.disabled=true;passwordState();button.replaceChildren(element('span',{className:'ng-spin'}),'인증 중…');
       try{
         let result;
-        if(recovery){const token=owner(true),data=await requestHandleLookup(HANDLE_PREFIX+entered,token,pending.signal,undefined,password.input.value);pending.signal.throwIfAborted();if(!data.creator||owner()!==token)throw Error('제작자 인증을 확인하지 못했습니다.');result=storeLookup(data);}else result=await savePlayerHandle(entered,pending.signal,password.input.value);
+        if(recovery){const token=owner(true),data=await requestHandleLookup(HANDLE_PREFIX+entered,token,pending.signal,undefined,password.input.value);pending.signal.throwIfAborted();if(!data.creator||owner()!==token)throw Error('관리자 인증을 확인하지 못했습니다.');result=storeLookup(data);}else result=await savePlayerHandle(entered,pending.signal,password.input.value);
         if(gateRequest!==pending)return;
         gateRequest=null;gateCreatorRecovery=false;gateRejected=null;gateEntered=result.handle===TEMP_HANDLE?{player:result.player,handle:result.handle}:null;renderGate();
       }catch(error){
@@ -503,7 +503,7 @@
     const who=auto?element('p',{className:'ng-sub',textContent:'부정 행위가 감지되어 서비스 이용이 제한되었습니다.'}):profile?element('p',{className:'ng-who',textContent:profile.handle===TEMP_HANDLE?profile.player:profile.player+' · '+profile.handle}):null;
     let retry=null;
     if(creatorRecoveryAvailable()){
-      retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'제작자 재인증'});
+      retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'관리자 재인증'});
       retry.addEventListener('click',()=>{gateCreatorRecovery=creatorRecoveryAvailable();renderGate();});
     }
     return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:review?.temporary?'임시 이용제한':'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,review?reviewPanel(review):null,retry,gateFoot());

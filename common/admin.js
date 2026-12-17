@@ -9,8 +9,8 @@
   const scroll = panel.querySelector('.nx-admin-scroll');
   const countFields = dialog.querySelectorAll('[data-admin-count]'), badges = dialog.querySelectorAll('[data-admin-badge]');
   const lockedControls = dialog.querySelectorAll('button[data-admin-check],button[data-admin-test],button[data-admin-action="emergency"]');
-  const eventKinds = {review:'해제 요청','creator-warning':'제작자 인증 경고',record:'기록 등록',deletion:'삭제 요청',feedback:'건의사항',outage:'시스템 장애',recovery:'시스템 복구',error:'시스템 오류','restriction-add':'제한 등록','restriction-release':'제한 해제','restriction-auto':'자동 제한','restriction-suspect':'공유 IP 알림'};
-  const deletionLabels = {direct:'제작자 직접 삭제',pending:'승인 대기',approve:'승인 완료',reject:'반려',cancel:'취소',unknown:'처리 상태 알 수 없음'};
+  const eventKinds = {review:'해제 요청','creator-warning':'관리자 인증 경고',record:'기록 등록',deletion:'삭제 요청',feedback:'건의사항',outage:'시스템 장애',recovery:'시스템 복구',error:'시스템 오류','restriction-add':'제한 등록','restriction-release':'제한 해제','restriction-auto':'자동 제한','restriction-suspect':'공유 IP 알림'};
+  const deletionLabels = {direct:'관리자 직접 삭제',pending:'승인 대기',approve:'승인 완료',reject:'반려',cancel:'취소',unknown:'처리 상태 알 수 없음'};
   const serviceIcons = {"Worker":"server","D1":"database","Blizzard":"globe","Discord":"feedback","Cron":"clock","비상 인증":"key","설정":"settings","FCM":"bell","전송 대기열":"inbox","관리자 세션":"lock","예약 작업":"clock","관리 API":"server"};
   const eventIcons = {review:'unlock','creator-warning':'shield',"record":"record","deletion":"deletion","feedback":"feedback","outage":"outage","recovery":"recovery","error":"error","restriction-add":"lock","restriction-release":"unlock","restriction-auto":"shield","restriction-suspect":"shield","restriction":"lock","system":"activity"};
   const systemKinds = new Set(["error","outage","recovery"]), restrictionKinds=new Set(["restriction-add","restriction-release","restriction-auto","restriction-suspect"]);
@@ -258,7 +258,7 @@
   }
   async function api(path,body,auth=true) {
     const current=token(),epoch=generation;
-    if(auth&&!current) throw Error('제작자 인증이 필요합니다.');
+    if(auth&&!current) throw Error('관리자 인증이 필요합니다.');
     const response=await fetch(window.NexusPlayer.API_URL+'/admin/'+path,{
       method:body===undefined?'GET':'POST',headers:{Accept:'application/json',...(auth?{Authorization:'Bearer '+current}:{}),
         ...(body===undefined?{}:{'Content-Type':'application/json'})},

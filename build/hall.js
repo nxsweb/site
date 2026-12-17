@@ -485,7 +485,7 @@ ${cardCore(r,rank,metrics)}
     const tab=state.tab,requestId=r?.deleteRequestId;
     if(!r||state.loading||window.NexusPlayer.restrictionFor()||!(tab==='mine'&&owner()&&['request','cancel'].includes(action)))return;
     if(action==='request'&&requestId||action==='cancel'&&!requestId)return;
-    const labels={request:['기록 삭제 요청','제작자 승인 전까지 기록은 유지되며, 요청을 취소할 수 있습니다.','삭제 요청','삭제 요청 접수 완료','uiTrashGlyph'],cancel:['삭제 요청 취소','기록은 삭제되지 않고 유지됩니다.','요청 취소','삭제 요청 취소 완료','uiCloseGlyph']};
+    const labels={request:['기록 삭제 요청','관리자 승인 전까지 기록은 유지되며, 요청을 취소할 수 있습니다.','삭제 요청','삭제 요청 접수 완료','uiTrashGlyph'],cancel:['삭제 요청 취소','기록은 삭제되지 않고 유지됩니다.','요청 취소','삭제 요청 취소 완료','uiCloseGlyph']};
     const [title,message,label,success,icon]=labels[action],confirmationRevision=state.revision;
     if(!await confirmAction(title,`${r.player} · ${r.difficulty} · ${r.stage}${stageUnit(r.category)} 기록의 ${label}을(를) 진행하시겠습니까? ${message}`,label,icon)||confirmationRevision!==state.revision||overlay.hidden||state.tab!==tab||state.loading||window.NexusPlayer.restrictionFor()||!owner()||!button.isConnected)return;
     const rev=++state.revision;state.loading=true;button.disabled=true;setBusy(button,true);

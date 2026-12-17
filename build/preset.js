@@ -2024,7 +2024,7 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
     changed:['프리셋 업데이트 감지됨','변경 사항을 반영하거나 되돌릴 수 있습니다.'],
     backup:['프리셋 백업 필요','변경된 프리셋을 파일로 백업해 주세요.'],
     migration:['프리셋 변환 필요','백업 버튼을 눌러 변환해 주세요.'],
-    error:['프리셋 데이터 오류','제작자 문의를 통해 확인해 주세요.']
+    error:['프리셋 데이터 오류','관리자에게 문의해 주세요.']
   }[displayType];
   const statusView=$('traitPresetFirstUse');
   if(statusView){
@@ -2034,7 +2034,7 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
     if(temporary){
       if(window.NexusPlayer.localProfileUsable(profile)){viewType='auth-temp';glyph='migration';title='임시 인증 상태입니다.';detail='Blizzard API 장애로 임시 인증을 사용 중입니다. 서비스 복구 후 실제 핸들을 등록해 주세요.';}
       else{viewType='auth-reauth';glyph='error';title='플레이어 재인증이 필요합니다.';detail=auth?.state==='up'?'API가 복구되었습니다. 재인증을 통해 실제 핸들을 등록해 주세요.':'비상 인증 상태를 확인하거나 실제 핸들을 등록해 주세요.';}
-    }else if(auth?.state==='down'){viewType='auth-down';glyph='migration';title='플레이어 인증 서버 장애';detail=auth.emergency?'Blizzard API 장애 중입니다. 제작자에게 비상 인증키를 받아 입력해 주세요.':'Blizzard API 장애 중입니다. 제작자의 안내를 확인해 주세요.';}
+    }else if(auth?.state==='down'){viewType='auth-down';glyph='migration';title='플레이어 인증 서버 장애';detail=auth.emergency?'Blizzard API 장애 중입니다. 관리자에게 비상 인증키를 받아 입력해 주세요.':'Blizzard API 장애 중입니다. 관리자의 안내를 확인해 주세요.';}
     else if(!profile){viewType='auth-required';glyph='empty';title='플레이어 핸들 등록 필요';detail='핸들을 인증하거나 백업 파일을 가져오세요.';}
     if(statusView.dataset.status!==viewType) statusView.dataset.status=viewType;
     statusView.toggleAttribute('data-player-welcome',!!welcome&&viewType===displayType);
