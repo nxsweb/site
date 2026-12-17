@@ -360,7 +360,7 @@
   }
   function gateInputMode(){return gateCreatorRecovery?'handle':authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';}
   function element(tag,props={},...children){const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(child=>child!=null));return node;}
-  function gateBrand(sub,welcome=false){return element('div',{className:'ng-brand'},element('img',{src:'./asset/brand/android-chrome-192.png',alt:'',width:64,height:64}),element('h2',{id:'nexusGateTitle',textContent:'개복디 넥서스'}),welcome?element('div',{className:'ng-welcome',textContent:'어서 오세요!'}):null,element('p',{textContent:sub}));}
+  function gateBrand(sub,welcome=false){return element('div',{className:'ng-brand'},element('img',{src:window.nexusAssetUrl('./asset/brand/icon/android-chrome-192.png'),alt:'',width:64,height:64}),element('h2',{id:'nexusGateTitle',textContent:'개복디 넥서스'}),welcome?element('div',{className:'ng-welcome',textContent:'어서 오세요!'}):null,element('p',{textContent:sub}));}
   function gateFoot(){return element('p',{className:'ng-foot',textContent:'by VAERON'});}
   function gateAuthCard(){
     const mode=gateInputMode(),profile=playerProfile(),emergency=mode==='emergency',recovery=gateCreatorRecovery;
