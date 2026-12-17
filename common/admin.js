@@ -130,7 +130,9 @@
       const close=button('',()=>{el.hidden=true;clearTimeout(toastTimers.get(id));},'nx-admin-toast-close');close.setAttribute('aria-label','알림 닫기');close.append(icon('close'));el.append(close);
     }
     el.hidden=!text;
-    if(text&&floating&&status!=='error'&&status!=='pending')toastTimers.set(id,setTimeout(()=>{el.hidden=true;},status==='ok'?(text.includes('복사')?2000:3000):5000));
+    if(text&&floating&&(id==='nxAdminTestNote'||id==='nxNativeTestNote')&&status!=='pending'){
+      toastTimers.set(id,setTimeout(()=>{el.hidden=true;toastTimers.delete(id);},status==='ok'?3500:6500));
+    }else if(text&&floating&&status!=='error'&&status!=='pending')toastTimers.set(id,setTimeout(()=>{el.hidden=true;},status==='ok'?(text.includes('복사')?2000:3000):5000));
   }
   async function copyText(text,id,message){
     const epoch=generation,view=viewRevision;
@@ -238,7 +240,7 @@
     authToken=''; expires=idle=lastActivity=0; generation++; polling=false;
     revokeSession(current);
     clearTimeout(expiryTimer); clearTimeout(pollTimer);
-    for(const output of testRows.querySelectorAll('output'))output.remove();filterTests('all');
+    filterTests('all');
     state=initialState();state.issuesOnly=issueDefault.checked;filterTests(groupDefault.value);form.reset();
     dialog.querySelector('#nxAdminEmergencyForm').reset();
     for(const id of ['nxAdminStatusNote','nxAdminFeedNote','nxAdminCheckNote','nxAdminTestNote','nxAdminEventNote','nxRecordNote','nxRestrictionNote']) note(id);
@@ -782,18 +784,20 @@
   }
   for(const chip of testPanel.querySelectorAll('[data-test-group]'))chip.addEventListener('click',()=>filterTests(chip.dataset.testGroup));
   function testResult(control,message,tone){
-    const row=control.parentElement;
-    let output=row.querySelector('output');
-    if(!output){output=element('output');output.setAttribute('aria-live','polite');row.append(output);}
-    output.dataset.state=tone;output.textContent=message;output.hidden=!message;
-    if(message&&row.getClientRects().length&&!control.dataset.unsupported)row.scrollIntoView({block:'nearest'});
+    const label=control.parentElement.querySelector('strong').textContent.trim();
+    note('nxAdminTestNote',label+' · '+(tone==='ok'?'Discord 전송 완료':message),tone);
   }
   function syncTestSupport(){
     for(const control of tests){
       const unsupported=state.testKinds&&!state.testKinds.includes(control.dataset.adminTest);
       control.disabled=Boolean(busy||unsupported);
-      if(unsupported){control.dataset.unsupported='true';testResult(control,'연결된 API에서 지원하지 않습니다.','warn');}
-      else if(control.dataset.unsupported){delete control.dataset.unsupported;testResult(control,'','');}
+      if(unsupported&&!control.dataset.unsupported){
+        control.dataset.unsupported='true';
+        control.title='연결된 API가 지원하지 않는 테스트입니다.';
+        control.lastChild.textContent='미지원';
+      }else if(!unsupported&&control.dataset.unsupported){
+        delete control.dataset.unsupported;control.removeAttribute('title');control.lastChild.textContent='보내기';
+      }
     }
     get('nxTestServer').textContent=state.testKinds?'API '+state.apiVersion+' · 테스트 전용 채널':(state.apiVersion?'API '+state.apiVersion+' · ':'')+'테스트 전용 채널 · 지원 목록 미확인';
   }
@@ -1507,7 +1511,11 @@
   async function run(path,body) {
     if(busy||!token())return;
     const test=path==='test'?tests.find(button=>button.dataset.adminTest===body.kind):null;
-    if(test){if(test.disabled)return;testResult(test,'전송 중…','pending');}
+    if(test){
+      if(test.disabled)return;
+      note('nxAdminTestNote');test.setAttribute('aria-busy','true');
+      test.replaceChildren(icon('spinner'),document.createTextNode('전송 중'));
+    }
     const epoch=generation,messageId={check:'nxAdminCheckNote',test:'nxAdminTestNote',emergency:'nxAdminEmergencyNote'}[path];
     if(path==='check'){
       selectTab('checks',true);state.showingChecks=true;state.activeCheck=body.kind;state.checks.clear();renderPageHead();
@@ -1523,7 +1531,7 @@
         for(const entry of result.results)state.checks.set(entry.name,entry);state.checkAt=Date.now();
         await fetchStatus(epoch);if(active(epoch)){for(const entry of result.results){const name=Object.keys(serviceChecks).find(key=>serviceChecks[key]===entry.name);const item=state.statuses.find(row=>row.name===name);if(item){item.state=entry.state||(entry.ok?'ok':'error');if(!entry.ok||entry.state==='warn')item.detail=entry.detail;}}renderDashboard();renderChecks();const failures=result.results.filter(r=>!r.ok||(r.state&&r.state!=='ok'));note(messageId,failures.length?'확인 필요 '+failures.length+'개 · 상세 결과 확인':'점검 완료',failures.length?'warn':'ok');}
       }else if(path==='emergency')emergencyResult(result.message||'검사 완료',result.ok?'ok':'error');
-      else if(test)testResult(test,result.message||'전송 결과를 확인할 수 없습니다.',result.message&&result.ok!==false?'ok':'error');
+      else if(test)testResult(test,result.error||result.message||'전송 결과를 확인할 수 없습니다.',result.message&&!result.error&&result.ok!==false?'ok':'error');
     }catch(error){
       if(active(epoch)){
         if(path==='emergency')emergencyResult(error.message,'error');
@@ -1534,6 +1542,10 @@
       }
     }
     finally{
+      if(test){
+        test.removeAttribute('aria-busy');
+        test.replaceChildren(icon('send'),document.createTextNode(test.dataset.unsupported?'미지원':'보내기'));
+      }
       if(epoch===generation){
         if(path==='check'){state.activeCheck=false;renderChecks();if(tab==='checks'&&state.showingChecks)get('nxAdminCheckResults').scrollIntoView({block:'nearest'});}
         setBusy(false);

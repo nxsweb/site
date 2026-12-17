@@ -1007,7 +1007,7 @@
 .nx-admin #nxAdminChecks .nx-admin-service-card-head .nx-admin-event-glyph{background:#24272b;color:#c3d9f0;width:24px;height:24px}
 .nx-admin #nxAdminChecks :is(.nx-admin-service-card-foot,.nx-admin-test-row) button{min-width:64px;height:auto;min-height:36px;border:none;border-radius:9px;padding:0 8px;background:#192e46;color:#a6d4ff;white-space:nowrap}
 .nx-admin #nxAdminChecks :is(.nx-admin-service-card-foot,.nx-admin-test-row) button:hover:enabled{background:#28496d}
-.nx-admin #nxAdminChecks .nx-admin-service-description,.nx-admin #nxAdminTestRows output{grid-column:1/-1;justify-self:stretch;overflow-wrap:anywhere;white-space:pre-line;line-height:1.55;font-size:12px}
+.nx-admin #nxAdminChecks .nx-admin-service-description{grid-column:1/-1;justify-self:stretch;overflow-wrap:anywhere;white-space:pre-line;line-height:1.55;font-size:12px}
 .nx-admin #nxHealthOverview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .nx-admin #nxHealthOverview strong{font-size:14px}
 .nx-admin #nxHealthOverview small,.nx-admin #nxTestServer{color:var(--admin-muted);font-size:12px}
@@ -1027,6 +1027,18 @@
 .nx-admin #nxAdminChecks #nxNativeSettings button{flex:auto;min-height:36px}
 .nx-admin #nxAdminChecks #adminLog{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 @container (min-width:640px){.nx-admin #nxAdminChecks #nxNativeSettings:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+
+/* Keep transient delivery feedback clear of the test list and bottom navigation. */
+.nx-admin :is(#nxAdminTestNote,#nxNativeTestNote).nx-admin-toast{
+ top:10px;bottom:auto;right:50%;transform:translateX(50%);box-sizing:border-box;
+ background:#18212c;border:1px solid #35475a;border-radius:13px;min-height:46px;
+ padding:12px 44px 12px 15px;max-width:min(460px,calc(100% - 20px));font-weight:600;
+ line-height:1.55;word-break:keep-all;pointer-events:none;box-shadow:0 6px 24px #000a;
+}
+.nx-admin :is(#nxAdminTestNote,#nxNativeTestNote).nx-admin-toast[data-state=ok]{background:#11251f;border-color:#2a5243;color:#95edc8}
+.nx-admin :is(#nxAdminTestNote,#nxNativeTestNote).nx-admin-toast[data-state=error]{background:#301b21;border-color:#653641;color:#ffafb7}
+.nx-admin :is(#nxAdminTestNote,#nxNativeTestNote) .nx-admin-toast-close{pointer-events:auto;top:50%;transform:translateY(-50%);right:3px;width:38px;min-height:38px;color:inherit}
+.nx-admin #nxAdminTestRows button[aria-busy=true]{opacity:1}
 .nx-admin,.nx-admin.is-authenticated{
  --admin-bg:#090909;--admin-content:#000;--admin-toolbar:#090909;--admin-inset:#1c1c1c;--admin-input:#0b0b0b;--admin-card:#131313;--admin-card2:#131313;--admin-soft:#1c1c1c;
  --admin-rule:#292929;--admin-control-border:#474747;--admin-selected:#192e46;
