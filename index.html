@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612172240"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612172247"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -477,14 +477,14 @@
     </header>
     <p class="nx-admin-note" id="nxAdminStatusNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
     <div class="watch">
-      <div class="metricsRow"><aside class="indicators" aria-label="운영 지표">
+      <aside class="indicators" aria-label="운영 지표">
         <button type="button" data-admin-action="open-players" data-symbol="players"><span>플레이어</span><strong><b data-admin-count="playersToday">—</b> / <b data-admin-count="players30">—</b></strong><small>오늘 / 30일</small></button>
         <button type="button" data-admin-action="open-records" data-symbol="database"><span>전체 기록</span><strong id="nxAdminMetricTotal" data-admin-count="total">—</strong><small>등록 완료</small></button>
         <button type="button" data-admin-action="open-deletions" data-symbol="deletion"><span>삭제 요청</span><strong id="nxAdminMetricPending" data-admin-count="pending">—</strong><small>승인 대기</small></button>
         <button type="button" data-admin-action="open-feedback" data-symbol="feedback"><span>건의사항</span><strong id="nxAdminMetricFeedback" data-admin-count="feedbackOpen">—</strong><small>미처리</small></button>
         <button type="button" data-admin-action="open-restrictions" data-symbol="shield"><span>이용 제한</span><strong id="nxAdminMetricRestricted"><b data-admin-count="restricted">—</b> / <b data-admin-count="ipBanned">—</b></strong><small>핸들 / IP</small></button>
         <button type="button" data-native-settings-tab="checks" data-symbol="activity"><span>시스템</span><strong id="nxAdminMetricHealth">—</strong><small id="nxAdminMetricHealthTime">확인 중</small></button>
-      </aside><button type="button" id="metricPage" aria-label="다음 운영 지표" data-symbol="next" hidden></button></div>
+      </aside>
       <section id="nxAdminHistoryPane">
         <header class="line"><h3>알림 센터 <small id="nxAdminTodayCount" aria-live="polite"></small></h3>
         <div class="nx-admin-actions"><button id="nxAdminMarkAll" data-symbol="double-check" data-admin-action="mark-all" disabled>모두 읽음</button><button data-admin-action="clear-events" class="nx-admin-danger">전체 삭제</button></div></header>
