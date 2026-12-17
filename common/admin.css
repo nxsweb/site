@@ -1513,6 +1513,36 @@
  .nx-admin #nxAdminRecords .nx-admin-list-toolbar>form .nx-admin-list-input{max-width:none}
 }
 
+/* Shared moderation layout */
+.nx-admin .nx-admin-alert-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.nx-admin .nx-admin-alert-grid:has(.nx-admin-alert-ip){grid-template-columns:minmax(135px,.72fr) minmax(0,2fr)}
+.nx-admin .nx-admin-alert-ip{display:grid;gap:6px;align-content:start;align-self:start;padding:12px;border:1px solid var(--admin-rule);border-radius:8px;background:var(--admin-card)}
+.nx-admin .nx-admin-alert-ip>strong{font-size:17px;overflow-wrap:anywhere}
+.nx-admin .nx-admin-alert-ip>small,.nx-admin .nx-admin-alert-peer small,.nx-admin .nx-admin-alert-peer time{font-size:12px;color:var(--admin-muted)}
+.nx-admin .nx-admin-alert-peer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--admin-rule)}
+.nx-admin .nx-admin-alert-peer:last-child{border-bottom:0}
+.nx-admin .nx-admin-alert-peer>span{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.nx-admin .nx-admin-alert-peer .nx-admin-alert-activity{justify-content:flex-end;text-align:right}
+.nx-admin .nx-admin-alert-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--admin-rule)}
+.nx-admin .nx-admin-alert-actions>.nx-admin-actions{margin:0 0 0 auto}
+.nx-admin .nx-admin-player-status{display:grid;justify-items:center;gap:4px}
+.nx-admin .nx-admin-player-ip-identity strong,.nx-admin .nx-admin-alert-ip strong{user-select:text;-webkit-user-select:text}
+.nx-admin .nx-admin-shared-options{width:100%;display:grid;gap:6px}
+.nx-admin .nx-admin-shared-option{display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;text-align:left;border:1px solid var(--admin-rule);cursor:pointer}
+.nx-admin .nx-admin-shared-option:has(:checked){background:var(--admin-selected);border-color:var(--admin-accent)}
+.nx-admin .nx-admin-shared-option>span{display:grid;gap:3px}
+.nx-admin .nx-admin-shared-option input{width:16px;height:16px;accent-color:var(--admin-accent);flex:none}
+.nx-admin #nxRestrictionReason,.nx-admin .nx-admin-reason textarea{display:block;width:100%;box-sizing:border-box;min-height:76px;resize:vertical;font:inherit;line-height:1.55;color:var(--admin-ink);background:var(--admin-input);border:1px solid var(--admin-control-border);border-radius:6px;padding:8px 10px}
+.nx-admin .nx-admin-reason-text dd,.nx-admin small.nx-admin-reason-text{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .nx-admin .nx-admin-alert-grid:has(.nx-admin-alert-ip){grid-template-columns:minmax(0,1fr)}
+  .nx-admin .nx-admin-player-status{justify-items:end}
+}
+.nx-admin .nx-admin-ip-peer{cursor:default;justify-content:space-between;flex-wrap:wrap}
+.nx-admin .nx-admin-registration .nx-admin-ip-picks strong,.nx-admin .nx-admin-ip-selection>strong{user-select:text;-webkit-user-select:text}
+
+.nx-admin .nx-admin-alert-reason{display:grid;gap:3px;min-width:0}
+
 .nx-admin{-webkit-font-smoothing:auto}
 .nx-admin #nxWebSettings{padding:16px;border-radius:14px;background:#141517;max-width:640px;margin:auto}
 .nx-admin #nxWebSettings h3{color:#a6d4ff;margin-bottom:10px}

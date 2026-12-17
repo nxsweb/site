@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612171544"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612171924"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -547,7 +547,7 @@
                                         <button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button>
                                     </div>
                                 </div>
-                                <p id="nxRestrictionIpPeriod" class="nx-admin-muted" hidden>IP 단독 제한 기간 · 영구 (직접 해제)</p><div class="nx-admin-management-form"><label for="nxRestrictionReason">등록 사유</label><input id="nxRestrictionReason" placeholder="등록 사유 (선택 · 최대 20자)" maxlength="20"></div><div class="nx-admin-actions"><button id="nxRestrictionReview" type="button" class="nx-admin-control nx-admin-danger">등록 내용 확인</button></div></section>
+                                <p id="nxRestrictionIpPeriod" class="nx-admin-muted" hidden>IP 단독 제한 기간 · 영구 (직접 해제)</p><div class="nx-admin-management-form"><label for="nxRestrictionReason">등록 사유 (선택)</label><textarea id="nxRestrictionReason" rows="3" placeholder="제한 사유를 입력하세요"></textarea></div><div class="nx-admin-actions"><button id="nxRestrictionReview" type="button" class="nx-admin-control nx-admin-danger">등록 내용 확인</button></div></section>
                             </div>
                         </form>
                         <div id="nxRestrictionIpPane" class="nx-admin-ip-pane" hidden></div>
@@ -589,7 +589,7 @@
                                         <div class="nx-admin-test-row"><strong data-test-icon="restriction-auto">자동 임시 제한</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-auto" aria-label="자동 임시 제한 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
                                         <div class="nx-admin-test-row"><strong data-test-icon="restriction-release">자동 임시 제한 해제</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="auto-release" aria-label="자동 임시 제한 해제 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
                                         <div class="nx-admin-test-row"><strong data-test-icon="restriction-auto">제한 우회 시도</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-bypass" aria-label="제한 우회 시도 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
-                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-suspect">플레이어 의심 감지</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-suspect" aria-label="플레이어 의심 감지 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
+                                        <div class="nx-admin-test-row"><strong data-test-icon="restriction-suspect">공유 IP 알림</strong><button type="button" class="nx-admin-control nx-admin-accent" data-admin-test="restriction-suspect" aria-label="공유 IP 알림 Discord 테스트"><svg class="nx-admin-icon" data-nexus-icon="send" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10L22 2L14 22L11 13Z M11 13L22 2"/></svg>보내기</button></div>
                                     </div>
                         </section>
                         <h3 id="settingsTitle" hidden>환경설정</h3>
