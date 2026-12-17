@@ -120,7 +120,27 @@
     el.addEventListener('click',fn);
     return el;
   }
-  for(const control of dialog.querySelectorAll('[data-symbol]'))control.prepend(icon(control.dataset.symbol));
+  for(const control of dialog.querySelectorAll('[data-symbol]')){
+    const label=control.matches('.indicators button')?control.querySelector('span'):control;
+    label.prepend(icon(control.dataset.symbol));
+  }
+  const metrics=dialog.querySelector('.indicators'),metricPage=get('metricPage');
+  function syncMetricPage(){
+    if(!metrics.clientWidth)return;
+    const end=metrics.scrollWidth-metrics.clientWidth;
+    metricPage.hidden=metrics.scrollWidth<=metrics.parentElement.clientWidth+1;
+    const back=metrics.scrollLeft>=end-2;
+    metricPage.dataset.back=String(back);
+    metricPage.setAttribute('aria-label',back?'처음 운영 지표':'다음 운영 지표');
+  }
+  metricPage.addEventListener('click',()=>{
+    const back=metricPage.dataset.back==='true';
+    metrics.scrollTo({left:back?0:Math.min(metrics.scrollWidth,metrics.scrollLeft+metrics.clientWidth),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+  metrics.addEventListener('scroll',syncMetricPage,{passive:true});
+  const metricObserver=new ResizeObserver(syncMetricPage);
+  metricObserver.observe(metrics);
+  for(const item of metrics.children)metricObserver.observe(item);
   const toastTimers=new Map();
   function note(id,text = '',status='') {
     const el=get(id);if(!el)return;
