@@ -21,19 +21,19 @@
   ],
   "icons": [
     {
-      "src": "icon/nexus-crystal-white-192.png",
+      "src": "icon/nexus-original-white-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon/nexus-crystal-white-512.png",
+      "src": "icon/nexus-original-white-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon/nexus-crystal-white-512.png",
+      "src": "icon/nexus-original-white-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
