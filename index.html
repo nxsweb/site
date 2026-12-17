@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612172010"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612172040"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -454,8 +454,8 @@
 
 <form id="adminLogin" novalidate hidden>
   <h3>관리자 로그인</h3>
-  <label for="nxAdminPassword">관리자 암호</label>
-  <input type="password" id="nxAdminPassword" name="password" autocomplete="current-password" maxlength="1024" required>
+  <label for="nxAdminPassword">비밀번호</label>
+  <input type="password" id="nxAdminPassword" name="password" enterkeyhint="go" autocapitalize="none" spellcheck="false" autocomplete="current-password" maxlength="1024" required>
   
   <div id="nxAdminLoginError" hidden><p id="adminLoginStatus" role="alert"></p></div>
   <button type="submit" disabled>로그인</button>
@@ -512,14 +512,14 @@
         <button type="button" id="nxRestrictionClear" data-symbol="close" aria-label="입력 지우기" hidden></button>
         <button type="submit" id="nxRestrictionLookup" data-symbol="search"></button></div>
         <div id="nxRestrictionFields" hidden>
-          <section class="restrictionSubject"><h3>선택한 대상</h3><div id="nxRestrictionIdentity"></div><div id="nxRestrictionIps" hidden></div></section>
+          <section class="restrictionSubject"><div class="line targetTitle"><h3>대상 정보</h3><small id="nxTargetSummary" aria-live="polite"></small></div><div id="nxRestrictionIdentity"></div><div id="restrictionScope"></div><div id="nxRestrictionIps" hidden></div></section>
           <section class="restrictionOptions"><h3>제한 설정</h3>
-            <div id="restrictionScope"></div>
+
             <div class="nx-admin-management-form"><label for="nxRestrictionAmount">제한 기간</label>
-            <div class="duration"><input type="text" id="nxRestrictionAmount" value="1" inputmode="numeric" maxlength="4">
+            <div class="duration"><input type="text" id="nxRestrictionAmount" value="1" inputmode="numeric" enterkeyhint="next" maxlength="4">
             <div id="nxRestrictionUnits"><button type="button" data-restriction-unit="days" aria-pressed="true">일</button><button type="button" data-restriction-unit="months" aria-pressed="false">개월</button><button type="button" data-restriction-unit="years" aria-pressed="false">년</button><button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button></div></div></div>
             <p id="nxRestrictionIpPeriod" hidden>IP 단독 제한은 직접 해제할 때까지 유지됩니다.</p>
-            <label for="nxRestrictionReason">등록 사유 <small>선택</small></label>
+            <label for="nxRestrictionReason">등록 사유 <small>선택 사항</small></label>
             <textarea id="nxRestrictionReason" rows="4" placeholder="근거와 확인 내용을 입력하세요"></textarea>
             <button type="button" id="nxRestrictionReview">등록 내용 확인</button>
           </section>
@@ -538,7 +538,7 @@
     </section>
     <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
       <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
-      <section id="discordTests" hidden><h3>Discord 알림 테스트</h3><p id="nxTestServer"></p>
+      <section id="discordTests" hidden><h3>Discord 테스트 채널</h3><p id="nxTestServer"></p>
       <div id="nxTestFilters" class="line"><button type="button" data-test-group="all" aria-pressed="true">전체</button><button type="button" data-test-group="records" aria-pressed="false">기록·건의</button><button type="button" data-test-group="system" aria-pressed="false">시스템</button><button type="button" data-test-group="limits" aria-pressed="false">이용 제한</button></div>
       <p class="nx-admin-note" id="nxAdminTestNote" role="status" hidden></p><div id="nxAdminTestRows"><div class="delivery"><strong data-test-icon="record">기록 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record" aria-label="기록 등록 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="deletion">삭제 요청</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion" aria-label="삭제 요청 Discord 테스트">보내기</button></div>
