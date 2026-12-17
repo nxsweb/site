@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612172114"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612172130"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -425,21 +425,22 @@
         </script>
         <dialog id="creatorInfoDialog" class="gh-creator-dialog" aria-labelledby="feedbackTitle">
             <header class="gh-feedback-head"><div><h2 id="feedbackTitle"><svg class="gh-feedback-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>건의하기</h2></div><button type="button" class="gh-creator-close ui-x-button" data-action="closeCreatorInfo" aria-label="건의하기 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
-            <div class="gh-creator-card"><aside class="gh-feedback-profile">
-                <div class="gh-creator-profile">
-                    <span class="gh-creator-emblem"><img class="gh-creator-icon" data-nexus-asset="./asset/brand/logo/vaeron.png" src="./asset/brand/logo/vaeron.png?v=2612171544" loading="lazy" width="76" height="76" alt="VAERON 로고" decoding="async"></span>
-                    <div class="gh-creator-identity"><span class="gh-creator-overline">제작자</span><h2 id="creatorInfoTitle">VAERON</h2><p id="creatorInfoDescription">NEXUS 제작 및 관리</p></div>
-                </div>
-                <div class="gh-creator-details">
-                    <div><span class="gh-creator-overline">BattleTag</span><strong>VAERON<span class="gh-creator-hash">#3787</span></strong></div><a href="https://discord.gg/z7DwqvGeB5" target="_blank" rel="noopener noreferrer" class="gh-creator-discord"><svg class="gh-discord-mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="14" fill="#141d36"/><path d="M12 13h48v31H37L22 55V44H12z" fill="none" stroke="#899bff" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="25" r="6" fill="#aab7ff"/><circle cx="45" cy="25" r="6" fill="#bf9bff"/><path d="M17 40q0-12 10-12t10 12M35 40q0-12 10-12t10 12" fill="none" stroke="#9aacef" stroke-width="3"/></svg><span class="gh-discord-label"><strong>Discord 참여</strong></span></a></div>
-            </aside>
+            <div class="gh-creator-card">
             <form class="gh-feedback-form" id="feedbackForm">
                 <input type="hidden" name="player">
                 <fieldset><legend>건의 분류</legend><div class="gh-feedback-categories"><label><input type="radio" name="category" value="unit" required><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v10l-7 4-7-4V7zM5 7l7 5 7-5M12 12v9"/></svg><span><strong>유닛조합<span> 관련</span></strong><small>도감 · 체크리스트</small></span></label><label><input type="radio" name="category" value="builder" required><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M6 17v-3l9-9 3 3-9 9zM13 7l3 3"/></svg><span><strong>빌더<span> 관련</span></strong><small>계산 · 프리셋</small></span></label></div></fieldset>
                 <label class="gh-feedback-field">제목<input name="subject" required maxlength="60" autocomplete="off" placeholder="예) 빌더 저장 후 유닛이 빠짐"><small id="feedbackSubjectCount">0 / 60</small></label>
                 <label class="gh-feedback-field">내용<textarea name="content" required maxlength="1000" rows="6" placeholder="어떤 화면에서 무엇을 했을 때 어떻게 되었는지 적어 주세요."></textarea><small id="feedbackCount">0 / 1000</small></label>
                 <footer class="gh-feedback-actions"><button type="button" data-action="closeCreatorInfo">취소</button><button type="submit" disabled><svg class="ui-command-glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#uiCheckGlyph"/></svg><span>건의 전송</span></button></footer>
-            </form></div>
+            </form>
+            <aside class="gh-feedback-profile">
+                <div class="gh-creator-profile">
+                    <span class="gh-creator-emblem"><img class="gh-creator-icon" data-nexus-asset="./asset/brand/logo/vaeron.png" src="./asset/brand/logo/vaeron.png?v=2612171544" loading="lazy" width="76" height="76" alt="VAERON 로고" decoding="async"></span>
+                    <div class="gh-creator-identity"><span class="gh-creator-overline">제작자</span><h2 id="creatorInfoTitle">VAERON</h2><p id="creatorInfoDescription">NEXUS 제작 및 관리</p></div>
+                </div>
+                <div class="gh-creator-details">
+                    <div><span class="gh-creator-overline">BattleTag</span><strong>VAERON<span class="gh-creator-hash">#3787</span></strong></div><a href="https://discord.gg/z7DwqvGeB5" target="_blank" rel="noopener noreferrer" class="gh-creator-discord"><svg class="gh-discord-mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="14" fill="#141d36"/><path d="M12 13h48v31H37L22 55V44H12z" fill="none" stroke="#899bff" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="25" r="6" fill="#aab7ff"/><circle cx="45" cy="25" r="6" fill="#bf9bff"/><path d="M17 40q0-12 10-12t10 12M35 40q0-12 10-12t10 12" fill="none" stroke="#9aacef" stroke-width="3"/></svg><span class="gh-discord-label"><strong>Discord 참여</strong></span></a></div>
+            </aside></div>
             <div class="gh-feedback-done" id="feedbackDone" role="status" hidden><span class="gh-feedback-done-mark"><svg class="ui-command-glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#uiCheckGlyph"/></svg></span><strong>건의를 보냈습니다</strong><p>제작자가 확인한 뒤 처리합니다.<br>같은 내용은 다시 보내지 않아도 됩니다.</p><button type="button" data-action="closeCreatorInfo">닫기</button></div>
         </dialog>
         <dialog id="adminDialog" class="nx-admin" aria-labelledby="adminTitle">
@@ -473,7 +474,6 @@
     <header class="coast">
       <div class="signal"><span id="nxAdminBarStatus" role="status"></span><small id="nxOverviewTime"></small></div>
       <h1>운영 현황</h1>
-      <button type="button" data-admin-action="show-inbox" data-symbol="bell">미확인 알림 <b data-admin-count="unread">0</b></button>
     </header>
     <p class="nx-admin-note" id="nxAdminStatusNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
     <div class="watch">
@@ -488,7 +488,7 @@
       <section id="nxAdminHistoryPane">
         <header class="line"><h3>알림 센터 <small id="nxAdminTodayCount" aria-live="polite"></small></h3>
         <div class="nx-admin-actions"><button id="nxAdminMarkAll" data-symbol="double-check" data-admin-action="mark-all" disabled>모두 읽음</button><button data-admin-action="clear-events" class="nx-admin-danger">전체 삭제</button></div></header>
-        <div class="switches" aria-label="알림 분류" role="group"><button type="button" data-stream="all" aria-pressed="true">오늘</button><button type="button" data-stream="unread" aria-pressed="false">미확인</button><button type="button" data-stream="feedback" aria-pressed="false">건의사항</button></div>
+        <div class="switches" aria-label="알림 분류" role="group"><button type="button" data-stream="all" aria-pressed="true">오늘</button><button type="button" data-stream="unread" aria-pressed="false">미확인 <b data-admin-count="unread">0</b></button><button type="button" data-stream="feedback" aria-pressed="false">건의사항</button></div>
         <div id="nxAdminHistory"></div><div id="nxEventPages"></div>
       </section>
     </div></section>
@@ -508,7 +508,7 @@
       </div>
       <p class="nx-admin-note" id="nxRestrictionNote" role="status" hidden></p>
       <form id="nxRestrictionForm" hidden>
-        <div class="lookup"><input id="nxRestrictionHandle" placeholder="플레이어 이름, 핸들 또는 IP 주소" aria-label="대상 검색" maxlength="80">
+        <div class="lookup"><input id="nxRestrictionHandle" placeholder="핸들, IP 주소 또는 플레이어 이름" aria-label="대상 검색" maxlength="80">
         <button type="button" id="nxRestrictionClear" data-symbol="close" aria-label="입력 지우기" hidden></button>
         <button type="submit" id="nxRestrictionLookup" data-symbol="search"></button></div>
         <div id="nxRestrictionFields" hidden>
@@ -518,7 +518,6 @@
             <div class="nx-admin-management-form"><label for="nxRestrictionAmount">제한 기간</label>
             <div class="duration"><input type="text" id="nxRestrictionAmount" value="1" inputmode="numeric" enterkeyhint="next" maxlength="4">
             <div id="nxRestrictionUnits"><button type="button" data-restriction-unit="days" aria-pressed="true">일</button><button type="button" data-restriction-unit="months" aria-pressed="false">개월</button><button type="button" data-restriction-unit="years" aria-pressed="false">년</button><button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button></div></div></div>
-            <p id="nxRestrictionIpPeriod" hidden>IP 단독 제한은 직접 해제할 때까지 유지됩니다.</p>
             <label class="reasonCaption" for="nxRestrictionReason"><span>등록 사유 <small>선택</small></span><small class="reasonCount" id="nxReasonCount">0 / 100</small></label>
             <textarea id="nxRestrictionReason" aria-describedby="nxReasonCount" rows="4" placeholder="근거와 확인 내용을 입력하세요"></textarea>
             <button type="button" id="nxRestrictionReview">등록 내용 확인</button>
@@ -528,7 +527,7 @@
       <div id="nxRestrictionIpPane" hidden></div>
       <div class="workbench">
         <section id="nxRestrictionListing">
-          <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
+          <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">별도 IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
           <div id="nxPlayerScope" class="line" hidden><strong>플레이어</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button></div>
           <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들 · IP 검색" aria-label="플레이어 · 핸들 · IP 검색"><button type="submit">찾기</button></form>
           <div id="nxRestrictionRows"></div><div id="nxMoreRestrictions"></div>
