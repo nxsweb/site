@@ -51,7 +51,7 @@
     authPending=(async()=>{
       let next=null,restrictionChanged=false;
       try{
-        const response=await fetch(API_URL+'/auth-status',{...(handle?{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({handle,player:lookup.player,checkedAt:lookup.proofCheckedAt,proof:lookup.proof,...(lookup.creatorPlayerGrant?{creatorPlayerGrant:lookup.creatorPlayerGrant}:{})})}:{}),cache:'no-store',signal:AbortSignal.timeout(5000)});
+        const response=await fetch(API_URL+'/auth-status',{...(handle?{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({handle,player:lookup.player,checkedAt:lookup.proofCheckedAt,proof:lookup.proof,...(lookup.creatorPlayerGrant?{creatorPlayerGrant:lookup.creatorPlayerGrant}:{})})}:token?{headers:{Authorization:'Bearer '+token}}:{}),cache:'no-store',signal:AbortSignal.timeout(5000)});
         if(response.ok){const data=await response.json();if(lookupKey(owner(),storedLookup())!==key)return authState;if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction)||restrictionChanged;if(data.warned)warnActivity();}}
       }catch{}
       if(lookupKey(owner(),storedLookup())!==key)return authState;
@@ -463,16 +463,18 @@
       cancel.onclick=()=>{box.replaceWith(reviewPanel(review));};
       send.onclick=async()=>{
         if(send.disabled)return;
-        const saved=storedLookup(),token=owner();
+        const saved=storedLookup(),token=owner(true);
         const identity={handle:saved?.handle,player:saved?.player,proof:saved?.proof,checkedAt:saved?.proofCheckedAt};
         input.disabled=send.disabled=cancel.disabled=true;send.textContent='전송 중…';error.textContent='';
         try{
           const res=await fetch(API_URL+'/review',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(9000),
-            body:JSON.stringify({identity,restrictionId:review.restrictionId,revision:review.revision,text:text()})});
+            body:JSON.stringify({banId:review.banId,identity:review.banId?undefined:identity,restrictionId:review.restrictionId,revision:review.revision,text:text()})});
           const data=await res.json();
           if(!res.ok||!data?.ok){error.textContent=data?.error||'요청을 보내지 못했습니다.';return;}
           const record=restrictionFor();
-          if(record?.review===review&&owner()===token){
+          if(ipBlock?.review===review&&owner()===token){
+            applyIpBlock({...ipBlock,review:{...review,submittedAt:data.submittedAt}});notifyProfile();
+          }else if(record?.review===review&&owner()===token){
             applyRestriction(identity.handle,{...record,review:{...review,submittedAt:data.submittedAt}});
             notifyProfile();
           }
@@ -485,16 +487,17 @@
     return box;
   }
   // Poll only while a review is visible. Background tabs catch up on return.
+  const visibleReview=()=>restrictionFor()?.review||ipBlock?.review;
   function checkReview(){
-    if(!document.hidden&&restrictionFor()?.review)void refreshAuthStatus(true);
+    if(!document.hidden&&visibleReview())void refreshAuthStatus(true);
   }
   document.addEventListener('visibilitychange',checkReview);
   window.addEventListener('pageshow',checkReview);
   window.addEventListener('online',checkReview);
-  setInterval(()=>{if(restrictionFor()?.review?.submittedAt)checkReview();},5000);
-  setInterval(()=>{if(!restrictionFor()?.review?.submittedAt)checkReview();},30000);
+  setInterval(()=>{if(visibleReview()?.submittedAt)checkReview();},5000);
+  setInterval(()=>{if(!visibleReview()?.submittedAt)checkReview();},30000);
   function gateBlockedCard(){
-    const profile=playerProfile(),personal=restrictionFor(profile),review=personal?.review,restriction=review?personal:ipBlock||personal,rows=element('div',{className:'ng-rows'}),detailed=restriction.endsAt!==undefined,auto=!!restriction.auto;
+    const profile=playerProfile(),personal=restrictionFor(profile),restriction=personal?.review?personal:ipBlock||personal,review=restriction?.review,rows=element('div',{className:'ng-rows'}),detailed=restriction.endsAt!==undefined,auto=!!restriction.auto;
     const row=(name,value,permanent)=>{const b=element('b',{textContent:value});if(permanent)b.dataset.permanent='';rows.append(element('div',{},element('span',{textContent:name}),b));};
     if(detailed){row('제한 사유',restriction.reason||'입력 없음');rows.lastElementChild.className='ng-reason';const period=review?.temporary?'임시':restriction.endsAt===null&&(auto||restriction===ipBlock)?'무기한':restrictionPeriod(restriction);if(period)row('정지 기간',period,restriction.endsAt===null);row('만료일',restriction.endsAt===null?'없음':kstTime(restriction.endsAt));}
     const who=auto?element('p',{className:'ng-sub',textContent:'부정 행위가 감지되어 서비스 이용이 제한되었습니다.'}):profile?element('p',{className:'ng-who',textContent:profile.handle===TEMP_HANDLE?profile.player:profile.player+' · '+profile.handle}):null;
@@ -503,7 +506,7 @@
       retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'제작자 재인증'});
       retry.addEventListener('click',()=>{gateCreatorRecovery=creatorRecoveryAvailable();renderGate();});
     }
-    return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:review?.temporary?'임시 이용제한':'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,review?reviewPanel(review):element('p',{className:'ng-note',textContent:restriction.endsAt===null||!detailed?'제작자 Discord로 문의해 주세요.':'만료일이 지나면 자동으로 풀립니다.'}),retry,gateFoot());
+    return element('div',{className:'ng-card ng-block'},element('div',{className:'ng-icon',textContent:'!'}),element('h2',{id:'nexusGateTitle',textContent:review?.temporary?'임시 이용제한':'서비스 이용이 제한되었습니다'}),who,detailed?rows:null,review?reviewPanel(review):null,retry,gateFoot());
   }
   function gateRejectedCard(){
     const retry=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'다시 인증'});
@@ -589,7 +592,7 @@
     if(!playerPop||playerPop.hidden||!chip)return;
     const actions=playerPop.querySelector('.nx-auth-actions'),admin=actions.querySelector('#adminOpen');
     if(canOpenAdmin()&&!playerPop.querySelector('[data-player-summary]').hidden){
-      if(!admin){const button=element('button',{type:'button',id:'adminOpen',textContent:'Pharos'});button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','adminDialog');button.addEventListener('click',()=>{if(canOpenAdmin()){closePlayerPop();window.NexusAdmin?.open();}});actions.append(button);}
+      if(!admin){const button=element('button',{type:'button',id:'adminOpen',textContent:'ADMIN'});button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','adminDialog');button.addEventListener('click',()=>{if(canOpenAdmin()){closePlayerPop();window.NexusAdmin?.open();}});actions.append(button);}
     }else admin?.remove();
     const r=chip.getBoundingClientRect(),width=playerPop.offsetWidth,right=Math.max(10,Math.min(innerWidth-r.right,innerWidth-width-10));
     playerPop.style.top=Math.round(r.bottom+10)+'px';playerPop.style.right=Math.round(right)+'px';
