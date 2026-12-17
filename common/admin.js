@@ -1101,13 +1101,26 @@
   }
   const stageUnit=category=>['tower','coral','aiur','xerus'].includes(category)?'층':'라운드';
   function recordColumns(record) {
-    const floor=stageUnit(record.category)==='층',has=value=>value!==null&&value!==undefined&&value!=='';
-    const mode=element('span',undefined,'nx-admin-record-cell nx-admin-record-mode'),progress=element('span',undefined,'nx-admin-record-cell nx-admin-record-progress');
-    const tag=element('span',record.difficulty||'—','nx-admin-tag');if(/very hard|hall of fame|brutal|hell|명예/i.test(record.difficulty||''))tag.dataset.tone='gold';
+    const floor=stageUnit(record.category)==='층';
+    const mode=element('div',undefined,'nx-admin-record-cell nx-admin-record-mode');
+    const progress=element('div',undefined,'nx-admin-record-cell nx-admin-record-progress');
+    const stats=element('div',undefined,'nx-admin-record-cell recordStats');
+    const tag=element('span',record.difficulty||'—','nx-admin-tag');
+    if(/very hard|hall of fame|brutal|hell|명예/i.test(record.difficulty||''))tag.dataset.tone='gold';
     mode.append(tag,element('small',record.mode||'—'));
-    for(const value of [!floor&&has(record.penance)?record.penance+' 고행':'',has(record.stage)?record.stage+(Number.isFinite(Number(record.stage))?' '+stageUnit(record.category):''):''])if(value)progress.append(element('span',value));
-    if(!progress.childElementCount)progress.append(element('span','—'));
-    return [mode,progress];
+    if(!floor&&record.penance!=null)progress.append(element('span',record.penance+' 고행'));
+    progress.append(element('strong',record.stage==null?'—':record.stage+' '+stageUnit(record.category)));
+    const artifact=record.artifactDps!=null||record.battleMode==='artifact';
+    for(const [label,value] of [[artifact?'유물 DPS':'스펙 DPS',artifact?record.artifactDps:record.specDps],['달성률',record.clearRate]]){
+      const pair=element('span');pair.append(element('small',label),element('strong',value??'—'));stats.append(pair);
+    }
+    return [mode,progress,stats];
+  }
+  function recordDates(record){
+    const dates=element('div',undefined,'recordDates');
+    dates.append(element('small','등록 '+formatDate(record.createdAt)));
+    if(record.deleteRequestedAt)dates.append(element('small','요청 '+formatDate(record.deleteRequestedAt)));
+    return dates;
   }
   function returnToPlayerList(){
     const current=state.moderation,opened=current.playerDetail;
@@ -1160,20 +1173,16 @@
     if(dialog.open&&event.key==='Escape'&&!event.defaultPrevented&&stepBack()){event.preventDefault();event.stopPropagation();}
   },true);
   function renderManagedRecord(record,current) {
-    const {row,head}=rowHeader(record.player,record.playerHandle);
+    const handle=record.handleTemporary||record.playerHandle==='TEMP'?'임시 인증':record.playerHandle||'핸들 미등록';
+    const {row,head}=rowHeader(record.player,handle);
     const actions=element('div',undefined,'nx-admin-actions');
     head.append(...recordColumns(record));
-    const dates=element('div',undefined,'recordDates');
-    dates.append(element('small','등록 '+formatDate(record.createdAt)));
-    if(record.deleteRequestedAt)dates.append(element('small','요청 '+formatDate(record.deleteRequestedAt)));
-    actions.append(dates);
+    actions.append(recordDates(record));
       const controls=element('div',undefined,'nx-admin-row-controls'),requestId=record.deleteRequestId||null;
       const pending=state.recordConfirm,selected=pending?.id===record.id&&pending.requestId===requestId;
       const arm=action=>{
         state.recordConfirm={id:record.id,requestId,action};
         renderModeration('records');
-        const first=get('nxRecordRows').querySelector('.recordDecision button');
-        first?.focus({preventScroll:true});first?.closest('section').scrollIntoView({block:'nearest'});
       };
       const apply=action=>{if(current.busy||busy)return;const live=state.recordConfirm;if(live?.id!==record.id||live.requestId!==requestId||live.action!==action){arm(action);return;}state.recordConfirm=null;
         if(requestId)void resolveRequest({id:record.id,requestId},action);else void mutateModeration('records','records/'+record.id+'/remove',{}, {type:'delete',entry:record,inline:true});};
@@ -1188,8 +1197,9 @@
       if(selected){
         const prompt=decisionSheet('기록 처리');prompt.classList.add('recordDecision');
         const reject=pending.action==='reject';
-        prompt.append(element('strong',reject?'삭제 요청을 반려할까요?':'기록을 삭제할까요?'),targetIdentity(record),
-          element('small',[record.mode,record.difficulty,record.stage?record.stage+stageUnit(record.category):'',formatDate(record.createdAt)].filter(Boolean).join(' · ')),
+        const summary=element('div',undefined,'decisionRecord');
+        summary.append(...recordColumns(record),recordDates(record));
+        prompt.append(element('strong',reject?'삭제 요청을 반려할까요?':'기록을 삭제할까요?'),targetIdentity({...record,playerHandle:handle}),summary,
           element('p',reject?'기록은 그대로 유지됩니다.':'삭제한 기록은 복구할 수 없습니다.'),controls);
         row.append(prompt);
       }else actions.append(controls);
@@ -1541,7 +1551,7 @@
     }
     else {root.replaceChildren();
       if(inRelease)root.append(groupHeading('핸들 제한',entries.length));
-      if(records)listHeader(root,'records',['플레이어','난이도 · 모드','고행 · 진행도'],'시간 · 관리');else listHeader(root,history?'restriction-history':'restrictions',['플레이어','상태',history?'최근 사유':'기간'],'누적','관리');root.append(...entries.map(entry=>records?renderManagedRecord(entry,current):renderRestriction(entry,current,history)));}
+      if(records)listHeader(root,'records',['플레이어 · 핸들','난이도 · 모드','고행 · 라운드/층','DPS · 달성률'],'시간 · 관리');else listHeader(root,history?'restriction-history':'restrictions',['플레이어','상태',history?'최근 사유':'기간'],'누적','관리');root.append(...entries.map(entry=>records?renderManagedRecord(entry,current):renderRestriction(entry,current,history)));}
     const opened=!records&&current.mode==='players'?current.playerDetail:null;
     if(opened)detailStrip(key,root,opened);
     if(key==='restrictions'&&current.mode==='register'&&!current.verified&&!current.playerQuery&&!current.busy&&!get('nxRestrictionHandle').value.trim()){

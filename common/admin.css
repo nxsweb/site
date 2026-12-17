@@ -203,7 +203,7 @@
 #adminDialog :is(.nx-admin-number-head,.ipLabels){color:var(--muted);font-size:12px;font-weight:600;padding-block:10px;background:#111b1e;border-radius:7px}
 #adminDialog :is(.nx-admin-list-head-left,.nx-admin-list-head-right){display:contents}
 #adminDialog :is(.nx-admin-list-head-right,.ipLabels)>span:last-child{text-align:right}
-#adminDialog [data-list-layout=records]{--cols:minmax(0,1.1fr) 1fr .85fr 190px}
+#adminDialog [data-list-layout=records]{--cols:minmax(0,1.1fr) minmax(0,1.32fr) minmax(106px,.8fr) minmax(111px,1fr) 158px}
 #adminDialog [data-list-layout=restrictions]{--cols:minmax(0,1.3fr) 78px 1fr .65fr 170px}
 #adminDialog [data-list-layout=player-visits]{--cols:1.3fr 1.35fr 48px 54px 106px 110px}
 #adminDialog [data-list-layout=ip-players]{--cols:1fr 1fr}
@@ -634,17 +634,29 @@
 #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls button{min-height:38px;min-width:62px;white-space:nowrap}
 #adminDialog #nxRecordRows .recordHead .nx-admin-record-name{font-size:15px}
 #adminDialog #nxRecordRows .recordHead .nx-admin-record-mode small{font-size:13px}
+
+#adminDialog #nxRecordRows .recordHead .nx-admin-record-mode small{line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#adminDialog .recordStats{display:grid;gap:4px;align-self:center;font-variant-numeric:tabular-nums}
+#adminDialog .recordStats>span{display:flex;align-items:baseline;gap:7px;justify-content:space-between}
+#adminDialog .recordStats small{font-size:12px;white-space:nowrap}
+#adminDialog .recordStats strong,#adminDialog .nx-admin-record-progress strong{color:var(--ink);font-size:14px;font-weight:650}
+#adminDialog .decisionRecord{border-block:1px solid var(--line);padding-block:13px;display:grid;gap:10px}
+#adminDialog .decisionRecord :is(.nx-admin-record-mode,.nx-admin-record-progress,.recordStats,.recordDates){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;text-align:left;line-height:1.5}
+#adminDialog .decisionRecord .recordDates{justify-content:space-between}
+#adminDialog .decisionRecord .recordDates small{white-space:nowrap}
 @container content (max-width:740px){
+ #adminDialog #nxRecordRows .recordHead{grid-template-columns:minmax(0,1fr) auto;gap:9px 8px}
  #adminDialog #nxRecordRows .recordHead .recordDates{grid-column:2;grid-row:1}
- #adminDialog #nxRecordRows .recordHead .nx-admin-record-mode{grid-column:1/-1}
- #adminDialog #nxRecordRows .recordHead .nx-admin-record-progress{grid-column:1;align-self:center}
- #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls{grid-column:2;width:auto;flex-wrap:wrap;justify-content:end;margin:0}
+ #adminDialog #nxRecordRows .recordHead .nx-admin-record-mode{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+ #adminDialog #nxRecordRows .recordHead .nx-admin-record-progress{grid-column:1;grid-row:3;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+ #adminDialog #nxRecordRows .recordHead .recordStats{grid-column:1;grid-row:4;display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap}
+ #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls{grid-column:2;grid-row:3/5;width:auto;flex-wrap:wrap;justify-content:end;margin:0}
  #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls button{min-height:42px;padding-inline:10px;flex:none}
 }
-@container content (max-width:330px){
- #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls{grid-column:1/-1;width:100%}
+@container content (max-width:365px){
+ #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls{grid-column:1/-1;grid-row:5;width:100%}
  #adminDialog #nxRecordRows .recordHead .nx-admin-row-controls button{flex:1}
- #adminDialog #nxRecordRows .recordHead .nx-admin-record-progress{grid-column:1/-1}
+ #adminDialog #nxRecordRows .recordHead .nx-admin-record-progress,#adminDialog #nxRecordRows .recordHead .recordStats{grid-column:1/-1}
 }
 
 /* Pharos web host */
