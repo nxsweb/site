@@ -124,7 +124,8 @@
  #adminDialog .utility{display:flex;flex-direction:row;gap:2px;width:auto;border:0;padding:0}
  #adminDialog .utility button{width:39px;height:40px;min-height:40px;padding:0;align-items:center;justify-content:center}
  #adminDialog nav{grid-row:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line)}
- #adminDialog nav button{font-size:11.5px;flex-direction:column;gap:4px;padding:6px 0;position:relative}
+ #adminDialog #adminPanel nav button{font-size:11.5px;flex-direction:column;gap:4px;padding:6px 0;position:relative;min-width:0;justify-content:center}
+ #adminDialog #adminPanel nav button>span{white-space:nowrap}
  #adminDialog nav [data-admin-badge]{position:absolute;top:2px;right:9%;padding:0 5px}
  #adminDialog .pageTitle{padding-block:14px 9px}
  #adminDialog h2{font-size:21px}
@@ -556,7 +557,6 @@
 #adminDialog .leavePanel p{margin:12px 0 24px;color:var(--muted)}
 #adminDialog .leavePanel button{flex:1;min-height:44px}
 #adminDialog #nxTargetSummary{font-size:13px;color:var(--sea);font-weight:650}
-#adminDialog .registrationReview .nx-admin-focus-actions{position:sticky;bottom:0;padding:12px 0;background:#142024}
 #adminDialog .nx-admin-service-card-foot button[aria-busy=true]{font-size:12px;padding-inline:4px}
 #adminDialog #nxAdminCheckResults .nx-admin-check-detail{white-space:pre-wrap}
 #adminDialog .targetTitle{align-items:baseline}
