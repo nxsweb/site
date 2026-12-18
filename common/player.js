@@ -52,7 +52,7 @@
       let next=null,restrictionChanged=false;
       try{
         const response=await fetch(API_URL+'/auth-status',{...(handle?{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({handle,player:lookup.player,checkedAt:lookup.proofCheckedAt,proof:lookup.proof,...(lookup.creatorPlayerGrant?{creatorPlayerGrant:lookup.creatorPlayerGrant}:{})})}:token?{headers:{Authorization:'Bearer '+token}}:{}),cache:'no-store',signal:AbortSignal.timeout(5000)});
-        if(response.ok){const data=await response.json();if(lookupKey(owner(),storedLookup())!==key)return authState;if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction)||restrictionChanged;if(data.warned)warnActivity();}}
+        if(response.ok){const data=await response.json();if(lookupKey(owner(),storedLookup())!==key)return authState;if(['up','down','unknown'].includes(data.state)&&typeof data.emergency==='boolean'&&Number.isSafeInteger(data.outageSince)&&Number.isSafeInteger(data.checkedAt)){next=data;if(applyIpBlock(data.ipRestriction))restrictionChanged=true;if(handle&&Object.hasOwn(data,'restriction')&&owner()===token&&playerProfile()?.handle===handle&&restrictions.get(handle)===previousRestriction)restrictionChanged=applyRestriction(handle,data.restriction)||restrictionChanged;}}
       }catch{}
       if(lookupKey(owner(),storedLookup())!==key)return authState;
       if(next?.creator===true&&OWNER_TOKEN_PATTERN.test(next.creatorPlayerGrant||'')&&lookup?.creator===true){
@@ -105,11 +105,11 @@
     if(!token)throw Error('플레이어 인증 정보를 확인할 수 없습니다.');
     const res=await fetch(API_URL+'/handle-lookup',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({handle,...(typeof emergencyCode==='string'?{emergencyCode}:{}),...(adminPassword?{adminPassword}:{}),...(creatorGrant?{creatorGrant}:{})}),cache:'no-store',signal:signal?AbortSignal.any([signal,timeout]):timeout});
     const data=await res.json().catch(()=>null);
-    if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;if(data?.code)error.code=data.code;if(data?.code==='creator_auth_warned')warnActivity();if(['creator_auth_required','creator_auth_invalid','creator_auth_warned'].includes(error.code))challengedHandle=handle;if(data?.code==='ip_restricted'&&data.restriction&&applyIpBlock(data.restriction))notifyProfile();if(data?.code==='upload_restricted'&&handle===playerProfile()?.handle&&owner()===token)await refreshAuthStatus(true);throw error;}
+    if(!res.ok||!data){const error=Error(data?.error||'닉네임 조회에 실패했습니다. 다시 시도해 주세요.');error.status=res.status;if(data?.code)error.code=data.code;if(['creator_auth_required','creator_auth_invalid'].includes(error.code))challengedHandle=handle;if(data?.code==='ip_restricted'&&data.restriction&&applyIpBlock(data.restriction))notifyProfile();if(data?.code==='upload_restricted'&&handle===playerProfile()?.handle&&owner()===token)await refreshAuthStatus(true);throw error;}
     if((data.handle!==handle&&!(typeof emergencyCode==='string'&&data.handle===TEMP_HANDLE))||!validLookup(data)||!OWNER_TOKEN_PATTERN.test(data.proof||''))throw Error('핸들 조회 응답이 올바르지 않습니다.');
     if(data.creator===true)challengedHandle=data.handle;
     applyRestriction(data.handle,null);
-    if(data.warned)warnActivity();
+    
     if(data.creator&&data.consoleGrant){
       consoleTicket={key:data.consoleGrant,owner:token,until:Date.now()+295000};
       delete data.consoleGrant;
@@ -435,11 +435,6 @@
     const grant=consoleTicket;consoleTicket=null;
     return grant&&grant.until>Date.now()&&grant.owner===owner()?grant.key:undefined;
   }
-  function warnActivity(){
-    if(ipBlock||restrictionFor())return;
-    const show=()=>window.showToast?.('비정상적인 활동이 감지되어 관리자에게 알림이 전달되었습니다.\n해당 행위가 지속되면 서비스 이용이 제한될 수 있습니다.','warn',8000,'비정상 활동 감지');
-    if(window.showToast)show();else window.addEventListener('DOMContentLoaded',show,{once:true});
-  }
   function reviewPanel(review){
     const box=element('section',{className:'ng-review'});
     box.setAttribute('aria-live','polite');
@@ -615,6 +610,6 @@
   function closePlayerPop(){if(!playerPop||playerPop.hidden)return;playerPop.hidden=true;const password=playerPop.querySelector('.nx-creator-password input');if(password)password.value='';chip?.setAttribute('aria-expanded','false');}
   window.addEventListener('nexus-player-change',()=>{renderGate();if(playerPop&&!playerPop.hidden)playerPopEditor.sync();});
   if(document.body)renderGate();else document.addEventListener('DOMContentLoaded',renderGate,{once:true});
-  window.NexusPlayer=Object.freeze({API_URL,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,takeConsoleGrant,warnActivity,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,lookupProofUsable,ensureLookup,notifyProfile,bindProfileEditor});
+  window.NexusPlayer=Object.freeze({API_URL,OWNER_KEY,PLAYER_KEY,LOOKUP_KEY,HANDLE_PREFIX,HANDLE_SUFFIX,OWNER_TOKEN_PATTERN,owner,validLookup,nicknameHistory,storedLookup,requestHandleLookup,requestEnteredHandle,playerProfile,localProfileUsable,profileUsable,restrictionFor,restrictionMessage,restrictionResponse,ipRestriction,authStatus,refreshAuthStatus,canOpenAdmin,takeConsoleGrant,TEMP_HANDLE,confirmPlayerHandle,savePlayerHandle,confirmedLookup,lookupProofUsable,ensureLookup,notifyProfile,bindProfileEditor});
   void refreshAuthStatus();
 })();
