@@ -282,7 +282,7 @@ function additionalRuneCardHtml(rune,index){
   const awakening=['없음','a','b','c','d','e','f','g'];
   return `<article class="additional-rune-card" data-additional-rune-card="${index}" data-rune-grade="${grade}">
     <header class="additional-rune-card-title"><strong>룬 ${index+1}</strong><span data-additional-rune-grade>${RUNE_GRADE_NAMES[grade]}</span>${readonly?'<span class="additional-rune-main-label">메인룬</span>':`<button type="button" class="additional-rune-reset ui-reset-btn" data-additional-rune-reset="${index}" aria-label="룬 ${index+1} 초기화" title="룬 ${index+1} 초기화" ${!rune.registered?'disabled':''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>초기화</span></button>`}</header>
-    <div class="additional-rune-stat-heading"><span aria-hidden="true"></span><span>기본 스텟</span><span>개조 스텟</span></div>
+    <div class="additional-rune-stat-heading"><span aria-hidden="true"></span><span>기본 스탯</span><span>개조 스탯</span></div>
     ${statLine('공격력','ad','modAD')}
     <div class="additional-rune-stat-line"><select data-additional-rune-index="${index}" data-additional-rune-field="specialType" aria-label="룬 ${index+1} 특수 스탯" ${readonly?'disabled':''}>${kinds.map(([key,label])=>option(key,label,rune.specialType)).join('')}</select><span class="additional-rune-special-value">${input('specialValue')}</span><i aria-hidden="true"></i></div>
     ${statLine('공격속도','as','modAS')}
@@ -1286,7 +1286,7 @@ function createDpsClearReport(stats,artifactDps){
     {label:'사용한 RP',value:fullNumber(stats.rpU)},
     {label:'사용한 심연의혼',value:fullNumber(stats.soulU)}
   ];
-  const buildRows=[{label:'룬',value:`${runeName} · 각성 ${asc}`},{label:'종족업',value:race},{label:'10강',value:opt10},{label:'15강',value:opt15},{label:'초월',value:trans},{label:'인첸트',value:enchants}];
+  const buildRows=[{label:'룬',value:`${runeName} · 각성 ${asc}`},{label:'종족업',value:race},{label:'10강',value:opt10},{label:'15강',value:opt15},{label:'초월',value:trans},{label:'인챈트',value:enchants}];
   const activeNumber=(id,label)=>{
     const value=Number($(id)?.value || 0);
     return Number.isFinite(value) && value>0 ? `${label} ${value}` : null;

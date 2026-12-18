@@ -252,30 +252,30 @@
 #nexusGate{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:#000;color:#f5f5f5;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;text-align:center}
 #nexusGate[data-mode=blocked],#nexusGate[data-mode=rejected]{background:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(227,148,155,.07),transparent 70%),#000}
 #nexusGate *{box-sizing:border-box}
-#nexusGate .ng-card{width:100%;max-width:350px;margin:auto;padding:22px 22px 18px;border:1px solid #383838;border-radius:16px;background:#0c0c0c;box-shadow:none}
+#nexusGate .ng-card{width:100%;max-width:398px;margin:auto;padding:30px 30px 20px;border:1px solid #383838;border-radius:16px;background:#0c0c0c;box-shadow:none}
 #nexusGate .ng-card.ng-block{border-color:#3a1d1d;background:linear-gradient(180deg,#151010,#0c0a0a)}
-#nexusGate .ng-brand{display:flex;flex-direction:column;align-items:center;gap:9px;margin-bottom:18px}
+#nexusGate .ng-brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px}
 #nexusGate .ng-brand img{width:64px;height:64px;border-radius:14px;box-shadow:0 0 0 1px #343434}
-#nexusGate h2{margin:0;font-size:20px;font-weight:700;color:#f5f5f5;letter-spacing:-.2px}
-#nexusGate .ng-brand p{margin:0;color:#b5b5b5;font-size:12.5px}
-#nexusGate .ng-welcome{font-size:19px;font-weight:700;color:#fff;line-height:1.35}
+#nexusGate h2{margin:0;font-size:24px;font-weight:700;color:#f5f5f5;letter-spacing:-.2px}
+#nexusGate .ng-brand p{margin:0;color:#b5b5b5;font-size:14px}
+#nexusGate .ng-welcome{font-size:16px;font-weight:700;color:#fff;line-height:1.35}
 #nexusGate[data-mode=auth] .ng-card{animation:ngEnter .28s ease-out both}
 #nexusGate[data-mode=auth] .ng-brand img{animation:ngLogo .36s ease-out both}
 #nexusGate[data-mode=auth] .ng-welcome{animation:ngEnter .32s ease-out both}
 @keyframes ngEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes ngLogo{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-#nexusGate .ng-label{display:block;margin:0 0 7px;text-align:left;font-size:12px;color:#d0d0d0}
-#nexusGate .ng-field{display:flex;align-items:stretch;height:42px;border:1px solid #4b4b4b;border-radius:9px;background:#151515;overflow:hidden}
+#nexusGate .ng-label{display:block;margin:0 0 7px;text-align:left;font-size:14px;color:#d0d0d0}
+#nexusGate .ng-field{display:flex;align-items:stretch;height:48px;border:1px solid #4b4b4b;border-radius:9px;background:#151515;overflow:hidden}
 #nexusGate .ng-field:focus-within{border-color:#eeeeee;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 #nexusGate .ng-field[data-error]{border-color:#8a4b52;box-shadow:0 0 0 3px rgba(227,148,155,.10)}
-#nexusGate .ng-prefix{display:flex;align-items:center;padding:0 2px 0 14px;color:#bcbcbc;font:600 14px/1 ui-monospace,Menlo,monospace}
+#nexusGate .ng-prefix{display:flex;align-items:center;padding:0 10px;border-right:1px solid #4b4b4b;color:#bcbcbc;font:600 14px/1 ui-monospace,Menlo,monospace}
 #nexusGate .ng-prefix[hidden]{display:none}
-#nexusGate .ng-field input{flex:1;min-width:0;padding:0 12px 0 4px;border:0;outline:0;background:transparent;color:#f5f5f5;font:600 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.5px}
+#nexusGate .ng-field input{flex:1;min-width:0;padding:0 10px;border:0;outline:0;background:transparent;color:#f5f5f5;font:600 16px/1 ui-monospace,Menlo,monospace;letter-spacing:.5px}
 #nexusGate .ng-field input::placeholder{color:#a1a1a1;font:14px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:0}
 #nexusGate .ng-field input:disabled{opacity:.6}
 #nexusGate .nx-creator-password:not([hidden]){margin-top:8px;}
-#nexusGate .nx-creator-password input{height:42px;border-radius:9px;padding-inline:14px;}
-#nexusGate .ng-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:44px;margin-top:12px;border:0;border-radius:9px;background:#ededed;color:#141414;font:700 14px/1 var(--font-sans,sans-serif);cursor:pointer}
+#nexusGate .nx-creator-password input{height:46px;font-size:16px;border-radius:9px;padding-inline:14px;}
+#nexusGate .ng-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:46px;margin-top:12px;border:0;border-radius:9px;background:#ededed;color:#141414;font:700 15px/1 var(--font-sans,sans-serif);cursor:pointer}
 #nexusGate .ng-review{margin:16px 0 0;display:grid;gap:6px;min-width:0}
 #nexusGate .ng-review textarea{width:100%;resize:vertical;min-height:92px;box-sizing:border-box;padding:10px 12px;background:#161719;color:#f1f3f4;border:1px solid #43464e;border-radius:9px;font-family:inherit;font-size:16px;line-height:1.5}
 #nexusGate .ng-review small{font-size:12px;color:#acb6c5}
@@ -289,22 +289,22 @@
 #nexusGate .ng-btn:focus-visible{outline:2px solid #eeeeee;outline-offset:2px}
 #nexusGate .ng-spin{width:14px;height:14px;border:2px solid rgba(20,20,20,.25);border-top-color:#141414;border-radius:50%;animation:ngSpin .8s linear infinite}
 @keyframes ngSpin{to{transform:rotate(360deg)}}
-#nexusGate .ng-hint{margin:12px 0 0;color:#b5b5b5;font-size:11.5px;line-height:1.55;text-align:left}
-#nexusGate .ng-msg{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.5;text-align:left}
+#nexusGate .ng-hint{margin:12px 0 0;color:#b5b5b5;font-size:13px;line-height:1.55;text-align:center;word-break:keep-all;white-space:pre-line}
+#nexusGate .ng-msg{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 11px;border-radius:8px;font-size:13px;line-height:1.5;text-align:left}
 #nexusGate .ng-msg[hidden]{display:none}
 #nexusGate .ng-msg::before{content:'!';font-weight:700;flex:none}
 #nexusGate .ng-msg.ng-err{background:rgba(227,148,155,.08);border:1px solid rgba(227,148,155,.25);color:#f0b9be}
 #nexusGate .ng-msg.ng-warn{margin:0 0 14px;background:rgba(233,185,110,.08);border:1px solid rgba(233,185,110,.28);color:#f2cf98}
 #nexusGate .ng-player{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(159,201,180,.3);border-radius:10px;background:rgba(159,201,180,.06);text-align:left}
 #nexusGate .ng-player i{width:9px;height:9px;border-radius:50%;background:#9fc9b4;flex:none}
-#nexusGate .ng-player b{display:block;font-size:15px;color:#f5f5f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nexusGate .ng-player b{display:block;font-size:17px;color:#f5f5f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nexusGate .ng-player span{font:12px ui-monospace,Menlo,monospace;color:#b5b5b5}
 #nexusGate .ng-icon{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(227,148,155,.1);border:1px solid rgba(227,148,155,.3);color:#e3949b;font-size:24px;font-weight:700}
 #nexusGate .ng-block h2{font-size:19px;color:#ff9a9a;margin-bottom:6px}
-#nexusGate .ng-sub{margin:0 0 16px;color:#d0d0d0;font-size:12.5px}
-#nexusGate .ng-who{margin:0 0 16px;color:#d0d0d0;font-size:12.5px;overflow-wrap:anywhere}
+#nexusGate .ng-sub{margin:0 0 16px;color:#d0d0d0;font-size:13px}
+#nexusGate .ng-who{margin:0 0 16px;color:#d0d0d0;font-size:13px;overflow-wrap:anywhere}
 #nexusGate .ng-rows{border:1px solid #2a1c1c;border-radius:10px;overflow:hidden;text-align:left}
-#nexusGate .ng-rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:12.5px}
+#nexusGate .ng-rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:13px}
 #nexusGate .ng-rows div+div{border-top:1px solid #2a1c1c}
 #nexusGate .ng-rows span{color:#b5b5b5;flex:none}
 #nexusGate .ng-rows b{min-width:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
@@ -312,10 +312,10 @@
 #nexusGate[data-mode=blocked][tabindex="-1"]:focus{outline:none}
 #nexusGate .ng-reason b{word-break:keep-all;white-space:pre-wrap;text-align:left;line-height:1.6;font-size:13px}
 #nexusGate .ng-rows b[data-permanent]{color:#ff9a9a}
-#nexusGate .ng-note{margin:14px 0 0;color:#b5b5b5;font-size:11.5px;line-height:1.55}
-#nexusGate .ng-foot{margin:20px 0 0;padding-top:14px;border-top:1px solid #2b2b2b;color:#a1a1a1;font-size:11px}
+#nexusGate .ng-note{margin:14px 0 0;color:#b5b5b5;font-size:13px;line-height:1.55}
+#nexusGate .ng-foot{margin:20px 0 0;padding-top:14px;border-top:1px solid #2b2b2b;color:#a1a1a1;font-size:12px}
 #nexusGate .ng-block .ng-foot{border-color:#2a1c1c}
-@media(max-width:420px){#nexusGate{padding:14px}#nexusGate .ng-card{padding:26px 20px 18px}}
+@media(max-width:420px){#nexusGate{padding:10px}#nexusGate .ng-card{padding:20px 16px 16px}}
 @media(prefers-reduced-motion:reduce){#nexusGate :is(.ng-spin,.ng-card,.ng-brand img,.ng-welcome){animation:none!important}}
 :is(.gh-right,#buildDirectBody) .nx-player-chip{position:relative;width:auto;flex:0 0 auto;gap:7px;padding:0 10px 0 11px;font:600 12px var(--font-sans,sans-serif);white-space:nowrap}
 :is(.gh-right,#buildDirectBody) .nx-player-chip[hidden]{display:none!important}
@@ -327,28 +327,29 @@
 :is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-chev{width:12px;height:12px;opacity:.7}
 :is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-person{display:none;width:18px;height:18px}
 @media(max-width:767px){:is(.gh-right,#buildDirectBody) .nx-player-chip{flex-basis:32px;width:32px;padding:0;gap:0}.nx-player-chip :is(.nx-chip-name,.nx-chip-chev){display:none}:is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-person{display:block}.nx-player-chip .nx-chip-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;box-shadow:0 0 0 2px #000}}
-.nx-player-pop{position:fixed;z-index:9000;box-sizing:border-box;width:min(320px,calc(100vw - 20px));padding:12px;border:1px solid #414141;border-radius:10px;background:#0e0e0e;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#f5f5f5;text-align:left}
+.nx-player-pop{position:fixed;z-index:9000;box-sizing:border-box;width:min(340px,calc(100vw - 20px));padding:16px;border:1px solid #414141;border-radius:10px;background:#0e0e0e;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#f5f5f5;text-align:left}
 .nx-player-pop[hidden]{display:none}
 .nx-player-pop::before{content:'';position:absolute;top:-6px;right:var(--nx-arrow,20px);width:10px;height:10px;transform:rotate(45deg);background:#0e0e0e;border-left:1px solid #414141;border-top:1px solid #414141}
-.nx-player-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.nx-player-pop-head b{font-size:13px;font-weight:700;color:#fff}
-.nx-player-pop-pill{font-size:11px;padding:2px 8px;border-radius:999px;color:#bfe0cf;background:rgba(159,201,180,.1);border:1px solid rgba(159,201,180,.3)}
+.nx-player-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.nx-player-pop-head b{font-size:16px;font-weight:700;color:#fff}
+.nx-player-pop-pill[data-state=ok]{display:flex;color:#8ce0b7}
+.nx-player-pop-pill svg{width:22px;height:22px}
+.nx-player-pop-pill:not([data-state=ok]){font-size:12px;padding:2px 8px;border-radius:999px;color:#bfe0cf;background:rgba(159,201,180,.1);border:1px solid rgba(159,201,180,.3)}
 .nx-player-pop-pill[data-state=temp]{color:#f2cf98;background:rgba(233,185,110,.08);border-color:rgba(233,185,110,.3)}
 .nx-player-pop-pill[data-state=reauth]{color:#f0b9be;background:rgba(227,148,155,.08);border-color:rgba(227,148,155,.3)}
-.nx-player-pop [data-player-editor-root] [data-player-editor]{flex-wrap:wrap}
-.nx-player-pop [data-player-editor-root] .player-input-group{border-color:#414141;background:#141414}
-.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>button[data-player-lookup],.nx-player-pop [data-player-editor] button[data-player-cancel]{background:#222222;color:#f0f0f0;border-color:#4a4a4a}
-.nx-player-pop [data-player-editor-root] .player-input-group>input[data-player-handle]{color:#f5f5f5}
-.nx-player-pop [data-player-editor-root] [data-player-editor][data-password] .player-input-group>input[data-player-handle]{border:1px solid #414141;background:#141414;}
-.nx-player-pop [data-player-editor-root] [data-player-editor][data-password] .player-input-group>button[data-player-lookup]{border:1px solid #4a4a4a;}
+.nx-player-pop [data-player-editor-root] [data-player-editor]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group{display:contents}
+.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>input[data-player-handle]{grid-column:1/-1;width:100%;padding:8px 10px;border:1px solid #414141;border-radius:7px;background:#141414;color:#f5f5f5;font-size:16px}
+.nx-player-pop [data-player-editor-root] [data-player-editor] :is(.player-input-group>button[data-player-lookup],button[data-player-cancel]){box-sizing:border-box;min-width:0;inline-size:100%;height:42px;margin:0;padding:0 6px;border:1px solid #4a4a4a;border-radius:7px;background:#222222;color:#f0f0f0;white-space:nowrap}
+.nx-player-pop [data-player-editor-root] [data-player-editor]:not(:has([data-player-cancel]:not([hidden]))) .player-input-group>button[data-player-lookup]{grid-column:1/-1}
 .nx-player-pop [data-player-editor-root] .player-input-group>input[data-player-handle]::placeholder{color:#bcbcbc}
-.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:flex;flex-direction:column;border:0;background:transparent;align-items:center;gap:8px;padding:4px 0 0}
+.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:flex;flex-direction:column;border:0;background:transparent;align-items:center;gap:14px;padding:4px 0 0}
 .nx-player-pop .nx-auth-lines{display:grid;grid-template-columns:minmax(0,100%);flex:1 1 auto;justify-items:center;align-content:center;gap:3px;min-width:0;width:100%;padding:0;text-align:center}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;flex:none;max-width:100%;padding:0;font-size:15px;line-height:1.4;font-weight:700;color:#fff;text-shadow:0 0 4px rgba(255,255,255,.15)}
+.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;flex:none;max-width:100%;padding:0;font-size:18px;line-height:1.4;font-weight:700;color:#fff;text-shadow:0 0 4px rgba(255,255,255,.15)}
 .nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]{display:block;flex:none;max-width:100%;padding:0;border-left:0;border-bottom:0;width:100%;text-align:center}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]>strong{font:500 12px/1.4 ui-monospace,Menlo,monospace;color:#bcbcbc;white-space:nowrap}
+.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]>strong{font:500 14px/1.4 ui-monospace,Menlo,monospace;color:#bcbcbc;white-space:nowrap}
 .nx-player-pop .nx-auth-actions{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;width:100%}
-.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-actions button{width:100%;min-height:32px;height:auto;flex:none;padding:6px 3px;border:1px solid #4a4a4a;border-radius:6px;background:#222222;color:#f0f0f0;font:600 12px/1.25 var(--font-sans,sans-serif);white-space:nowrap;cursor:pointer}
+.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-actions button{width:100%;min-height:40px;height:auto;flex:none;padding:6px 3px;border:1px solid #4a4a4a;border-radius:6px;background:#222222;color:#f0f0f0;font:600 14px/1.25 var(--font-sans,sans-serif);white-space:nowrap;cursor:pointer}
 .nx-player-pop [data-player-summary] .nx-auth-actions #adminOpen{background:#303030;color:#ffffff;border-color:#686868}
 .nx-player-pop [data-player-summary] .nx-auth-actions button:hover:not(:disabled){filter:brightness(1.2)}
 .nx-player-pop [data-player-summary] .nx-auth-actions button:focus-visible{outline:2px solid #f0f0f0;outline-offset:1px}
@@ -385,17 +386,17 @@
   function gateInputMode(){return gateCreatorRecovery?'handle':authState?.emergency?'emergency':authState?.state==='down'?'down':'handle';}
   function element(tag,props={},...children){const node=Object.assign(document.createElement(tag),props);node.append(...children.filter(child=>child!=null));return node;}
   function gateBrand(sub,welcome=false){return element('div',{className:'ng-brand'},element('img',{src:window.nexusAssetUrl('./asset/brand/icon/android-chrome-192.png'),alt:'',width:64,height:64}),element('h2',{id:'nexusGateTitle',textContent:'개복디 넥서스'}),welcome?element('div',{className:'ng-welcome',textContent:'어서 오세요!'}):null,element('p',{textContent:sub}));}
-  function gateFoot(){return element('p',{className:'ng-foot',textContent:'by VAERON'});}
+  function gateFoot(){return element('p',{className:'ng-foot',textContent:'by VAERON · '+window.APP_VERSION.replace(/^(?:GH|CF)-/,'')});}
   function gateAuthCard(){
     const mode=gateInputMode(),profile=playerProfile(),emergency=mode==='emergency',recovery=gateCreatorRecovery;
     const warn=element('p',{className:'ng-msg ng-warn',hidden:mode==='handle'&&profile?.handle!==TEMP_HANDLE,textContent:emergency?'Blizzard 인증 서비스 장애 중입니다. 관리자에게 받은 비상 인증키로 입장할 수 있습니다.':mode==='down'?'Blizzard 인증 서비스 장애 중입니다. 복구되거나 관리자가 비상 인증을 열 때까지 기다려 주세요.':'비상 인증이 종료되었습니다. 핸들로 다시 인증해 주세요.'});
-    const input=element('input',{id:'nexusGateInput',autocomplete:'off',spellcheck:false,type:emergency?'password':'text',inputMode:emergency?'text':'numeric',maxLength:emergency?128:15,placeholder:emergency?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'뒷자리 숫자 6~8자리',disabled:mode==='down'});
+    const input=element('input',{id:'nexusGateInput',autocomplete:'off',spellcheck:false,type:emergency?'password':'text',inputMode:emergency?'text':'numeric',maxLength:emergency?128:15,placeholder:emergency?'비상 인증키 입력':mode==='down'?'인증 서비스 장애':'숫자 6~8자리',disabled:mode==='down'});
     const field=element('div',{className:'ng-field'},element('span',{className:'ng-prefix',textContent:HANDLE_PREFIX,hidden:emergency}),input),password=creatorPasswordField();
     if(!emergency&&profile&&!localProfileUsable(profile)&&profile.handle!==TEMP_HANDLE){challengedHandle=profile.handle;input.value=profile.handle.slice(HANDLE_PREFIX.length);}
     const error=element('p',{className:'ng-msg ng-err',hidden:true});error.setAttribute('role','alert');
     const label=emergency?'비상 인증하고 입장':'인증하고 입장';
     const button=element('button',{type:'submit',className:'ng-btn',textContent:label,disabled:true});
-    const hint=element('p',{className:'ng-hint',textContent:emergency?'비상 인증은 장애가 끝나면 종료되며, 그 뒤에는 핸들로 다시 인증해야 합니다.':'배틀넷 프로필의 핸들 뒷자리 숫자 6~8자리를 입력하세요. 인증은 이 브라우저에 저장되어 다음부터는 바로 입장합니다.'});
+    const hint=element('p',{className:'ng-hint',textContent:emergency?'비상 인증은 장애가 끝나면 종료되며, 그 뒤에는 핸들로 다시 인증해야 합니다.':'배틀넷 핸들의 마지막 6~8자리를 입력하세요.\n이 브라우저에서는 다음부터 바로 입장합니다.'});
     const form=element('form',{className:'ng-card',noValidate:true},gateBrand('플레이어 인증 후 입장해 주세요.',true),warn,element('label',{className:'ng-label',htmlFor:'nexusGateInput',textContent:emergency?'비상 인증키':'스타크래프트 II 핸들'}),field,password.field,error,button,hint,gateFoot());
     if(recovery){const cancel=element('button',{type:'button',className:'ng-btn ng-ghost',textContent:'취소'});cancel.addEventListener('click',()=>{gateRequest?.abort();gateRequest=null;gateCreatorRecovery=false;renderGate();});button.after(cancel);}
     const showError=text=>{error.textContent=text||'';error.hidden=!text;field.toggleAttribute('data-error',!!text);};
@@ -575,12 +576,20 @@
     chip.querySelector('.nx-chip-name').textContent=label;
     chip.setAttribute('aria-label','플레이어 인증: '+label);chip.title=state==='ok'?profile.player+' · '+profile.handle:label;
     if(!state)closePlayerPop();
-    if(playerPop){const pill=playerPop.querySelector('.nx-player-pop-pill');pill.dataset.state=state;pill.textContent=state==='temp'?'임시 인증':state==='reauth'?'재인증 필요':'인증됨';}
+    if(playerPop){
+      const pill=playerPop.querySelector('.nx-player-pop-pill');
+      if(pill.dataset.state!==state){
+        pill.dataset.state=state;
+        pill.title=state==='ok'?'인증됨':state==='temp'?'임시 인증':state==='reauth'?'재인증 필요':'';
+        pill.setAttribute('aria-label',pill.title);
+        pill.replaceChildren(state==='ok'?svg('nx-verified','<path stroke-linejoin="round" d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path stroke-linejoin="round" d="m8 12 2.6 2.6L16 9"/>'):pill.title);
+      }
+    }
   }
   function buildPlayerPop(){
     playerPop=element('div',{className:'nx-player-pop',id:'nexusPlayerPop',hidden:true});
     playerPop.setAttribute('role','dialog');playerPop.setAttribute('aria-label','플레이어 인증');
-    playerPop.innerHTML='<div class="nx-player-pop-head"><b>플레이어 인증</b><span class="nx-player-pop-pill"></span></div><section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><div class="nx-auth-lines"><strong data-player-name></strong><small data-player-suffix></small></div><div class="nx-auth-actions"><button type="button" data-player-edit>인증 변경</button></div></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
+    playerPop.innerHTML='<div class="nx-player-pop-head"><b>플레이어 인증</b><span class="nx-player-pop-pill" role="img"></span></div><section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><div class="nx-auth-lines"><strong data-player-name></strong><small data-player-suffix></small></div><div class="nx-auth-actions"><button type="button" data-player-edit>인증 변경</button></div></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
     document.body.append(playerPop);
     playerPopEditor=bindProfileEditor(playerPop.querySelector('[data-player-editor-root]'),placePlayerPop);
     document.addEventListener('pointerdown',event=>{if(playerPop&&!playerPop.hidden&&!playerPop.contains(event.target)&&!chip?.contains(event.target))closePlayerPop();},true);

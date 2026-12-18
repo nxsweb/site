@@ -55,7 +55,7 @@ function traitPresetChangeKeyLabel(key){
     const field=FIELD_REGISTRY[id];
     if(hasOwn(TRAIT_PRESET_RETIRED_VALUE_NAMES,id)) return TRAIT_PRESET_RETIRED_VALUE_NAMES[id];
     if(field?.kind==='에디셔널') return `에디셔널 · ${field.name}`;
-    if(field?.kind==='인첸트 레벨 · 결과') return '룬 인첸트 레벨';
+    if(field?.kind==='인첸트 레벨 · 결과') return '룬 인챈트 레벨';
     if(field?.kind==='룬정보' && /^(rAD|rAS|rCRI|rCD)$/.test(id)) return `룬 ${field.name}`;
     if(field?.kind==='룬정보') return `룬 · ${field.name}`;
     if(field?.kind==='특성 투자 제한') return `특성 투자 제한 ${field.name}`;
@@ -303,9 +303,6 @@ function traitPresetFileChangesHtml(changes=[]){
   return changes.length ? `<section class="trait-preset-backup-common"><h4>파일 공통 변경 사항 <span>수정 ${changes.length}건</span></h4>${traitPresetBackupChangeListHtml(changes.map(change=>change.key),changes)}</section>` : '';
 }
 function traitPresetBackupTargetsHtml(plan){
-  const handleField=plan.mode==='import'?`<section class="trait-preset-player trait-preset-import-handle" aria-label="플레이어 정보">
-      <p id="traitPresetBackupHandleStatus" class="trait-preset-player-lookup-status" data-backup-handle-note role="status"></p>
-    </section>`:'';
   if(plan.mode==='import'){
     const recovery=plan.recovery;
     const common=[...recovery.sharedChanges,...recovery.commonChanges];
@@ -327,7 +324,6 @@ function traitPresetBackupTargetsHtml(plan){
     const replacement=plan.existingCount>0 ? `<li>기존에 저장된 프리셋 ${plan.existingCount}개는 가져온 데이터로 교체됩니다.</li>` : '';
     return `<section class="trait-preset-backup-targets"><div class="trait-preset-import-file"><header class="trait-preset-backup-list-head"><svg class="trait-preset-review-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><div><h3>${escapeHtml(recovery.fileName)}</h3></div></header>
       <details class="trait-preset-import-guide"><summary>가져오기 안내</summary><ul><li>변환 시 새 백업 파일을 저장합니다.</li>${replacement}</ul></details></div>
-      ${handleField}
       ${traitPresetReviewStats([[recovery.rows.length-invalid-repair,'변경 없음','',`<svg class="trait-preset-review-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>`],[repair,'변환 대상','is-warn',`<svg class="trait-preset-review-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-5v5h5M4 13a8 8 0 0 0 14 5l2-2m0 5v-5h-5"/></svg>`],[invalid,'데이터 오류','is-error',`<svg class="trait-preset-review-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>`]])}
       ${error}${choice}${fileChange||commonHtml||conflicting||rows?'<h4 class="trait-preset-preview-heading">변경 사항 미리보기</h4>':''}${fileChange}${commonHtml}${conflicting?'<div id="traitPresetImportSyncPreview" class="trait-preset-backup-common"><p>기준 프리셋을 선택하면 달라지는 설정을 확인할 수 있습니다.</p></div>':''}${rows ? `<div class="trait-preset-backup-cards">${rows}</div>` : ''}</section>`;
   }
@@ -366,7 +362,7 @@ function traitPresetBackupTargetsHtml(plan){
   if(visibleCommonKeys.length) rows.forEach(row=>changedIds.add(row.id));
   const empty='<p class="trait-preset-backup-no-change">변경 사항 없음</p>';
   const singleHtml=cards?`<div class="trait-preset-backup-cards">${cards}</div>`:'';
-  return `<section class="trait-preset-backup-targets">${handleField}${traitPresetReviewStats([[rows.length-changedIds.size,'변경 없음'],[changedIds.size,'변경 대상','is-warn'],[0,'데이터 오류']])}<h4 class="trait-preset-preview-heading">변경 사항 미리보기</h4>${plan.unclassifiedImport?'<p class="trait-preset-backup-included">이전 변경 기록은 상세 구분할 수 없습니다.</p>':''}${fileChange}${commonSummary}${singleHtml}${!fileChange&&!commonSummary&&!singleHtml?empty:''}</section>`;
+  return `<section class="trait-preset-backup-targets">${traitPresetReviewStats([[rows.length-changedIds.size,'변경 없음'],[changedIds.size,'변경 대상','is-warn'],[0,'데이터 오류']])}<h4 class="trait-preset-preview-heading">변경 사항 미리보기</h4>${plan.unclassifiedImport?'<p class="trait-preset-backup-included">이전 변경 기록은 상세 구분할 수 없습니다.</p>':''}${fileChange}${commonSummary}${singleHtml}${!fileChange&&!commonSummary&&!singleHtml?empty:''}</section>`;
 
 }
 let traitPresetBackupPanelPlan=null;
@@ -377,7 +373,7 @@ function syncTraitPresetBackupRun(){
   const plan=traitPresetBackupPanelPlan,run=$('traitPresetBackupBody')?.querySelector('[data-trait-preset-backup-run]');
   if(!plan||!run)return;
   const select=$('traitPresetImportSharedSource');
-  const ready=plan.mode==='import'?syncTraitPresetImportPlayer(plan):false;
+  const ready=plan.mode==='import'?traitPresetImportPlayerReady(plan):false;
   run.disabled=traitPresetBackupLocked||(plan.mode==='import'?(
     !!plan.recovery.sharedError||plan.recovery.rows.some(row=>row.error)||!ready||
     !!select&&!select.value||!!plan.previewError):!traitPresetPlayerReady());
@@ -386,8 +382,6 @@ function setTraitPresetBackupSavingState(active){
   traitPresetBackupLocked=!!active;
   syncTraitPresetBackupRun();
   qsa('[data-trait-preset-backup-close]').forEach(btn=>{ btn.disabled=!!active; });
-  const playerEditor=$('traitPresetBackupBody')?.querySelector('.trait-preset-import-handle');
-  if(playerEditor)playerEditor.inert=!!active;
 }
 function traitPresetBackupDefaultFileName(){
   return `NEXUS_${formatTraitPresetExportedAt().slice(0,11)}`;
@@ -400,16 +394,15 @@ function traitPresetBackupFileNameControlHtml(plan){
     <div class="trait-preset-backup-actions"><button class="btn is-cancel ui-action-btn" type="button" data-trait-preset-backup-close="1"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg><span>취소</span></button><button class="btn pri ui-action-btn" type="button" data-trait-preset-backup-run="apply" ${plan.mode==='import' && (plan.recovery.sharedError || plan.recovery.rows.some(row=>row.error)) ? 'disabled' : ''}><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCheckGlyph"/></svg><span>${action}</span></button></div>
   </section>`;
 }
-function syncTraitPresetImportPlayer(plan){
-  const player=window.NexusPlayer,profile=player.playerProfile();
-  const same=JSON.stringify(profile)===plan.reviewedPlayer;
-  const ready=!!profile&&profile.handle!==player.TEMP_HANDLE&&player.profileUsable(profile)&&!player.ipRestriction()&&same;
-  const note=$('traitPresetBackupHandleStatus');
-  if(note){
-    note.textContent=!same?'검토 중 플레이어 정보가 변경되었습니다. 닫고 다시 실행해 주세요.':!profile?'상단 플레이어 인증을 먼저 완료해 주세요.':profile.handle===player.TEMP_HANDLE?'임시 인증 상태에서는 가져올 수 없습니다. 실제 핸들로 인증해 주세요.':!ready?'플레이어 인증 상태를 확인해 주세요.':`${profile.player} · ${profile.handle}`;
-    note.toggleAttribute('data-error',!ready);
-  }
-  return ready;
+function traitPresetImportPlayerReady(plan=null,showNotice=false){
+  const player=window.NexusPlayer,profile=player?.playerProfile();
+  let message='';
+  if(!profile||profile.handle===player.TEMP_HANDLE)message='플레이어 인증을 먼저 진행해 주세요.';
+  else if(player.ipRestriction()||player.restrictionFor(profile))message='이용 제한 상태에서는 가져올 수 없습니다.';
+  else if(!player.profileUsable(profile))message='플레이어 인증 상태를 확인해 주세요.';
+  else if(plan&&JSON.stringify(profile)!==plan.reviewedPlayer)message='플레이어가 변경되었습니다. 파일을 다시 선택해 주세요.';
+  if(message&&showNotice)notifyStorageAction(message,'warn');
+  return !message;
 }
 
 function renderTraitPresetBackupPanel(plan){
@@ -566,10 +559,7 @@ async function runTraitPresetBackup(){
   const plan=traitPresetBackupPanelPlan;
   if(!plan) return false;
   if(plan.mode!=='import'&&!traitPresetPlayerReady(true))return false;
-  if(plan.mode==='import'&&!syncTraitPresetImportPlayer(plan)){
-    showToast('상단 플레이어 인증을 확인해 주세요.','warn',undefined,'핸들 확인 필요');
-    return false;
-  }
+  if(plan.mode==='import'&&!traitPresetImportPlayerReady(plan,true))return false;
   const customName=$('traitPresetBackupName')?.value || '';
   let snapshot=null, imported=false;
   setTraitPresetBackupSavingState(true);
@@ -620,6 +610,7 @@ function openTraitPresetImportPicker(){
   if(traitPresetImportPending||traitPresetBackupLocked||$('traitPresetBackupPanel')?.classList.contains('is-open'))return;
   closeTraitPresetCustomSelects();
   setTimeout(()=>{
+    if(DPS_ROOT.hidden||$('traitPresetManagerOverlay')?.hidden||!traitPresetImportPlayerReady(null,true))return;
     const input=resetTraitPresetImportInput();
     if(input && !input.disabled) input.click();
   },60);
@@ -1084,7 +1075,7 @@ function restoreTraitPresetMutationSnapshot(snapshot,issueLabel='[trait preset r
 }
 async function runTraitPresetImport(plan,customName,createBackup=true){
   const recovery=plan.recovery;
-  if(!syncTraitPresetImportPlayer(plan))throw Error('플레이어 인증을 확인해 주세요.');
+  if(!traitPresetImportPlayerReady(plan))throw Error('플레이어 인증을 확인해 주세요.');
   const source=$('traitPresetImportSharedSource')?.value || '';
   const imported=resolveTraitPresetRecoveryPlan(recovery,source).data;
   if(plan.reviewedStore!==localStorage.getItem(TRAIT_PRESET_STORAGE_KEY)||plan.reviewedDrafts!==localStorage.getItem(TRAIT_PRESET_DRAFT_STORAGE_KEY))throw Error('검토 중 데이터가 변경되었습니다. 닫고 다시 실행해 주세요.');
@@ -1110,6 +1101,7 @@ async function importTraitPresetFile(file){
     notifyStorageAction('프리셋 작업을 완료한 뒤 다시 시도하세요.','warn');
     return false;
   }
+  if(!traitPresetImportPlayerReady(null,true))return false;
   traitPresetImportPending=true;
   try{
     if(!isTraitPresetTextFile(file)) throw new Error('특성 프리셋 .txt 또는 .json 파일만 가져올 수 있습니다.');
@@ -1124,7 +1116,8 @@ async function importTraitPresetFile(file){
     const plan={mode:'import',recovery,existingCount,hasPending:true,
       reviewedStore:localStorage.getItem(TRAIT_PRESET_STORAGE_KEY),reviewedDrafts:localStorage.getItem(TRAIT_PRESET_DRAFT_STORAGE_KEY),
       reviewedPlayer:JSON.stringify(player.playerProfile())};
-    if(!recovery.needsReview&&syncTraitPresetImportPlayer(plan)){
+    if(!traitPresetImportPlayerReady(plan,true))return false;
+    if(!recovery.needsReview){
       setTraitPresetBackupSavingState(true);
       storageState.presetMutationInProgress=true;
       let applied=false;

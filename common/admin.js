@@ -307,7 +307,7 @@
     get('nxAdminChecks').setAttribute('aria-labelledby',prefs?'settingsTitle':'nxAdminTabChecks');
     get('nxAdminPageTitle').textContent=title||'';
     const amount=n=>Number.isFinite(n)?fmt.format(n):'—';
-    get('nxAdminPageSub').textContent=view==='restrictions'?'제한 중   핸들 '+amount(values.restricted)+'  ·  IP '+amount(values.ipBanned):sub&&Number.isFinite(sub[1])?sub[0]+amount(sub[1])+(sub[2]||''):'';
+    get('nxAdminPageSub').textContent=view==='restrictions'?'제한 중 '+amount(values.restricted):sub&&Number.isFinite(sub[1])?sub[0]+amount(sub[1])+(sub[2]||''):'';
   }
   function openTab(value,focus=false) {
     if(state.moderation.reading){
@@ -366,7 +366,7 @@
       el.dataset.empty=String(!Number.isFinite(value)||value===0);
     }
     for(const badge of badges){
-      const value=badge.dataset.adminBadge==='restricted'&&Number.isFinite(values.ipBanned)?(values.restricted||0)+values.ipBanned:values[badge.dataset.adminBadge];
+      const value=values[badge.dataset.adminBadge];
       badge.hidden=!Number.isFinite(value)||value===0;
       badge.textContent=badge.hidden?'':value>99?'99+':fmt.format(value);
     }

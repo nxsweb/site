@@ -151,7 +151,7 @@ ${cardCore(r,rank,metrics)}
     const filters=el('[data-hof-filters]'),statsFilters=el('[data-hof-stats-filters]');
     filters.hidden=!browsing||!detailed;statsFilters.hidden=state.tab!=='stats';
     if(browsing&&detailed)renderFilters(filters,state.scope,state.filters,false);
-    if(state.tab==='stats'){const select=el('[data-hof-stats-preset]');try{select.innerHTML=presetOptions(savedPresets().presets,'선택 안함');select.value=stats.preset?.id||'';}catch(error){select.innerHTML=presetOptions([],'선택 안함');notifyError(error,'프리셋 조회 실패');}renderFilters(statsFilters,stats.scope,stats.filters,true);}
+    if(state.tab==='stats'){const select=el('[data-hof-stats-preset]');try{select.innerHTML=presetOptions(savedPresets().presets,'선택 안 함');select.value=stats.preset?.id||'';}catch(error){select.innerHTML=presetOptions([],'선택 안 함');notifyError(error,'프리셋 조회 실패');}renderFilters(statsFilters,stats.scope,stats.filters,true);}
   }
   function renderListCount(){
     const count=el('[data-hof-count]');
@@ -275,7 +275,7 @@ ${cardCore(r,rank,metrics)}
     const context=[...(!floor?[q.get('speed')==='speed'?'스피드':'일반']:[]),category==='solo-normal'?'개인전 (일반)':category==='solo-honor'?'개인전 (명예)':category==='coop'?'협동전 · 3인':LABELS[category],['Abyss road','Deep Abyss'].includes(diff)?'이터널':'클래식'].join(' · ');
     const header=`<div class="hof-stats-heading"><h3>기록 통계 분석</h3><span>${STATS_LABELS[metric]} · ${result.n} / ${result.total}개 유효 기록</span></div>`;
     const rows=items=>`<dl class="hof-stats-rows">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
-    const conditions=`<section class="hof-stats-panel"><h4>분석 조건</h4>${rows([['모드',context],['난이도',diff],...(!floor?[['고행',q.get('penance')+' 고행']]:[]),[floor?'층':'라운드',q.get('stage')+stageUnit(category)],['전투 모드',battle==='artifact'?'유물':'일반'],['선택 프리셋',stats.queryPreset?.name||'선택 안함']])}</section>`;
+    const conditions=`<section class="hof-stats-panel"><h4>분석 조건</h4>${rows([['모드',context],['난이도',diff],...(!floor?[['고행',q.get('penance')+' 고행']]:[]),[floor?'층':'라운드',q.get('stage')+stageUnit(category)],['전투 모드',battle==='artifact'?'유물':'일반'],['선택 프리셋',stats.queryPreset?.name||'선택 안 함']])}</section>`;
     const mine=result.n?statsComparison(result,metric):null,details=[['하위 25%',result.q1],['중앙값',result.median],['상위 25% 경계',result.q3],['최고 기록',result.max],['사분위 범위',result.q3-result.q1],['표준편차',result.sd]];
     const summary=`<section class="hof-stats-panel hof-stats-key"><h4>핵심 기록 비교</h4><div class="hof-stats-summary"><div><small>최저 ${STATS_LABELS[metric]}</small><strong class="is-highlight">${statsNumber(result.n?result.min:null,metric)}</strong></div><div><small>${stats.queryPreset?'선택 프리셋':'내 최저 기록'}</small><strong>${statsNumber(result.n?mine?.value:stats.queryPreset?.[metric],metric)}</strong></div><div><small>전체 평균</small><strong>${statsNumber(result.n?result.mean:null,metric)}</strong></div></div></section>`;
     if(!result.n){body.innerHTML=`<div class="hof-stats">${header}<div class="hof-stats-grid">${conditions}${summary}</div><div class="hof-empty">${glyph('stats')}<p>${result.total?'선택한 분석 기준의 수치가 기록되어 있지 않습니다.':'해당 조건의 등록 기록이 없습니다.'}</p></div></div>`;return;}
@@ -368,7 +368,7 @@ ${cardCore(r,rank,metrics)}
     body.scrollTop=0;
     let list=[],errorMessage='';try{list=savedPresets().presets;}catch(error){errorMessage=error.message;}
     body.innerHTML=`<div class="hof-upload"><section class="hof-preview-report"><h3>기록 미리보기</h3><div data-hof-report>${uploadPlaceholder()}</div></section><section class="hof-form"><h3>기록 등록</h3><div class="hof-register-fields">
-      <input type="hidden" data-hof-player><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button>
+      <input type="hidden" data-hof-player><label>저장된 프리셋<select data-hof-preset>${presetOptions(list,'선택 안 함')}</select></label><button class="hof-action is-primary" type="button" data-hof-submit disabled>${glyph('upload')}기록 업로드</button>
     </div></section></div>`;
     if(errorMessage)notifyError(Error(errorMessage),'프리셋 조회 실패');else if(!list.length)showToast('저장된 프리셋 없음','warn',undefined,'명예의 전당');
     syncUploadPlayer();

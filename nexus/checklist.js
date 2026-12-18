@@ -44,7 +44,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             const unit = ctx.unitMap.get(id);
             const essenceText = ctx.getUnitUnitboardEssenceText(unit);
             const noticeHtml = ctx.getUnitCardNotesHtml(unit);
-            return `<div class="checklist-slot" id="d-slot-wrap-${id}" data-uid="${id}" data-detail-view="usage"><div class="d-slot-main"><div class="d-name"><div class="d-grade-row"><div class="d-grade-left"><span class="gtag grade-${g}">${g}</span></div><div class="d-grade-actions"><button type="button" class="d-target-badge" data-action="toggleHighlight" data-uid="${id}" aria-pressed="false" hidden>조합 추적</button><span class="d-material-ready" hidden><span class="d-material-ready-star" aria-hidden="true">✦</span>완료 준비됨</span></div></div><div class="d-name-line"><span class="d-name-inline">${n}${ctx.CLEAN_SPECIAL_CONDITIONS[id]?`<span class="badge-special-cond recipe-cond-offset">특수조건</span>`:''}</span></div>${noticeHtml}${essenceText}</div></div><div id="d-cond-${id}" class="d-cond-inline"></div><div class="d-detail-wrap"><div class="d-detail-toolbar"><div class="d-detail-tabs" role="group" aria-label="${n} 표시 정보"><button type="button" class="d-detail-tab is-active" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="usage" aria-pressed="true" aria-controls="d-reason-${id}">상위조합</button><button type="button" class="d-detail-tab" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="recipe" aria-pressed="false" aria-controls="d-recipe-${id}">조합법</button></div><span class="d-detail-meta d-recipe-meta"></span></div><div class="d-detail-panels"><div class="d-reason-wrap" id="d-reason-${id}" aria-hidden="false"></div><div class="d-recipe-wrap" id="d-recipe-${id}" aria-hidden="true" inert></div></div></div><div class="d-goal-recipe-wrap" id="d-goal-recipe-${id}"></div><div id="craft-wrap-${id}" class="craft-wrap"></div></div>`;
+            return `<div class="checklist-slot" id="d-slot-wrap-${id}" data-uid="${id}" data-detail-view="recipe"><div class="d-slot-main"><div class="d-name"><div class="d-grade-row"><div class="d-grade-left"><span class="gtag grade-${g}">${g}</span></div><div class="d-grade-actions"><button type="button" class="d-target-badge" data-action="toggleHighlight" data-uid="${id}" aria-pressed="false" hidden>조합 추적</button><span class="d-material-ready" hidden><span class="d-material-ready-star" aria-hidden="true">✦</span>완료 준비됨</span></div></div><div class="d-name-line"><span class="d-name-inline">${n}${ctx.CLEAN_SPECIAL_CONDITIONS[id]?`<span class="badge-special-cond recipe-cond-offset">특수조건</span>`:''}</span></div>${noticeHtml}${essenceText}</div></div><div id="d-cond-${id}" class="d-cond-inline"></div><div class="d-detail-wrap"><div class="d-detail-toolbar"><div class="d-detail-tabs" role="group" aria-label="${n} 표시 정보"><button type="button" class="d-detail-tab is-active" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="recipe" aria-pressed="true" aria-controls="d-recipe-${id}">조합법</button><button type="button" class="d-detail-tab" data-action="switchChecklistDetail" data-uid="${id}" data-detail-view="usage" aria-pressed="false" aria-controls="d-reason-${id}">상위조합</button></div><span class="d-detail-meta d-recipe-meta"></span></div><div class="d-detail-panels"><div class="d-recipe-wrap" id="d-recipe-${id}" aria-hidden="false"></div><div class="d-reason-wrap" id="d-reason-${id}" aria-hidden="true" inert></div></div></div><div class="d-goal-recipe-wrap" id="d-goal-recipe-${id}"></div><div id="craft-wrap-${id}" class="craft-wrap"></div></div>`;
         };
         const getGrp = (id, pid, title, resetLevel, isCol, alwaysShow, alwaysOpen, resetLabel) => `
             <div class="checklist-group" id="${id}" style="${alwaysShow ? '' : 'display:none;'}" ${alwaysShow ? 'data-always-show="true"' : ''} ${alwaysOpen ? 'data-always-open="true"' : ''}>
@@ -106,7 +106,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
         if (isGoal) {
             recipeEl.innerHTML = `<div class="uc-recipe-area"><span class="recipe-label">조합 조건<span class="d-recipe-count">${multi}개 기준</span></span>${ctx.formatRecipe(unit, multi)}</div>`;
         } else {
-            slotEl.querySelector(".d-recipe-meta").textContent = countLabel;
+            slotEl.querySelector(".d-recipe-meta").innerHTML = `<span class="d-recipe-unit">${ctx.escapeHtml(unit.name)}</span><span class="d-recipe-count">${ctx.escapeHtml(countLabel)}</span>`;
             recipeEl.innerHTML = `<div class="d-recipe-content">${ctx.formatRecipe(unit, multi, true)}</div>`;
         }
         recipeEl._renderKey = renderKey;
@@ -115,7 +115,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
     function switchChecklistDetail(id, view, calcResult = null) {
         const slotEl = ctx._checklistSlotElsByUid.get(id);
         if (!slotEl || slotEl.classList.contains('is-final-goal')) return;
-        const activeView = view === 'recipe' ? 'recipe' : 'usage';
+        const activeView = view === 'usage' ? 'usage' : 'recipe';
         if (slotEl.dataset.detailView !== activeView) slotEl.dataset.detailView = activeView;
         slotEl.querySelectorAll('.d-detail-tab').forEach(tab => {
             const selected = tab.dataset.detailView === activeView;
@@ -172,7 +172,7 @@ window.NEXUS_CHECKLIST = function createChecklist(ctx) {
             return [
                 `<span class="d-reason-grade">${ctx.escapeHtml(info.reasonGrade || '')}</span>`,
                 `<span class="d-reason-main">${info.reasonCenterHtml}</span>`,
-                `<span class="d-reason-qty">×${info.displayQty}</span><span class="d-reason-arrow" aria-hidden="true">↗</span>`
+                `<span class="d-reason-arrow" aria-hidden="true">↗</span>`
             ].join('');
         };
         

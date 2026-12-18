@@ -2360,7 +2360,7 @@ const TRAIT_LIMIT_DEFAULTS={
 };
 const TRAIT_LIMIT_INPUT_IDS=new Set(TRAIT_LIMIT_CONFIG.map(item=>item.id));
 const TRAIT_LIMIT_MULTI_TYPES=new Set(['MD','MP','MCP']);
-const TRAIT_LIMIT_UNLIMITED_TEXT='제한없음';
+const TRAIT_LIMIT_UNLIMITED_TEXT='제한 없음';
 function normalizeTraitLimitStorageValue(value){
   const text=String(value ?? '').replace(/,/g,'').trim();
   if(text==='' || text==='0' || text===TRAIT_LIMIT_UNLIMITED_TEXT || text==='∞' || /^inf(inity)?$/i.test(text)) return '0';

@@ -1281,10 +1281,6 @@ function traitPresetOptionName(preset, categoryKey){
   }
   return name || normalizeTraitPresetName(preset?.name || '프리셋');
 }
-function traitPresetSelectLabel(preset, updatedIds, categoryKey){
-  const suffix=updatedIds.has(preset.id) ? ' · 업데이트됨' : '';
-  return `${traitPresetOptionName(preset, categoryKey)}${suffix}`;
-}
 function traitPresetOptionLabel(option){
   return option?.dataset?.traitPresetLabel || option?.textContent || option?.label || '';
 }
@@ -1371,7 +1367,7 @@ function syncTraitPresetCustomSelect(select){
     custom=document.createElement('div');
     custom.className='trait-preset-custom-select';
     custom.dataset.traitPresetCustomSelect=select.id;
-    custom.innerHTML='<button class="trait-preset-custom-button" type="button" data-trait-preset-custom-button aria-haspopup="listbox" aria-expanded="false"><span class="trait-preset-custom-button-text"></span><span class="trait-preset-custom-arrow" aria-hidden="true"></span></button><div class="trait-preset-custom-menu" data-trait-preset-custom-menu role="listbox" hidden></div>';
+    custom.innerHTML='<button class="trait-preset-custom-button" type="button" data-trait-preset-custom-button aria-haspopup="listbox" aria-expanded="false"><span class="trait-preset-custom-button-text"></span><small></small><span class="trait-preset-custom-arrow" aria-hidden="true"></span></button><div class="trait-preset-custom-menu" data-trait-preset-custom-menu role="listbox" hidden></div>';
     select.insertAdjacentElement('afterend',custom);
   }
   select.classList.add('trait-preset-native-select');
@@ -1381,7 +1377,10 @@ function syncTraitPresetCustomSelect(select){
   const button=custom.querySelector('[data-trait-preset-custom-button]');
   const buttonText=custom.querySelector('.trait-preset-custom-button-text');
   const selected=select.selectedOptions?.[0] || [...select.options].find(option=>option.value===select.value) || null;
-  if(buttonText) buttonText.textContent=traitPresetOptionLabel(selected) || (select.disabled ? '저장된 프리셋 없음' : '프리셋 목록');
+  if(buttonText){
+    buttonText.textContent=selected?.dataset.presetName || traitPresetOptionLabel(selected) || (select.disabled ? '저장된 프리셋 없음' : '프리셋 목록');
+    button.querySelector('small').textContent=selected?.dataset.updatedSuffix || '';
+  }
   if(button) button.disabled=select.disabled;
   custom.classList.toggle('is-disabled',select.disabled);
   renderTraitPresetCustomMenu(custom,select);
@@ -1411,10 +1410,14 @@ function renderTraitPresetSelectOptions(select, store, selected, updatedIds){
     presets.forEach(preset=>{
       const option=document.createElement('option');
       option.value=preset.id;
-      const label=traitPresetSelectLabel(preset, updatedIds, group.key);
+      const name=traitPresetOptionName(preset,group.key);
+      const suffix=updatedIds.has(preset.id) ? ' · 업데이트됨' : '';
+      const label=name+suffix;
       option.className='trait-preset-name-option';
       option.dataset.traitPresetNameOption='1';
       option.dataset.traitPresetLabel=label;
+      option.dataset.presetName=name;
+      if(suffix) option.dataset.updatedSuffix=suffix;
       option.textContent=label;
       optgroup.appendChild(option);
     });
@@ -1426,7 +1429,7 @@ function renderTraitPresetSelectOptions(select, store, selected, updatedIds){
 }
 function traitPresetPlayerReady(showNotice=false){
   const ready=!!window.NexusPlayer?.localProfileUsable();
-  if(!ready&&showNotice)notifyStorageAction('상단 플레이어 인증을 먼저 완료해 주세요.','warn');
+  if(!ready&&showNotice)notifyStorageAction('플레이어 인증을 먼저 진행해 주세요.','warn');
   return ready;
 }
 function refreshTraitPresetControls(selectedId){
@@ -1443,13 +1446,13 @@ function refreshTraitPresetControls(selectedId){
   dispatchTraitPresetStoreChanged({source:'selection', selectedTraitPresetId:current?.id || ''});
   const ready=traitPresetPlayerReady();
   qsa('[data-action="loadTraitPreset"],[data-action="updateTraitPreset"],[data-action="deleteTraitPreset"]').forEach(btn=>{
-    btn.disabled=!current || !!compatibility.error || compatibility.requiresUpdate || !ready&&btn.dataset.action!=='deleteTraitPreset';
+    btn.disabled=!current || !!compatibility.error || compatibility.requiresUpdate || !ready;
   });
   if(select){select.disabled=!ready||!store.presets.length;syncTraitPresetCustomSelect(select);}
   if(nameInput)nameInput.disabled=!ready;
   qsa('[data-action="importTraitPresets"]').forEach(btn=>{btn.disabled=false;});
   qsa('[data-action="saveTraitPreset"]').forEach(btn=>{ btn.disabled=!ready || !!compatibility.error || compatibility.requiresUpdate; });
-  $('traitPresetResetAllBtn').disabled=!store.presets.length;
+  $('traitPresetResetAllBtn').disabled=!ready||!store.presets.length;
   qsa('[data-action="backupTraitPresets"]').forEach(btn=>{ btn.disabled=!ready || !store.presets.length || !!compatibility.error; });
   const noPresets=store.presets.length===0;
   qsa('[data-action="importTraitPresets"],[data-action="saveTraitPreset"]').forEach(btn=>{
@@ -2028,18 +2031,10 @@ function renderTraitPresetUpdateStatus(store=loadTraitPresetStore(),status=loadT
   }[displayType];
   const statusView=$('traitPresetFirstUse');
   if(statusView){
-    const profile=window.NexusPlayer?.playerProfile(),auth=window.NexusPlayer?.authStatus(),temporary=profile?.handle===window.NexusPlayer?.TEMP_HANDLE;
-    const welcome=['normal','empty','unloaded'].includes(displayType)&&profile&&!temporary?profile:null;
-    let glyph=welcome?'player':displayType,title=welcome?`${welcome.player}님, 환영합니다.`:statusCopy[0],detail=welcome&&displayType!=='normal'?statusCopy[0]:statusCopy[1],viewType=displayType;
-    if(temporary){
-      if(window.NexusPlayer.localProfileUsable(profile)){viewType='auth-temp';glyph='migration';title='임시 인증 상태입니다.';detail='Blizzard API 장애로 임시 인증을 사용 중입니다. 서비스 복구 후 실제 핸들을 등록해 주세요.';}
-      else{viewType='auth-reauth';glyph='error';title='플레이어 재인증이 필요합니다.';detail=auth?.state==='up'?'API가 복구되었습니다. 재인증을 통해 실제 핸들을 등록해 주세요.':'비상 인증 상태를 확인하거나 실제 핸들을 등록해 주세요.';}
-    }else if(auth?.state==='down'){viewType='auth-down';glyph='migration';title='플레이어 인증 서버 장애';detail=auth.emergency?'Blizzard API 장애 중입니다. 관리자에게 비상 인증키를 받아 입력해 주세요.':'Blizzard API 장애 중입니다. 관리자의 안내를 확인해 주세요.';}
-    else if(!profile){viewType='auth-required';glyph='empty';title='플레이어 핸들 등록 필요';detail='핸들을 인증하거나 백업 파일을 가져오세요.';}
-    if(statusView.dataset.status!==viewType) statusView.dataset.status=viewType;
-    statusView.toggleAttribute('data-player-welcome',!!welcome&&viewType===displayType);
+    const [title,detail]=statusCopy;
+    if(statusView.dataset.status!==displayType) statusView.dataset.status=displayType;
     const use=statusView.querySelector('use');
-    if(use?.getAttribute('href')!==`#traitPresetGlyph-${glyph}`) use?.setAttribute('href',`#traitPresetGlyph-${glyph}`);
+    if(use?.getAttribute('href')!==`#traitPresetGlyph-${displayType}`) use?.setAttribute('href',`#traitPresetGlyph-${displayType}`);
     const heading=statusView.querySelector('strong'), description=statusView.querySelector('small');
     if(heading.textContent!==title) heading.textContent=title;
     if(description.textContent!==detail) description.textContent=detail;
@@ -2227,6 +2222,7 @@ function updateTraitPresetBeforeSelectionChange(nextId){
   return true;
 }
 function deleteTraitPreset(targetId='',trigger=null){
+  if(!traitPresetPlayerReady(true))return false;
   const id=String(typeof targetId==='string' ? targetId : '').trim() || selectedTraitPresetId();
   const currentStore=loadTraitPresetStore();
   const preset=currentStore.presets.find(item=>item.id===id);
@@ -2294,12 +2290,17 @@ function resetToFirstVisitState(){
   }
 }
 function requestTraitPresetFullReset(trigger){
+  if(!traitPresetPlayerReady(true))return false;
   if(!loadTraitPresetStore().presets.length) return false;
   return requestConfirmAction('resetAllTraitPresetState','한 번 더 누르면 프리셋 초기화',resetToFirstVisitState,trigger || $('traitPresetResetAllBtn'));
 }
 /* ── 09 · UI 이벤트 ── */
 function bindTraitPresetPlayer(){
-  window.addEventListener('nexus-player-change',()=>{refreshTraitPresetControls();syncTraitPresetBackupRun();});
+  window.addEventListener('nexus-player-change',()=>{
+    refreshTraitPresetControls();
+    if(traitPresetBackupPanelPlan?.mode==='import'&&!traitPresetImportPlayerReady(traitPresetBackupPanelPlan,true))closeTraitPresetBackupPanel();
+    else syncTraitPresetBackupRun();
+  });
 }
 function toggleTraitPresetManager(){
   const overlay=$('traitPresetManagerOverlay');
