@@ -647,13 +647,13 @@
         const row=element('div',undefined,'nx-admin-alert-peer'),identity=element('span');
         identity.append(element('strong',peer.player||peer.handle));if(peer.player&&peer.player!==peer.handle)identity.append(element('small',peer.handle));
         if(peer.restricted)identity.append(ipBadge('핸들 제한 중','red'));
-        if(data.ip&&peer!==owner&&(peer.primaryIp||peer.lastAt))identity.append(element('small',peer.primaryIp?'같은 대표 IP':'같은 IP 사용 이력'));
         row.append(identity);
         if(peer.lastAt){
           const recent=element('span',undefined,'nx-admin-alert-activity');
           recent.append(element('small',labels[peer.lastAction]||'최근 활동'),element('time',ipWhen(peer.lastAt)));row.append(recent);
         }
         if(data.ip&&peer===owner)row.append(ip);
+        else if(data.ip&&(peer.primaryIp||peer.lastAt))row.append(element('small',peer.primaryIp?'같은 대표 IP':'같은 IP 사용 이력','nx-admin-muted'));
         related.append(row);
       }
     }else related.append(emptyMessage('연결된 플레이어 기록 없음'));
