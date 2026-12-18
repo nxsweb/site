@@ -1043,26 +1043,51 @@
 @media(max-width:540px){#adminDialog .nx-admin-note.nx-admin-toast{font-size:12px;gap:8px;padding:8px 10px}}
 
 #adminDialog #nxPlayerScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#adminDialog #nxPlayerScope[hidden],#adminDialog #nxManageStorage[hidden]{display:none!important}
+#adminDialog #nxPlayerScope[hidden],#adminDialog #nxStoragePage[hidden]{display:none!important}
 #adminDialog #nxPlayerScope button{padding-inline:11px;white-space:nowrap}
 #adminDialog #nxPlayerScope #nxClearPlayers{margin-left:8px}
-#adminDialog #nxManageStorage{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:14px}
-#adminDialog #nxManageStorage span{font-size:12px;color:var(--accent)}
 #adminDialog #nxStorageSheet[open]{display:flex;flex-direction:column;gap:12px;width:min(470px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:20px;text-align:left}
 #adminDialog #nxStorageSheet .storageTitle{font-size:17px;color:var(--ink)}
 #adminDialog #nxStorageSheet p,#adminDialog #nxStorageSheet small{margin:0;color:var(--muted);line-height:1.55;display:block}
 #adminDialog #nxStorageSheet .storageActions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-#adminDialog #nxStorageSheet .storageList .storageActions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-#adminDialog #nxStorageSheet .storageList small{font-size:12px;margin-top:3px}
-#adminDialog #nxStorageSheet .storageList b{color:var(--accent);font-variant-numeric:tabular-nums}
-#adminDialog #nxStorageSheet .storageChoice{width:100%;text-align:left;justify-content:flex-start}
 #adminDialog #nxStorageSheet .storageTotal{color:#ffcc88;font-size:16px}
 @media(max-width:580px){
  #adminDialog #nxPlayerScope>strong{display:none}
  #adminDialog #nxPlayerScope button{padding-inline:7px;font-size:12px;min-width:0}
  #adminDialog #nxPlayerScope #nxClearPlayers{margin-left:auto}
  #adminDialog #nxStorageSheet[open]{padding:15px}
- #adminDialog #nxStorageSheet .storageList button{min-width:48px;padding-inline:8px}
+}
+
+#adminDialog #nxStoragePage{max-width:900px;margin-top:20px;font-size:14px}
+#adminDialog #nxStoragePage :is(.storageSchedule,.storageFoot){display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+#adminDialog #nxStoragePage .storageSchedule strong{color:var(--accent)}
+#adminDialog #nxStoragePage svg{width:17px;height:17px;flex-shrink:0}
+#adminDialog #nxStoragePage .storageSchedule svg{color:var(--accent)}
+#adminDialog #nxStoragePage table{width:100%;border-collapse:collapse;margin:18px 0;font-variant-numeric:tabular-nums}
+#adminDialog #nxStoragePage :is(th,td){color:var(--ink);font-weight:500;padding:10px 8px;text-align:right;border:0;border-bottom:1px solid var(--line);background:none;white-space:nowrap}
+#adminDialog #nxStoragePage thead th{font-size:12px;color:var(--muted);font-weight:600}
+#adminDialog #nxStoragePage th:first-child{text-align:left;padding-left:0}
+#adminDialog #nxStoragePage th div{display:flex;align-items:center;gap:10px;font-weight:650}
+#adminDialog #nxStoragePage th svg{color:var(--muted)}
+#adminDialog #nxStoragePage :is(th,td):last-child{width:42px;padding:0}
+#adminDialog #nxStoragePage tbody tr{cursor:pointer;height:54px}
+#adminDialog #nxStoragePage tbody tr:is(:hover,:focus-within){background:#61dfb00a}
+#adminDialog #nxStoragePage td.storageDue{color:var(--accent);font-weight:700}
+#adminDialog #nxStoragePage .storageOpen{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;width:40px;min-width:0;padding:0;height:42px;color:var(--muted)}
+#adminDialog #nxStorageSheet .scopeOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#adminDialog #nxStorageSheet .storageChoice{width:100%;padding:10px 4px;justify-content:center;font-size:13px;white-space:normal}
+#adminDialog #nxStorageSheet .scopeOptions small{font-size:12px;margin-top:8px}
+@media(max-width:650px){
+ #adminDialog #nxAdminChecks #nxSystemNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:0}
+ #adminDialog #nxAdminChecks #nxSystemNav button{font-size:clamp(11px,3.25vw,13px);min-width:0;padding-inline:1px;gap:0}
+ #adminDialog #nxAdminChecks #nxSystemNav button svg,#adminDialog #nxStoragePage th svg{display:none}
+ #adminDialog #nxStoragePage{font-size:13px}
+ #adminDialog #nxStoragePage .storageSchedule{display:grid;grid-template-columns:auto 1fr;gap:2px 6px}
+ #adminDialog #nxStoragePage .storageSchedule span{grid-column:2}
+ #adminDialog #nxStoragePage :is(th,td){padding:8px 3px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+ #adminDialog #nxStoragePage thead th{font-size:11px;white-space:nowrap}
+ #adminDialog #nxStoragePage :is(th,td):last-child,#adminDialog #nxStoragePage .storageOpen{width:23px}
+ #adminDialog #nxStoragePage .storageFoot{font-size:12px;align-items:flex-start}
 }
 
 /* NEXUS ADMIN web host */

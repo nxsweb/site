@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612190120"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612190216"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -533,7 +533,7 @@
       </div>
     </section>
     <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
-      <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
+      <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" id="nxManageStorage" data-native-settings-tab="storage" aria-pressed="false">데이터 관리</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
       <section id="discordTests" hidden><h3>Discord 테스트 채널</h3><p id="nxTestServer"></p>
       <div id="nxTestFilters" class="line"><button type="button" data-test-group="all" aria-pressed="true">전체</button><button type="button" data-test-group="records" aria-pressed="false">기록·건의</button><button type="button" data-test-group="system" aria-pressed="false">시스템</button><button type="button" data-test-group="limits" aria-pressed="false">이용 제한</button></div>
       <p class="nx-admin-note" id="nxAdminTestNote" role="status" hidden></p><div id="nxAdminTestRows"><div class="delivery"><strong data-test-icon="record">기록 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record" aria-label="기록 등록 Discord 테스트">보내기</button></div>
@@ -560,7 +560,7 @@
                             <label>알림 테스트 기본 분류<select id="nxDefaultGroup"><option value="all">전체</option><option value="records">기록·건의</option><option value="system">시스템</option><option value="limits">이용 제한</option></select></label>
                             <small id="nxPrefsNote" role="status">이 브라우저에만 저장됩니다.</small>
                         </section>
-                        <button type="button" id="nxManageStorage" hidden>서버 데이터 관리<span>보관 기간 및 정리 ›</span></button>
+                        <section id="nxStoragePage" aria-label="서버 데이터 관리" hidden></section>
       <div id="nxAdminCheckTools">
         <section id="nxAdminCheckResults" hidden><div class="line"><h3>점검 결과</h3><button data-admin-action="copy" disabled><span>결과 복사</span></button><button data-admin-action="check-back" data-symbol="close" aria-label="결과 닫기"></button></div>
           <p class="nx-admin-note" id="nxAdminCheckNote" role="status" hidden></p><div id="adminLog" role="log"></div>
