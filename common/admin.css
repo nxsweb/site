@@ -53,7 +53,6 @@
 #adminDialog .nx-admin-toast-close{margin-left:auto;padding:5px;flex:none}
 #adminDialog :is(#nxAdminKindOptions,#nxAdminTooltip){position:fixed;z-index:24;padding:6px;border:1px solid #34494e;border-radius:10px;box-shadow:0 12px 28px #0009;background:#132023;overflow:auto}
 #adminDialog #nxAdminKindOptions{display:grid;min-width:148px;gap:3px}
-#adminDialog #nxAdminKindOptions button{justify-content:flex-start}
 #adminDialog #nxAdminTooltip{font-size:12px;pointer-events:none;padding:6px 12px}
 #adminDialog .nx-admin-page-buttons{justify-content:center;padding:16px 0;gap:5px}
 #adminDialog .nx-admin-page-buttons button{padding:5px;min-width:34px}
@@ -68,10 +67,10 @@
 #adminDialog.is-authenticated .nx-admin-bar{position:absolute;inset:0 auto 0 0;flex-direction:column;width:var(--side);padding:26px 13px 16px;pointer-events:none;z-index:2}
 #adminDialog .utility{width:100%;display:grid;gap:3px;pointer-events:auto}
 #adminDialog nav{background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:105px 13px 166px;overflow:auto}
-#adminDialog :is(nav,.utility) button{background:transparent;color:var(--muted);min-height:42px;flex:none;justify-content:flex-start;gap:12px;padding:10px 13px;font-size:14px}
+#adminDialog :is(nav,.utility) button{background:transparent;color:var(--muted);min-height:42px;flex:none;justify-content:center;gap:12px;padding:10px 13px;font-size:14px}
 #adminDialog .utility{border-top:1px solid var(--line);padding-top:9px}
 #adminDialog .utility button{font-size:13px}
-#adminDialog nav [data-admin-badge]{background:#233934;color:#bed3d5;margin-left:auto;padding:1px 7px;border-radius:10px;font-size:11px}
+#adminDialog nav [data-admin-badge]{background:#233934;color:#bed3d5;padding:1px 7px;border-radius:10px;font-size:11px}
 #adminDialog nav [aria-selected=true]{background:#183d31;color:#9ffbd2}
 #adminDialog .utility [data-admin-action=logout]{color:var(--coral)}
 #adminDialog .nx-admin-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#34484d transparent;container:content / inline-size;padding:0 var(--gap) 36px}
@@ -197,7 +196,7 @@
 #adminDialog .nx-admin-list-clear{position:absolute;right:3px;top:3px;width:32px;background:transparent;padding:0}
 #adminDialog .lookup input{flex:1}
 #adminDialog .finder>button,#adminDialog .lookup>button{flex:none}
-#adminDialog .finder .nx-admin-select{min-width:104px;justify-content:space-between}
+#adminDialog .finder .nx-admin-select{min-width:104px;justify-content:center}
 #adminDialog :is(#releaseKinds,#nxPlayerScope,#nxTestFilters){margin:12px 0;gap:6px}
 #adminDialog :is(#releaseKinds,#nxPlayerScope) strong{font-size:13px;color:var(--muted);margin-right:10px}
 #adminDialog #nxPlayerScope small{margin-right:auto}
@@ -493,7 +492,6 @@
 #adminDialog #nxAdminServiceCards{align-items:start}
 #adminDialog .nx-admin-service-card{position:relative;gap:0 9px}
 #adminDialog .nx-admin-service-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
-#adminDialog .nx-admin-service-card-foot button{min-width:76px}
 #adminDialog .nx-admin-check-emergency h4{display:none}
 #adminDialog .nx-admin-check-emergency{padding:16px 0}
 #adminDialog #nxAdminCheckTools>.line:has(#nxIssueOnly){display:grid;grid-template-columns:1fr auto auto auto;gap:8px}
@@ -588,7 +586,6 @@
 #adminDialog #nxAdminHistoryPane [data-stream]{display:flex;align-items:center;justify-content:center;gap:5px;line-height:20px;height:46px;min-height:46px;padding:0 2px;box-sizing:border-box;font-size:13px;white-space:nowrap}
 #adminDialog [data-stream] b{font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);line-height:20px}
 @media(hover:hover){
- #adminDialog :where(button:enabled,summary):hover{box-shadow:inset 0 0 0 1px #a0efd280}
  #adminDialog .indicators button:hover,#adminDialog .nx-admin-event:hover{box-shadow:inset 0 -1px #76eabc80}
  #adminDialog :is(.nx-admin-ip-player-name,.ipRelated):hover{text-decoration:underline;text-underline-offset:4px;box-shadow:none}
 }
@@ -839,8 +836,7 @@
 #adminDialog #nxAdminServiceCards .nx-admin-service-card{padding-block:4px;min-height:52px;border-bottom:1px solid var(--line)}
 #adminDialog #nxAdminServiceCards .nx-admin-service-card-head{flex-wrap:nowrap;gap:8px}
 #adminDialog #nxAdminServiceCards .nx-admin-service-card-head>:last-child{white-space:nowrap;flex:none}
-#adminDialog #nxAdminServiceCards .nx-admin-service-card-foot button{width:64px;min-width:64px;padding:0;min-height:42px;justify-content:flex-end;background:none;color:var(--ink)}
-#adminDialog #nxAdminServiceCards .nx-admin-service-card-foot button svg{display:none}
+#adminDialog #nxAdminServiceCards .nx-admin-service-card-foot button{width:64px;min-width:64px;padding:0;min-height:42px;justify-content:center;background:none;color:var(--ink)}
 #adminDialog #nxAdminServiceCards .nx-admin-event-glyph{background:transparent;padding:0;width:18px}
 #adminDialog #nxAdminServiceCards [data-health=warn] strong{color:var(--attention)}
 #adminDialog #nxAdminServiceCards [data-health=error] strong{color:var(--issue)}
