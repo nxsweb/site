@@ -923,7 +923,7 @@
 #adminDialog .actionTools .nx-admin-icon{width:15px;height:15px}
 #adminDialog .actionIdentity button.actionInfo,#adminDialog .visitSet button.visitWho{
  display:grid;width:100%;height:auto;min-height:34px;gap:5px;align-content:center;justify-content:stretch;padding:3px 0;
- text-align:left;background:transparent;white-space:normal;border:0;color:inherit;line-height:1.5;overflow:visible
+ text-align:left;background:transparent;white-space:normal;border:0;color:inherit;line-height:1.5;overflow:visible;box-shadow:none
 }
 #adminDialog .actionName{display:grid;align-items:center;grid-template-columns:minmax(68px,.85fr) minmax(114px,1.15fr) auto;gap:5px;overflow-wrap:anywhere}
 #adminDialog .actionName strong{font-size:14px;color:#8fd1ff}
