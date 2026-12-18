@@ -723,3 +723,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 
 .nexus-independent-menu button[data-action="openGridDownload"]{color:#75ebdb;background:#102b30;border-color:#25575a;font-weight:700;margin-bottom:4px}
 .nexus-independent-menu [data-action="openGridDownload"] :is(.gh-menu-glyph,.gh-launch-glyph){color:inherit}
+
+#toastRoot .version-notice .toast-copy strong{font-size:13px;line-height:1.45}
+#toastRoot .version-notice .toast-copy span,#toastRoot .version-notice .toast-action{font-size:12px;line-height:1.45}

@@ -1039,6 +1039,9 @@
 
 #adminDialog .releaseHeading.sharedReview{color:#ffcc88;border-left:3px solid currentColor;padding-left:10px}
 
+#adminDialog .nx-admin-note.nx-admin-toast{box-sizing:border-box;font-size:13px;line-height:1.45;font-weight:500;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:540px){#adminDialog .nx-admin-note.nx-admin-toast{font-size:12px;gap:8px;padding:8px 10px}}
+
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
 #adminDialog:not(.is-authenticated){width:min(430px,100vw);height:min(510px,100dvh);border-radius:18px}
