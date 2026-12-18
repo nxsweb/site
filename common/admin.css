@@ -915,7 +915,7 @@
 #adminDialog #nxAdminHistoryPane{padding-top:16px;scroll-margin-top:12px}
 /* One row per registration. Use available panel width, including rotated console windows. */
 #adminDialog :is(.actionRecord,.actionLabels,.visitMember){
- display:grid;grid-template-columns:minmax(215px,1fr) 75px 58px 108px 214px;align-items:center;gap:10px;
+ display:grid;grid-template-columns:minmax(215px,1fr) 75px 58px 76px 214px;align-items:center;gap:10px;
  padding:12px 6px;font-size:13px;text-align:left;border-bottom:1px solid var(--line)
 }
 #adminDialog .actionLabels{color:var(--muted);font-size:12px;padding-block:10px;border-top:1px solid var(--line)}
@@ -928,6 +928,8 @@
 #adminDialog .visitMember .visitIp{display:grid;color:var(--value);overflow-wrap:anywhere}
 #adminDialog .visitMember .visitIp small{color:var(--amber);font-size:12px}
 #adminDialog .actionRecord .nx-admin-tag{justify-self:start}
+#adminDialog :is(.actionScope,#nxTargetSummary){display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:max-content;line-height:1.45}
+#adminDialog :is(.actionScope,#nxTargetSummary) strong{text-align:right;color:var(--value);font-variant-numeric:tabular-nums}
 #adminDialog :is(.actionPeriod,.actionScope,.visitMember time){color:#c4d6d1;font-size:12.5px}
 #adminDialog .actionTools{display:flex;justify-content:end;gap:6px}
 #adminDialog .actionTools button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:64px;min-height:38px;font-size:13px;padding:6px 9px}

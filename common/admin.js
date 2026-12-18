@@ -1616,6 +1616,10 @@
     }
     get('adminPanel').append(sheet);sheet.showModal();sheet.scrollTop=0;
   }
+  function showTargetCounts(node,handles,ips){
+    node.replaceChildren(element('span','핸들'),element('strong',fmt.format(handles)));
+    if(ips)node.append(element('span','IP'),element('strong',fmt.format(ips)));
+  }
   function renderRestriction(entry,current){
     const members=actionMembers(entry),row=element('article',undefined,'actionRecord');
     row.dataset.actionId=entry.id;
@@ -1641,9 +1645,10 @@
     if(active){make('수정','pencil','reason');make('해제','unlock','release','nx-admin-success');}
     else bar.append(moderationButton('재등록',()=>openRestrictionLookup(entry.handle),'nx-admin-control nx-admin-warn',current.busy));
     make('삭제','deletion','remove','nx-admin-danger');
-    const count=active?live.length:members.length;
+    const scope=element('span',undefined,'actionScope');
+    showTargetCounts(scope,active?live.length:members.length,entry.ips?.length);
     row.append(identity,ipBadge(active?'제한 중':status==='해제'?'해제 완료':'기간 만료',active?'red':'green'),
-      element('span',period,'actionPeriod'),element('span','핸들 '+count+'개'+(entry.ips?.length?' · IP '+entry.ips.length+'개':''),'actionScope'),bar);
+      element('span',period,'actionPeriod'),scope,bar);
     row.addEventListener('click',event=>{
       if(!current.busy&&!event.target.closest('.actionTools button,.requestFlag,.inlineRequest'))actionDialog(entry,'detail',current);
     });
@@ -2043,9 +2048,8 @@
   }
   function updateRestrictionReview(current){
     const count=Number(!!current.verified?.handle)+selectedExtras(current).length;
-    const summary=current.scope==='both'?('핸들 '+count+'개 · IP 1개'):'핸들 '+count+'개';
     const summaryLabel=get('nxTargetSummary');
-    if(summaryLabel)summaryLabel.textContent=summary;
+    if(summaryLabel)showTargetCounts(summaryLabel,count,current.scope==='both'?1:0);
     const review=get('nxRestrictionReview');
     review.disabled=!checkReason(get('nxRestrictionReason'),get('nxReasonCount'))||current.busy||!current.verified||!!current.focus.restrictions||current.verified.restricted||!count;
     review.textContent=current.verified?.restricted?'이미 제한 중':'제한 등록';
