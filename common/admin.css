@@ -170,6 +170,7 @@
 #adminDialog :is(.nx-admin-detail,.nx-admin-player-detail,.releaseDecision,.nx-admin-restriction-detail,.nx-admin-check-emergency){padding:16px;background:var(--panel);border-radius:10px;margin-block:8px 14px}
 #adminDialog :is(.nx-admin-alert-peer,.nx-admin-alert-actions){display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;border-top:1px solid var(--line);padding-top:10px}
 #adminDialog .nx-admin-alert-peer{display:grid;grid-template-columns:minmax(0,1fr) auto;padding-block:11px}
+#adminDialog #nxAdminEvents .nx-admin-alert-peer.companion{border-top:0;padding:4px 0 11px 20px}
 #adminDialog .nx-admin-alert-peer>small{grid-column:1/-1}
 #adminDialog .nx-admin-alert-peer>.nx-admin-alert-activity,#adminDialog .nx-admin-alert-actions>:last-child{margin-left:auto}
 #adminDialog .nx-admin-alert-peer>span{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}
@@ -709,6 +710,8 @@
 
 
 
+#adminDialog .restrictionSummary{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+#adminDialog .restrictionSummary .actionScope{grid-column:2;grid-row:1/3;align-self:center}
 #adminDialog .nx-admin-event-content{min-width:0;overflow-wrap:anywhere}
 #adminDialog .nx-admin-feedback-body p{max-height:13em;overflow:auto;margin:4px 0 0}
 #adminDialog .nx-admin-feedback-detail .nx-admin-actions{justify-content:flex-end;gap:8px}
@@ -759,6 +762,11 @@
 #adminDialog .playerSheet :is(header,section,div,dl,dt,dd,article){border-radius:0;background:transparent}
 #adminDialog .playerSheet .identity{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 0 18px;border-bottom:1px solid #2c473f}
 #adminDialog .playerRole{display:inline-block;vertical-align:middle;margin-left:7px;font-size:12px;line-height:1.5;font-weight:600;color:var(--accent);white-space:nowrap}
+#adminDialog .playerSheet .identity>div{width:100%;display:grid;gap:10px}
+#adminDialog .playerSheet .selectedPlayer{display:grid;grid-template-columns:minmax(0,max-content) auto 1fr;align-items:center}
+#adminDialog .playerSheet .selectedPlayer .handle{grid-column:1/3}
+#adminDialog .playerSheet .selectedPlayer .state{grid-column:3;grid-row:1/3;justify-self:end}
+#adminDialog .playerSheet .identity .relatedPlayer h3{font-size:16px;color:var(--muted)}
 #adminDialog .playerSheet .identity h3{display:inline;color:#f3f8f8;font-size:22px;letter-spacing:-.03em}
 #adminDialog .playerSheet .identity .handle{font-size:13px;color:#a5bdc1;letter-spacing:.01em;display:block;margin-top:3px;user-select:text}
 #adminDialog .playerSheet .state{font-weight:550;display:inline-flex;align-items:center;font-size:13px;gap:7px;color:#b2f9d5;white-space:nowrap;flex:none}
@@ -826,7 +834,7 @@
 #adminDialog #nxRestrictionIps input:disabled{cursor:default}
 #adminDialog #nxRestrictionRows .inspected,#adminDialog #nxRestrictionRows .playerSheet :is(.playerActivity,.playerNetwork,.nx-admin-player-ip-entry,.nx-admin-player-shared,.nx-admin-player-activity){padding-inline:0;background:transparent;box-shadow:none;border-radius:0}
 #adminDialog .playerSheet .playerNetwork,#adminDialog .playerSheet .playerActivity{align-content:start;min-width:0;gap:0}
-#adminDialog .playerSheet .identity>div,#adminDialog .playerSheet .identity h3{min-width:0;overflow-wrap:anywhere}
+#adminDialog .playerSheet .identity h3{min-width:0;overflow-wrap:anywhere}
 #adminDialog .playerSheet .nx-admin-player-ip-entry{padding:14px 0;gap:14px;border-block-start:1px solid var(--line)}
 #adminDialog .playerSheet .nx-admin-player-ip-tools{margin-left:auto}
 #adminDialog .playerSheet .nx-admin-player-ip-identity>strong{font-size:17px;overflow-wrap:anywhere;color:var(--value)}
@@ -921,11 +929,12 @@
 #adminDialog .actionLabels{color:var(--muted);font-size:12px;padding-block:10px;border-top:1px solid var(--line)}
 #adminDialog .actionLabels>:last-child,#adminDialog .visitMember time{justify-self:end}
 #adminDialog .visitMember>.nx-admin-tag{justify-self:start}
+#adminDialog :is(.restrictedPlayers,.visitSet){--cols:minmax(0,1fr) 48px 54px 106px 110px}
 #adminDialog .visitSet{border-bottom:1px solid var(--line)}
 #adminDialog .visitMember{grid-template-columns:var(--cols);width:100%;height:auto;min-height:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:inherit;white-space:normal;cursor:pointer}
 #adminDialog .visitMember:first-child{padding-top:10px}
 #adminDialog .visitMember:last-child{padding-bottom:10px}
-#adminDialog .visitMember .visitIp{display:grid;color:var(--value);overflow-wrap:anywhere}
+#adminDialog .visitMember .visitIp{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;color:var(--value);overflow-wrap:anywhere}
 #adminDialog .visitMember .visitIp small{color:var(--amber);font-size:12px}
 #adminDialog .actionRecord .nx-admin-tag{justify-self:start}
 #adminDialog :is(.actionScope,#nxTargetSummary){display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:max-content;line-height:1.45}
@@ -944,7 +953,10 @@
 #adminDialog .actionName strong{font-size:14px;color:#8fd1ff}
 #adminDialog .actionName small,#adminDialog .actionAddress small{font-size:13px;color:var(--muted);font-weight:550}
 #adminDialog .actionInfo .actionName small:first-of-type{grid-column:1;grid-row:2}
-#adminDialog .actionInfo .actionName.companion{border-top:1px solid var(--line);padding-top:6px}
+#adminDialog .companion{position:relative;padding-left:20px}
+#adminDialog .companion::before{content:"";position:absolute;left:4px;top:3px;width:9px;height:10px;border:solid var(--accent);border-width:0 0 1px 1px;border-bottom-left-radius:3px}
+#adminDialog .actionStatus{display:grid;justify-items:start;gap:4px}
+#adminDialog .actionStatus small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 #adminDialog .actionRecord:hover:not(:has(.actionTools:hover,.requestFlag:hover,.inlineRequest:hover)) .actionInfo strong{text-decoration:underline;text-underline-offset:3px}
 #adminDialog .actionAddress{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;color:#c0d4ce;font-size:13px;padding-top:3px}
 #adminDialog dialog.actionDialog[open]{width:min(534px,calc(100vw - 28px));gap:12px;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:#0e1715}
@@ -957,15 +969,16 @@
 #adminDialog .actionMeta time{margin-left:auto}
 #adminDialog .actionDialog .actionPeople{display:grid;gap:9px;padding-block:14px;border-block:1px solid var(--line)}
 #adminDialog .actionPerson{min-height:26px;gap:8px}
-#adminDialog .actionPerson>small:first-of-type{min-width:30px}
+#adminDialog .actionPerson>small:first-of-type{min-width:30px;flex:none;white-space:nowrap}
 #adminDialog .actionPerson .actionName{flex:1;grid-template-columns:1fr auto;gap:5px}
 #adminDialog .actionPerson>strong{color:var(--value);overflow-wrap:anywhere;min-width:0}
 #adminDialog .actionDialog .actionDetails{gap:0;padding-block:0}
 #adminDialog .actionDetails>.actionPerson:not(.actionIp){display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px 10px;padding-block:12px}
-#adminDialog .actionDetails>.actionPerson:not(:first-child){border-top:1px solid var(--line)}
+#adminDialog .actionDetails>.actionPerson.companion{padding-top:2px}
+#adminDialog .actionDetails>.companion::before{top:16px}
 #adminDialog .actionDetails .actionName{grid-template-columns:minmax(0,1fr);gap:3px}
 #adminDialog .actionDetails .actionName strong{font-size:15px;color:var(--ink)}
-#adminDialog .actionDetails .actionIp,#adminDialog .actionDetails .sharedIp{grid-column:2/-1}
+#adminDialog .actionDetails .actionIp{grid-column:2/-1}
 #adminDialog .actionDetails>.actionIp{padding-block:10px}
 #adminDialog .actionDetails .actionIp strong{font-size:14px;font-variant-numeric:tabular-nums}
 #adminDialog .actionDetails .actionText{padding:0 0 10px}
@@ -982,9 +995,10 @@
  #adminDialog .actionRecord .actionTools{display:grid;grid-auto-columns:1fr;grid-auto-flow:column}
  #adminDialog .actionRecord .actionTools button{min-height:42px}
  #adminDialog .visitMember{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 4px;font-weight:500}
- #adminDialog .visitMember+.visitMember{border-top:1px solid var(--line)}
+ #adminDialog .visitMember+.visitMember{padding-top:0}
  #adminDialog .visitMember>.nx-admin-tag{grid-column:2;grid-row:1;justify-self:end}
- #adminDialog .visitMember .visitIp{grid-column:1;grid-row:2}
+ #adminDialog .visitMember .visitWho{grid-row:1/3}
+ #adminDialog .playerSheet .selectedPlayer .state{grid-column:1/-1;grid-row:auto;justify-self:start;margin-top:5px}
  #adminDialog .visitMember .nx-admin-player-ip-count{grid-column:2;grid-row:2}
  #adminDialog .visitMember time{grid-column:1;grid-row:3;justify-self:start}
  #adminDialog .visitMember .nx-admin-player-visits{grid-row:3;justify-self:end}
