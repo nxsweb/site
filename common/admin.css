@@ -950,7 +950,16 @@
 #adminDialog .actionPerson{min-height:26px;gap:8px}
 #adminDialog .actionPerson>small:first-of-type{min-width:30px}
 #adminDialog .actionPerson .actionName{flex:1;grid-template-columns:1fr auto;gap:5px}
-#adminDialog .actionPerson>strong{color:#8fd1ff;white-space:pre-line}
+#adminDialog .actionPerson>strong{color:var(--value);overflow-wrap:anywhere;min-width:0}
+#adminDialog .actionDialog .actionDetails{gap:0;padding-block:0}
+#adminDialog .actionDetails>.actionPerson:not(.actionIp){display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px 10px;padding-block:12px}
+#adminDialog .actionDetails>.actionPerson:not(:first-child){border-top:1px solid var(--line)}
+#adminDialog .actionDetails .actionName{grid-template-columns:minmax(0,1fr);gap:3px}
+#adminDialog .actionDetails .actionName strong{font-size:15px;color:var(--ink)}
+#adminDialog .actionDetails .actionIp,#adminDialog .actionDetails .sharedIp{grid-column:2/-1}
+#adminDialog .actionDetails>.actionIp{padding-block:10px}
+#adminDialog .actionDetails .actionIp strong{font-size:14px;font-variant-numeric:tabular-nums}
+#adminDialog .actionDetails .actionText{padding:0 0 10px}
 #adminDialog .actionDialog .actionText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}
 #adminDialog .actionDialog small.actionWarning{color:var(--amber)}
 #adminDialog .actionDialog label.actionPerson{min-height:40px;cursor:pointer}
