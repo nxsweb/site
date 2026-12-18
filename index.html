@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612181515"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612181518"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -529,7 +529,7 @@
       <div class="workbench">
         <section id="nxRestrictionListing">
           <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">별도 IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
-          <div id="nxPlayerScope" class="line" hidden><strong>플레이어</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button></div>
+          <div id="nxPlayerScope" class="line" hidden><strong>조회 기간</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button></div>
           <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들 · IP" aria-label="플레이어 · 핸들 · IP"><button type="submit">찾기</button></form>
           <div id="nxRestrictionRows"></div><div id="nxMoreRestrictions"></div>
         </section>

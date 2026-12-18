@@ -396,7 +396,8 @@
     const bar=get('nxAdminBarStatus');bar.dataset.state=health;bar.textContent=overall||'시스템 정상';
     get('nxOverviewTime').textContent=state.statusAt?formatDate(state.statusAt).slice(-5)+' 기준':'';
     const health6=get('nxAdminMetricHealth'),caption=get('nxAdminMetricHealthTime');
-    caption.textContent=problems.length?problems.length+'건 확인 필요':health==='unknown'?'미점검 '+statuses.filter(item=>item.state==='unknown').length+'개':state.statusAt?formatDate(state.statusAt).slice(-5)+' 확인':'미점검';
+    const count=health==='unknown'?statuses.filter(item=>item.state==='unknown').length:problems.length||statuses.length;
+    caption.textContent=fmt.format(count)+'개 항목';
     health6.textContent=serviceStates[health];health6.dataset.state=health;health6.parentElement.dataset.tone={ok:'green',warn:'gold',error:'red'}[health]||'';
   }
   function openRestrictionList(mode){
@@ -1204,8 +1205,9 @@
       }
       box.append(head);
       if(card.state!=='ok'&&card.state!=='unknown'){
-        const lines=card.detail.split(/ \/ | · (?=[^·:]+:)|\n/).map(line=>line.trim()).filter(line=>line&&!/:\s*정상$/.test(line));
-        box.append(element('small',lines.join('\n')||'상세 정보 없음','nx-admin-service-description'));
+        const lines=new Set(card.detail.split(/ \/ | · (?=[^·:]+:)|\n/).map(line=>line.trim()).filter(line=>line&&!/:\s*정상$/.test(line)));
+        lines.delete(serviceStates[card.state]);
+        if(lines.size)box.append(element('small',[...lines].join('\n'),'nx-admin-service-description'));
       }
       box.append(foot);return box;
       }));
@@ -2122,7 +2124,7 @@
         if(usage?.authenticated||person.authenticated||person.actions?.includes('auth')||person.lastAction==='auth')dl.lastElementChild.append(element('em','인증 이력'));
         field('핸들',person.handle);
       }
-      field('IP',item?.ip||'기록 없음');
+      if(person===player)field('IP',item?.ip||'기록 없음');
       if(usage){field('방문',fmt.format(usage.hits||0)+'회');field('최근 접속',ipWhen(usage.lastAt)||'—');}
       return dl;
     };

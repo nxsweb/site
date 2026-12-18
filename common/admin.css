@@ -790,7 +790,7 @@
 /* Shared foreground and state tokens. */
 #adminDialog{--value:#99ceff;--attention:#ffcb80;--issue:#ff9898;--success:#87e3c9;--quiet:#9bafb3}
 #adminDialog :is(.indicators [data-admin-count],.nx-admin-record-name,.nx-admin-ip-player-name,.recordStats strong,.nx-admin-record-progress strong,.playerSheet .identity h3,.nx-admin-player-ip-identity>strong,.nx-admin-player-activity>span,.nx-admin-player-ip-meta>div:first-child dd,#nxTargetSummary,#adminLogin label[for],#nxRestrictionFields label[for=nxRestrictionAmount]){color:var(--value)}
-#adminDialog #nxRestrictionFields .details dd:is(:first-of-type,:nth-of-type(3)){color:var(--value)}
+#adminDialog #nxRestrictionFields .details dd:first-of-type,#adminDialog #nxRestrictionFields .nx-admin-ip-selection .details dd:nth-of-type(3){color:var(--value)}
 #adminDialog :is(#adminLogin label[for],label[for=nxRestrictionAmount])::after{content:" *"}
 #adminDialog .indicators :is([data-admin-count=pending],[data-admin-count=feedbackOpen]),#adminDialog #pendingReviewCount,#adminDialog .recordDates small:last-child,#adminDialog .nx-admin-player-shared h5,#adminDialog .sharedHint,#adminDialog .pastLimit{color:var(--attention)}
 #adminDialog #nxAdminMetricRestricted [data-admin-count],#adminDialog .playerSheet .state.limited{color:var(--issue)}
@@ -805,7 +805,7 @@
 #adminDialog #nxRestrictionIps fieldset{display:grid;gap:0;padding:6px 0 0;margin:10px 0 0;min-width:0}
 #adminDialog #nxRestrictionIps legend{float:none;padding:8px 0;font-size:14px}
 #adminDialog #nxRestrictionIps .nx-admin-shared-option{position:relative;display:block;padding:9px 0;border:0;border-radius:0;background:transparent;border-block-start:1px solid var(--line)}
-#adminDialog #nxRestrictionIps .nx-admin-shared-option .details{padding-right:32px;margin:0}
+#adminDialog #nxRestrictionIps .nx-admin-shared-option .details{padding-right:32px;margin:0;row-gap:5px}
 #adminDialog #nxRestrictionIps input{position:absolute;right:2px;top:9px;width:24px;height:24px;accent-color:var(--accent)}
 #adminDialog #nxRestrictionIps input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #adminDialog #nxRestrictionIps input:disabled{cursor:default}
