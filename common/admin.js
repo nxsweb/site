@@ -1898,11 +1898,14 @@
     }else if(!records&&current.mode==='players'){
       root.replaceChildren();
       const limited=entry=>!!(entry.restricted||entry.ipBanned);
-      for(const restricted of [true,false]){
-        const rows=entries.filter(row=>limited(row)===restricted);
+      const groupFor=row=>limited(row)?'limited':row.suspect?'shared':'regular';
+      for(const [group,title] of [['shared','같은 IP 사용 이력'],['limited','이용 제한 중'],['regular','일반 플레이어']]){
+        const restricted=group==='limited';
+        const rows=entries.filter(row=>groupFor(row)===group);
         if(!rows.length)continue;
         if(!current.playerDetail){
-          const heading=groupHeading(restricted?'이용 제한 중':'일반 플레이어',rows.length);
+          const heading=groupHeading(title,rows.length);
+          if(group==='shared')heading.classList.add('sharedReview');
           const people=rows.reduce((n,r)=>n+actionMembers(r).length,0);
           heading.querySelector('small').textContent=(people>rows.length?rows.length+'건 · ':'')+fmt.format(people)+'명';root.append(heading);
         }
@@ -2194,7 +2197,7 @@
       const limited=entry.restricted||entry.ipBanned;
       risk.dataset.level=limited?'restricted':'none';
       risk.append(limited?ipBadge(entry.restricted&&entry.ipBanned?'핸들·IP 제한 중':entry.restricted?'핸들 제한 중':'IP 제한 중','red'):element('span','제한 없음'));
-      if(entry.suspect)ip.append(element('small','같은 IP 사용 이력','sharedHint'));
+      if(entry.suspect)ip.append(element('small','공유 IP','sharedHint'));
       if(!limited&&entry.hasHistory)risk.replaceChildren(element('span','과거 제한 이력','pastLimit'));
       row.append(who,ip,ipCount,visits,risk,element('time',visitTime(entry.lastAt,current.playerScope)));row.classList.add('nx-admin-row-link');row.addEventListener('click',event=>{if(!event.target.closest('button,.nx-admin-player-detail'))toggle();});if(expanded){row.classList.add('expandedPlayer','inspected');row.replaceChildren(renderPlayerDetail(entry,current,group));}return row;
     }

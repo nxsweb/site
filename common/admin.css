@@ -1037,6 +1037,8 @@
 #adminDialog #nxRestrictionIps .pairIpOption input{appearance:auto;accent-color:var(--value);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}
 #adminDialog #nxRestrictionIps .pairIpOption+small:not([hidden]){color:#ffca80;line-height:1.5}
 
+#adminDialog .releaseHeading.sharedReview{color:#ffcc88;border-left:3px solid currentColor;padding-left:10px}
+
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
 #adminDialog:not(.is-authenticated){width:min(430px,100vw);height:min(510px,100dvh);border-radius:18px}
