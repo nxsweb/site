@@ -11,7 +11,7 @@
   const lockedControls = dialog.querySelectorAll('button[data-admin-check],button[data-admin-test],button[data-admin-action="emergency"]');
   const eventKinds = {review:'해제 요청',record:'기록 등록',deletion:'삭제 요청',feedback:'건의사항',outage:'시스템 장애',recovery:'시스템 복구',error:'시스템 오류','restriction-add':'제한 등록','restriction-release':'제한 해제','restriction-auto':'자동 제한'};
   const deletionLabels = {direct:'관리자 직접 삭제',pending:'승인 대기',approve:'승인 완료',reject:'반려',cancel:'취소',unknown:'처리 상태 알 수 없음'};
-  const serviceIcons = {"Worker":"server","D1":"database","Blizzard":"globe","Discord":"feedback","Cron":"clock","비상 인증":"key","설정":"settings","FCM":"bell","전송 대기열":"inbox","관리자 세션":"lock","예약 작업":"clock","관리 API":"server"};
+  const serviceIcons = {"Worker":"server","D1":"database","Blizzard":"globe","Discord":"feedback","Cron":"clock","비상 인증":"key","설정":"settings","FCM":"bell","전송 대기열":"inbox","관리자 세션":"lock","예약 작업":"clock","관리 API":"server","GRID 인증":"key","GRID 진단":"inbox","기기 알림":"bell","ADMIN 업데이트":"server"};
   const eventIcons = {review:'unlock',"record":"record","deletion":"deletion","feedback":"feedback","outage":"outage","recovery":"recovery","error":"error","restriction-add":"lock","restriction-release":"unlock","restriction-auto":"shield","restriction":"lock","system":"activity"};
   const systemKinds = new Set(["error","outage","recovery"]), restrictionKinds=new Set(["restriction-add","restriction-release","restriction-auto"]);
   const glyphPaths = {
@@ -74,7 +74,7 @@
     "refresh": "M3 10L5 6L10 3H14L20 7 M20 2V7H15 M21 14L19 18L14 21H10L4 17 M4 22V17H9",
     "confirm": "M3 12L9 18L21 6"
   };
-  const services = ['Worker','D1','Blizzard','Discord','Cron','비상 인증','설정','FCM','전송 대기열','관리자 세션','예약 작업','관리 API'];
+  const services = ['Worker','D1','Blizzard','Discord','Cron','비상 인증','설정','FCM','전송 대기열','관리자 세션','예약 작업','관리 API','GRID 인증','GRID 진단','기기 알림','ADMIN 업데이트'];
   const serviceStates = {ok:'정상',warn:'확인 필요',error:'오류',unknown:'미점검',waiting:'점검 대기',stale:'갱신 필요'};
   const dateFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
   const tokenPattern = /^\d{13}\.[a-f0-9]{32}\.[a-f0-9]{64}$/;
@@ -136,7 +136,7 @@
       const close=button('',()=>{el.hidden=true;clearTimeout(toastTimers.get(id));},'nx-admin-toast-close');close.setAttribute('aria-label','알림 닫기');close.append(icon('close'));el.append(close);
     }
     el.hidden=!text;
-    if(text&&floating&&(id==='nxAdminTestNote'||id==='nxNativeTestNote')&&status!=='pending'){
+    if(text&&floating&&(id==='nxAdminTestNote'||id==='nxNativeTestNote'||id==='nxSampleNote')&&status!=='pending'){
       toastTimers.set(id,setTimeout(()=>{el.hidden=true;toastTimers.delete(id);},status==='ok'?3500:6500));
     }else if(text&&floating&&status!=='error'&&status!=='pending')toastTimers.set(id,setTimeout(()=>{el.hidden=true;},status==='ok'?(text.includes('복사')?2000:3000):5000));
   }
@@ -1038,11 +1038,68 @@
     }
   }
   // System checks
-  const checkLabels={all:'전체 점검',worker:'NEXUS API',emergency:'비상 인증',cron:'Cron',queue:'전송 대기열',sessions:'관리자 세션',scheduled:'예약 작업',d1:'D1',blizzard:'Blizzard',discord:'Discord',config:'환경 설정',fcm:'FCM 인증',runtime:'예약 작업·대기열·세션',management:'관리 API'};
-  const serviceChecks={Worker:'worker',D1:'d1',Blizzard:'blizzard',Discord:'discord',Cron:'cron',FCM:'fcm','설정':'config','전송 대기열':'queue','관리자 세션':'sessions','예약 작업':'scheduled','비상 인증':'emergency','관리 API':'management'};
+  const checkLabels={all:'전체 점검',worker:'NEXUS API',emergency:'비상 인증',cron:'Cron',queue:'전송 대기열',sessions:'관리자 세션',scheduled:'예약 작업',d1:'D1',blizzard:'Blizzard',discord:'Discord',config:'환경 설정',fcm:'FCM 인증',runtime:'예약 작업·대기열·세션',management:'관리 API',grid:'GRID 인증',reports:'GRID 진단',devices:'기기 알림',updates:'ADMIN 업데이트'};
+  const serviceChecks={Worker:'worker',D1:'d1',Blizzard:'blizzard',Discord:'discord',Cron:'cron',FCM:'fcm','설정':'config','전송 대기열':'queue','관리자 세션':'sessions','예약 작업':'scheduled','비상 인증':'emergency','관리 API':'management','GRID 인증':'grid','GRID 진단':'reports','기기 알림':'devices','ADMIN 업데이트':'updates'};
   const testPanel=get('discordTests'), testRows=get('nxAdminTestRows');
   const tests=[...testRows.querySelectorAll('[data-admin-test]')];
-  const groups={records:['record','feedback','record-removal','deletion','deletion-approve','deletion-reject','deletion-cancel'],system:['outage','recovery','error']};
+  const groups={records:['record','floor','feedback','unit','grid-report','record-removal','deletion','deletion-approve','deletion-reject','deletion-cancel'],system:['outage','recovery','error','grid-auth','grid-report-error','discord-error','auth-status','record-error','stats-error','review-error','admin-error']};
+  const sampleKind=get('nxSampleKind'), sampleSend=get('nxSampleSend');
+  const isApp=!!window.NexusNative;
+  let samples=[];
+  function sampleRow(){return samples.find(item=>item.id===sampleKind.value);}
+  function renderSample(){
+    const row=sampleRow();
+    get('nxSampleTitle').textContent=row?'[테스트] '+row.notificationTitle:'알림 예시를 불러올 수 없습니다.';
+    get('nxSampleBody').textContent=row?.notificationBody||'서비스 상태를 새로고침하세요.';
+    sampleSend.textContent=isApp?'이 기기로 받기':'이 브라우저로 받기';
+    const supported=isApp||(window.isSecureContext&&'Notification' in window);
+    sampleSend.disabled=!row||!supported||sampleSend.hasAttribute('aria-busy');
+    get('nxSampleHint').textContent=!supported?'이 브라우저에서는 미리보기만 지원합니다.':
+      (isApp?'현재 기기에만 전송합니다.':'이 브라우저에서 알림 권한이 필요합니다.')+' 운영 내역과 Discord에는 남기지 않습니다.';
+  }
+  function loadSamples(rows){
+    const prev=sampleKind.value;
+    const next=Array.isArray(rows)?rows.filter(r=>r?.id&&r.label&&r.notificationTitle&&r.notificationBody):[];
+    if(samples.length&&JSON.stringify(next)===JSON.stringify(samples))return;
+    samples=next;
+    sampleKind.replaceChildren(...samples.map(row=>new Option(row.label,row.id)));
+    sampleKind.disabled=!samples.length;
+    sampleKind.value=samples.some(r=>r.id===prev)?prev:(samples.find(r=>r.id==='grid-auth')||samples[0])?.id||'';
+    renderSample();
+  }
+  sampleKind.addEventListener('change',()=>{note('nxSampleNote');renderSample();});
+  sampleSend.addEventListener('click',async()=>{
+    const row=sampleRow(), epoch=generation;
+    if(!row||sampleSend.disabled||!token())return;
+    sampleSend.disabled=true;sampleKind.disabled=true;sampleSend.setAttribute('aria-busy','true');
+    note('nxSampleNote','테스트 알림 요청 중…','pending');
+    try{
+      let message;
+      if(isApp){
+        const status=await window.NexusNative.alerts();
+        if(!active(epoch))return;
+        if(!status?.ready)throw Error(status?.notifications===false?'환경설정에서 기기 알림을 켜세요.':(status?.label||'기기 알림 권한과 등록 상태를 확인하세요.'));
+        const result=await window.NexusNative.test(row);
+        if(!result?.ok||result.error)throw Error(result?.error||result?.message||'전송 실패');
+        message=result.message||'기기 알림을 요청했습니다.';
+      }else{
+        const permit=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+        if(!active(epoch))return;
+        if(permit!=='granted')throw Error('브라우저 설정에서 이 사이트의 알림을 허용하세요.');
+        const title='[테스트] '+row.notificationTitle, options={body:row.notificationBody,tag:'nexus-admin-test'};
+        try{new Notification(title,options);}
+        catch{
+          const registration=await navigator.serviceWorker?.getRegistration();
+          if(!registration?.showNotification)throw Error('이 브라우저에서는 미리보기만 지원합니다.');
+          if(!active(epoch))return;
+          await registration.showNotification(title,options);
+        }
+        message='브라우저에 알림 표시를 요청했습니다.';
+      }
+      if(active(epoch))note('nxSampleNote',message,'ok');
+    }catch(error){if(active(epoch))note('nxSampleNote',error.message||'알림 권한과 연결 상태를 확인하세요.','error');}
+    finally{sampleSend.removeAttribute('aria-busy');sampleKind.disabled=!samples.length;renderSample();}
+  });
   function filterTests(group){
     for(const chip of testPanel.querySelectorAll('[data-test-group]'))chip.setAttribute('aria-pressed',String(chip.dataset.testGroup===group));
     for(const control of tests){
@@ -1061,7 +1118,7 @@
   for(const chip of testPanel.querySelectorAll('[data-test-group]'))chip.addEventListener('click',()=>filterTests(chip.dataset.testGroup));
   function testResult(control,message,tone){
     const label=control.parentElement.querySelector('strong').textContent.trim();
-    note('nxAdminTestNote',label+' · '+(tone==='ok'?'Discord 전송 완료':message),tone);
+    note('nxAdminTestNote',label+' · '+(tone==='ok'?'Discord 테스트 채널 전송 완료':message),tone);
   }
   function syncTestSupport(){
     for(const control of tests){
@@ -1075,7 +1132,7 @@
         delete control.dataset.unsupported;control.removeAttribute('title');control.lastChild.textContent='보내기';
       }
     }
-    get('nxTestServer').textContent=state.testKinds?'API '+state.apiVersion+' · 테스트 전용 채널':(state.apiVersion?'API '+state.apiVersion+' · ':'')+'테스트 전용 채널 · 지원 목록 미확인';
+    get('nxTestServer').textContent=state.testKinds?'API '+state.apiVersion+' · 같은 유형은 분당 1회, 전체는 분당 6회까지 전송할 수 있습니다.':(state.apiVersion?'API '+state.apiVersion+' · ':'')+'테스트 전용 채널 · 지원 목록 미확인';
   }
   const resultsSheet=element('dialog',undefined,'diagnosticsSheet');
   resultsSheet.setAttribute('aria-labelledby','diagnosticHeading');
@@ -1250,9 +1307,9 @@
     }));
     get('nxHealthTime').textContent=state.statusAt?new Date(state.statusAt).toTimeString().slice(0,5)+' 기준':'조회 대기';
     get('nxIssueOnly').setAttribute('aria-pressed',String(!!state.issuesOnly));get('nxIssueOnly').textContent=state.issuesOnly?'전체 보기':'문제만 보기';
-    if(issues.length===unknown&&state.issuesOnly){
+    if(!issues.length&&state.issuesOnly){
       const empty=element('div',undefined,'serviceEmpty');
-      empty.append(icon('check'),element('strong',unknown?'확인된 문제 없음':'전체 정상'));
+      empty.append(icon('check'),element('strong','전체 정상'));
       root.replaceChildren(empty);return;
     }
     const group=(title,rows)=>{
@@ -1279,8 +1336,8 @@
       }));
       return block;
     };
-    const visible=state.issuesOnly?issues.filter(c=>c.state!=='unknown'):cards;
-    const primary=c=>['worker','d1','blizzard','discord','fcm','emergency'].includes(c.check);
+    const visible=state.issuesOnly?issues:cards;
+    const primary=c=>['worker','d1','blizzard','discord','fcm','emergency','grid'].includes(c.check);
     root.replaceChildren(...[group('연결 및 인증',visible.filter(primary)),group('운영 및 관리',visible.filter(c=>!primary(c)))].filter(s=>s.childElementCount>1));
   }
   function renderEmergency() {
@@ -2520,6 +2577,7 @@
       const data=await api('status?counts=0&extended=1');
       if(!active(epoch))return;
       if(!Array.isArray(data.items))throw Error('서비스 상태 응답 형식 오류');
+      loadSamples(data.bannerSamples);
       state.testKinds=Array.isArray(data.testKinds)?data.testKinds:null;state.apiVersion=data.apiVersion||data.items.find(item=>item.name==='Worker')?.detail?.match(/\bV\d+\b/)?.[0]||'';syncTestSupport();
       state.statuses=services.map(name=>data.items.find(item=>item.name===name)||{name,state:'unknown',detail:'미점검'});state.statusAt=Date.now();
       if(!state.counts) {

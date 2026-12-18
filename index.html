@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612190314"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612190444"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -534,11 +534,18 @@
     </section>
     <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
       <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" id="nxManageStorage" data-native-settings-tab="storage" aria-pressed="false">데이터 관리</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
-      <section id="discordTests" hidden><h3>Discord 테스트 채널</h3><p id="nxTestServer"></p>
+      <section id="discordTests" hidden><section id="nxBannerTest" aria-labelledby="nxSampleHeading">
+        <div class="nxSampleTop"><h3 id="nxSampleHeading">기기 알림 미리보기</h3>
+        <select id="nxSampleKind" aria-label="알림 예시 선택" disabled><option>불러오는 중…</option></select></div>
+        <div class="nxSampleContent"><div aria-live="polite"><strong id="nxSampleTitle"></strong><p id="nxSampleBody"></p></div>
+        <button type="button" class="nx-admin-control" id="nxSampleSend" disabled>이 기기로 받기</button></div>
+        <p id="nxSampleHint" class="nx-admin-muted"></p><p id="nxSampleNote" class="nx-admin-note" role="status" hidden></p>
+      </section>
+      <h3>Discord 테스트 채널</h3><p id="nxTestServer"></p>
       <div id="nxTestFilters" class="line"><button type="button" data-test-group="all" aria-pressed="true">전체</button><button type="button" data-test-group="records" aria-pressed="false">기록·건의</button><button type="button" data-test-group="system" aria-pressed="false">시스템</button><button type="button" data-test-group="limits" aria-pressed="false">이용 제한</button></div>
       <p class="nx-admin-note" id="nxAdminTestNote" role="status" hidden></p><div id="nxAdminTestRows"><div class="delivery"><strong data-test-icon="record">기록 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record" aria-label="기록 등록 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="deletion">삭제 요청</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion" aria-label="삭제 요청 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="feedback">건의사항</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="feedback" aria-label="건의사항 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="feedback">빌더 건의</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="feedback" aria-label="빌더 건의 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="outage">시스템 장애</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="outage" aria-label="시스템 장애 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="recovery">시스템 복구</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="recovery" aria-label="시스템 복구 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="error">시스템 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="error" aria-label="시스템 오류 Discord 테스트">보내기</button></div>
@@ -552,6 +559,17 @@
 <div class="delivery"><strong data-test-icon="restriction-release">IP 정지 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="ip-release" aria-label="IP 정지 해제 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="restriction-auto">자동 임시 제한</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-auto" aria-label="자동 임시 제한 Discord 테스트">보내기</button></div>
 <div class="delivery"><strong data-test-icon="restriction-release">자동 임시 제한 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="auto-release" aria-label="자동 임시 제한 해제 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="record">도전의 탑 기록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="floor" aria-label="도전의 탑 기록 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="feedback">유닛 조합 건의</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="unit" aria-label="유닛 조합 건의 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="feedback">GRID 진단 접수</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="grid-report" aria-label="GRID 진단 접수 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">GRID 인증 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="grid-auth" aria-label="GRID 인증 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">GRID 진단 접수 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="grid-report-error" aria-label="GRID 진단 접수 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">Discord 전달 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="discord-error" aria-label="Discord 전달 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">인증 상태 조회 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="auth-status" aria-label="인증 상태 조회 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">기록 API 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record-error" aria-label="기록 API 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">기록 통계 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="stats-error" aria-label="기록 통계 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">제한 해제 요청 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="review-error" aria-label="제한 해제 요청 오류 Discord 테스트">보내기</button></div>
+<div class="delivery"><strong data-test-icon="error">알림 센터 조회 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="admin-error" aria-label="알림 센터 조회 오류 Discord 테스트">보내기</button></div>
 </div></section>
       <h3 id="settingsTitle" hidden>환경설정</h3>
       <section id="nxWebSettings" hidden aria-label="환경설정">

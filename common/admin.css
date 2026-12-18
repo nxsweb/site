@@ -1073,6 +1073,17 @@
  #adminDialog #nxStoragePage .storageFoot{font-size:12px;align-items:flex-start}
 }
 
+#adminDialog #nxBannerTest{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:12px 0 20px;padding:16px;display:grid;gap:12px}
+#adminDialog #nxBannerTest :is(.nxSampleTop,.nxSampleContent){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#adminDialog #nxBannerTest :is(h3,p){margin:0;line-height:1.55}
+#adminDialog #nxSampleKind{min-width:0;max-width:100%;font-size:14px;padding:8px 12px}
+#adminDialog .nxSampleContent{padding:14px 0;border-block:1px solid var(--line)}
+#adminDialog .nxSampleContent>div{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+#adminDialog #nxSampleTitle{font-size:15px;color:var(--accent)}
+#adminDialog #nxSampleBody{font-size:14px;margin-top:5px}
+#adminDialog #nxSampleHint{font-size:13px}
+@media(max-width:560px){#adminDialog #nxBannerTest :is(#nxSampleKind,#nxSampleSend){width:100%}}
+
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
 #adminDialog:not(.is-authenticated){width:min(430px,100vw);height:min(510px,100dvh);border-radius:18px}
