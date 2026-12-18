@@ -753,7 +753,8 @@
 #adminDialog #nxRestrictionRows .inspected .playerSheet{padding:0;margin:0;display:block;background:none;border:0;border-radius:0}
 #adminDialog .playerSheet :is(header,section,div,dl,dt,dd,article){border-radius:0;background:transparent}
 #adminDialog .playerSheet .identity{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 0 18px;border-bottom:1px solid #2c473f}
-#adminDialog .playerSheet .identity h3{color:#f3f8f8;font-size:22px;letter-spacing:-.03em}
+#adminDialog .playerRole{display:inline-block;vertical-align:middle;margin-left:7px;font-size:12px;line-height:1.5;font-weight:600;color:var(--accent);white-space:nowrap}
+#adminDialog .playerSheet .identity h3{display:inline;color:#f3f8f8;font-size:22px;letter-spacing:-.03em}
 #adminDialog .playerSheet .identity .handle{font-size:13px;color:#a5bdc1;letter-spacing:.01em;display:block;margin-top:3px;user-select:text}
 #adminDialog .playerSheet .state{font-weight:550;display:inline-flex;align-items:center;font-size:13px;gap:7px;color:#b2f9d5;white-space:nowrap;flex:none}
 #adminDialog .playerSheet .state:before{content:'';border-radius:50%;width:6px;height:6px;background:#82dfbe}
