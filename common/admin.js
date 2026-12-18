@@ -1611,7 +1611,7 @@
     const sameStatus=members.every(m=>!!m.ipBanned===!!entry.ipBanned);
     for(const [i,m] of members.entries()){
       const who=button('',()=>void loadPlayerDetail(m,current),'visitWho nx-admin-ip-player-name');
-      who.append(actionName(m,i));who.dataset.playerId=m.handle;who.disabled=current.busy;
+      who.append(element('strong',m.player||'이름 기록 없음'),element('small',m.handle,'nx-admin-player-handle'));who.dataset.playerId=m.handle;who.disabled=current.busy;
       who.setAttribute('aria-label',(m.player||m.handle)+' 상세 정보');
       const line=element('div',undefined,'visitMember');line.append(who);
       const address=element('span',undefined,'visitIp');
@@ -2058,14 +2058,14 @@
           const restrict=moderationButton('제한 등록',()=>openRestrictionLookup(entry.handle,false,ip.ip),'nx-admin-control nx-admin-danger',current.busy);
           restrict.dataset.ipTarget=ip.ip;tools.append(restrict);
         }
-        const meta=element('dl',undefined,'nx-admin-player-ip-meta');for(const [label,value] of [['방문',fmt.format(ip.hits||0)+'회'],['최초 접속',ipWhen(ip.firstAt)||'—'],['최근 접속',ipWhen(ip.lastAt)||'—']]){const item=element('div');item.append(element('dt',label),element('dd',value));meta.append(item);}identity.append(tools);card.append(meta);
+        const meta=element('dl',undefined,'nx-admin-player-ip-meta');for(const [label,value] of [['방문',fmt.format(ip.hits||0)+'회'],['최근 접속',ipWhen(ip.lastAt)||'—']]){const item=element('div');item.append(element('dt',label),element('dd',value));meta.append(item);}identity.append(tools);card.append(meta);
         if(shared){const others=element('div',undefined,'nx-admin-player-shared');others.append(element('h5','같은 IP 사용 이력'));for(const other of ip.others){const row=element('div',undefined,'nx-admin-line');row.append(element('strong',other.player||'이름 기록 없음'),element('small',other.handle));others.append(row);}card.append(others);}network.append(card);
       }
       if(!data.ips?.length)network.append(emptyMessage('수집된 IP 내역 없음'));
       activityPanel.append(element('h4','활동 이력'));
       const activityHead=element('div',undefined,'nx-admin-player-activity nx-admin-player-activity-head');activityHead.append(element('small','활동'),element('small','횟수'),element('small','최근 시각'));activityPanel.append(activityHead);
       const types={visit:'방문',auth:'인증',record:'기록 등록',feedback:'건의사항',deletion:'삭제 요청'};
-      const rows=activity.filter(item=>!item.action.startsWith('visit:'));
+      const rows=activity.filter(item=>!item.action.startsWith('visit:')&&(item.action!=='visit'||!data.ips?.length));
       if(!rows.length)activityPanel.append(emptyMessage('수집된 활동 이력 없음'));
       for(const item of rows){const row=element('div',undefined,'nx-admin-player-activity');row.append(element('strong',types[item.action]||item.action),element('span',fmt.format(item.hits)+'회'),element('time',ipWhen(item.lastAt)||'—'));activityPanel.append(row);}
     const actions=element('div',undefined,'nx-admin-actions nx-admin-player-detail-actions');
