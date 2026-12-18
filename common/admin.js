@@ -1802,38 +1802,6 @@
     const date=Number.isFinite(Number(value))&&value?formatDate(Number(value)):'—';
     return scope==='today'?date.split(' ').pop():date;
   }
-  function renderVisitSet(entry,current){
-    const members=actionMembers(entry),inspected=members.find(m=>m.handle===current.playerDetail?.handle);
-    const group=entry.restrictionMembers??members;
-    if(inspected)return renderIpPlayer(inspected,current,group);
-    const roles=new Map();
-    if(group.length>1)group.forEach((m,i)=>roles.set(m.handle,i?'추가':'대표'));
-    const row=element('article',undefined,'visitSet');
-    const ipUses=new Map();
-    for(const {ip} of members)if(ip)ipUses.set(ip,(ipUses.get(ip)||0)+1);
-    for(const m of members){
-      const line=button('',()=>void loadPlayerDetail(m,current),'visitMember'),who=element('span',undefined,'visitWho');
-      who.append(element('strong',m.player||'이름 기록 없음'),element('small',m.handle,'nx-admin-player-handle'));line.dataset.playerId=m.handle;line.disabled=current.busy;
-      if(roles.has(m.handle))who.firstElementChild.append(element('span',roles.get(m.handle),'playerRole'));
-      line.setAttribute('aria-label',[m.player||m.handle,roles.get(m.handle),'상세 정보'].filter(Boolean).join(' '));
-      if(roles.get(m.handle)==='추가')who.classList.add('companion');
-      line.append(who);
-      const showIp=!m.ip||ipUses.has(m.ip);
-      if(showIp){
-        const address=element('span',undefined,'visitIp');
-        address.append(element('strong',m.ip||'—'));
-        if(ipUses.get(m.ip)>1)address.append(element('small','공유 IP'));
-        else if(m.suspect)address.append(element('small','공유 IP 사용 이력'));
-        who.append(address);ipUses.delete(m.ip);
-      }
-      const badge=ipBadge(m.restricted&&m.ipBanned?'핸들·IP 제한 중':m.restricted?'핸들 제한 중':'IP 제한 중','red');
-      line.append(showIp?element('strong',Number.isFinite(m.ipCount)?fmt.format(m.ipCount)+'개':'—','nx-admin-player-ip-count'):element('span'),
-        element('span',fmt.format(m.hits||0)+'회','nx-admin-player-visits'),badge,element('time',visitTime(m.lastAt,current.playerScope)));
-      row.append(line);
-    }
-    return row;
-  }
-
   function restrictionDeleteControl(path,current){
     const armed=current.removeConfirm?.path===path&&current.removeConfirm.until>Date.now();
     const control=moderationButton(armed?'삭제 확정':'삭제',()=>{
@@ -2220,7 +2188,7 @@
     try{const data=await api('players/detail?'+new URLSearchParams({handle:entry.handle,page}));if(active(epoch)&&current.playerDetail===request){request.data=data;if(page===1&&!entry.ip)entry.ip=data.ips?.[0]?.ip;request.loading=false;render();}}
     catch(error){if(active(epoch)&&current.playerDetail===request){request.error=error.message;request.loading=false;render();}}
   }
-  function renderPlayerDetail(entry,current,group){
+  function renderPlayerDetail(entry,current){
     const detail=current.playerDetail,section=element('section',undefined,'nx-admin-player-detail');
     if(detail.loading){section.append(emptyMessage('조회 중…'));return section;}
     if(detail.error){section.append(element('p',detail.error,'nx-admin-note'),button('다시 조회',()=>void loadPlayerDetail(entry,current,detail.page),'nx-admin-control'));return section;}
@@ -2229,18 +2197,12 @@
     const regions=element('div',undefined,'regions'),identity=element('header',undefined,'identity'),person=element('div');
     section.classList.add('playerSheet');
     const limited=entry.restricted||entry.ipBanned;
-    const grouped=group?.length>1&&group.some(m=>m.handle===entry.handle);
-    for(const [i,m] of (grouped?group:[entry]).entries()){
-      const selected=m.handle===entry.handle;
-      const item=element('div',undefined,selected?'selectedPlayer':'relatedPlayer');
-      if(i)item.classList.add('companion');
-      item.append(element('h3',(selected?entry.player:m.player)||'이름 기록 없음'));
-      if(grouped)item.append(element('span',(i?'추가':'대표')+(selected?' · 조회 중':''),'playerRole'));
-      item.append(element('span',m.handle,'handle'));person.append(item);
-    }
+    const selectedPlayer=element('div',undefined,'selectedPlayer');
+    selectedPlayer.append(element('h3',entry.player||'이름 기록 없음'),element('span',entry.handle,'handle'));
+    person.append(selectedPlayer);
     const flag=element('span',limited?(entry.restricted&&entry.ipBanned?'핸들·IP 제한 중':entry.restricted?'핸들 제한 중':'IP 제한 중'):'제한 없음','state');
     if(limited)flag.classList.add('limited');
-    person.querySelector('.selectedPlayer').append(flag);identity.append(person);regions.append(network,activityPanel);section.append(identity,regions);
+    selectedPlayer.append(flag);identity.append(person);regions.append(network,activityPanel);section.append(identity,regions);
       const heading=element('div',undefined,'nx-admin-line nx-admin-player-detail-head');heading.append(element('h4','IP 사용 내역'),element('small',data.ips?.length?fmt.format(data.ips.length)+'개 표시':'내역 없음','nx-admin-muted'));network.append(heading);
       for(const ip of data.ips||[]){
         const card=element('div',undefined,'nx-admin-player-ip-entry'),identity=element('div',undefined,'nx-admin-player-ip-identity');
@@ -2260,7 +2222,6 @@
           const others=element('div',undefined,'nx-admin-player-shared');
           others.append(element('h5','공유 IP 사용 이력'));
           for(const other of ip.others){
-            if(grouped&&group.some(m=>m.handle===other.handle))continue;
             const row=element('div',undefined,'nx-admin-line'),name=element('strong',other.player||'이름 기록 없음');
             row.append(name,element('small',other.handle));if(other.authenticated)row.append(ipBadge('인증 이력','green'));others.append(row);
           }
@@ -2288,7 +2249,7 @@
       actions.append(button('이용 제한 해제',()=>{if(state.moderation.busy)return;selectTab('restrictions',true);void releaseFromHistory({handle:entry.handle});},'nx-admin-control nx-admin-success'));
     }else if(!data.ips?.length&&!entry.ipBanned)actions.append(button('제한 등록',()=>openRestrictionLookup(entry.handle),'nx-admin-control nx-admin-danger'));if(actions.childElementCount)section.append(actions);return section;
   }
-  function renderIpPlayer(entry,current,group){
+  function renderIpPlayer(entry,current){
     const row=element('article',undefined,'nx-admin-management-row nx-admin-ip-player'),who=element('div',undefined,'nx-admin-ip-player-who'),expanded=current.playerDetail?.handle===entry.handle;
     const toggle=()=>{if(current.busy)return;if(!expanded)void loadPlayerDetail(entry,current);};
     const name=button(entry.player||'이름 기록 없음',current.mode==='players'?toggle:()=>openRestrictionLookup(entry.handle),'nx-admin-ip-player-name');
@@ -2305,7 +2266,7 @@
       risk.append(limited?ipBadge(entry.restricted&&entry.ipBanned?'핸들·IP 제한 중':entry.restricted?'핸들 제한 중':'IP 제한 중','red'):element('span','제한 없음'));
       if(entry.suspect)ip.append(element('small','공유 IP','sharedHint'));
       if(!limited&&entry.hasHistory)risk.replaceChildren(element('span','과거 제한 이력','pastLimit'));
-      row.append(who,ip,ipCount,visits,risk,element('time',visitTime(entry.lastAt,current.playerScope)));row.classList.add('nx-admin-row-link');row.addEventListener('click',event=>{if(!event.target.closest('button,.nx-admin-player-detail'))toggle();});if(expanded){row.classList.add('expandedPlayer','inspected');row.replaceChildren(renderPlayerDetail(entry,current,group));}return row;
+      row.append(who,ip,ipCount,visits,risk,element('time',visitTime(entry.lastAt,current.playerScope)));row.classList.add('nx-admin-row-link');row.addEventListener('click',event=>{if(!event.target.closest('button,.nx-admin-player-detail'))toggle();});if(expanded){row.classList.add('expandedPlayer','inspected');row.replaceChildren(renderPlayerDetail(entry,current));}return row;
     }
     for(const item of ips.slice(0,1)){const link=button(item.ip,()=>openRestrictionLookup(item.ip),'nx-admin-ip-link');link.setAttribute('aria-label','대표 IP '+item.ip+' 조회');list.append(ipLeaf([link],['방문 '+fmt.format(item.hits||0)+'회 · '+ipWhen(item.at)],...(item.banned?[ipBadge('IP 제한 중','red')]:[])));}
     row.append(who,list);return row;

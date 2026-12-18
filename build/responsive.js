@@ -1,22 +1,32 @@
 (() => {
   'use strict';
-  const MODES=['is-pc-landscape','is-pc-portrait','is-tablet','is-mobile','is-portrait-view','is-mobile-device','is-tablet-device','is-narrow-mobile','is-tabbed'];
+  const MODES = [
+    'is-pc-landscape',
+    'is-pc-portrait',
+    'is-tablet',
+    'is-mobile',
+    'is-portrait-view',
+    'is-mobile-device',
+    'is-tablet-device',
+    'is-narrow-mobile',
+    'is-tabbed',
+  ];
   // 독립 창은 자체 페이지이므로 원본 모바일 탭 재배치를 적용하지 않는다.
-  if(window.DPS_STANDALONE_VIEW){
-    const init=()=>{
-      DPS_ROOT.style.setProperty('--dps-vh',`${window.innerHeight/100}px`);
-      DPS_ROOT.style.setProperty('--dps-vw',`${(DPS_ROOT.clientWidth||window.innerWidth)/100}px`);
-      for(const el of [DPS_BODY,DPS_ROOT]){
+  if (window.DPS_STANDALONE_VIEW) {
+    const init = () => {
+      DPS_ROOT.style.setProperty('--dps-vh', `${window.innerHeight / 100}px`);
+      DPS_ROOT.style.setProperty('--dps-vw', `${(DPS_ROOT.clientWidth || window.innerWidth) / 100}px`);
+      for (const el of [DPS_BODY, DPS_ROOT]) {
         el.classList.remove(...MODES);
         el.classList.add('is-pc-landscape');
       }
       window.DpsHall?.sync();
-      window.__dpsResponsiveLayoutReady=true;
+      window.__dpsResponsiveLayoutReady = true;
       window.dpsMarkResponsiveLayoutReady?.();
     };
-    window.dpsSyncResponsiveLayout=init;
-    window.addEventListener('resize',init,{passive:true});
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+    window.dpsSyncResponsiveLayout = init;
+    window.addEventListener('resize', init, { passive: true });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
     else init();
     return;
   }
@@ -25,7 +35,7 @@
   const TABBED_PAGES = [
     { key: 'basic', label: '기본 설정', selectors: ['.col-left'] },
     { key: 'trait', label: '특성 관리', selectors: ['.trait-board-panel'] },
-    { key: 'specUnit', label: '분석 보드', selectors: ['.stat-dps-card'] }
+    { key: 'specUnit', label: '분석 보드', selectors: ['.stat-dps-card'] },
   ];
   const state = {
     tabs: null,
@@ -43,13 +53,13 @@
     traitScrollRaf: 0,
     touchScrolling: false,
     viewportUpdatePending: false,
-    modeKey: null
+    modeKey: null,
   };
   /* 접힘 애니메이션·회전·제스처 후 변동된 특성 목록의 스크롤 경계를 보정한다.
    * 모바일/태블릿 특성 탭에만 적용하고 다른 페이지의 스크롤은 유지한다. */
   function clampTraitScroll() {
     if (!DPS_BODY.classList.contains('is-tabbed')) return;
-    const page = state.pages.find(item => item.key === 'trait')?.el;
+    const page = state.pages.find((item) => item.key === 'trait')?.el;
     if (!page || page.hidden || !page.classList.contains('active')) return;
     const maximum = Math.max(0, page.scrollHeight - page.clientHeight);
     if (page.scrollTop > maximum + 1) page.scrollTop = maximum;
@@ -64,7 +74,7 @@
   function observeTraitScrollArea() {
     state.traitScrollObserver?.disconnect();
     state.traitScrollObserver = null;
-    const panel = state.pages.find(item => item.key === 'trait')?.el.querySelector('.trait-board-panel');
+    const panel = state.pages.find((item) => item.key === 'trait')?.el.querySelector('.trait-board-panel');
     if (!panel || typeof ResizeObserver === 'undefined') return;
     state.traitScrollObserver = new ResizeObserver(scheduleTraitScrollClamp);
     state.traitScrollObserver.observe(panel);
@@ -74,7 +84,7 @@
     const root = DPS_ROOT;
     return {
       w: root.clientWidth || window.innerWidth || 0,
-      h: root.clientHeight || window.innerHeight || 0
+      h: root.clientHeight || window.innerHeight || 0,
     };
   }
   function getMode(w, h) {
@@ -86,9 +96,9 @@
     if (portrait) return 'is-pc-portrait';
     return 'is-pc-landscape';
   }
-  function setViewportProperty(key,value) {
-    const style=DPS_ROOT.style;
-    if(style.getPropertyValue(key)!==value) style.setProperty(key,value);
+  function setViewportProperty(key, value) {
+    const style = DPS_ROOT.style;
+    if (style.getPropertyValue(key) !== value) style.setProperty(key, value);
   }
   function updateMobileOffsets() {
     const header = DPS_BODY.querySelector('.hdr');
@@ -96,12 +106,14 @@
     const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
     const tabsHeight = tabs ? Math.ceil(tabs.getBoundingClientRect().height) : 0;
     const { w, h } = getViewportSize();
-    setViewportProperty('--dps-vh',`${h/100}px`);
-    setViewportProperty('--dps-vw',`${w/100}px`);
+    setViewportProperty('--dps-vh', `${h / 100}px`);
+    setViewportProperty('--dps-vw', `${w / 100}px`);
     setViewportProperty('--mobile-vw', `${w}px`);
     setViewportProperty('--mobile-header-h', `${headerHeight}px`);
     setViewportProperty('--mobile-tabs-h', `${tabsHeight}px`);
-    const visualHeight = window.visualViewport ? Math.max(0,window.visualViewport.offsetTop+window.visualViewport.height-DPS_ROOT.getBoundingClientRect().top) : undefined;
+    const visualHeight = window.visualViewport
+      ? Math.max(0, window.visualViewport.offsetTop + window.visualViewport.height - DPS_ROOT.getBoundingClientRect().top)
+      : undefined;
     const focused = document.activeElement;
     const isEditing = focused && (focused.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(focused.tagName));
     // Browser toolbar animations must not repeatedly resize the active scroll viewport.
@@ -117,20 +129,20 @@
     const mode = getMode(w, h);
     const shortSide = Math.min(w, h);
     const direction = h > w ? 'is-portrait-view' : '';
-    const deviceClass = mode === 'is-mobile' ? 'is-mobile-device' : (mode === 'is-tablet' ? 'is-tablet-device' : '');
+    const deviceClass = mode === 'is-mobile' ? 'is-mobile-device' : mode === 'is-tablet' ? 'is-tablet-device' : '';
     const widthClass = mode === 'is-mobile' && shortSide <= 430 ? 'is-narrow-mobile' : '';
-    const classes=[mode];
+    const classes = [mode];
     if (mode === 'is-mobile' || mode === 'is-tablet' || mode === 'is-pc-portrait') classes.push('is-tabbed');
     if (direction) classes.push(direction);
     if (deviceClass) classes.push(deviceClass);
     if (widthClass) classes.push(widthClass);
-    const modeKey=classes.join(' ');
-    if(state.modeKey!==modeKey){
-      for(const el of [DPS_BODY,DPS_ROOT]){
+    const modeKey = classes.join(' ');
+    if (state.modeKey !== modeKey) {
+      for (const el of [DPS_BODY, DPS_ROOT]) {
         el.classList.remove(...MODES);
         el.classList.add(...classes);
       }
-      state.modeKey=modeKey;
+      state.modeKey = modeKey;
     }
     state.layoutWidth = w;
     state.layoutPortrait = h > w;
@@ -158,7 +170,7 @@
   }
   function getPageIndexByKey(key) {
     if (!key) return -1;
-    return state.pages.findIndex(page => page.key === key);
+    return state.pages.findIndex((page) => page.key === key);
   }
   function buildTabs(colWork, pages) {
     if (!state.tabs) {
@@ -196,7 +208,8 @@
     if (currentIndex < 0) return;
     let nextIndex;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % tabs.length;
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
     else if (event.key === 'Home') nextIndex = 0;
     else if (event.key === 'End') nextIndex = tabs.length - 1;
     else return;
@@ -212,15 +225,15 @@
       state.tabs.querySelectorAll('.mobile-section-page-tab').forEach((btn, idx) => {
         const active = idx === nextIndex;
         btn.classList.toggle('active', active);
-        if(btn.getAttribute('aria-selected')!==String(active)) btn.setAttribute('aria-selected',String(active));
-        if(btn.tabIndex!==(active?0:-1)) btn.tabIndex=active?0:-1;
+        if (btn.getAttribute('aria-selected') !== String(active)) btn.setAttribute('aria-selected', String(active));
+        if (btn.tabIndex !== (active ? 0 : -1)) btn.tabIndex = active ? 0 : -1;
       });
     }
     state.pages.forEach((page, idx) => {
       const active = idx === nextIndex;
       page.el.classList.toggle('active', active);
-      if(page.el.hidden!==!active) page.el.hidden=!active;
-      if(page.el.getAttribute('aria-hidden')!==String(!active)) page.el.setAttribute('aria-hidden',String(!active));
+      if (page.el.hidden !== !active) page.el.hidden = !active;
+      if (page.el.getAttribute('aria-hidden') !== String(!active)) page.el.setAttribute('aria-hidden', String(!active));
     });
   }
   function showTabbedPage(index, resetPageScroll = false) {
@@ -234,7 +247,7 @@
     const pages = [];
     const keepKey = state.activeKey || state.pages[state.activeIndex]?.key || 'basic';
     TABBED_PAGES.forEach((config) => {
-      const elements = config.selectors.map(selector => DPS_BODY.querySelector(selector)).filter(Boolean);
+      const elements = config.selectors.map((selector) => DPS_BODY.querySelector(selector)).filter(Boolean);
       if (!elements.length) return;
       const page = getOrCreatePage(config.key);
       page.textContent = '';
@@ -262,7 +275,7 @@
     state.restore.forEach((marker, el) => {
       if (marker.parentNode) marker.parentNode.insertBefore(el, marker.nextSibling);
     });
-    Array.from(DPS_BODY.querySelectorAll('.mobile-page')).forEach(page => page.remove());
+    Array.from(DPS_BODY.querySelectorAll('.mobile-page')).forEach((page) => page.remove());
     if (state.tabs) state.tabs.remove();
     DPS_BODY.querySelector('.col-work')?.classList.remove('is-mobile-arranged');
     state.tabs = null;
@@ -286,7 +299,9 @@
     if (!el || el.disabled || el.readOnly) return false;
     if (el.tagName === 'TEXTAREA') return true;
     if (el.tagName !== 'INPUT') return false;
-    return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes((el.type || '').toLowerCase());
+    return !['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'].includes(
+      (el.type || '').toLowerCase()
+    );
   }
   function bindInputAutoSelect() {
     if (DPS_ROOT.dataset.inputAutoSelectBound === '1') return;
@@ -295,13 +310,13 @@
       const el = event.target;
       if (!isTextInput(el)) return;
       requestAnimationFrame(() => {
-        if(typeof el.select==='function') el.select();
+        if (typeof el.select === 'function') el.select();
       });
     });
   }
   /* ── 04 · 이벤트·초기화 ── */
   function scheduleApply() {
-    if(DPS_ROOT.hidden)return;
+    if (DPS_ROOT.hidden) return;
     if (state.touchScrolling) {
       state.viewportUpdatePending = true;
       return;
@@ -318,7 +333,7 @@
     });
   }
   function scheduleResumeApply() {
-    if(DPS_ROOT.hidden)return;
+    if (DPS_ROOT.hidden) return;
     if (state.resumeRaf) return;
     state.resumeRaf = requestAnimationFrame(() => {
       state.resumeRaf = 0;
@@ -357,7 +372,13 @@
     initializeResponsiveLayout();
   }
   // Let the browser own native touch momentum; viewport mutations resume after release.
-  DPS_BODY.addEventListener('touchstart', () => { state.touchScrolling = true; }, { passive: true });
+  DPS_BODY.addEventListener(
+    'touchstart',
+    () => {
+      state.touchScrolling = true;
+    },
+    { passive: true }
+  );
   const finishTouch = () => {
     state.touchScrolling = false;
     if (state.viewportUpdatePending) {
@@ -367,14 +388,18 @@
   };
   DPS_BODY.addEventListener('touchend', finishTouch, { passive: true });
   DPS_BODY.addEventListener('touchcancel', finishTouch, { passive: true });
-  if(typeof ResizeObserver==='function')new ResizeObserver(scheduleApply).observe(DPS_ROOT);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleApply).observe(DPS_ROOT);
   window.addEventListener('resize', scheduleApply, { passive: true });
   window.addEventListener('orientationchange', scheduleApply, { passive: true });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleApply, { passive: true });
   window.addEventListener('pageshow', scheduleResumeApply, { passive: true });
   window.addEventListener('focus', scheduleResumeApply, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) scheduleResumeApply();
-  }, { passive: true });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (!document.hidden) scheduleResumeApply();
+    },
+    { passive: true }
+  );
   window.addEventListener('load', updateMobileOffsets, { once: true });
 })();
