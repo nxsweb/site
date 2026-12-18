@@ -170,10 +170,9 @@
 #adminDialog :is(.nx-admin-detail,.nx-admin-player-detail,.releaseDecision,.nx-admin-restriction-detail,.nx-admin-check-emergency){padding:16px;background:var(--panel);border-radius:10px;margin-block:8px 14px}
 #adminDialog :is(.nx-admin-alert-peer,.nx-admin-alert-actions){display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;border-top:1px solid var(--line);padding-top:10px}
 #adminDialog .nx-admin-alert-peer{padding-bottom:10px}
-#adminDialog :is(.nx-admin-alert-peer,.nx-admin-alert-actions)>:last-child{margin-left:auto}
+#adminDialog .nx-admin-alert-peer>.nx-admin-alert-activity,#adminDialog .nx-admin-alert-actions>:last-child{margin-left:auto}
 #adminDialog .nx-admin-alert-peer span{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}
 #adminDialog .nx-admin-alert-ip strong{font-size:16px}
-#adminDialog .nx-admin-alert-ip{justify-items:start;gap:4px}
 #adminDialog .nx-admin-alert-overview h4{font-size:15px}
 #adminDialog .nx-admin-alert-reason{flex:1 1 100%;gap:4px}
 @container content (max-width:620px){
@@ -348,7 +347,7 @@
  #adminDialog .switches button{font-size:12px;padding-inline:1px}
  #adminDialog .switches{gap:6px}
  #adminDialog :is(.nx-admin-alert-peer,.nx-admin-player-shared .nx-admin-line){flex-direction:column;align-items:flex-start}
- #adminDialog .nx-admin-alert-peer>:last-child{margin-left:0}
+ #adminDialog .nx-admin-alert-peer>.nx-admin-alert-activity{margin-left:0}
  #adminDialog .nx-admin-ip-player>time{font-size:11px}
  #adminDialog .nx-admin-alert-actions button{font-size:12px;padding:8px}
 }
@@ -667,7 +666,8 @@
  #adminDialog .indicators button{padding-inline:1px}
 }
 #adminDialog .nx-admin-alert-grid{display:grid;gap:14px}
-#adminDialog .nx-admin-alert-ip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#adminDialog .nx-admin-alert-ip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0;overflow-wrap:anywhere}
+#adminDialog .nx-admin-alert-peer>.nx-admin-alert-ip{flex-basis:100%;width:100%}
 #adminDialog .nx-admin-alert-targets h4{margin-bottom:6px}
 #adminDialog .nx-admin-alert-reason{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:12px}
 #adminDialog .nx-admin-alert-reason .nx-admin-reason-text{color:var(--ink);max-height:8em;overflow:auto}
@@ -842,7 +842,7 @@
 #adminDialog #nxSystemNav{border-bottom:1px solid var(--line);padding:0}
 #adminDialog #nxSystemNav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
 #adminDialog .nx-admin-service-description{grid-column:1/-1;overflow-wrap:anywhere}
-#adminDialog :is(.nx-admin-alert-peer,.nx-admin-alert-ip){border-bottom:1px solid var(--line)}
+#adminDialog .nx-admin-alert-peer,#adminDialog .nx-admin-alert-grid>.nx-admin-alert-ip{border-bottom:1px solid var(--line)}
 @container content (max-width:710px){
  #adminDialog #nxAdminServiceCards{grid-template-columns:1fr}
  #adminDialog .inlineRequest dl{grid-template-columns:62px minmax(0,1fr)}

@@ -613,7 +613,14 @@
       const epoch=generation;current.loading=true;current.error=null;
       try{
         const result=await api('events/'+event.id);
-        if(active(epoch)&&state.moderationEvent===current)current.data=result.moderation||{targets:[]};
+        if(!active(epoch)||state.moderationEvent!==current)return;
+        const data=result.moderation||{targets:[]};
+        if(data.ip&&data.targets.length){
+          const visits=await cachedList('player-visits',new URLSearchParams({q:data.ip,size:50}),undefined,'players').catch(()=>null);
+          const primary=new Set(visits?.players.filter(player=>player.ip===data.ip).map(player=>player.handle));
+          for(const peer of data.targets)peer.primaryIp=primary.has(peer.handle);
+        }
+        current.data=data;
       }catch(error){if(active(epoch)&&state.moderationEvent===current)current.error=error.message;}
       finally{if(active(epoch)&&state.moderationEvent===current){current.loading=false;redraw();}}
     };
@@ -623,12 +630,13 @@
     const data=current.data||{targets:[]},shared=event.kind==='restriction-suspect',target=data.targets[0];
     const canReview=shared&&!data.ipBanned&&!target?.restricted&&(target||data.ip);
     const overview=element('div',undefined,'nx-admin-alert-grid');
+    const owner=data.targets.find(peer=>peer.primaryIp)||data.targets.find(peer=>peer.lastAt);
     const ip=element('div',undefined,'nx-admin-alert-ip');
     if(data.ip){
-      ip.append(element('small','IP'),element('strong',data.ip));
+      ip.append(element('small',owner?.primaryIp?'대표 IP':owner?'사용 IP':'관련 IP'),element('strong',data.ip));
       if(data.ipBanned)ip.append(ipBadge('IP 제한 중','red'));
       else if(shared)ip.append(element('small','자동 정지 없음'));
-      overview.append(ip);
+      if(!owner)overview.append(ip);
     }
     const related=element('section',undefined,'nx-admin-alert-targets');
     if(data.targets.length){
@@ -639,11 +647,13 @@
         const row=element('div',undefined,'nx-admin-alert-peer'),identity=element('span');
         identity.append(element('strong',peer.player||peer.handle));if(peer.player&&peer.player!==peer.handle)identity.append(element('small',peer.handle));
         if(peer.restricted)identity.append(ipBadge('핸들 제한 중','red'));
+        if(data.ip&&peer!==owner&&(peer.primaryIp||peer.lastAt))identity.append(element('small',peer.primaryIp?'같은 대표 IP':'같은 IP 사용 이력'));
         row.append(identity);
         if(peer.lastAt){
           const recent=element('span',undefined,'nx-admin-alert-activity');
           recent.append(element('small',labels[peer.lastAction]||'최근 활동'),element('time',ipWhen(peer.lastAt)));row.append(recent);
         }
+        if(data.ip&&peer===owner)row.append(ip);
         related.append(row);
       }
     }else related.append(emptyMessage('연결된 플레이어 기록 없음'));
