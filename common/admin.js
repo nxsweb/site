@@ -1674,23 +1674,25 @@
     const roles=new Map();
     if(group.length>1)group.forEach((m,i)=>roles.set(m.handle,i?'추가':'대표'));
     const row=element('article',undefined,'visitSet');
-    const common=members.length>1&&!!entry.ip&&members.every(m=>m.ip===entry.ip);
-    for(const [i,m] of members.entries()){
+    const ipUses=new Map();
+    for(const {ip} of members)if(ip)ipUses.set(ip,(ipUses.get(ip)||0)+1);
+    for(const m of members){
       const line=button('',()=>void loadPlayerDetail(m,current),'visitMember'),who=element('span',undefined,'visitWho');
       who.append(element('strong',m.player||'이름 기록 없음'),element('small',m.handle,'nx-admin-player-handle'));line.dataset.playerId=m.handle;line.disabled=current.busy;
       if(roles.has(m.handle))who.firstElementChild.append(element('span',roles.get(m.handle),'playerRole'));
       line.setAttribute('aria-label',[m.player||m.handle,roles.get(m.handle),'상세 정보'].filter(Boolean).join(' '));
       if(roles.get(m.handle)==='추가')who.classList.add('companion');
       line.append(who);
-      const address=element('span',undefined,'visitIp');
-      if(!common||!i){
+      const showIp=!m.ip||ipUses.has(m.ip);
+      if(showIp){
+        const address=element('span',undefined,'visitIp');
         address.append(element('strong',m.ip||'—'));
-        if(common)address.append(element('small','공유 IP'));
+        if(ipUses.get(m.ip)>1)address.append(element('small','공유 IP'));
         else if(m.suspect)address.append(element('small','같은 IP 사용 이력'));
-        who.append(address);
+        who.append(address);ipUses.delete(m.ip);
       }
       const badge=ipBadge(m.restricted&&m.ipBanned?'핸들·IP 제한 중':m.restricted?'핸들 제한 중':'IP 제한 중','red');
-      line.append(element('strong',Number.isFinite(m.ipCount)?fmt.format(m.ipCount)+'개':'—','nx-admin-player-ip-count'),
+      line.append(showIp?element('strong',Number.isFinite(m.ipCount)?fmt.format(m.ipCount)+'개':'—','nx-admin-player-ip-count'):element('span'),
         element('span',fmt.format(m.hits||0)+'회','nx-admin-player-visits'),badge,element('time',visitTime(m.lastAt,current.playerScope)));
       row.append(line);
     }
