@@ -237,8 +237,7 @@
     
     let _presetTab = '일반 프리셋';
     let _fontScale = 1.0;
-    const IS_STANDALONE_BUILD = ['nexus','combined'].includes(window.NEXUS_WINDOW_MODE);
-    let _buildStandaloneWindow = null;
+    const IS_STANDALONE_BUILD = window.NEXUS_WINDOW_MODE === 'combined';
 
     const getUnitQtyLimit = (uid) => {
         const u = unitMap.get(uid);
@@ -1785,33 +1784,6 @@
     const isValidCartTab = (tab) => CART_TABS.includes(tab);
     const setCartTab = (tab) => { _cartTab = isValidCartTab(tab) ? tab : 'active'; };
 
-    function updateBuildWindowButton() {
-        const button = getEl('btnBuildStandalone');
-        if (button && !IS_STANDALONE_BUILD) {
-            button.classList.toggle('is-active', Boolean(_buildStandaloneWindow && !_buildStandaloneWindow.closed));
-        }
-    }
-
-    function openBuildIndependentWindow() {
-        if (_buildStandaloneWindow && !_buildStandaloneWindow.closed) {
-            _buildStandaloneWindow.focus();
-            return;
-        }
-        const url = new URL(window.location.href);
-        url.searchParams.set('nexusStandalone', 'build');
-        url.searchParams.delete('dpsWindow');
-        url.searchParams.delete('fresh');
-        url.searchParams.delete('__nexus_check');
-        _buildStandaloneWindow = window.open(url.href, 'nexusBuildStandalone',
-            'popup=yes,width=420,height=540,resizable=yes,scrollbars=yes');
-        if (!_buildStandaloneWindow) {
-            showToast('독립 창이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.', 'warn');
-            return;
-        }
-        updateBuildWindowButton();
-        _buildStandaloneWindow.focus();
-    }
-
     let _combinedStandaloneWindow = null;
     function openAllIndependentWindows() {
         // 넥서스 재료와 빌더의 두 보드를 한 창에서 구성한다. 팝업은 한 번만 요청한다.
@@ -1872,8 +1844,7 @@
 
     function setupBuildStandaloneWindow() {
         if (!IS_STANDALONE_BUILD) return;
-        document.title = window.NEXUS_WINDOW_MODE === 'combined'
-            ? '넥서스 + 빌더 통합 | 개복디 넥서스' : '나의 조합 · 필요 재료 | 개복디 넥서스';
+        document.title = '넥서스 + 빌더 통합 | 개복디 넥서스';
         const button = getEl('btnBuildStandalone');
         if (button) {
             const closeHost = document.querySelector('.inspector-window-controls');
@@ -2342,15 +2313,18 @@
                     updatePresetBtns();
                 }
                 break;
-            case 'openBuildIndependentWindow': openBuildIndependentWindow(); break;
+            case 'openGridDownload':
+                e.preventDefault();
+                setIndependentMenuOpen(false);
+                window.open('https://nexus.nexus-db.workers.dev/', '_blank', 'noopener,noreferrer');
+                break;
             case 'toggleIndependentWindowMenu':
                 setIndependentMenuOpen(getEl('independentWindowMenu')?.hidden);
                 break;
             case 'openIndependentWindow':
                 e.preventDefault();
                 setIndependentMenuOpen(false);
-                if (actionEl.dataset.windowView === 'nexus') openBuildIndependentWindow();
-                else if (actionEl.dataset.windowView === 'all') openAllIndependentWindows();
+                if (actionEl.dataset.windowView === 'all') openAllIndependentWindows();
                 else openBuilderIndependentWindow(actionEl.dataset.windowView);
                 break;
             case 'closeBuildStandaloneWindow': window.close(); break;

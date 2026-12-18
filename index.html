@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612181657"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612182248"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -50,15 +50,11 @@
         var dpsWindowView = nexusWindowParams.get('dpsWindow');
         window.NEXUS_WINDOW_MODE = nexusWindowParams.get('nexusStandalone') === 'all'
             ? 'combined'
-            : nexusWindowParams.get('nexusStandalone') === 'build'
-            ? 'nexus'
             : (['board', 'utility', 'both'].includes(dpsWindowView) ? 'builder' : 'main');
         if (window.NEXUS_WINDOW_MODE === 'builder') {
             document.documentElement.classList.add('nexus-builder-standalone');
             // 빌더 창에는 넥서스 엔진을 로드하지 않으므로 넥서스 부팅 상태를 남기지 않는다.
             document.documentElement.classList.remove('nexus-booting');
-        } else if (window.NEXUS_WINDOW_MODE === 'nexus') {
-            document.documentElement.classList.add('nexus-standalone-build');
         } else if (window.NEXUS_WINDOW_MODE === 'combined') {
             document.documentElement.classList.add('nexus-combined-standalone');
         }
@@ -406,7 +402,7 @@
             <div class="gh-right">
                 <button type="button" id="btnGlobalFeedback" class="gh-tool-btn gh-feedback-trigger" data-action="openCreatorInfo" aria-haspopup="dialog" aria-controls="creatorInfoDialog" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6L6 3H21V15L18 18H11L5 22V18H3Z M8 8H16 M8 12H13"/></svg><span>건의하기</span></button>
                 <button type="button" id="btnGlobalPreset" class="gh-tool-btn gh-preset-trigger" data-action="toggleBuilderPreset" aria-label="프리셋" aria-controls="traitPresetManagerOverlay" aria-expanded="false" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17"/></svg><span>프리셋</span><i aria-hidden="true"></i></button>
-                <button type="button" id="btnBuildStandalone" class="gh-tool-btn" data-action="toggleIndependentWindowMenu" aria-label="독립창 선택" aria-haspopup="menu" aria-controls="independentWindowMenu" aria-expanded="false" data-nexus-tooltip="독립창 선택"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5L4 3H22V15L20 17H2Z M12 17V21 M7 21H17"/></svg></button>
+                <button type="button" id="btnBuildStandalone" class="gh-tool-btn" data-action="toggleIndependentWindowMenu" aria-label="GRID 다운로드 및 독립창" aria-haspopup="menu" aria-controls="independentWindowMenu" aria-expanded="false" data-nexus-tooltip="GRID 다운로드 및 독립창"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5L4 3H22V15L20 17H2Z M12 17V21 M7 21H17"/></svg></button>
                 <div class="gh-fontsize-ctrl">
                     <button type="button" class="gh-tool-btn gh-fontsize-trigger" data-action="toggleFontSizePopup" id="btnFontSizePopup" aria-label="글자 크기 조절" aria-controls="fontSizePopup" aria-expanded="false" data-nexus-tooltip="글자 크기 조절"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17 7.5 4 12.5 17M4.3 12.4h6.4M14.8 11.1c1.3-1.2 5.8-1.9 5.8 2.1V17m0-3.4h-3.2a2 2 0 0 0 0 4c1.5 0 3.2-1 3.2-2.4M2.5 21h19"/></svg></button>
                     <div id="fontSizePopup" class="gh-fontsize-popup" role="group" aria-label="글자 크기 조절" hidden>
@@ -583,9 +579,9 @@
 </div>
 <div id="nxAdminKindOptions" role="listbox" aria-label="목록 조건" hidden></div><div id="nxAdminTooltip" role="tooltip" hidden></div>
 </dialog>
-        <div id="independentWindowMenu" class="nexus-independent-menu" role="menu" aria-label="독립창 선택" hidden>
+        <div id="independentWindowMenu" class="nexus-independent-menu" role="menu" aria-label="GRID 다운로드 및 독립창" hidden>
+            <button type="button" role="menuitem" data-action="openGridDownload" aria-label="NEXUS GRID 다운로드 (새 탭)"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7 12 2.5 21 7 12 11.5 3 7ZM3 7v10l9 4.5 9-4.5V7M12 11.5v10M7.5 4.8l9 4.5v3.7"/></svg><span>NEXUS GRID 다운로드</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
             <div class="gh-popup-heading" role="presentation"><span>독립창 실행</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></div>
-            <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="nexus"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7 12 2.5 21 7 12 11.5 3 7ZM3 7v10l9 4.5 9-4.5V7M12 11.5v10M7.5 4.8l9 4.5v3.7"/></svg><span>넥서스 · 필요 재료</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
             <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="board"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3.5h18v17H3zM3 7.5h18M6.5 17v-3M10 17v-6M13.5 17v-4M17 17V9.5M6.5 5.5h.1M9 5.5h.1"/></svg><span>빌더 · 분석 보드</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
             <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="utility"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 3.5h4v5h-4zM7 9.5h4v5H7zM15 15.5h4v5h-4z"/></svg><span>빌더 · 특성 유틸 관리</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
             <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="both"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2zM2 7.5h20M12 7.5v12.5M5 16.5v-3M8 16.5v-6M14.5 11h5M14.5 16h5M17.5 9.5v3M16 14.5v3"/></svg><span>빌더 · 분석 보드 + 특성 유틸 관리</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>

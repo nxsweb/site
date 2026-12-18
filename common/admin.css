@@ -1011,6 +1011,12 @@
  #adminDialog .actionDialog .actionMeta{gap:6px}
 }
 
+.nx-grid-analysis {display:grid;gap:10px;background:#112333;color:#eaf4ff;padding:16px;border:1px solid #345063;border-radius:12px;overflow-wrap:anywhere}
+.nx-grid-analysis>div {display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #284151;padding:6px 0}
+.nx-grid-analysis .pass {color:#66e4c7}
+.nx-grid-analysis .warn {color:#ffcd7c}
+.nx-grid-analysis small {line-height:1.6;color:#b8cdda}
+
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}
 #adminDialog:not(.is-authenticated){width:min(430px,100vw);height:min(510px,100dvh);border-radius:18px}

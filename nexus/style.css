@@ -127,7 +127,7 @@ html.nexus-builder-active {
 .gh-preset-trigger:is([data-status="changed"],[data-status="migration"],[data-status="error"]):not([aria-expanded="true"]){animation:nexusPresetPulse 2.6s ease-in-out infinite;}
 @keyframes nexusPresetPulse{0%,100%{box-shadow:0 0 3px 0 currentColor;}50%{box-shadow:0 0 12px 1px currentColor;}}
 @media(prefers-reduced-motion:reduce){.gh-preset-trigger{animation:none!important;}.global-header :is(.gh-tool-btn,.gh-nav-btn,.gh-icon-btn),.nexus-independent-menu button{transition:none;}}
-/* 태블릿·모바일에서는 조합·재료 독립 창 실행 버튼을 숨긴다. 독립 창 내부의 닫기 버튼은 유지. */
+/* 태블릿·모바일에서는 GRID 다운로드 및 독립창 메뉴을 숨긴다. 독립 창 내부의 닫기 버튼은 유지. */
 @media (max-width:1024px),
        (hover:none) and (pointer:coarse) and (max-width:1366px) {
     body .global-header :is(#btnBuildStandalone,.gh-fontsize-ctrl):not(:where(#buildDirectBody, #buildDirectBody *)) { display:none!important; }
@@ -237,13 +237,6 @@ html.nexus-builder-standalone:not(:where(#buildDirectBody, #buildDirectBody *)),
 .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:inspector; gap:14px; overflow-y:auto; overflow-x:hidden; min-height:0; }
 .build-inspector>*:not(:where(#buildDirectBody, #buildDirectBody *)) { flex-shrink:0; background:#0d0e12; border:1px solid #c5a66d; border-radius:15px; }
 .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)) { min-width:0; padding:16px 0 8px; border-color:#454039; }
-/* 단독 독립 창: 전체 앱 엔진은 유지하고 조합·필요 재료 패널만 표시 */
-html.nexus-standalone-build:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-standalone-build body:not(:where(#buildDirectBody, #buildDirectBody *)) { height:auto; min-height:100%; overflow:auto; }
-.nexus-standalone-build .global-header:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-standalone-build .panel-left:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-standalone-build .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-standalone-build .panel-right:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-standalone-build .recipe-tooltip:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
-.nexus-standalone-build .main-layout:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:100%; min-width:0; height:auto; min-height:100dvh; margin:0; padding:10px; overflow:visible; }
-.nexus-standalone-build .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; width:100%; min-height:0; max-height:none; overflow:visible; background:transparent; border:0; border-radius:0; }
-.nexus-standalone-build .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)) { background:#111216; border:1px solid #b59a67; border-radius:13px; }
-.nexus-standalone-build .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { display:block; }
 /* 전체 통합 독립창: 넥서스 필요 재료와 빌더를 하나의 세로 스크롤 문서로 배치. */
 html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-combined-standalone body:not(:where(#buildDirectBody, #buildDirectBody *)){height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden;}
 .nexus-combined-standalone .global-header:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-left:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-right:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .recipe-tooltip:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
@@ -564,7 +557,7 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:calc(15px * var(--fs-scale)); letter-spacing:-.5px;  color:#ead7ad; }
 .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative; flex-shrink:0; }
 @media (max-width:1024px), (min-width:1025px) and (max-aspect-ratio:11/10), (hover:none) and (pointer:coarse) {
-    html:not(.nexus-standalone-build) .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
+    html:not(.nexus-combined-standalone) .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
 }
 .cart-list-heading:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:0 17px 7px; }
 .cart-list-heading h3:not(:where(#buildDirectBody, #buildDirectBody *)) { flex:none; font-size:calc(15px * var(--fs-scale)); letter-spacing:-.5px; color:#ead7ad; }
@@ -727,3 +720,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 @media(max-width:760px){#ghLogoText .gh-wordmark{width:93px;height:18px}}
 
 #toastRoot .toast.warn .toast-copy span{white-space:pre-line;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+
+.nexus-independent-menu button[data-action="openGridDownload"]{color:#75ebdb;background:#102b30;border-color:#25575a;font-weight:700;margin-bottom:4px}
+.nexus-independent-menu [data-action="openGridDownload"] :is(.gh-menu-glyph,.gh-launch-glyph){color:inherit}

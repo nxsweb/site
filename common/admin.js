@@ -739,7 +739,7 @@
       const glyph=element('span',undefined,'nx-admin-event-glyph');glyph.append(icon(eventIcons[event.kind]));
       const kind=eventKinds[event.kind]||'운영 알림',prefix=kind+' · ';
       const subject=presentation.title.startsWith(prefix)?presentation.title.slice(prefix.length):presentation.title;
-      const content=element('span',undefined,'nx-admin-event-content'),title=element('strong',event.kind==='feedback'?(state.stream==='feedback'?presentation.title:'건의사항 · '+(presentation.author||'작성자 미기록')):subject||kind,'nx-admin-event-description');
+      const content=element('span',undefined,'nx-admin-event-content'),title=element('strong',event.kind==='feedback'?(event.category==='grid'||presentation.title?.startsWith('GRID 진단 · ')?presentation.title:state.stream==='feedback'?presentation.title:'건의사항 · '+(presentation.author||'작성자 미기록')):subject||kind,'nx-admin-event-description');
       const sub=element('small',(event.kind==='feedback'?(feedbackLabels.category[event.category]||'분류 미기록'):(eventKinds[event.kind]||'운영 알림')),'nx-admin-event-title');sub.dataset.kind=event.kind;
       if(state.stream!=='feedback'&&event.kind==='feedback'&&event.feedbackId&&event.createdAt<alertDay())sub.append(' · 처리 대기');
       if(['restriction-add','restriction-release'].includes(event.kind)&&event.detail&&(event.actionNumber||event.detail.includes('\n'))){
@@ -885,7 +885,30 @@
           detail.classList.add('nx-admin-feedback-detail');
 
           const meta=element('dl',undefined,'nx-admin-feedback-meta');for(const [label,value] of [['작성자',presentation.author||'기록 없음'],['핸들',presentation.handle||'미기록'],['작성 시각',when],['버전',event.version||'미기록']]){const row=element('div');row.append(element('dt',label),element('dd',value));meta.append(row);}detail.append(meta);
+          let report;
+          if(event.category==='grid'||presentation.title?.startsWith('GRID 진단 · ')){
+            try{report=JSON.parse(presentation.body);}catch{}
+          }
+          if(report&&['catalog','game','hotkeys'].every(k=>typeof report[k]==='boolean')){
+            const card=element('div',undefined,'nx-grid-analysis');
+            card.append(element('strong',presentation.title));
+            for(const [key,label,yes,no] of [
+              ['catalog','유닛 데이터','준비됨','없음'],
+              ['hotkeys','단축키 설정','사용','꺼짐'],
+              ['game','스타2 실행 상태','실행 중','미확인']
+            ]){
+              const line=element('div');line.append(element('span',label),element('b',report[key]?yes:no,report[key]?'pass':'warn'));card.append(line);
+            }
+            for(const [label,value] of [['단축키 등록',report.registration],['오버레이 표시',report.overlay],['좌측 보정',report.calibrated?'saved':'unset']]){
+              const row=element('div');
+              row.append(element('span',label),element('b',({ok:'성공',failed:'실패',saved:'저장됨',unset:'미설정'})[value]||'미확인',value==='failed'?'warn':value==='ok'?'pass':''));
+              card.append(row);
+            }
+            card.append(element('small',report.registration==='failed'?'다른 앱과 겹치지 않는 단축키를 지정하세요.':report.overlay==='failed'?'스타2 활성 창과 원터치 보정 상태를 확인하세요.':report.overlay==='ok'?'최근 오버레이가 열렸습니다. 칸 정렬은 게임에서 확인하세요.':!report.catalog?'유닛 업데이트 후 다시 확인하세요.':!report.hotkeys?'단축키 사용을 켜고 두 키를 지정하세요.':!report.game?'게임을 실행한 뒤 다시 확인하세요.':'유닛 데이터와 설정이 준비되었습니다. 실제 게임 창과 단축키 충돌은 별도 확인이 필요합니다.'));
+            detail.append(card);
+          }else{
           const body=element('div',undefined,'nx-admin-feedback-body');body.append(element('small','건의 내용','nx-admin-muted'));if(!only&&presentation.title&&presentation.title!==presentation.body)body.append(element('strong',presentation.title));body.append(element('p',presentation.body||'내용 없음'));detail.append(body);
+          }
         }else{detail.append(diagnosticReport(presentation.detail||'상세 원인 미수집'),element('p','발생 시각: '+when,'nx-admin-muted'));}
         const actions=element('div',undefined,'nx-admin-actions');
         actions.append(rowIconButton(event.kind==='feedback'?'건의 내용 복사':'오류 상세 복사','copy',e=>{e.stopPropagation();void copyText((event.kind==='feedback'?[feedbackLabels.category[event.category]||'건의사항',event.version||'',presentation.title,presentation.detail,when]:[presentation.title,presentation.detail,when]).filter(Boolean).join('\n'),'nxAdminEventNote','상세 정보를 복사했습니다.');},undefined,false,'복사'));
