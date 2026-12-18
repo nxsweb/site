@@ -1037,10 +1037,33 @@
 #adminDialog #nxRestrictionIps .pairIpOption input{appearance:auto;accent-color:var(--value);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}
 #adminDialog #nxRestrictionIps .pairIpOption+small:not([hidden]){color:#ffca80;line-height:1.5}
 
-#adminDialog .releaseHeading.sharedReview{color:#ffcc88;border-left:3px solid currentColor;padding-left:10px}
+#adminDialog .releaseHeading.sharedReview{color:#ffcc88;border-left:0;padding-left:0}
 
 #adminDialog .nx-admin-note.nx-admin-toast{box-sizing:border-box;font-size:13px;line-height:1.45;font-weight:500;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:540px){#adminDialog .nx-admin-note.nx-admin-toast{font-size:12px;gap:8px;padding:8px 10px}}
+
+#adminDialog #nxPlayerScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#adminDialog #nxPlayerScope[hidden],#adminDialog #nxManageStorage[hidden]{display:none!important}
+#adminDialog #nxPlayerScope button{padding-inline:11px;white-space:nowrap}
+#adminDialog #nxPlayerScope #nxClearPlayers{margin-left:8px}
+#adminDialog #nxManageStorage{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:14px}
+#adminDialog #nxManageStorage span{font-size:12px;color:var(--accent)}
+#adminDialog #nxStorageSheet[open]{display:flex;flex-direction:column;gap:12px;width:min(470px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:20px;text-align:left}
+#adminDialog #nxStorageSheet .storageTitle{font-size:17px;color:var(--ink)}
+#adminDialog #nxStorageSheet p,#adminDialog #nxStorageSheet small{margin:0;color:var(--muted);line-height:1.55;display:block}
+#adminDialog #nxStorageSheet .storageActions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#adminDialog #nxStorageSheet .storageList .storageActions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+#adminDialog #nxStorageSheet .storageList small{font-size:12px;margin-top:3px}
+#adminDialog #nxStorageSheet .storageList b{color:var(--accent);font-variant-numeric:tabular-nums}
+#adminDialog #nxStorageSheet .storageChoice{width:100%;text-align:left;justify-content:flex-start}
+#adminDialog #nxStorageSheet .storageTotal{color:#ffcc88;font-size:16px}
+@media(max-width:580px){
+ #adminDialog #nxPlayerScope>strong{display:none}
+ #adminDialog #nxPlayerScope button{padding-inline:7px;font-size:12px;min-width:0}
+ #adminDialog #nxPlayerScope #nxClearPlayers{margin-left:auto}
+ #adminDialog #nxStorageSheet[open]{padding:15px}
+ #adminDialog #nxStorageSheet .storageList button{min-width:48px;padding-inline:8px}
+}
 
 /* NEXUS ADMIN web host */
 #adminDialog.is-authenticated{width:min(1280px,100vw);height:min(900px,100dvh);border:1px solid var(--line);border-radius:16px}

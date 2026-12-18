@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612190040"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612190120"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -525,7 +525,7 @@
       <div class="workbench">
         <section id="nxRestrictionListing">
           <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">별도 IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
-          <div id="nxPlayerScope" class="line" hidden><strong>조회 기간</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button></div>
+          <div id="nxPlayerScope" class="line" hidden><strong>조회 범위</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button><button type="button" data-player-scope="shared">공유 IP <b id="nxPlayerCountShared"></b></button><button type="button" id="nxClearPlayers" class="nx-admin-danger">기록 삭제</button></div>
           <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들 · IP" aria-label="플레이어 · 핸들 · IP"><button type="submit">찾기</button></form>
           <div id="nxRestrictionRows"></div><div id="nxMoreRestrictions"></div>
         </section>
@@ -560,7 +560,8 @@
                             <label>알림 테스트 기본 분류<select id="nxDefaultGroup"><option value="all">전체</option><option value="records">기록·건의</option><option value="system">시스템</option><option value="limits">이용 제한</option></select></label>
                             <small id="nxPrefsNote" role="status">이 브라우저에만 저장됩니다.</small>
                         </section>
-                        <div id="nxAdminCheckTools">
+                        <button type="button" id="nxManageStorage" hidden>서버 데이터 관리<span>보관 기간 및 정리 ›</span></button>
+      <div id="nxAdminCheckTools">
         <section id="nxAdminCheckResults" hidden><div class="line"><h3>점검 결과</h3><button data-admin-action="copy" disabled><span>결과 복사</span></button><button data-admin-action="check-back" data-symbol="close" aria-label="결과 닫기"></button></div>
           <p class="nx-admin-note" id="nxAdminCheckNote" role="status" hidden></p><div id="adminLog" role="log"></div>
           <section class="nx-admin-check-emergency" hidden><h4>비상 인증 <small id="nxAdminEmergencyState"></small></h4><p id="nxAdminEmergencyDetail"></p>

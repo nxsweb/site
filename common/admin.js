@@ -284,7 +284,7 @@
     for(const menu of dialog.querySelectorAll('.moreTools[open]'))menu.open=false;
     if(tab!==value && tab==='restrictions' && state.moderation.focus.restrictions?.inline && !state.moderation.busy)
       state.moderation.focus.restrictions=null;
-    if(tab!==value){if(resultsSheet.open)closeCheck();state.recordConfirm=null;state.moderation.ipConfirm='';state.feedbackConfirm=null;get('nxAdminClearConfirm')?.remove();viewRevision++;for(const id of ['nxAdminEventNote','nxRecordNote','nxRestrictionNote','nxAdminCheckNote','nxAdminTestNote'])note(id);state.recordConfirm=null;state.moderation.removeConfirm=null;state.emergencyPanel=false;if(!state.historyRemoval?.committing)state.historyRemoval=null;}
+    if(tab!==value){get('nxStorageSheet')?.remove();if(resultsSheet.open)closeCheck();state.recordConfirm=null;state.moderation.ipConfirm='';state.feedbackConfirm=null;get('nxAdminClearConfirm')?.remove();viewRevision++;for(const id of ['nxAdminEventNote','nxRecordNote','nxRestrictionNote','nxAdminCheckNote','nxAdminTestNote'])note(id);state.recordConfirm=null;state.moderation.removeConfirm=null;state.emergencyPanel=false;if(!state.historyRemoval?.committing)state.historyRemoval=null;}
     tab=value;
     for(const button of tabs) {
       const selected=button.dataset.adminTab===value;
@@ -364,6 +364,7 @@
     let today=(useSummary?state.counts?.playersToday:data?.playersToday)??state.counts?.playersToday;
     const at=(useSummary?state.summaryAt:data?.countsAt)||state.summaryAt;
     if(at&&Math.floor((at+32400000)/86400000)!==Math.floor((Date.now()+32400000)/86400000))today=Number.isFinite(today)?0:today;
+    const shared=data?.playersShared??state.counts?.playersShared;get('nxPlayerCountShared').textContent=Number.isFinite(shared)?fmt.format(shared):'—';
     get('nxPlayerCountAll').textContent=Number.isFinite(all)?fmt.format(all):'—';get('nxPlayerCountToday').textContent=Number.isFinite(today)?fmt.format(today):'—';
   }
   function renderCounts() {
@@ -452,7 +453,7 @@
       if(cache!==state.listCache)continue;
       const last=Math.max(1,Math.ceil(result.total/data.size));
       if(page>last){data.page=last;continue;}
-      Object.assign(data,{rows,total:result.total,overallTotal:result.overallTotal,outcomes:result.outcomes,playersToday:result.playersToday,players30:result.players30,countsAt:started,displayPage:page,loaded:true});
+      Object.assign(data,{rows,total:result.total,overallTotal:result.overallTotal,outcomes:result.outcomes,playersToday:result.playersToday,players30:result.players30,playersShared:result.playersShared,countsAt:started,displayPage:page,loaded:true});
       for(const next of [page+1,page-1])if(!['ip-players','player-visits'].includes(key)&&next>=1&&next<=last){
         const adjacent=new URLSearchParams(params);adjacent.set('page',next);
         void cachedList(key,adjacent,body,field).catch(()=>{});
@@ -1171,6 +1172,7 @@
     const results=[...state.checks.values()].sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
 
     resultsBody.hidden=systemSection!=='checks'||!(state.showingChecks||state.emergencyPanel);
+    get('nxManageStorage').hidden=systemSection!=='settings';
     get('nxWebSettings').hidden=systemSection!=='settings';
     dialog.querySelector('.nx-admin-check-emergency').hidden=systemSection!=='checks'||!state.emergencyPanel;
     get('nxAdminOpenResults').hidden=false;get('nxAdminOpenResults').disabled=!!state.activeCheck||!results.length;renderServiceCards();
@@ -1489,6 +1491,81 @@
   function backControl(fn,disabled) {
     const control=moderationButton('뒤로',fn,'nx-admin-control',disabled);control.prepend(icon('back'));return control;
   }
+  const storageNames={players:'플레이어 접속 기록',errors:'시스템 오류',outages:'장애·복구',grid:'GRID 진단 로그',notices:'일반 알림',management:'관리자 작업 이력'};
+  function storageDialog(playersOnly){
+    if(get('nxStorageSheet')||!token())return;
+    const epoch=generation,box=decisionSheet('서버 데이터 관리');
+    box.id='nxStorageSheet';
+    const live=()=>box.isConnected&&active(epoch);
+    const close=()=>{dialog.removeEventListener('close',close);box.remove();};
+    const cancel=()=>moderationButton('취소',close);
+    const line=(...items)=>{const el=element('div',undefined,'storageActions');el.append(...items);return el;};
+    const p=t=>element('p',t);
+    const heading=t=>element('strong',t,'storageTitle');
+    const control=(t,fn)=>moderationButton(t,fn);
+    const busy=t=>box.replaceChildren(heading(t),cancel());
+    const error=e=>{if(live())box.replaceChildren(heading('처리하지 못했습니다'),p(e.message),line(cancel(),control('다시 조회',start)));};
+    const count=v=>fmt.format(v)+'건';
+    const scopes={before:'어제까지 전체 기록',shared:'공유 IP 기록',expired:'보관 기간이 지난 기록',all:'전체 기록'};
+    async function overview(){
+      busy('저장 건수 확인 중…');
+      try{
+        const {items}=await api('storage');
+        if(!live())return;
+        box.replaceChildren(heading('서버 데이터 관리'),p('매일 오전 4시(한국 시간)에 보관 기간이 지난 기록을 정리합니다.'));
+        const list=element('div',undefined,'storageList');
+        for(const row of items){
+          const label=element('div');
+          label.append(element('strong',storageNames[row.kind]),element('small',row.days+'일 보관 · 자동 정리 예정 '+count(row.expired)));
+          const btn=control('관리',()=>choose(row.kind));
+          btn.setAttribute('aria-label',storageNames[row.kind]+' 관리');
+          list.append(line(label,element('b',count(row.total)),btn));
+        }
+        box.append(list,p('이용 제한·해제 이력과 명예의 전당 기록은 유지됩니다.'),line(cancel()));
+      }catch(e){error(e);}
+    }
+    function choose(kind){
+      const player=kind==='players';
+      box.replaceChildren(heading(storageNames[kind]+' 삭제'));
+      if(player)box.append(p('검색 조건과 관계없이 서버 전체에 적용합니다. 이용 제한과 연결된 보호 기록은 제외합니다.'));
+      for(const scope of (player?['before','shared']:['expired','all'])){
+        const btn=control(scopes[scope],()=>preview(kind,scope));
+        btn.classList.add('storageChoice');box.append(btn);
+        if(scope==='before')box.append(p('한국 시간 오늘 0시 이전까지의 기록입니다. 오늘 접속이 포함된 기존 누적 기록은 보존합니다.'));
+        if(scope==='shared')box.append(p('최근 30일간 여러 핸들이 사용한 IP의 기록만 삭제합니다. 오늘 기록도 포함됩니다.'));
+      }
+      box.append(line(cancel(),...playersOnly?[]:[control('목록',overview)]));
+    }
+    async function preview(kind,scope){
+      busy('삭제 대상 확인 중…');
+      try{
+        const data=await api('storage/preview',{kind,scope});
+        if(!live())return;
+        box.replaceChildren(heading(storageNames[kind]),p(scopes[scope]),element('strong',data.n?((kind==='players'?fmt.format(data.people)+'명 · ':'')+count(data.n)+' 삭제 예정'):'삭제할 기록이 없습니다.','storageTotal'));
+        if(kind==='players')box.append(p('접속·인증 등 활동 기록 기준입니다. 이용 제한과 해제 이력은 유지됩니다.'+(scope==='shared'?' 오늘 기록 '+count(data.today)+'이 포함됩니다.':'')));
+        if(kind==='management')box.append(p('삭제 요청 처리 내역과 기록 삭제 사유도 함께 지워집니다. 명예의 전당 원본은 유지됩니다.'));
+        if(kind==='notices')box.append(p('알림만 지웁니다. 건의사항과 이용 제한 원본은 유지됩니다.'));
+        if(data.n)box.append(p('삭제 후에는 되돌릴 수 없습니다.'));
+        const actions=line(cancel(),control('이전',()=>choose(kind)));
+        if(data.n)actions.append(moderationButton('삭제 확정',async()=>{
+          busy('정리 중…');
+          try{
+            const result=await api('storage/remove',{kind,scope,...data,confirm:true});
+            if(!live())return;
+            if(kind==='players'){state.moderation.playerDetail=null;listState('player-visits').page=1;}
+            state.summaryAt=null;invalidateLists();void refresh(true);
+            box.replaceChildren(heading(count(result.removed)+' 삭제 완료'),line(cancel(),...playersOnly?[]:[control('목록',overview)]));
+          }catch(e){error(e);}
+        },'nx-admin-danger'));
+        box.append(actions);
+      }catch(e){error(e);}
+    }
+    function start(){if(playersOnly)choose('players');else void overview();}
+    dialog.append(box);dialog.addEventListener('close',close,{once:true});box.addEventListener('close',close);start();
+  }
+  get('nxManageStorage').addEventListener('click',()=>storageDialog(false));
+  get('nxClearPlayers').addEventListener('click',()=>storageDialog(true));
+
   function decisionSheet(title){
     const sheet=element('dialog',undefined,'actionSheet');
     sheet.setAttribute('aria-label',title);
@@ -1710,7 +1787,7 @@
         const address=element('span',undefined,'visitIp');
         address.append(element('strong',m.ip||'—'));
         if(ipUses.get(m.ip)>1)address.append(element('small','공유 IP'));
-        else if(m.suspect)address.append(element('small','같은 IP 사용 이력'));
+        else if(m.suspect)address.append(element('small','공유 IP 사용 이력'));
         who.append(address);ipUses.delete(m.ip);
       }
       const badge=ipBadge(m.restricted&&m.ipBanned?'핸들·IP 제한 중':m.restricted?'핸들 제한 중':'IP 제한 중','red');
@@ -1850,6 +1927,7 @@
         item.setAttribute('aria-pressed',String(item.dataset.releaseKind===(data.category||'all')));
       }
       const scope=get('nxPlayerScope');scope.hidden=!players||fullFocus;
+      get('nxClearPlayers').disabled=current.busy;
       for(const control of scope.querySelectorAll('[data-player-scope]')){control.setAttribute('aria-pressed',String(control.dataset.playerScope===current.playerScope));control.disabled=current.busy;}
       renderPlayerCounts();
       get('nxPlayerScopeCount').textContent=players&&data.loaded&&data.q?'검색 결과 '+fmt.format(data.rows.reduce((n,r)=>n+actionMembers(r).length,0))+'명 · 현재 페이지':'';
@@ -1897,22 +1975,14 @@
         history?'이용 제한 이력이 없습니다.':current.mode==='register'?data.q?'일치하는 플레이어가 없습니다.':'조회 결과 없음':current.mode==='players'?'방문 기록이 없습니다.':'이용 제한 기록이 없습니다.'));
     }else if(!records&&current.mode==='players'){
       root.replaceChildren();
-      const limited=entry=>!!(entry.restricted||entry.ipBanned);
-      const groupFor=row=>limited(row)?'limited':row.suspect?'shared':'regular';
-      for(const [group,title] of [['shared','같은 IP 사용 이력'],['limited','이용 제한 중'],['regular','일반 플레이어']]){
-        const restricted=group==='limited';
-        const rows=entries.filter(row=>groupFor(row)===group);
-        if(!rows.length)continue;
-        if(!current.playerDetail){
-          const heading=groupHeading(title,rows.length);
-          if(group==='shared')heading.classList.add('sharedReview');
-          const people=rows.reduce((n,r)=>n+actionMembers(r).length,0);
-          heading.querySelector('small').textContent=(people>rows.length?rows.length+'건 · ':'')+fmt.format(people)+'명';root.append(heading);
+      if(!current.playerDetail){
+        if(current.playerScope==='shared'){
+          const heading=groupHeading('공유 IP 사용 이력',data.total);
+          heading.classList.add('sharedReview');heading.querySelector('small').textContent=fmt.format(data.total)+'명';root.append(heading);
         }
-        listHeader(root,'player-visits','플레이어',...(restricted?[]:['대표 IP']),'IP 수','방문','상태','최근 접속');
-        if(restricted)root.lastElementChild.classList.add('restrictedPlayers');
-        root.append(...rows.map(entry=>restricted?renderVisitSet(entry,current):renderIpPlayer(entry,current)));
+        listHeader(root,'player-visits','플레이어','대표 IP','IP 수','방문','상태','최근 접속');
       }
+      root.append(...entries.map(entry=>renderIpPlayer(entry,current)));
     }else if(!records&&current.mode==='register'){
       root.replaceChildren();listHeader(root,'ip-players','플레이어','IP · 최근 시각');
       root.append(...entries.map(entry=>renderIpPlayer(entry,current)));
@@ -2152,7 +2222,7 @@
         const meta=element('dl',undefined,'nx-admin-player-ip-meta');for(const [label,value] of [['방문',fmt.format(ip.hits||0)+'회'],['최근 접속',ipWhen(ip.lastAt)||'—']]){const item=element('div');item.append(element('dt',label),element('dd',value));meta.append(item);}if(ip.authenticated)identity.append(ipBadge('인증 이력','green'));identity.append(tools);card.append(meta);
         if(shared){
           const others=element('div',undefined,'nx-admin-player-shared');
-          others.append(element('h5','같은 IP 사용 이력'));
+          others.append(element('h5','공유 IP 사용 이력'));
           for(const other of ip.others){
             if(grouped&&group.some(m=>m.handle===other.handle))continue;
             const row=element('div',undefined,'nx-admin-line'),name=element('strong',other.player||'이름 기록 없음');
