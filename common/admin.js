@@ -1643,10 +1643,10 @@
     const common=members.every(m=>m.ip===entry.ip);
     const sameStatus=members.every(m=>!!m.ipBanned===!!entry.ipBanned);
     for(const [i,m] of members.entries()){
-      const who=button('',()=>void loadPlayerDetail(m,current),'visitWho nx-admin-ip-player-name');
-      who.append(element('strong',m.player||'이름 기록 없음'),element('small',m.handle,'nx-admin-player-handle'));who.dataset.playerId=m.handle;who.disabled=current.busy;
-      who.setAttribute('aria-label',(m.player||m.handle)+' 상세 정보');
-      const line=element('div',undefined,'visitMember');line.append(who);
+      const line=button('',()=>void loadPlayerDetail(m,current),'visitMember'),who=element('span',undefined,'visitWho');
+      who.append(element('strong',m.player||'이름 기록 없음'),element('small',m.handle,'nx-admin-player-handle'));line.dataset.playerId=m.handle;line.disabled=current.busy;
+      line.setAttribute('aria-label',(m.player||m.handle)+' 상세 정보');
+      line.append(who);
       const address=element('span',undefined,'visitIp');
       if(!common||!i){
         address.append(element('strong',m.ip||'—'));
