@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612191424"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612191804"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -445,7 +445,7 @@
 <div id="adminPanel" hidden>
   <nav aria-label="주 메뉴" role="tablist"><button type="button" role="tab" id="nxAdminTabEvents" data-admin-tab="events" aria-controls="nxAdminEvents" aria-selected="true" tabindex="0" data-symbol="bell"><span>알림 센터</span></button>
 <button type="button" role="tab" id="nxAdminTabRecords" data-admin-tab="records" aria-controls="nxAdminRecords" aria-selected="false" tabindex="-1" data-symbol="database"><span>기록 관리</span><small data-admin-badge="pending" hidden></small></button>
-<button type="button" role="tab" id="nxAdminTabRestrictions" data-admin-tab="restrictions" aria-controls="nxAdminRestrictions" aria-selected="false" tabindex="-1" data-symbol="shield"><span>이용 제한</span><small data-admin-badge="restricted" hidden></small></button>
+<button type="button" role="tab" id="nxAdminTabRestrictions" data-admin-tab="restrictions" aria-controls="nxAdminRestrictions" aria-selected="false" tabindex="-1" data-symbol="shield"><span>플레이어</span><small data-admin-badge="inbox" hidden></small></button>
 <button type="button" role="tab" id="nxAdminTabChecks" data-admin-tab="checks" aria-controls="nxAdminChecks" aria-selected="false" tabindex="-1" data-symbol="activity"><span>시스템</span></button>
 </nav>
   <div class="nx-admin-scroll">
@@ -459,19 +459,18 @@
     <p class="nx-admin-note" id="nxAdminStatusNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p>
     <div class="watch">
       <aside class="indicators" aria-label="운영 지표">
-        <button type="button" data-admin-action="open-players" data-symbol="players"><span>플레이어</span><strong><b data-admin-count="playersToday">—</b> / <b data-admin-count="players30">—</b></strong><small>오늘 / 30일</small></button>
         <button type="button" data-admin-action="open-records" data-symbol="database"><span>전체 기록</span><strong id="nxAdminMetricTotal" data-admin-count="total">—</strong><small>등록 완료</small></button>
         <button type="button" data-admin-action="open-deletions" data-symbol="deletion"><span>삭제 요청</span><strong id="nxAdminMetricPending" data-admin-count="pending">—</strong><small>승인 대기</small></button>
-        <button type="button" data-admin-action="open-feedback" data-symbol="feedback"><span>건의사항</span><strong id="nxAdminMetricFeedback" data-admin-count="feedbackOpen">—</strong><small>처리 대기</small></button>
+        <button type="button" data-admin-action="open-feedback" data-symbol="feedback"><span>건의 및 진단</span><strong id="nxAdminMetricFeedback" data-admin-count="inboxOpen">—</strong><small>처리 대기</small></button>
         <button type="button" data-admin-action="open-restrictions" data-symbol="shield"><span>이용 제한</span><strong id="nxAdminMetricRestricted"><b data-admin-count="restricted">—</b></strong><small>제한 중</small></button>
         <button type="button" data-native-settings-tab="checks" data-symbol="activity"><span>시스템</span><strong id="nxAdminMetricHealth">—</strong><small id="nxAdminMetricHealthTime">확인 중</small></button>
       </aside>
     </div>
       <div id="nxAdminHistoryPane">
         <p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
-        <header class="line"><h3>알림 센터 <small id="nxAdminTodayCount" aria-live="polite"></small></h3>
-        <div class="nx-admin-actions"><button data-admin-action="clear-events" class="nx-admin-danger" disabled>어제까지 삭제</button></div></header>
-        <div class="switches" aria-label="알림 분류" role="group"><button type="button" data-stream="all" aria-pressed="true">전체</button><button type="button" data-stream="major" aria-pressed="false">주요 알림</button><button type="button" data-stream="feedback" aria-pressed="false">건의사항</button><button type="button" data-stream="reviews" aria-pressed="false">해제 요청 <b id="pendingReviewCount" hidden></b></button></div>
+        <header class="line"><h3><span id="streamTitle">알림 센터</span> <small id="nxAdminTodayCount" aria-live="polite"></small></h3>
+        <button id="bulkInbox" class="nx-admin-control nx-admin-danger" hidden>전체 삭제</button></header>
+        <div id="eventFilters" class="switches" aria-label="알림 분류" role="group"><button type="button" data-stream="all" aria-pressed="true">오늘</button><button type="button" data-stream="major" aria-pressed="false">주요 알림</button></div>
         <div id="nxAdminHistory"></div><div id="nxEventPages"></div>
     </div></section>
     <section id="nxAdminRecords" role="tabpanel" data-admin-pane="records" aria-labelledby="nxAdminTabRecords" hidden>
@@ -484,13 +483,18 @@
       </div>
     </section>
     <section id="nxAdminRestrictions" role="tabpanel" data-admin-pane="restrictions" aria-labelledby="nxAdminTabRestrictions" hidden>
+      <div id="playerNav" class="switches" role="group" aria-label="플레이어 메뉴"><button data-player-view="limit">이용 제한 <b id="reviewTotal"></b></button><button data-player-view="inbox">건의 및 진단 <b id="inboxTotal"></b></button><button data-player-view="history">관리 이력</button></div>
+      <div id="playerInbox" hidden>
+        <div class="switches" id="inboxFilters"><button data-stream="feedback">건의사항 <b id="feedbackTotal"></b></button><button data-stream="grid">진단 로그 <b id="gridTotal"></b></button></div>
+      </div>
+      <div id="limitPanel">
       <div class="nx-admin-list-toolbar">
         <h3 id="nxRestrictionHeading" hidden></h3>
-        <div id="nxRestrictionHistoryToggle" class="switches" role="group" aria-label="이용 제한 메뉴"><button type="button" data-restriction-mode="register" aria-pressed="true">제한 등록</button><button type="button" data-restriction-mode="release" aria-pressed="false">해제 및 이력</button><button type="button" data-restriction-mode="players" aria-pressed="false">플레이어</button></div>
+        <div id="nxRestrictionHistoryToggle" class="switches" role="group" aria-label="이용 제한 메뉴"><button type="button" data-restriction-mode="register" aria-pressed="true">제한 등록</button><button type="button" data-restriction-mode="release" aria-pressed="false">제한 해제</button><button type="button" data-stream="reviews" aria-pressed="false">해제 요청 <b id="pendingReviewCount" hidden></b></button></div>
       </div>
       <p class="nx-admin-note" id="nxRestrictionNote" role="status" hidden></p>
       <form id="nxRestrictionForm" hidden>
-        <div class="lookup"><input id="nxRestrictionHandle" placeholder="플레이어 · 핸들 · IP" aria-label="대상 검색" maxlength="80">
+        <div class="lookup"><input id="nxRestrictionHandle" placeholder="플레이어 · 핸들" aria-label="대상 검색" maxlength="80">
         <button type="button" id="nxRestrictionClear" data-symbol="close" aria-label="입력 지우기" hidden></button>
         <button type="submit" id="nxRestrictionLookup" data-symbol="search"></button></div>
         <div id="nxRestrictionFields" hidden>
@@ -510,57 +514,19 @@
       <div class="workbench">
         <section id="nxRestrictionListing">
           <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">별도 IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
-          <div id="nxPlayerScope" class="line" hidden><strong>조회 범위</strong><small id="nxPlayerScopeCount"></small><button data-player-scope="today">오늘 <b id="nxPlayerCountToday"></b></button><button data-player-scope="all">30일 <b id="nxPlayerCountAll"></b></button><button type="button" data-player-scope="shared">공유 IP <b id="nxPlayerCountShared"></b></button><button type="button" id="nxClearPlayers" class="nx-admin-danger">기록 삭제</button></div>
-          <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들 · IP" aria-label="플레이어 · 핸들 · IP"><button type="submit">찾기</button></form>
+          <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들" aria-label="플레이어 · 핸들"><button type="submit">찾기</button></form>
           <div id="nxRestrictionRows"></div><div id="nxMoreRestrictions"></div>
         </section>
         <section id="nxRestrictionFocus" hidden></section><div id="nxRestrictionEntryPages" hidden></div>
       </div>
+      </div>
     </section>
     <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
-      <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" id="nxManageStorage" data-native-settings-tab="storage" aria-pressed="false">데이터 관리</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
-      <section id="discordTests" hidden><section id="nxBannerTest" aria-labelledby="nxSampleHeading">
-        <div class="nxSampleTop"><h3 id="nxSampleHeading">기기 알림 미리보기</h3>
-        <button type="button" id="nxSampleKind" class="nx-admin-control nx-admin-select" aria-label="알림 예시 선택" aria-haspopup="listbox" aria-expanded="false" aria-controls="nxAdminKindOptions" disabled>불러오는 중…</button></div>
-        <div class="nxSampleContent"><div aria-live="polite"><strong id="nxSampleTitle"></strong><p id="nxSampleBody"></p></div>
-        <button type="button" class="nx-admin-control" id="nxSampleSend" data-symbol="send" disabled><span>이 기기로 받기</span></button></div>
-        <p id="nxSampleHint" class="nx-admin-muted"></p><p id="nxSampleNote" class="nx-admin-note" role="status" hidden></p>
-      </section>
-      <h3>Discord 테스트 채널</h3><p id="nxTestServer"></p>
-      <div id="nxTestFilters" class="line"><button type="button" data-test-group="all" aria-pressed="true">전체</button><button type="button" data-test-group="records" aria-pressed="false">기록·건의</button><button type="button" data-test-group="system" aria-pressed="false">시스템</button><button type="button" data-test-group="limits" aria-pressed="false">이용 제한</button></div>
-      <p class="nx-admin-note" id="nxAdminTestNote" role="status" hidden></p><div id="nxAdminTestRows"><div class="delivery"><strong data-test-icon="record">기록 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record" aria-label="기록 등록 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="deletion">삭제 요청</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion" aria-label="삭제 요청 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="feedback">빌더 건의</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="feedback" aria-label="빌더 건의 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="outage">시스템 장애</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="outage" aria-label="시스템 장애 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="recovery">시스템 복구</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="recovery" aria-label="시스템 복구 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">시스템 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="error" aria-label="시스템 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="restriction-add">제한 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-add" aria-label="제한 등록 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="restriction-release">제한 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-release" aria-label="제한 해제 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="deletion">기록 직접 삭제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record-removal" aria-label="기록 직접 삭제 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="deletion">삭제 승인</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion-approve" aria-label="삭제 승인 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="deletion">삭제 반려</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion-reject" aria-label="삭제 반려 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="deletion">삭제 요청 취소</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="deletion-cancel" aria-label="삭제 요청 취소 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="restriction-add">IP 정지 등록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="ip-add" aria-label="IP 정지 등록 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="restriction-release">IP 정지 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="ip-release" aria-label="IP 정지 해제 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="restriction-auto">자동 임시 제한</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="restriction-auto" aria-label="자동 임시 제한 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="restriction-release">자동 임시 제한 해제</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="auto-release" aria-label="자동 임시 제한 해제 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="record">도전의 탑 기록</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="floor" aria-label="도전의 탑 기록 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="feedback">유닛 조합 건의</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="unit" aria-label="유닛 조합 건의 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="feedback">GRID 진단 접수</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="grid-report" aria-label="GRID 진단 접수 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">GRID 인증 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="grid-auth" aria-label="GRID 인증 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">GRID 진단 접수 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="grid-report-error" aria-label="GRID 진단 접수 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">Discord 전달 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="discord-error" aria-label="Discord 전달 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">인증 상태 조회 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="auth-status" aria-label="인증 상태 조회 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">기록 API 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="record-error" aria-label="기록 API 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">기록 통계 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="stats-error" aria-label="기록 통계 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">제한 해제 요청 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="review-error" aria-label="제한 해제 요청 오류 Discord 테스트">보내기</button></div>
-<div class="delivery"><strong data-test-icon="error">알림 센터 조회 오류</strong><button class="nx-admin-control" data-symbol="send" type="button" data-admin-test="admin-error" aria-label="알림 센터 조회 오류 Discord 테스트">보내기</button></div>
-</div></section>
+      <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" id="nxManageStorage" data-native-settings-tab="storage" aria-pressed="false">데이터 관리</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
       <h3 id="settingsTitle" hidden>환경설정</h3>
       <section id="nxWebSettings" hidden aria-label="환경설정">
                             <h3>점검 화면</h3>
                             <label>문제가 있는 서비스만 기본 표시<input type="checkbox" role="switch" id="nxDefaultIssues"></label>
-                            <label>알림 테스트 기본 분류<select id="nxDefaultGroup"><option value="all">전체</option><option value="records">기록·건의</option><option value="system">시스템</option><option value="limits">이용 제한</option></select></label>
                             <small id="nxPrefsNote" role="status">이 브라우저에만 저장됩니다.</small>
                         </section>
                         <section id="nxStoragePage" aria-label="서버 데이터 관리" hidden></section>

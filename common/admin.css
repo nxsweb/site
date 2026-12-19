@@ -43,7 +43,7 @@
 #adminDialog :is([data-state=error],#adminLoginStatus,[data-tone=red] strong){color:var(--coral)}
 #adminDialog :is([data-state=ok]){color:#87e3c9}
 #adminDialog .nx-admin-tag{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 8px;font-size:12px;font-weight:650;border-radius:6px;width:max-content;background:#202a2c;word-break:keep-all}
-#adminDialog :is(.line,.nx-admin-line,.nx-admin-actions,.nx-admin-row-controls,.nx-admin-focus-actions,.nx-admin-focus-bar,.nx-admin-player-detail-pages,.nx-admin-page-buttons){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#adminDialog :is(.line,.nx-admin-line,.nx-admin-actions,.nx-admin-row-controls,.nx-admin-focus-actions,.nx-admin-focus-bar-pages,.nx-admin-page-buttons){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 #adminDialog :is(.line,.nx-admin-line,.nx-admin-focus-bar)>:first-child{margin-right:auto}
 #adminDialog .nx-admin-actions,#adminDialog .nx-admin-row-controls,#adminDialog .nx-admin-focus-actions{justify-content:flex-end}
 #adminDialog :is(.nx-admin-empty,#nxAdminRestoring){display:grid;justify-items:center;align-content:center;text-align:center;gap:12px;min-height:160px;color:var(--muted)}
@@ -142,6 +142,11 @@
 #adminDialog .switches button{background:none;border-radius:0;min-height:46px;padding:6px 4px;color:var(--muted);border-bottom:2px solid transparent}
 #adminDialog .switches button[aria-pressed=true]{background:none;border-color:var(--accent);color:var(--accent)}
 /* Size the heading from its text, independent of which actions are available. */
+#adminDialog :is(#playerNav,#inboxFilters,#nxRestrictionHistoryToggle){display:flex;gap:5px;margin-bottom:14px}
+#adminDialog :is(#playerNav,#inboxFilters,#nxRestrictionHistoryToggle) button{flex:1;min-width:0;padding-inline:4px;white-space:normal}
+#adminDialog #playerNav{border-bottom:1px solid var(--line);padding-bottom:10px}
+#adminDialog #playerInbox #bulkInbox{color:var(--danger)}
+#adminDialog :is(#playerInbox,#limitPanel,#inboxFilters,#nxRestrictionHistoryToggle,#eventFilters,#bulkInbox)[hidden]{display:none!important}
 #adminDialog #nxAdminHistoryPane{overflow-anchor:none}
 #adminDialog #nxAdminHistoryPane>.line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
 #adminDialog #nxAdminHistoryPane>.line h3{white-space:nowrap;margin:0}
@@ -167,7 +172,7 @@
 #adminDialog [data-kind=restriction-suspect] .nx-admin-event-glyph{color:var(--amber)}
 #adminDialog :is([data-kind=restriction-add],[data-kind=outage],[data-kind=error]) .nx-admin-event-glyph{color:var(--coral)}
 #adminDialog .nx-admin-event[aria-expanded=true]>svg{transform:rotate(180deg)}
-#adminDialog :is(.nx-admin-detail,.nx-admin-player-detail,.releaseDecision,.nx-admin-restriction-detail,.nx-admin-check-emergency){padding:16px;background:var(--panel);border-radius:10px;margin-block:8px 14px}
+#adminDialog :is(.nx-admin-detail,.releaseDecision,.nx-admin-restriction-detail,.nx-admin-check-emergency){padding:16px;background:var(--panel);border-radius:10px;margin-block:8px 14px}
 #adminDialog :is(.nx-admin-alert-peer,.nx-admin-alert-actions){display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;border-top:1px solid var(--line);padding-top:10px}
 #adminDialog .nx-admin-alert-peer{display:grid;grid-template-columns:minmax(0,1fr) auto;padding-block:11px}
 #adminDialog #nxAdminEvents .nx-admin-alert-peer.companion{border-top:0;padding:4px 0 11px 20px}
@@ -200,9 +205,8 @@
 #adminDialog .lookup input{flex:1}
 #adminDialog .finder>button,#adminDialog .lookup>button{flex:none}
 #adminDialog .finder .nx-admin-select{min-width:104px;justify-content:center}
-#adminDialog :is(#releaseKinds,#nxPlayerScope,#nxTestFilters){margin:12px 0;gap:6px}
-#adminDialog :is(#releaseKinds,#nxPlayerScope) strong{font-size:13px;color:var(--muted);margin-right:10px}
-#adminDialog #nxPlayerScope small{margin-right:auto}
+#adminDialog :is(#releaseKinds){margin:12px 0;gap:6px}
+#adminDialog :is(#releaseKinds) strong{font-size:13px;color:var(--muted);margin-right:10px}
 #adminDialog #releaseKinds button,#adminDialog #nxTestFilters button{border-radius:18px;min-height:33px}
 #adminDialog .releaseHeading{display:flex;gap:9px;align-items:baseline;padding:13px 0;font-size:16px}
 #adminDialog .releaseHeading small{color:var(--accent)}
@@ -226,7 +230,6 @@
 #adminDialog .nx-admin-ip-player>time{text-align:right}
 #adminDialog .nx-admin-row-link,#adminDialog .actionRecord{cursor:pointer}
 #adminDialog .actionRecord .inlineRequest{cursor:default;grid-column:1/-1}
-#adminDialog .nx-admin-ip-player .nx-admin-player-detail{cursor:default;grid-column:1/-1;background:var(--base);margin-bottom:0}
 #adminDialog :is(.nx-admin-ip-player-name,.nx-admin-ip-link){padding:0;justify-content:start;min-height:25px;font-size:14px;font-weight:700;color:var(--accent);background:transparent;text-align:left;word-break:normal;overflow-wrap:anywhere}
 #adminDialog .moreTools{position:relative}
 #adminDialog .moreTools[open]{display:grid;gap:6px;background:var(--rail);border-radius:9px;padding:5px}
@@ -266,15 +269,8 @@
 #adminDialog #nxRestrictionUnits{flex:1}
 #adminDialog #nxRestrictionReason{margin-top:-8px}
 #adminDialog .scopeWarning,#adminDialog #nxRestrictionIpPeriod{font-size:13px;color:var(--amber)}
-#adminDialog .nx-admin-player-detail{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
 #adminDialog .playerNetwork,#adminDialog .playerActivity,#adminDialog .nx-admin-player-ip-entry{display:grid;gap:10px}
-#adminDialog .nx-admin-player-ip-entry{padding:12px;background:var(--panel);border-radius:8px}
 #adminDialog :is(.nx-admin-player-ip-identity,.nx-admin-player-ip-tools){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-#adminDialog .nx-admin-player-ip-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
-#adminDialog .nx-admin-player-activity{display:grid;grid-template-columns:1fr 50px 1.2fr;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
-#adminDialog .nx-admin-player-activity>:last-child{text-align:right}
-#adminDialog .nx-admin-player-shared .nx-admin-line{border-top:1px solid var(--line);padding-top:8px}
-#adminDialog .nx-admin-player-detail-actions{margin-top:7px}
 #adminDialog :is(.nx-admin-alert-ip strong,.nx-admin-player-ip-identity strong,.nx-admin-ip-selection>strong,.nx-admin-ip-history-identity>strong,.playerAddress){user-select:text;-webkit-user-select:text}
 @container content (max-width:740px){
  #adminDialog :is(.nx-admin-number-head,.ipLabels){display:none}
@@ -296,8 +292,6 @@
  #adminDialog .nx-admin-player-status{grid-row:1;grid-column:2;justify-items:end}
  #adminDialog .nx-admin-ip-player>time{grid-column:1/-1;text-align:left}
  #adminDialog :is(.nx-admin-ip-player)>time::before{content:'최근 접속  '}
- #adminDialog .nx-admin-player-ip-count{text-align:right;font-size:12px}
- #adminDialog .nx-admin-player-ip-count::before{content:'IP  '}
  #adminDialog .nx-admin-player-visits::before{content:'방문  '}
  #adminDialog .nx-admin-player-detail,#adminDialog #nxRestrictionFields{grid-template-columns:minmax(0,1fr);gap:16px}
 }
@@ -318,7 +312,7 @@
  #adminDialog .nx-admin-alert-actions button{flex:1}
 }
 /* Services, diagnostics, preferences */
-#adminDialog :is(#nxAdminServiceCards,#nxAdminTestRows,#nxNativeSettings){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:0 26px;margin-top:15px}
+#adminDialog :is(#nxAdminServiceCards,#nxNativeSettings){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:0 26px;margin-top:15px}
 #adminDialog :is(.delivery,.nx-admin-service-card){display:grid;grid-template-columns:1fr auto;gap:6px 12px;border-bottom:1px solid var(--line);padding:14px 2px;align-items:center}
 #adminDialog :is(.nx-admin-service-card-head,.delivery strong){display:flex;align-items:center;gap:10px}
 #adminDialog .nx-admin-service-card-head>:last-child{margin-left:auto;font-size:12px}
@@ -341,20 +335,14 @@
 #adminDialog .nx-admin-clear-confirm .nx-admin-actions{margin-top:14px}
 #adminDialog .nx-admin-clear-confirm{border:1px solid #694046}
 #adminDialog .nx-admin-tag[data-tone=red]{background:#3c2125}
-#adminDialog .nx-admin-player-detail>.nx-admin-empty{grid-column:1/-1}
 @container content (max-width:740px){
  #adminDialog .nx-admin-player-visits{grid-column:2;text-align:right}
  #adminDialog .nx-admin-ip-player>time{grid-column:1;grid-row:3}
- #adminDialog .nx-admin-player-detail{grid-row:4}
  #adminDialog .nx-admin-ip-player .nx-admin-ip-tree{grid-column:1/-1}
 }
 @container content (max-width:365px){
- #adminDialog #nxPlayerScope strong{margin-right:auto}
- #adminDialog #nxPlayerScope small:not(:empty){order:1;flex-basis:100%}
- #adminDialog #nxPlayerScope small:empty{display:none}
  #adminDialog .switches button{font-size:12px;padding-inline:1px}
  #adminDialog .switches{gap:6px}
- #adminDialog .nx-admin-player-shared .nx-admin-line{flex-direction:column;align-items:flex-start}
  #adminDialog .nx-admin-ip-player>time{font-size:11px}
  #adminDialog .nx-admin-alert-actions button{font-size:12px;padding:8px}
 }
@@ -383,17 +371,9 @@
 #adminDialog .detailStrip button{padding-left:0}
 #adminDialog :is(#nxRecordRows,#nxRestrictionRows):has(>.inspected)>:not(.detailStrip,.inspected),
 #adminDialog #nxAdminRecords:has(.inspected) :is(#nxRecordSearch,#nxMoreRecords),
-#adminDialog #nxRestrictionListing:has(.inspected) :is(#nxRestrictionSearch,#nxPlayerScope,#nxMoreRestrictions){display:none}
-#adminDialog #adminDialog .nx-admin-ip-player .nx-admin-player-detail{padding:0;background:var(--base);border-radius:0;margin:0}
+#adminDialog #nxRestrictionListing:has(.inspected) :is(#nxRestrictionSearch,#nxMoreRestrictions){display:none}
 #adminDialog .nx-admin-ip-player.inspected{padding:14px 0 0}
-#adminDialog .inspected>:not(.nx-admin-player-detail){padding-inline:9px}
-#adminDialog .inspected .nx-admin-player-detail{gap:12px;padding-top:15px}
-#adminDialog .nx-admin-player-detail .nx-admin-player-ip-entry{background:#12241e;padding:16px}
-#adminDialog .nx-admin-player-ip-meta dt{margin-bottom:3px}
-#adminDialog .nx-admin-player-ip-meta dd{margin:0}
-#adminDialog .nx-admin-player-detail-actions{grid-column:1/-1;justify-content:end;padding:10px 0;background:var(--base);border-top:1px solid var(--line)}
 #adminDialog .playerActivity,#adminDialog .playerNetwork{align-content:start}
-#adminDialog .playerActivity{background:var(--panel);padding:17px;border-radius:12px;align-self:stretch}
 #adminDialog .playerNetwork h4,#adminDialog .playerActivity h4{font-size:15px}
 #adminDialog #nxRestrictionFields{gap:18px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 #adminDialog #nxRestrictionFields>section{padding:20px;gap:16px;border-radius:14px;background:var(--panel);align-content:start}
@@ -419,10 +399,7 @@
 #adminDialog .registrationReview{max-width:760px;margin:22px auto}
 #adminDialog .registrationReview dd{white-space:pre-wrap}
 #adminDialog .registrationReview .nx-admin-focus-actions{padding-top:14px;border-top:1px solid #334044}
-#adminDialog #releaseKinds,#adminDialog #nxPlayerScope{gap:6px;margin:0 0 14px}
-#adminDialog #nxTestFilters{gap:7px;margin:14px 0 18px}
-#adminDialog #nxTestFilters button{margin:0}
-#adminDialog #nxAdminTestRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(264px,100%),1fr));align-items:start;gap:16px}
+#adminDialog #releaseKinds{gap:6px;margin:0 0 14px}
 #adminDialog .testChunk{background:var(--panel);padding:5px 15px;border-radius:12px}
 #adminDialog .testChunk:not(:has(.delivery:not([hidden]))){display:none}
 #adminDialog .testChunk h4{color:var(--accent);font-size:15px;padding:13px 0}
@@ -448,11 +425,8 @@
 @container content (max-width:740px){
  #adminDialog #nxRestrictionFields{grid-template-columns:minmax(0,1fr);gap:14px}
  #adminDialog .recordHead .nx-admin-record-mode,#adminDialog .recordHead .nx-admin-record-progress{grid-column:1/-1}
- #adminDialog .inspected .nx-admin-player-detail{grid-row:4}
- #adminDialog .nx-admin-player-detail-actions button{flex:1;min-height:43px}
  #adminDialog #nxAdminCheckTools>.line h3{flex-basis:100%}
  #adminDialog .ipDecision{grid-template-columns:1fr}
- #adminDialog .nx-admin-player-detail{grid-template-columns:minmax(0,1fr)}
  #adminDialog .pageTitle{padding-block:17px 13px}
 }
 @container content (max-width:550px){
@@ -464,8 +438,6 @@
  #adminDialog .nx-admin-ip-player.inspected{padding-inline:0}
  #adminDialog :is(.nx-admin-alert-actions,.nx-admin-focus-actions,.recordDecision) button{flex:1;min-height:44px}
  #adminDialog #nxAdminHistoryPane>.line h3{font-size:16px}
- #adminDialog #nxTestFilters{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
- #adminDialog #nxTestFilters button{font-size:12px;min-height:40px;padding-inline:1px}
  #adminDialog .registrationReview{padding:14px}
  #adminDialog .nx-admin-ip-head .ipDecision .nx-admin-row-controls{grid-column:1}
  #adminDialog #nxRestrictionUnits button{min-height:44px}
@@ -527,8 +499,6 @@
 #adminDialog .serviceEmpty button{margin-top:8px}
 #adminDialog :is(#nxSystemNav,#nxRestrictionHistoryToggle) button{touch-action:manipulation}
 #adminDialog #nxAdminServiceCards .nx-admin-service-card-head{flex-wrap:wrap}
-#adminDialog .nx-admin-ip-player .nx-admin-player-detail-actions{gap:8px}
-#adminDialog .nx-admin-player-detail-actions button{min-height:42px}
 #adminDialog .nx-admin-ip-history-identity{display:grid;justify-items:start;gap:2px}
 #adminDialog .nx-admin-ip-history-identity button.ipRelated{padding:4px 0;min-height:34px;font-size:12px;align-items:center;background:none;color:var(--accent)}
 #adminDialog .nx-admin-ip-history-identity .ipRelated:hover{text-decoration:underline}
@@ -541,9 +511,7 @@
 #adminDialog .nx-admin-ip-shared legend{float:left}
 #adminDialog .nx-admin-alert-overview .nx-admin-alert-actions .nx-admin-actions{gap:8px}
 #adminDialog .nx-admin-service-card-head .nx-admin-service-state{flex:none}
-#adminDialog .nx-admin-player-detail-actions{flex-wrap:wrap}
 @container content (max-width:420px){
- #adminDialog .nx-admin-player-ip-identity{align-items:baseline}
  #adminDialog .nx-admin-ip-history-identity button.ipRelated{min-height:40px}
  #adminDialog #nxRestrictionFields>section{gap:12px}
  #adminDialog .nx-admin-ip-selection{gap:4px}
@@ -567,10 +535,8 @@
 #adminDialog .reasonSheet section{padding:20px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;max-height:85dvh}
 #adminDialog .reasonSheet p{margin:0;overflow:auto;overscroll-behavior:contain;min-height:0}
 #adminDialog .reasonSheet button{justify-self:end;min-height:40px}
-#adminDialog .nx-admin-player-ip-tools>button{margin-left:auto}
 #adminDialog .nx-admin-ip-player.inspected button.nx-admin-ip-player-name:disabled{opacity:1}
 #adminDialog .sharedHint{color:var(--amber)}
-#adminDialog .nx-admin-player-ip-tools{justify-content:space-between}
 
 #adminDialog [data-list-layout=restrictions]{--cols:minmax(0,1.3fr) 78px minmax(0,1fr) .65fr minmax(184px,auto)}
 #adminDialog [data-list-layout=restrictions] .nx-admin-row-controls{flex-wrap:wrap}
@@ -585,7 +551,7 @@
 #adminDialog .nx-admin-shared-option input{flex-shrink:0}
 
 
-#adminDialog #nxAdminHistoryPane .switches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:stretch}
+#adminDialog #nxAdminHistoryPane .switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:stretch}
 #adminDialog #nxAdminHistoryPane [data-stream]{display:flex;align-items:center;justify-content:center;gap:5px;line-height:20px;height:46px;min-height:46px;padding:0 2px;box-sizing:border-box;font-size:13px;white-space:nowrap}
 #adminDialog [data-stream] b{font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);line-height:20px}
 @media(hover:hover){
@@ -650,7 +616,7 @@
 
 /* Home metrics stay in view without a horizontal scroller. */
 #adminDialog .watch{display:flex;flex-direction:column;gap:17px;min-width:0}
-#adminDialog .indicators{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px}
+#adminDialog .indicators{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 10px}
 #adminDialog .indicators button{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0;border-bottom:1px solid var(--line);padding:8px 3px;background:none;text-align:center}
 #adminDialog .indicators button:focus-visible{outline-offset:-2px}
 #adminDialog .indicators strong{font-size:18px;line-height:1.3;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -834,11 +800,6 @@
 #adminDialog #nxRestrictionRows .inspected,#adminDialog #nxRestrictionRows .playerSheet :is(.playerActivity,.playerNetwork,.nx-admin-player-ip-entry,.nx-admin-player-shared,.nx-admin-player-activity){padding-inline:0;background:transparent;box-shadow:none;border-radius:0}
 #adminDialog .playerSheet .playerNetwork,#adminDialog .playerSheet .playerActivity{align-content:start;min-width:0;gap:0}
 #adminDialog .playerSheet .identity h3{min-width:0;overflow-wrap:anywhere}
-#adminDialog .playerSheet .nx-admin-player-ip-entry{padding:14px 0;gap:14px;border-block-start:1px solid var(--line)}
-#adminDialog .playerSheet .nx-admin-player-ip-tools{margin-left:auto}
-#adminDialog .playerSheet .nx-admin-player-ip-identity>strong{font-size:17px;overflow-wrap:anywhere;color:var(--value)}
-#adminDialog .playerSheet .nx-admin-player-activity{padding-block:11px;border-bottom:1px solid var(--line)}
-#adminDialog .playerSheet .nx-admin-player-shared h5{font-size:13px;padding:4px 0 9px;margin:0}
 #adminDialog .playerAddress small{display:block;margin-top:4px}
 #adminDialog #nxRestrictionRows .moreTools summary{min-width:38px;padding-inline:8px;justify-content:center;color:var(--muted)}
 #adminDialog .requestName{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -883,8 +844,6 @@
 #adminDialog #nxAdminCheckTools>.line>button{background:none;padding-inline:6px}
 #adminDialog .playerSheet .playerNetwork .nx-admin-line h4,#adminDialog .playerSheet .playerActivity>h4{margin:0;padding:0;min-height:32px}
 #adminDialog .playerSheet .playerNetwork .nx-admin-player-detail-head,#adminDialog .playerSheet .playerActivity>h4{margin-bottom:10px}
-#adminDialog .playerSheet .playerActivity{padding-top:0}
-#adminDialog .playerSheet .nx-admin-player-ip-identity small{flex:none}
 /* WebKit computes a fieldset's intrinsic size before a vertical scrollbar appears. */
 #adminDialog #nxRestrictionFields :is(.restrictionSubject,.restrictionOptions,#nxRestrictionIps,.nx-admin-ip-selection,.nx-admin-ip-shared,.nx-admin-shared-option,.details,.targetTitle){
  min-inline-size:0;max-inline-size:100%;box-sizing:border-box
@@ -895,12 +854,9 @@
 #adminDialog .nx-admin-alert-ip strong,#adminDialog .nx-admin-ip-player .playerAddress{color:var(--value)}
 #adminDialog .nx-admin-alert-peer :is(span,small){overflow-wrap:anywhere}
 #adminDialog #nxAdminMetricHealth[data-state=unknown]{color:var(--quiet)}
-#adminDialog .nx-admin-player-ip-meta dd{color:var(--ink)}
 @container content (max-width:740px){
  #adminDialog #nxRestrictionFields{grid-template-columns:minmax(0,1fr)}
  #adminDialog #nxRestrictionFields>section{width:100%}
- #adminDialog .playerSheet .nx-admin-player-ip-meta{gap:10px}
- #adminDialog .playerSheet .nx-admin-player-ip-meta>div{display:grid;grid-column:auto;gap:4px}
 }
 /* Home and persistent notification center */
 #adminDialog #nxAdminHistoryPane>.line h3{font-size:19px;font-weight:750;line-height:32px}
@@ -1020,24 +976,17 @@
 #adminDialog #nxRestrictionIps .pairIpOption input{appearance:auto;accent-color:var(--value);width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}
 #adminDialog #nxRestrictionIps .pairIpOption+small:not([hidden]){color:#ffca80;line-height:1.5}
 
-#adminDialog .releaseHeading.sharedReview{color:#ffcc88;border-left:0;padding-left:0}
 
 #adminDialog .nx-admin-note.nx-admin-toast{box-sizing:border-box;font-size:13px;line-height:1.45;font-weight:500;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:540px){#adminDialog .nx-admin-note.nx-admin-toast{font-size:12px;gap:8px;padding:8px 10px}}
 
-#adminDialog #nxPlayerScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #adminDialog #nxPlayerScope[hidden],#adminDialog #nxStoragePage[hidden]{display:none!important}
-#adminDialog #nxPlayerScope button{padding-inline:11px;white-space:nowrap}
-#adminDialog #nxPlayerScope #nxClearPlayers{margin-left:8px}
 #adminDialog #nxStorageSheet[open]{display:flex;flex-direction:column;gap:12px;width:min(470px,calc(100vw - 24px));max-height:88dvh;overflow:auto;padding:20px;text-align:left}
 #adminDialog #nxStorageSheet .storageTitle{font-size:17px;color:var(--ink)}
 #adminDialog #nxStorageSheet p,#adminDialog #nxStorageSheet small{margin:0;color:var(--muted);line-height:1.55;display:block}
 #adminDialog #nxStorageSheet .storageActions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 #adminDialog #nxStorageSheet .storageTotal{color:#ffcc88;font-size:16px}
 @media(max-width:580px){
- #adminDialog #nxPlayerScope>strong{display:none}
- #adminDialog #nxPlayerScope button{padding-inline:7px;font-size:12px;min-width:0}
- #adminDialog #nxPlayerScope #nxClearPlayers{margin-left:auto}
  #adminDialog #nxStorageSheet[open]{padding:15px}
 }
 
@@ -1073,13 +1022,10 @@
  #adminDialog #nxStoragePage .storageFoot{font-size:12px;align-items:flex-start}
 }
 
-#adminDialog #nxBannerTest{margin:12px 0 20px;display:grid;gap:12px}
 #adminDialog #nxBannerTest :is(.nxSampleTop,.nxSampleContent){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 #adminDialog #nxBannerTest :is(h3,p){margin:0;line-height:1.55}
 #adminDialog #nxSampleHeading{font-weight:700}
 #adminDialog #nxSampleKind{min-width:164px;justify-content:space-between;color:var(--accent)}
-#adminDialog .nxSampleContent{padding:14px 0;border-block:1px solid var(--line)}
-#adminDialog .nxSampleContent>div{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
 #adminDialog #nxSampleTitle{font-size:15px;color:var(--accent)}
 #adminDialog #nxSampleBody{font-size:14px;margin-top:5px}
 #adminDialog #nxSampleHint{font-size:13px}
