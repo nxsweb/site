@@ -811,9 +811,9 @@ div:where(#buildDirectBody).is-pc-portrait.is-tabbed .mobile-page-trait .trait-g
 div:where(#buildDirectBody).is-tabbed .col-work > .col-mid,div:where(#buildDirectBody).is-tabbed .col-work > .col-right{display:none;}
 /* 접힌 특성 목록의 끝이나 제스처 관성 스크롤 중에도 검은 루트 배경이 드러나지 않도록 영역 전체를 채운다. */
 div:where(#buildDirectBody).is-tabbed .mobile-page-trait{background:var(--ui-panel-body-bg);overscroll-behavior-y:contain;}
-/* 일반 빌더 탭의 터치 스크롤만 문서로 전달하고 독립창·PC의 경계 보호는 유지한다. */
+/* 일반 빌더 탭의 터치 스크롤만 문서로 전달하고 PC의 경계 보호는 유지한다. */
 @media (any-pointer:coarse){
-  html.nexus-builder-active:not(.nexus-builder-standalone) div:where(#buildDirectBody).is-tabbed:is(.is-mobile,.is-tablet) .mobile-page-trait{overscroll-behavior-y:auto;}
+  html.nexus-builder-active div:where(#buildDirectBody).is-tabbed:is(.is-mobile,.is-tablet) .mobile-page-trait{overscroll-behavior-y:auto;}
 }
 div:where(#buildDirectBody).is-tabbed .mobile-page.active{display:block;}
 div:where(#buildDirectBody).is-tabbed .mobile-page > .sg,div:where(#buildDirectBody).is-tabbed .mobile-page > .data-card{height:auto;min-height:0;max-height:none;}
@@ -1242,31 +1242,7 @@ div:where(#buildDirectBody) .build-polish .trait-cost-chip{white-space:normal;ov
   div:where(#buildDirectBody) .build-polish .trait-tier-toggle{min-width:0;}
   div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools button{padding-inline:6px;white-space:normal;}
 }
-/* ── 11 · 헤더·독립 창·유닛 보드 ── */
-/* 11-A · 글로벌 헤더·독립 창 */
-/* 11-B · 공통 보조 조작 */
-/* 독립 창: 스크립트를 자체 실행하고 화면에 해당 패널만 표시한다. 원본 탭 종료와 무관하다. */
-section:where(#buildDirectPane)[data-dps-standalone-view] div:where(#buildDirectBody){min-width:0!important;width:100%;height:auto!important;min-height:calc(var(--dps-vh,1vh) * 100);overflow:auto!important;background:#080b10;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .hdr,section:where(#buildDirectPane)[data-dps-standalone-view] .mobile-section-tabs{display:none!important;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .wrap{display:block!important;width:100%;max-width:none;min-width:0;height:auto!important;min-height:0;max-height:none!important;overflow:visible!important;margin:0;padding:0;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .col-work{display:flex!important;flex-direction:column;gap:10px;width:100%;min-width:0;max-width:none;height:auto!important;max-height:none!important;overflow:visible!important;padding:8px;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .col-left{display:none!important;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .col-mid,section:where(#buildDirectPane)[data-dps-standalone-view] .col-right{display:block!important;flex:none;width:100%!important;max-width:none;min-width:0;height:auto!important;max-height:none;overflow:visible!important;margin:0;padding:0;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .col-mid > .trait-board-panel{display:block;width:100%;min-width:0;height:auto;max-height:none;overflow:visible;margin:0;padding:0;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .right-analytics-workspace,section:where(#buildDirectPane)[data-dps-standalone-view] .trait-utility-panel{width:100%;max-width:none;min-width:0;}
-section:where(#buildDirectPane)[data-dps-standalone-view="board"] .col-mid,section:where(#buildDirectPane)[data-dps-standalone-view="utility"] .col-right{display:none!important;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .right-dps-hero,section:where(#buildDirectPane)[data-dps-standalone-view] .right-dps-hero .right-hero-context{min-width:0;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .right-workspace-navigation{width:100%;min-width:0;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .trait-utility-panel .tp-body{min-width:0;max-width:100%;}
-@container (max-width:520px){
-  section:where(#buildDirectPane)[data-dps-standalone-view] .right-dps-hero{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;}
-  section:where(#buildDirectPane)[data-dps-standalone-view] .right-dps-hero .right-hero-context{grid-column:1/-1;min-height:82px;border-right:0;border-bottom:1px solid #304158;}
-  section:where(#buildDirectPane)[data-dps-standalone-view] .right-dps-hero :is(.right-hero-stage,.right-hero-metric){min-height:100px;}
-  section:where(#buildDirectPane)[data-dps-standalone-view] .right-dps-hero .right-hero-stage{border-right:1px solid #304158;}
-}
-@container (max-width:340px){
-  section:where(#buildDirectPane)[data-dps-standalone-view] .right-analytics-workspace .damage-board-tab-shell{--dps-tab-edge:6px;padding:0 6px 8px;}
-}
+/* ── 11 · 헤더·유닛 보드 ── */
 div:where(#buildDirectBody) :is(.col-left>.basic-goal-cards>.basic-goal-title,.right-workspace-head,.trait-build-merged-panel>.integrated-build-heading){--v0030-head-font:calc(14px * var(--app-font-scale));--v0030-head-mark-width:28px;--v0030-head-mark-height:24px;--v0030-head-mark-font:15px;height:42px;min-height:42px;max-height:42px;padding:8px;gap:8px;box-sizing:border-box;border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);font-size:var(--v0030-head-font);font-weight:var(--ui-main-title-weight);line-height:1.25;background:linear-gradient(105deg,#161d26,#10151b 78%);border-bottom-color:#2a3541;}
 div:where(#buildDirectBody) :is(.basic-goal-brand-copy,.right-workspace-copy){gap:0;}
 div:where(#buildDirectBody) .trait-preset-form-heading>small,div:where(#buildDirectBody) .unit-slot-modal-heading small{display:none;}

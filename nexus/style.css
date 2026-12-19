@@ -126,11 +126,11 @@ html.nexus-builder-active {
 .gh-preset-trigger[data-status="error"] i{background:#e88a91;color:#42141b;}
 .gh-preset-trigger:is([data-status="changed"],[data-status="migration"],[data-status="error"]):not([aria-expanded="true"]){animation:nexusPresetPulse 2.6s ease-in-out infinite;}
 @keyframes nexusPresetPulse{0%,100%{box-shadow:0 0 3px 0 currentColor;}50%{box-shadow:0 0 12px 1px currentColor;}}
-@media(prefers-reduced-motion:reduce){.gh-preset-trigger{animation:none!important;}.global-header :is(.gh-tool-btn,.gh-nav-btn,.gh-icon-btn),.nexus-independent-menu button{transition:none;}}
-/* 태블릿·모바일에서는 GRID 다운로드 및 독립창 메뉴을 숨긴다. 독립 창 내부의 닫기 버튼은 유지. */
+@media(prefers-reduced-motion:reduce){.gh-preset-trigger{animation:none!important;}.global-header :is(.gh-tool-btn,.gh-nav-btn,.gh-icon-btn){transition:none;}}
+/* 태블릿·모바일에서는 GRID 다운로드와 글자 크기 조절을 숨긴다. */
 @media (max-width:1024px),
        (hover:none) and (pointer:coarse) and (max-width:1366px) {
-    body .global-header :is(#btnBuildStandalone,.gh-fontsize-ctrl):not(:where(#buildDirectBody, #buildDirectBody *)) { display:none!important; }
+    body .global-header :is(#btnGridDownload,.gh-fontsize-ctrl):not(:where(#buildDirectBody, #buildDirectBody *)) { display:none!important; }
 }
 .gh-fontsize-ctrl:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative; }
 .gh-fontsize-popup:not(:where(#buildDirectBody, #buildDirectBody *)) { position:absolute; right:0; top:calc(100% + 9px); z-index:1; display:grid; gap:12px; width:218px; padding:12px; border:1px solid var(--gh-popup-border); border-radius:10px; background:var(--gh-popup-bg); color:var(--gh-text); box-shadow:0 12px 28px #0009; white-space:nowrap; }
@@ -182,17 +182,6 @@ html.nexus-builder-active {
     .gh-left:not(:where(#buildDirectBody, #buildDirectBody *)) { margin:0; }
 }
 
-/* 독립창 실행 메뉴 */
-.nexus-independent-menu:not(:where(#buildDirectBody, #buildDirectBody *)){position:fixed;top:48px;right:26px;z-index:9500;display:grid;gap:3px;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 64px);overflow-y:auto;padding:8px;border:1px solid var(--gh-popup-border);border-radius:10px;background:var(--gh-popup-bg);box-shadow:0 16px 40px #000a;}
-.nexus-independent-menu .gh-popup-heading:not(:where(#buildDirectBody, #buildDirectBody *)){justify-content:space-between;padding:5px 8px 9px;margin-bottom:2px;}
-.nexus-independent-menu .gh-menu-divider:not(:where(#buildDirectBody, #buildDirectBody *)){height:1px;background:var(--gh-divider);margin:3px 5px;}
-.nexus-independent-menu button:not(:where(#buildDirectBody, #buildDirectBody *)){display:grid;grid-template-columns:22px minmax(0,1fr) 15px;align-items:center;gap:9px;width:100%;min-height:40px;padding:8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--gh-text);text-align:left;font-size:12px;line-height:1.4;transition:background .18s,border-color .18s,color .18s;}
-.nexus-independent-menu .gh-menu-glyph:not(:where(#buildDirectBody, #buildDirectBody *)){width:22px;height:22px;color:var(--gh-accent);}
-.nexus-independent-menu .gh-launch-glyph:not(:where(#buildDirectBody, #buildDirectBody *)){width:15px;height:15px;color:var(--gh-muted);}
-.nexus-independent-menu button:hover:not(:where(#buildDirectBody, #buildDirectBody *)){background:var(--gh-hover-bg);border-color:var(--gh-hover-border);color:var(--gh-active-text);}
-.nexus-independent-menu button:focus-visible:not(:where(#buildDirectBody, #buildDirectBody *)){background:var(--gh-hover-bg);border-color:var(--gh-active-border);outline:none;color:var(--gh-active-text);}
-.nexus-independent-menu button:active:not(:where(#buildDirectBody, #buildDirectBody *)){background:var(--gh-active-bg);border-color:var(--gh-active-border);}
-@media(max-width:767px){.nexus-independent-menu:not(:where(#buildDirectBody, #buildDirectBody *)){right:12px;}}
 
 /* 헤더 레이아웃별 반응형 배치 */
 .global-header[data-nexus-layout="rail"] .gh-right:not(:where(#buildDirectBody, #buildDirectBody *)){flex-direction:column;align-items:flex-start;gap:8px;}
@@ -213,20 +202,17 @@ html.nexus-builder-active {
 
 /* 작업 공간 구조 / 화면별 표시 */
 
-.main-layout[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)),.builder-direct-pane[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-independent-menu[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
+.main-layout[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)),.builder-direct-pane[hidden]:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
 html.nexus-builder-active:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-builder-active body:not(:where(#buildDirectBody, #buildDirectBody *)){height:100%;height:100dvh;min-height:0;overflow:hidden;}
 html.nexus-builder-active body:not(:where(#buildDirectBody, #buildDirectBody *)){display:flex;flex-direction:column;}
 /* 모바일·태블릿의 기본 새로고침 제스처를 문서 스크롤 경계까지 전달한다. */
 @media (any-pointer:coarse) {
-    html.nexus-builder-active:not(.nexus-builder-standalone):has(#buildDirectBody:is(.is-mobile,.is-tablet)),
-    html.nexus-builder-active:not(.nexus-builder-standalone):has(#buildDirectBody:is(.is-mobile,.is-tablet)) body:not(:where(#buildDirectBody, #buildDirectBody *)){overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;}
+    html.nexus-builder-active:has(#buildDirectBody:is(.is-mobile,.is-tablet)),
+    html.nexus-builder-active:has(#buildDirectBody:is(.is-mobile,.is-tablet)) body:not(:where(#buildDirectBody, #buildDirectBody *)){overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;}
 }
 html.nexus-builder-active .global-header:not(:where(#buildDirectBody, #buildDirectBody *)){position:relative;inset:auto;flex-shrink:0;}
 .builder-direct-pane:not(:where(#buildDirectBody, #buildDirectBody *)){position:relative;flex:1 1 0;min-height:0;min-width:0;width:100%;overflow:hidden;background:#000;contain:layout paint;}
 .builder-direct-body{min-width:0;width:100%;height:100%;}
-html.nexus-builder-standalone:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-builder-standalone body:not(:where(#buildDirectBody, #buildDirectBody *)){height:100%;min-height:100%;overflow:hidden;}
-.nexus-builder-standalone #globalHeader:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-builder-standalone #mainLayout:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-builder-standalone #nexusBootScreen:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-builder-standalone #independentWindowMenu:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
-.nexus-builder-standalone .builder-direct-pane:not(:where(#buildDirectBody, #buildDirectBody *)){contain:none;overflow-y:auto;}
 
 .main-layout:not(:where(#buildDirectBody, #buildDirectBody *)) { margin:48px 0 0; width:100%; height:calc(100dvh - 48px); padding:var(--board-header-gap) 30px 8px; display:grid; grid-template-columns:minmax(0,1fr) 344px; grid-template-rows:minmax(0,1fr); grid-template-areas:"content inspector"; column-gap:28px; row-gap:20px; min-width:0; overflow:hidden; }
 .hud-panel:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-direction:column; min-width:0; min-height:0; }
@@ -237,18 +223,6 @@ html.nexus-builder-standalone:not(:where(#buildDirectBody, #buildDirectBody *)),
 .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:inspector; gap:14px; overflow-y:auto; overflow-x:hidden; min-height:0; }
 .build-inspector>*:not(:where(#buildDirectBody, #buildDirectBody *)) { flex-shrink:0; background:#0d0e12; border:1px solid #c5a66d; border-radius:15px; }
 .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)) { min-width:0; padding:16px 0 8px; border-color:#454039; }
-/* 전체 통합 독립창: 넥서스 필요 재료와 빌더를 하나의 세로 스크롤 문서로 배치. */
-html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *)),html.nexus-combined-standalone body:not(:where(#buildDirectBody, #buildDirectBody *)){height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden;}
-.nexus-combined-standalone .global-header:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-left:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-cart:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .panel-right:not(:where(#buildDirectBody, #buildDirectBody *)),.nexus-combined-standalone .recipe-tooltip:not(:where(#buildDirectBody, #buildDirectBody *)){display:none!important;}
-.nexus-combined-standalone .main-layout:not(:where(#buildDirectBody, #buildDirectBody *)){display:block;width:100%;min-width:0;height:auto;min-height:0;margin:0;padding:10px 10px 0;overflow:visible;}
-.nexus-combined-standalone .build-inspector:not(:where(#buildDirectBody, #buildDirectBody *)){display:block;width:100%;min-height:0;max-height:none;overflow:visible;background:transparent;border:0;border-radius:0;}
-.nexus-combined-standalone .build-overview:not(:where(#buildDirectBody, #buildDirectBody *)){background:#111216;border:1px solid #b59a67;border-radius:13px;}
-.nexus-combined-standalone .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)){display:block;}
-.nexus-combined-standalone .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *)){font-size:0;}
-.nexus-combined-standalone .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *))::after{content:'필요 재료';font-size:14px;}
-.nexus-combined-standalone .builder-direct-pane:not(:where(#buildDirectBody, #buildDirectBody *)){position:relative;contain:none;width:calc(100% - 20px);height:auto;margin:0 10px 10px;overflow:visible;background:transparent;}
-.nexus-combined-standalone .builder-direct-body{height:auto;}
-@media(max-width:767px){.nexus-combined-standalone .main-layout:not(:where(#buildDirectBody, #buildDirectBody *)){padding:8px 8px 0;}.nexus-combined-standalone .builder-direct-pane:not(:where(#buildDirectBody, #buildDirectBody *)){width:calc(100% - 16px);margin:0 8px 8px;}}
 .build-materials:not(:where(#buildDirectBody, #buildDirectBody *)) { padding:0 16px 16px; }
 .build-materials summary:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none; padding:3px 0 12px; color:#e4d5bd; font-size:14px; cursor:pointer; }
 .build-materials summary:not(:where(#buildDirectBody, #buildDirectBody *))::-webkit-details-marker { display:none; }
@@ -555,10 +529,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 /* 나의 조합 / 필요 재료 / 정수 / 선택 유닛 목록 */
 .inspector-heading:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:16px 18px 10px; flex-shrink:0; }
 .inspector-heading h2:not(:where(#buildDirectBody, #buildDirectBody *)) { font-size:calc(15px * var(--fs-scale)); letter-spacing:-.5px;  color:#ead7ad; }
-.inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { position:relative; flex-shrink:0; }
-@media (max-width:1024px), (min-width:1025px) and (max-aspect-ratio:11/10), (hover:none) and (pointer:coarse) {
-    html:not(.nexus-combined-standalone) .inspector-window-controls:not(:where(#buildDirectBody, #buildDirectBody *)) { display:none; }
-}
 .cart-list-heading:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:0 17px 7px; }
 .cart-list-heading h3:not(:where(#buildDirectBody, #buildDirectBody *)) { flex:none; font-size:calc(15px * var(--fs-scale)); letter-spacing:-.5px; color:#ead7ad; }
 .cart-list-heading #cartHeaderActions { margin-left:auto; min-width:0; }
@@ -690,7 +660,7 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 }
 @media(prefers-reduced-motion:reduce){.global-header .gh-right .gh-tool-btn[data-nexus-tooltip]:not(:where(#buildDirectBody, #buildDirectBody *))::after,.uc-card-actions :is(.uc-fav-btn,.uc-copy-btn)[data-nexus-tooltip]:not(:where(#buildDirectBody, #buildDirectBody *))::after{transition:none;}}
 
-/* 공통 토스트 알림 · 빌더/넥서스/독립 창 */
+/* 공통 토스트 알림 · 빌더/넥서스 */
 #toastRoot{position:fixed;inset:auto auto calc(16px + env(safe-area-inset-bottom,0px)) 50%;margin:0;padding:0;border:0;background:transparent;overflow:visible;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(420px,calc(100% - 32px));box-sizing:border-box;font-family:inherit;}
 #toastRoot .toast{box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) var(--ui-x-size);align-items:start;gap:10px;width:100%;max-width:100%;padding:12px 10px 12px 14px;border:1px solid #405163;border-radius:10px;background:#141b20;color:#aabfd5;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:calc(13px * var(--app-font-scale,var(--fs-scale,1)));line-height:1.45;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;overflow-wrap:anywhere;text-shadow:none;pointer-events:auto;}
 #toastRoot .toast.show{opacity:1;transform:translateY(0);}
@@ -720,9 +690,6 @@ html.nexus-combined-standalone:not(:where(#buildDirectBody, #buildDirectBody *))
 @media(max-width:760px){#ghLogoText .gh-wordmark{width:93px;height:18px}}
 
 #toastRoot .toast.warn .toast-copy span{white-space:pre-line;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-
-.nexus-independent-menu button[data-action="openGridDownload"]{color:#75ebdb;background:#102b30;border-color:#25575a;font-weight:700;margin-bottom:4px}
-.nexus-independent-menu [data-action="openGridDownload"] :is(.gh-menu-glyph,.gh-launch-glyph){color:inherit}
 
 #toastRoot .version-notice .toast-copy strong{font-size:13px;line-height:1.45}
 #toastRoot .version-notice .toast-copy span,#toastRoot .version-notice .toast-action{font-size:12px;line-height:1.45}

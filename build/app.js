@@ -2241,9 +2241,7 @@ function focusTraitInputRow(row, hostScroll, pageX, pageY) {
     }
     if (typeof next.select === 'function') next.select();
     if (host) host.scrollTop = hostScroll;
-    const page =
-      window.NEXUS_WINDOW_MODE === 'combined' ? window : window.NEXUS_WINDOW_MODE === 'builder' ? DPS_ROOT : DPS_BODY;
-    page.scrollTo(pageX, pageY);
+    DPS_BODY.scrollTo(pageX, pageY);
     return true;
   };
   setTimeout(() => {
@@ -2271,10 +2269,7 @@ function bindTraitInputEvents() {
       const nextRow = getNextTraitInputRow(input, dir);
       const host = getTraitScrollHost();
       const hostScroll = host ? host.scrollTop : 0;
-      const page =
-        window.NEXUS_WINDOW_MODE === 'combined' ? window : window.NEXUS_WINDOW_MODE === 'builder' ? DPS_ROOT : DPS_BODY;
-      const pageX = page === window ? window.scrollX : page.scrollLeft;
-      const pageY = page === window ? window.scrollY : page.scrollTop;
+      const pageX = DPS_BODY.scrollLeft, pageY = DPS_BODY.scrollTop;
       traitKeyNavGuardUntil = Date.now() + 250;
       commitTraitInput(input);
       focusTraitInputRow(nextRow, hostScroll, pageX, pageY);
@@ -2488,7 +2483,7 @@ function clearAll() {
   }
 }
 /* ── 11 · 화면 설정·승단 ── */
-/* 11-A · 넥서스 공통 글씨 크기 설정 · 메인/독립 창 동기화 */
+/* 11-A · 넥서스 공통 글씨 크기 설정 · 탭 간 동기화 */
 function getFontScale() {
   const raw = DPS_ROOT.style.getPropertyValue('--app-font-scale');
   const scale = parseFloat(raw);
@@ -2525,7 +2520,6 @@ window.NEXUS_SET_BUILDER_FONT_SCALE = (scale) => applyFontScale(scale, { fromHos
 window.addEventListener('storage', (event) => {
   if (event.key === DPS_CONFIG.storage.fontKey) loadFontScale();
 });
-window.NEXUS_PREPARE_BUILDER_WINDOW = () => saveState({ silent: true });
 /* 11-B · 더제로 승단 행 정의·선택지 생성 */
 
 const ZERO_PENANCE_ROWS = [
@@ -3262,17 +3256,15 @@ function initAppSelectDropdowns() {
     const rect = activeButton.getBoundingClientRect();
     const viewport = window.visualViewport;
     const pane = DPS_ROOT.getBoundingClientRect();
-    const contained = !window.DPS_STANDALONE_VIEW;
-    const originX = contained ? pane.left : 0,
-      originY = contained ? pane.top : 0;
+    const originX = pane.left, originY = pane.top;
     const viewTop = Math.max(originY, viewport ? viewport.offsetTop : 0);
     const viewLeft = Math.max(originX, viewport ? viewport.offsetLeft : 0);
     const viewBottom = Math.min(
-      contained ? pane.bottom : window.innerHeight,
+      pane.bottom,
       viewport ? viewport.offsetTop + viewport.height : window.innerHeight
     );
     const viewRight = Math.min(
-      contained ? pane.right : window.innerWidth,
+      pane.right,
       viewport ? viewport.offsetLeft + viewport.width : window.innerWidth
     );
     const viewHeight = Math.max(0, viewBottom - viewTop),
@@ -3289,7 +3281,7 @@ function initAppSelectDropdowns() {
     menu.style.left = `${Math.round(left - originX)}px`;
     menu.style.top = openAbove ? 'auto' : `${Math.round(rect.bottom - originY + 5)}px`;
     menu.style.bottom = openAbove
-      ? `${Math.round((contained ? pane.bottom : window.innerHeight) - rect.top + 5)}px`
+      ? `${Math.round(pane.bottom - rect.top + 5)}px`
       : 'auto';
     menu.classList.toggle('opens-up', openAbove);
   }

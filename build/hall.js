@@ -1243,7 +1243,7 @@ ${cardCore(r, rank, metrics)}
     cardMetricCache.clear();
     overlay.hidden = true;
     DPS_BODY.classList.remove('hof-modal-open');
-    const trigger = document.getElementById(window.NEXUS_WINDOW_MODE === 'main' ? 'btnGlobalPreset' : 'hofOpen');
+    const trigger = document.getElementById('btnGlobalPreset');
     if (trigger && !trigger.hidden) trigger.focus({ preventScroll: true });
   }
   function sync() {
@@ -1289,10 +1289,6 @@ ${cardCore(r, rank, metrics)}
     const trigger = document.getElementById('hofOpen');
     overlay = $('hofOverlay');
     if (!trigger || !overlay) return;
-    if (window.NEXUS_WINDOW_MODE !== 'main') {
-      trigger.className = 'ui-toolbar-btn';
-      $('dpsCompareOpen').before(trigger);
-    }
     body = el('[data-hof-body]');
     const creatorPrompt = $('hofCreatorAuthDialog');
     creatorPrompt.addEventListener('keydown', (event) => {

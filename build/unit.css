@@ -182,13 +182,6 @@ div:where(#buildDirectBody).is-mobile .dps-base-unit-fixed-qty,div:where(#buildD
 div:where(#buildDirectBody).is-mobile .dps-base-unit-qty-control,div:where(#buildDirectBody).is-narrow-mobile .dps-base-unit-qty-control{grid-template-columns:38px minmax(38px,1fr) 38px;gap:4px;}
 div:where(#buildDirectBody).is-mobile .dps-base-unit-setting-input,div:where(#buildDirectBody).is-mobile .dps-base-unit-setting-select,div:where(#buildDirectBody).is-mobile .dps-base-unit-option-btn,div:where(#buildDirectBody).is-narrow-mobile .dps-base-unit-setting-input,div:where(#buildDirectBody).is-narrow-mobile .dps-base-unit-setting-select,div:where(#buildDirectBody).is-narrow-mobile .dps-base-unit-option-btn{height:33px;min-height:33px;font-size:calc(11.25px * var(--app-font-scale));}
 div:where(#buildDirectBody).is-mobile .dps-base-unit-void-power-control,div:where(#buildDirectBody).is-narrow-mobile .dps-base-unit-void-power-control{height:33px;}
-section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-summary-row{min-width:0;}
-@container (max-width:520px){
-  section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-top{grid-template-columns:repeat(2,minmax(0,1fr));}
-  section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-top .dps-base-unit-context{grid-column:1/-1;min-height:82px;border-right:0;border-bottom:1px solid #304158;}
-  section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-top .unit-summary-stage{border-right:1px solid #304158;}
-  section:where(#buildDirectPane)[data-dps-standalone-view] .dps-base-unit-results{grid-template-columns:repeat(3,minmax(0,1fr));}
-}
 div:where(#buildDirectBody) .unit-basic-summary{min-width:0;margin:0;border:0;border-radius:0;background:transparent;overflow-x:auto;overflow-y:hidden;}
 div:where(#buildDirectBody) .unit-basic-summary table{width:100%;min-width:590px;table-layout:fixed;border-collapse:collapse;font-size:calc(11.25px * var(--app-font-scale));line-height:1.23;text-align:center;color:#dceefa;}
 div:where(#buildDirectBody) .unit-basic-number{width:12%;}

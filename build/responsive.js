@@ -11,26 +11,6 @@
     'is-narrow-mobile',
     'is-tabbed',
   ];
-  // 독립 창은 자체 페이지이므로 원본 모바일 탭 재배치를 적용하지 않는다.
-  if (window.DPS_STANDALONE_VIEW) {
-    const init = () => {
-      DPS_ROOT.style.setProperty('--dps-vh', `${window.innerHeight / 100}px`);
-      DPS_ROOT.style.setProperty('--dps-vw', `${(DPS_ROOT.clientWidth || window.innerWidth) / 100}px`);
-      for (const el of [DPS_BODY, DPS_ROOT]) {
-        el.classList.remove(...MODES);
-        el.classList.add('is-pc-landscape');
-      }
-      window.DpsHall?.sync();
-      window.__dpsResponsiveLayoutReady = true;
-      window.dpsMarkResponsiveLayoutReady?.();
-    };
-    window.dpsSyncResponsiveLayout = init;
-    window.addEventListener('resize', init, { passive: true });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-    else init();
-    return;
-  }
-
   /* ── 01 · 반응형 상태·측정·복원 ── */
   const TABBED_PAGES = [
     { key: 'basic', label: '기본 설정', selectors: ['.col-left'] },

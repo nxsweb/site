@@ -187,7 +187,7 @@
       const diagnostic=event.category==='grid'||actualTitle.startsWith('GRID 진단 · ');
       return {title:actualTitle,author:actualAuthor,handle,body:actualBody,detail,diagnostic};
     }
-    if(event.kind==='error'){
+    if(event.kind==='error'&&!original.startsWith('시스템 주의 · ')){
       const [heading,...lines]=original.split('\n'),divider=heading.lastIndexOf(' · ');
       if(divider>=0){const type=heading.slice(divider+3);return {title:heading.slice(0,divider)||'시스템 오류',detail:lines.length?(lines.some(line=>line.startsWith('오류 유형:'))?lines.join('\n'):[type,...lines].join('\n')):[type,'상세 원인 미수집'].join('\n')};}
     }
@@ -729,12 +729,13 @@
       row.dataset.eventId=event.id;row.dataset.kind=event.kind;
       if(linkedKinds.has(event.kind))row.dataset.link='true';
       if(expandable)row.setAttribute('aria-expanded',String(expanded));
-      row.setAttribute('aria-label',(eventKinds[event.kind]||'운영 알림')+' · '+presentation.title);
+      const warning=event.kind==='error'&&event.detail?.startsWith('시스템 주의 · ');
+      const kind=warning?'시스템 주의':eventKinds[event.kind]||'운영 알림',prefix=kind+' · ';
+      row.setAttribute('aria-label',kind+' · '+presentation.title);
       const glyph=element('span',undefined,'nx-admin-event-glyph');glyph.append(icon(eventIcons[event.kind]));
-      const kind=eventKinds[event.kind]||'운영 알림',prefix=kind+' · ';
       const subject=presentation.title.startsWith(prefix)?presentation.title.slice(prefix.length):presentation.title;
       const content=element('span',undefined,'nx-admin-event-content'),title=element('strong',event.kind==='feedback'?(presentation.diagnostic?'GRID 진단 · '+(presentation.author||'플레이어 미기록'):state.stream==='feedback'?presentation.title:'건의사항 · '+(presentation.author||'작성자 미기록')):subject||kind,'nx-admin-event-description');
-      const sub=element('small',(event.kind==='feedback'?(presentation.diagnostic?presentation.title.replace(/^GRID 진단 · /,''):(feedbackLabels.category[event.category]||'분류 미기록')):(eventKinds[event.kind]||'운영 알림')),'nx-admin-event-title');sub.dataset.kind=event.kind;
+      const sub=element('small',(event.kind==='feedback'?(presentation.diagnostic?presentation.title.replace(/^GRID 진단 · /,''):(feedbackLabels.category[event.category]||'분류 미기록')):kind),'nx-admin-event-title');sub.dataset.kind=event.kind;
       if(state.stream!=='feedback'&&event.kind==='feedback'&&event.feedbackId&&event.createdAt<alertDay())sub.append(' · 처리 대기');
       if(['restriction-add','restriction-release'].includes(event.kind)&&event.detail&&(event.actionNumber||event.detail.includes('\n'))){
         const names=event.detail.split('\n').map(line=>line.split(' · ')[0]);
@@ -745,7 +746,7 @@
         content.classList.add('restrictionSummary');content.append(title,sub,counts);
 
       }else content.append(title,sub);
-      const priority=event.kind==='error'?'시스템 오류':['outage','restriction-add','restriction-auto'].includes(event.kind)?'중요':['deletion'].includes(event.kind)?'주의':'';
+      const priority=warning?'주의':event.kind==='error'?'시스템 오류':['outage','restriction-add','restriction-auto'].includes(event.kind)?'중요':['deletion'].includes(event.kind)?'주의':'';
       if(priority){
         title.prepend(element('span',priority,'priority'+(priority==='주의'?' caution':'')));
         row.setAttribute('aria-label',priority+' · '+row.getAttribute('aria-label'));
@@ -1049,9 +1050,11 @@
   function sampleRow(){return samples.find(item=>item.id===sampleKind.value);}
   function renderSample(){
     const row=sampleRow();
+    sampleKind.replaceChildren(element('span',row?.label||'예시 없음'),icon('chevron'));
+    sampleKind.setAttribute('aria-label','알림 예시 선택 · '+sampleKind.textContent);
     get('nxSampleTitle').textContent=row?'[테스트] '+row.notificationTitle:'알림 예시를 불러올 수 없습니다.';
     get('nxSampleBody').textContent=row?.notificationBody||'서비스 상태를 새로고침하세요.';
-    sampleSend.textContent=isApp?'이 기기로 받기':'이 브라우저로 받기';
+    sampleSend.querySelector('span').textContent=isApp?'이 기기로 받기':'이 브라우저로 받기';
     const supported=isApp||(window.isSecureContext&&'Notification' in window);
     sampleSend.disabled=!row||!supported||sampleSend.hasAttribute('aria-busy');
     get('nxSampleHint').textContent=!supported?'이 브라우저에서는 미리보기만 지원합니다.':
@@ -1062,12 +1065,17 @@
     const next=Array.isArray(rows)?rows.filter(r=>r?.id&&r.label&&r.notificationTitle&&r.notificationBody):[];
     if(samples.length&&JSON.stringify(next)===JSON.stringify(samples))return;
     samples=next;
-    sampleKind.replaceChildren(...samples.map(row=>new Option(row.label,row.id)));
+    if(menuAnchor===sampleKind)closeKindMenu();
     sampleKind.disabled=!samples.length;
     sampleKind.value=samples.some(r=>r.id===prev)?prev:(samples.find(r=>r.id==='grid-auth')||samples[0])?.id||'';
     renderSample();
   }
-  sampleKind.addEventListener('change',()=>{note('nxSampleNote');renderSample();});
+  sampleKind.addEventListener('click',()=>openOptions(sampleKind,samples.map(row=>[row.id,row.label]),sampleKind.value,value=>{
+    sampleKind.value=value;note('nxSampleNote');renderSample();
+  }));
+  sampleKind.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();sampleKind.click();}
+  });
   sampleSend.addEventListener('click',async()=>{
     const row=sampleRow(), epoch=generation;
     if(!row||sampleSend.disabled||!token())return;
@@ -1234,12 +1242,12 @@
   });
   function renderChecks() {
     renderSystemNav();
-    const results=[...state.checks.values()].sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
-
     resultsBody.hidden=systemSection!=='checks'||!(state.showingChecks||state.emergencyPanel);
     get('nxStoragePage').hidden=systemSection!=='storage';
     get('nxWebSettings').hidden=systemSection!=='settings';
     dialog.querySelector('.nx-admin-check-emergency').hidden=systemSection!=='checks'||!state.emergencyPanel;
+    if(systemSection!=='checks'){presentCheck();return;}
+    const results=[...state.checks.values()].sort((a,b)=>Number(a.state==='ok')-Number(b.state==='ok'));
     get('nxAdminOpenResults').hidden=false;get('nxAdminOpenResults').disabled=!!state.activeCheck||!results.length;renderServiceCards();
     const copy=dialog.querySelector('[data-admin-action="copy"]');
     resultsBody.querySelector('h3').textContent=state.activeCheck?'점검 중':'점검 결과';
@@ -1300,16 +1308,16 @@
       title:item.displayName||(item.name==='Worker'?'NEXUS API':item.name),icon:serviceIcons[item.name],state:item.state,
       detail:discordSummary(item)||detailText(item.detail),check:checkOf[item.name]
     }));
-    const issues=cards.filter(card=>card.state!=='ok');
-    const unknown=cards.filter(c=>c.state==='unknown').length;
-    get('nxHealthCount').replaceChildren(...[['정상',cards.length-issues.length,'success'],['확인 필요',issues.length-unknown,'attention'],['미점검',unknown,'quiet']].map(([label,n,tone])=>{
+    const issues=cards.filter(card=>card.state==='warn'||card.state==='error');
+    const unknown=cards.filter(c=>!['warn','error','ok'].includes(c.state)).length;
+    get('nxHealthCount').replaceChildren(...[['정상',cards.filter(c=>c.state==='ok').length,'success'],['확인 필요',issues.length,'attention'],['미점검',unknown,'quiet']].map(([label,n,tone])=>{
       const item=element('span',label+' '),value=element('b',n);value.style.color='var(--'+(n?tone:'quiet')+')';item.append(value);return item;
     }));
     get('nxHealthTime').textContent=state.statusAt?new Date(state.statusAt).toTimeString().slice(0,5)+' 기준':'조회 대기';
     get('nxIssueOnly').setAttribute('aria-pressed',String(!!state.issuesOnly));get('nxIssueOnly').textContent=state.issuesOnly?'전체 보기':'문제만 보기';
     if(!issues.length&&state.issuesOnly){
       const empty=element('div',undefined,'serviceEmpty');
-      empty.append(icon('check'),element('strong','전체 정상'));
+      empty.append(icon('check'),element('strong',unknown?'확인 필요 항목 없음 · 미점검 '+unknown+'개':'전체 정상'));
       root.replaceChildren(empty);return;
     }
     const group=(title,rows)=>{
@@ -2572,11 +2580,14 @@
         else schedulePoll();}
     }
   }
+  let statusRequest=0;
   async function fetchStatus(epoch) {
+    const request=++statusRequest;
     try {
       const data=await api('status?counts=0&extended=1');
-      if(!active(epoch))return;
+      if(!active(epoch)||request!==statusRequest)return;
       if(!Array.isArray(data.items))throw Error('서비스 상태 응답 형식 오류');
+      if(data.eventsChanged){invalidateList('events');if(tab==='events')void refresh(false);}
       loadSamples(data.bannerSamples);
       state.testKinds=Array.isArray(data.testKinds)?data.testKinds:null;state.apiVersion=data.apiVersion||data.items.find(item=>item.name==='Worker')?.detail?.match(/\bV\d+\b/)?.[0]||'';syncTestSupport();
       state.statuses=services.map(name=>data.items.find(item=>item.name===name)||{name,state:'unknown',detail:'미점검'});state.statusAt=Date.now();
@@ -2584,9 +2595,9 @@
         const match=state.statuses.find(item=>item.name==='D1'&&item.state==='ok')?.detail.match(/^기록 (\d+) · 삭제 대기 (\d+) · \d+ms$/);
         if(match){state.counts={total:Number(match[1]),pending:Number(match[2])};renderCounts();}
       }
-      note('nxAdminStatusNote');renderDashboard();renderEmergency();if(tab==='checks'&&!state.showingChecks)renderChecks();else renderServiceCards();
+      note('nxAdminStatusNote');renderDashboard();renderEmergency();if(tab==='checks'&&systemSection==='checks')renderServiceCards();
     }catch(error){
-      if(active(epoch)){note('nxAdminStatusNote','서비스 상태 조회 실패 · '+error.message);state.statuses=services.map(name=>({name,state:name==='Worker'?'error':'unknown',detail:'상태 조회 실패'}));state.statusAt=0;renderDashboard();renderEmergency();if(tab==='checks'&&!state.showingChecks)renderChecks();else renderServiceCards();}
+      if(active(epoch)&&request===statusRequest){note('nxAdminStatusNote','서비스 상태 조회 실패 · '+error.message);state.statuses=services.map(name=>({name,state:name==='Worker'?'error':'unknown',detail:'상태 조회 실패'}));state.statusAt=0;renderDashboard();renderEmergency();if(tab==='checks'&&systemSection==='checks')renderServiceCards();}
     }
   }
   async function clearEvents(box,range){
@@ -2625,7 +2636,7 @@
         if(!data.hasMore||!valid.length)break;
       }
       if(!active(epoch))return;
-      if(changed&&!force)invalidateLists();else if(tab==='events')invalidateList('events');if(tab==='events'&&!state.feedbackFocus?.busy&&!listState('events').loading)await loadEvents(listState('events').page,true);if(changed&&tab==='checks'&&!state.showingChecks)renderChecks();
+      if(changed&&!force)invalidateLists();else if(tab==='events')invalidateList('events');if(tab==='events'&&!state.feedbackFocus?.busy&&!listState('events').loading)await loadEvents(listState('events').page,true);
     }catch(error){if(active(epoch))feedNotice(error.status===404?'Worker에 운영 알림 API를 적용해야 합니다.':'운영 알림 조회 실패 · '+error.message);}
   }
   async function run(path,body) {
@@ -2648,8 +2659,16 @@
       if(path==='check'){
         if(!Array.isArray(result.results)||!result.results.length)throw Error('점검 응답 형식 오류');
         for(const entry of result.results)state.checks.set(entry.name,entry);state.checkAt=Date.now();
-        await fetchStatus(epoch);
-        if(!active(epoch))return;
+        if(!state.statusAt){
+          await fetchStatus(epoch);
+          if(!active(epoch))return;
+        }
+        statusRequest++;
+        if(result.eventsChanged)invalidateList('events');
+        if(services.every(name=>state.checks.has(serviceChecks[name]))){
+          state.statusAt=state.checkAt;
+          note('nxAdminStatusNote');
+        }
         for(const item of state.statuses){
           const entry=state.checks.get(serviceChecks[item.name]);
           if(!entry)continue;
@@ -2848,6 +2867,7 @@ if(!kindMenu.hidden&&!kindMenu.contains(event.target)&&!menuAnchor?.contains(eve
 
   for(const control of dialog.querySelectorAll('[data-native-settings-tab]'))control.addEventListener('click',()=>{
     if(!token()||busy||state.moderation.busy||state.feedbackFocus?.busy)return;
+    if(tab==='checks'&&systemSection===control.dataset.nativeSettingsTab&&!state.showingChecks&&!state.emergencyPanel){scroll.scrollTop=0;return;}
     state.emergencyPanel=false;get('adminEmergencyKey').value='';systemSection=control.dataset.nativeSettingsTab;scroll.scrollTop=0;state.showingChecks=false;
     if(tab!=='checks')selectTab('checks');
     renderChecks();renderPageHead();if(systemSection==='storage')void loadStorage();

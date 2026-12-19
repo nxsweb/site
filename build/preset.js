@@ -1630,8 +1630,8 @@ function setTraitPresetCustomSelectOpen(custom, open) {
     const rect = custom.getBoundingClientRect();
     const pane = DPS_ROOT.getBoundingClientRect();
     const availableBelow =
-      Math.min(window.innerHeight, window.DPS_STANDALONE_VIEW ? window.innerHeight : pane.bottom) - rect.bottom;
-    const availableAbove = rect.top - (window.DPS_STANDALONE_VIEW ? 0 : pane.top);
+      Math.min(window.innerHeight, pane.bottom) - rect.bottom;
+    const availableAbove = rect.top - pane.top;
     const opensUp = availableBelow < 205 && availableAbove > availableBelow;
     custom.classList.toggle('opens-up', opensUp);
     custom.style.setProperty(
@@ -2944,14 +2944,14 @@ function toggleTraitPresetManager() {
 }
 function openTraitPresetManager() {
   const overlay = $('traitPresetManagerOverlay');
-  if (window.NEXUS_WINDOW_MODE !== 'main' || !overlay || DPS_ROOT.hidden || !overlay.hidden) return;
+  if (!overlay || DPS_ROOT.hidden || !overlay.hidden) return;
   refreshTraitPresetControls();
   overlay.hidden = false;
   document.getElementById('btnGlobalPreset')?.setAttribute('aria-expanded', 'true');
   overlay.querySelector('.trait-preset-panel')?.focus({ preventScroll: true });
 }
 function openTraitPresetManagerIfUnloaded() {
-  if (window.NEXUS_WINDOW_MODE !== 'main' || DPS_ROOT.hidden) return;
+  if (DPS_ROOT.hidden) return;
   const store = loadTraitPresetStore();
   const id = loadTraitPresetStatusData().selectedTraitPresetId;
   if (!store.presets.some((preset) => preset.id === id)) openTraitPresetManager();

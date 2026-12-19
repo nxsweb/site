@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612190444"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "2612191424"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -45,19 +45,6 @@
         document.addEventListener('pointerdown', function(){
             document.documentElement.classList.remove('nexus-tab-focus');
         }, true);
-        // 독립창의 실행 모드는 메인 화면의 마지막 탭 설정과 분리한다.
-        var nexusWindowParams = new URLSearchParams(window.location.search);
-        var dpsWindowView = nexusWindowParams.get('dpsWindow');
-        window.NEXUS_WINDOW_MODE = nexusWindowParams.get('nexusStandalone') === 'all'
-            ? 'combined'
-            : (['board', 'utility', 'both'].includes(dpsWindowView) ? 'builder' : 'main');
-        if (window.NEXUS_WINDOW_MODE === 'builder') {
-            document.documentElement.classList.add('nexus-builder-standalone');
-            // 빌더 창에는 넥서스 엔진을 로드하지 않으므로 넥서스 부팅 상태를 남기지 않는다.
-            document.documentElement.classList.remove('nexus-booting');
-        } else if (window.NEXUS_WINDOW_MODE === 'combined') {
-            document.documentElement.classList.add('nexus-combined-standalone');
-        }
         window.NEXUS_STORAGE_KEYS = {
             saveData: "nexusSaveData",
             favorites: "nexusFavorites",
@@ -182,7 +169,7 @@
         <script>
         (function(){
             var states={
-                nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:4,loading:window.NEXUS_WINDOW_MODE!=='builder'},
+                nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:4,loading:true},
                 builder:{root:function(){return document.getElementById('buildDirectPane');},screen:'dpsBootScreen',prefix:'dps',record:'DPS_LAST_BOOT_ERROR',styles:'link[data-dps-boot-style]',styleCount:4,loading:false}
             };
             // Resource failures precede dependent initialization errors.
@@ -292,7 +279,6 @@
             window.nexusStartBoot=function(area,files,onComplete){
                 var state=states[area];state.loading=true;
                 var styles=waitForStyles(state.styles,state.styleCount).catch(function(error){report(state,'E1004',error,true);});
-                if(area==='builder' && window.NEXUS_WINDOW_MODE==='builder')styles=Promise.all([styles,waitForStyles(states.nexus.styles,states.nexus.styleCount).catch(function(error){report(state,'E1004',error,true);})]);
                 var scripts=area==='builder'?styles.then(function(){if(!state.error)return loadScripts(state,files);}):loadScripts(state,files);
                 Promise.all([styles,scripts]).then(function(){
                     function finish(){
@@ -315,7 +301,6 @@
                 if(!event.error)return;
                 var builder=/(?:^|\/)build\/[^/]+\.js(?:\?|$)/.test(event.filename||'');
                 var state=builder?states.builder:states.nexus;
-                if(!builder && window.NEXUS_WINDOW_MODE==='builder')return;
                 if(!state.ready && !state.failed)report(state,'E1001',event.error,false);
             },true);
         })();
@@ -402,7 +387,7 @@
             <div class="gh-right">
                 <button type="button" id="btnGlobalFeedback" class="gh-tool-btn gh-feedback-trigger" data-action="openCreatorInfo" aria-haspopup="dialog" aria-controls="creatorInfoDialog" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6L6 3H21V15L18 18H11L5 22V18H3Z M8 8H16 M8 12H13"/></svg><span>건의하기</span></button>
                 <button type="button" id="btnGlobalPreset" class="gh-tool-btn gh-preset-trigger" data-action="toggleBuilderPreset" aria-label="프리셋" aria-controls="traitPresetManagerOverlay" aria-expanded="false" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17"/></svg><span>프리셋</span><i aria-hidden="true"></i></button>
-                <button type="button" id="btnBuildStandalone" class="gh-tool-btn" data-action="toggleIndependentWindowMenu" aria-label="GRID 다운로드 및 독립창" aria-haspopup="menu" aria-controls="independentWindowMenu" aria-expanded="false" data-nexus-tooltip="GRID 다운로드 및 독립창"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5L4 3H22V15L20 17H2Z M12 17V21 M7 21H17"/></svg></button>
+                <a id="btnGridDownload" class="gh-tool-btn" href="https://nexus.nexus-db.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="NEXUS GRID 다운로드 (새 탭)" data-nexus-tooltip="NEXUS GRID 다운로드"><img src="./asset/brand/logo/grid-icon.png" width="24" height="24" alt=""></a>
                 <div class="gh-fontsize-ctrl">
                     <button type="button" class="gh-tool-btn gh-fontsize-trigger" data-action="toggleFontSizePopup" id="btnFontSizePopup" aria-label="글자 크기 조절" aria-controls="fontSizePopup" aria-expanded="false" data-nexus-tooltip="글자 크기 조절"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17 7.5 4 12.5 17M4.3 12.4h6.4M14.8 11.1c1.3-1.2 5.8-1.9 5.8 2.1V17m0-3.4h-3.2a2 2 0 0 0 0 4c1.5 0 3.2-1 3.2-2.4M2.5 21h19"/></svg></button>
                     <div id="fontSizePopup" class="gh-fontsize-popup" role="group" aria-label="글자 크기 조절" hidden>
@@ -536,9 +521,9 @@
       <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" data-native-settings-tab="tests" aria-pressed="false">알림 테스트</button><button type="button" id="nxManageStorage" data-native-settings-tab="storage" aria-pressed="false">데이터 관리</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
       <section id="discordTests" hidden><section id="nxBannerTest" aria-labelledby="nxSampleHeading">
         <div class="nxSampleTop"><h3 id="nxSampleHeading">기기 알림 미리보기</h3>
-        <select id="nxSampleKind" aria-label="알림 예시 선택" disabled><option>불러오는 중…</option></select></div>
+        <button type="button" id="nxSampleKind" class="nx-admin-control nx-admin-select" aria-label="알림 예시 선택" aria-haspopup="listbox" aria-expanded="false" aria-controls="nxAdminKindOptions" disabled>불러오는 중…</button></div>
         <div class="nxSampleContent"><div aria-live="polite"><strong id="nxSampleTitle"></strong><p id="nxSampleBody"></p></div>
-        <button type="button" class="nx-admin-control" id="nxSampleSend" disabled>이 기기로 받기</button></div>
+        <button type="button" class="nx-admin-control" id="nxSampleSend" data-symbol="send" disabled><span>이 기기로 받기</span></button></div>
         <p id="nxSampleHint" class="nx-admin-muted"></p><p id="nxSampleNote" class="nx-admin-note" role="status" hidden></p>
       </section>
       <h3>Discord 테스트 채널</h3><p id="nxTestServer"></p>
@@ -596,15 +581,6 @@
 </div>
 <div id="nxAdminKindOptions" role="listbox" aria-label="목록 조건" hidden></div><div id="nxAdminTooltip" role="tooltip" hidden></div>
 </dialog>
-        <div id="independentWindowMenu" class="nexus-independent-menu" role="menu" aria-label="GRID 다운로드 및 독립창" hidden>
-            <button type="button" role="menuitem" data-action="openGridDownload" aria-label="NEXUS GRID 다운로드 (새 탭)"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7 12 2.5 21 7 12 11.5 3 7ZM3 7v10l9 4.5 9-4.5V7M12 11.5v10M7.5 4.8l9 4.5v3.7"/></svg><span>NEXUS GRID 다운로드</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
-            <div class="gh-popup-heading" role="presentation"><span>독립창 실행</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></div>
-            <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="board"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3.5h18v17H3zM3 7.5h18M6.5 17v-3M10 17v-6M13.5 17v-4M17 17V9.5M6.5 5.5h.1M9 5.5h.1"/></svg><span>빌더 · 분석 보드</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
-            <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="utility"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h11m4 0h1M11 3.5h4v5h-4zM7 9.5h4v5H7zM15 15.5h4v5h-4z"/></svg><span>빌더 · 특성 유틸 관리</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
-            <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="both"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2zM2 7.5h20M12 7.5v12.5M5 16.5v-3M8 16.5v-6M14.5 11h5M14.5 16h5M17.5 9.5v3M16 14.5v3"/></svg><span>빌더 · 분석 보드 + 특성 유틸 관리</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
-            <div class="gh-menu-divider" role="separator"></div>
-            <button type="button" role="menuitem" data-action="openIndependentWindow" data-window-view="all"><svg class="gh-menu-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8zM5.5 7h3M7 5.5v3M15.5 8.5l3-3M6 18.5l2-3M16 17h2"/></svg><span>넥서스 + 빌더 전체 실행</span><svg class="gh-launch-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button>
-        </div>
         <!-- 11 · 유닛도감·선택 유닛·체크리스트 -->
         <main id="mainLayout" class="main-layout">
             <section class="panel-left hud-panel" id="panelLeft" aria-label="유닛도감">
@@ -638,7 +614,6 @@
                 <section class="build-overview" aria-label="정수와 필요 재료">
                     <div class="inspector-heading">
                         <div><h2>나의 조합</h2></div>
-                        <div class="inspector-window-controls"></div>
                     </div>
                     <div id="cartEssenceSummary" class="cart-essence-summary" aria-live="polite"></div>
                     <section class="panel-costboard" id="panelCostboard" aria-label="필요 재료">
@@ -1896,14 +1871,10 @@ function showToast(message, type='ok', durationMs, title, action){
     const DPS_ROOT=document.getElementById('buildDirectPane');
     const DPS_BODY=document.getElementById('buildDirectBody');
     window.DPS_BUILD_VERSION=window.APP_VERSION;
-    window.DPS_STANDALONE_VIEW=['board','utility','both'].includes(dpsWindowView) ? dpsWindowView : '';
-    if(window.DPS_STANDALONE_VIEW) DPS_ROOT.dataset.dpsStandaloneView=window.DPS_STANDALONE_VIEW;
 
     (function(){
         'use strict';
         var initialized=false;
-        var standalone=window.NEXUS_WINDOW_MODE==='builder';
-        var combined=window.NEXUS_WINDOW_MODE==='combined';
 
         function ensureBuilder(){
             if(initialized)return;
@@ -1921,7 +1892,7 @@ function showToast(message, type='ok', durationMs, title, action){
                 link.href=window.nexusAssetUrl(src);
                 document.head.appendChild(link);
             });
-            window.nexusStartBoot('builder',['common/player.js','common/feedback.js','common/record-report.js',...(standalone?['common/admin.js']:[]),'build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js','build/hall.js'],function(){
+            window.nexusStartBoot('builder',['common/player.js','common/feedback.js','common/record-report.js','build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js','build/hall.js'],function(){
                 if(typeof window.dpsStartApp==='function')window.dpsStartApp();
                 else window.dpsShowBootError('E1003',new Error('app start function missing'));
             });
@@ -1929,29 +1900,21 @@ function showToast(message, type='ok', durationMs, title, action){
         window.NEXUS_ACTIVATE_BUILDER=function(active){
             var main=document.getElementById('mainLayout');if(!main)return;
             var entering=DPS_ROOT.hidden;
-            DPS_ROOT.hidden=combined ? false : !active;
-            main.hidden=combined ? false : active;
-            document.documentElement.classList.toggle('nexus-builder-active',!!active && !combined);
+            DPS_ROOT.hidden=!active;
+            main.hidden=active;
+            document.documentElement.classList.toggle('nexus-builder-active',!!active);
             window.DpsHall?.sync();
-            if(active || combined){
+            if(active){
                 ensureBuilder();
                 window.dpsSyncResponsiveLayout?.();
                 if(entering && window.__dpsAppReady) window.DpsPreset?.openIfUnloaded();
             }
         };
-        if(standalone || combined){
-            var startBuilderWindow=function(){
-                if(standalone)document.title='개복디 빌더 · 독립창';
-                window.NEXUS_ACTIVATE_BUILDER(true);
-            };
-            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startBuilderWindow,{once:true});
-            else startBuilderWindow();
-        }
     })();
     </script>
 
         <script>
-        if(window.NEXUS_WINDOW_MODE!=='builder')window.nexusStartBoot('nexus',['common/player.js','common/feedback.js','common/record-report.js','common/admin.js','nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js']);
+        window.nexusStartBoot('nexus',['common/player.js','common/feedback.js','common/record-report.js','common/admin.js','nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js']);
     </script>
     </body>
 </html>

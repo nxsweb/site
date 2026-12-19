@@ -6,7 +6,7 @@ div:where(#buildDirectBody).is-mobile #hofOpen{display:none;}
 div:where(#buildDirectBody) .right-workspace-head #hofOpen svg{width:14px;height:14px;color:#e6c68f;}
 
 :where(#buildDirectPane) .hof-overlay{position:fixed;inset:0;z-index:20020;display:grid;place-items:center;padding:20px 24px;background:var(--ui-modal-backdrop-bg);backdrop-filter:var(--ui-modal-backdrop-blur);-webkit-backdrop-filter:var(--ui-modal-backdrop-blur);}
-html:not(.nexus-builder-standalone,.nexus-combined-standalone) :where(#buildDirectPane) .hof-overlay{position:absolute;}
+html :where(#buildDirectPane) .hof-overlay{position:absolute;}
 :where(#buildDirectPane) .hof-overlay[hidden]{display:none;}
 div:where(#buildDirectBody).hof-modal-open{overflow:hidden;}
 :where(#buildDirectPane) .hof-dialog{

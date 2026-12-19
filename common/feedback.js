@@ -16,9 +16,7 @@
   /* 진입 및 화면 상태 */
   function syncFeedbackButton() {
     if (!trigger) return;
-    const builder =
-      window.NEXUS_WINDOW_MODE === 'builder' ||
-      document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view === 'builder';
+    const builder = document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view === 'builder';
     trigger.hidden = builder;
     if (presetTrigger) presetTrigger.hidden = false;
   }
@@ -27,10 +25,7 @@
     if (trigger.hidden && presetTrigger?.hidden !== false) return;
     if (window.DpsPreset?.closeManager() === false) return;
     if (dialog.open) return;
-    const view =
-      window.NEXUS_WINDOW_MODE === 'builder'
-        ? 'builder'
-        : document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view || 'unitboard';
+    const view = document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view || 'unitboard';
     form.elements.category.value = view === 'builder' ? 'builder' : 'unit';
     card.hidden = false;
     done.hidden = true;

@@ -1440,18 +1440,15 @@
   }
   function mountChip() {
     if (chip?.isConnected) return chip;
-    const standalone = window.NEXUS_WINDOW_MODE === 'builder',
-      anchor = standalone
-        ? document.getElementById(window.DPS_STANDALONE_VIEW === 'utility' ? 'traitExpansionToggle' : 'dpsCompareOpen')
-        : document.getElementById('btnGlobalFeedback');
-    const right = standalone ? anchor?.parentElement : document.querySelector('#globalHeader .gh-right');
+    const anchor = document.getElementById('btnGlobalFeedback');
+    const right = document.querySelector('#globalHeader .gh-right');
     if (!right) return null;
     gateStyle();
     chip = element(
       'button',
       {
         type: 'button',
-        className: (standalone ? 'ui-toolbar-btn' : 'gh-tool-btn') + ' nx-player-chip',
+        className: 'gh-tool-btn nx-player-chip',
         id: 'btnGlobalPlayer',
         hidden: true,
       },
