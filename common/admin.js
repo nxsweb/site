@@ -1671,10 +1671,6 @@
     appendRequests(row,info,entry,current);
     return row;
   }
-  function visitTime(value,scope){
-    const date=Number.isFinite(Number(value))&&value?formatDate(Number(value)):'—';
-    return scope==='today'?date.split(' ').pop():date;
-  }
   async function releaseFromHistory(entry){
     const current=state.moderation;
     if(current.busy||!token())return;
