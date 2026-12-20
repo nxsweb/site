@@ -1277,8 +1277,8 @@ div:where(#buildDirectBody) .col-mid input[type="text"]:not(:disabled):not([read
 #buildDirectBody #traitBody .level :is(input,.trait-max-val){background:none;color:#fff;border:0;padding:0;margin:0;min-width:0;min-height:0;font:650 14px/18px system-ui;font-variant-numeric:tabular-nums;letter-spacing:0;height:100%;white-space:nowrap;display:flex;align-items:center}
 #buildDirectBody #traitBody .level input{field-sizing:content;width:auto;min-width:1ch;font-size:15px;text-align:right;outline:none;box-shadow:none;border-radius:0;cursor:text}
 #buildDirectBody #traitBody .level .trait-max-val{flex:none;justify-content:start;font:500 13px/18px system-ui;font-variant-numeric:tabular-nums;color:#98aabe;text-align:left;pointer-events:none}
-#traitBody .identity{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);column-gap:7px;min-width:0;align-items:center;font:650 16px/1.23 system-ui;letter-spacing:-.03em}
-#traitBody .identity .tr-name{grid-column:1;grid-row:1;min-width:0;line-height:1.1}
+#traitBody .identity{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;min-width:0;align-items:center;font:650 16px/1.23 system-ui;letter-spacing:-.03em}
+#traitBody .identity .tr-name{grid-column:1;grid-row:1;min-width:0;line-height:1.1;display:flex;align-items:center}
 #traitBody .gameTitle{display:inline;color:#f1f5fb;font:650 16px/1.24 system-ui;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em}
 #traitBody .abyssTag{color:#68bcff}
 #traitBody .epTag{color:#91ff77}
@@ -1324,8 +1324,8 @@ div:where(#buildDirectBody) .col-mid input[type="text"]:not(:disabled):not([read
 #buildDirectBody #traitBody .level .trait-max-val{font-size:12px}
 }
 @container(max-width:559px){
-#buildDirectBody #traitBody .identity .trait-cost-chip:before,#buildDirectBody #traitBody .identity .trait-cost-chip:after,#buildDirectBody #traitBody .identity .trait-cost-chip.is-complete{font-size:16px;line-height:22px}
-#buildDirectBody #traitBody .trait-invest-card.skillLine{grid-template-columns:54px minmax(0,1fr);gap:9px 10px;padding:10px}
+#buildDirectBody #traitBody .identity .trait-cost-chip:before,#buildDirectBody #traitBody .identity .trait-cost-chip:after,#buildDirectBody #traitBody .identity .trait-cost-chip.is-complete{font-size:clamp(13px,4.9cqi,16px);line-height:20px}
+#buildDirectBody #traitBody .trait-invest-card.skillLine{grid-template-columns:54px minmax(0,1fr);gap:9px clamp(6px,2.5cqi,10px);padding:10px clamp(6px,2.5cqi,10px)}
 #traitBody .socket{grid-column:1/-1}
 }
 @container(min-width:281px) and (max-width:350px){
@@ -1339,9 +1339,9 @@ div:where(#buildDirectBody) .col-mid input[type="text"]:not(:disabled):not([read
 #traitSteps button{font-size:11px}
 }
 @container(max-width:280px){
-#traitBody .trait-invest-card .identity{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;row-gap:3px}
-#traitBody .identity .tr-name{grid-row:1}
-#buildDirectBody #traitBody .identity .trait-cost-chip{grid-column:1;grid-row:2}
+#traitBody .identity{column-gap:4px}
+#traitBody .gameTitle{font-size:clamp(12px,5.1cqi,14px);letter-spacing:-.04em}
+#traitBody .gameTitle.longTitle{font-size:12px}
 #traitBody .socket{grid-template-columns:1fr 70px 1fr 5px 68px}
 }
 div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head,div:where(#buildDirectBody) .trait-limit-section>.optimizer-head{padding:8px 10px;border-radius:0;height:auto;min-height:var(--ui-integrated-head-height);max-height:none;background:var(--builder-header-bg);border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);}
