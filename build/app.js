@@ -2062,7 +2062,8 @@ M:'M0 44V0H14L19 18L24 0H38V44H27V20L21 39H16L11 20V44Z',
 G:'M32 15H20V11L18 9H14L12 11V33L14 35H18L20 33V27H16V19H32V37L25 44H7L0 37V7L7 0H25L32 7Z'};
 function damageLabel(r){
 const [light,hot,mid,shadow,base]=r?['#ffe4cb','#ff795a','#ff2239','#9a001e','#360314']:['#fffac0','#ffdb4c','#ff9300','#ad3700','#351100'];
-const letters=(r?'DMG':'ATK').split('').map((v,i)=>'<path transform="translate('+ (r?[0,35,76]:[0,33,69])[i] +' 0)" d="'+glyph[v]+'"/>').join('');
+const offsets=r?[0,35,76]:[0,33,69];
+const letters=Array.from(r?'DMG':'ATK',(v,i)=>'<path transform="translate('+offsets[i]+' 0)" d="'+glyph[v]+'"/>').join('');
 let s=`<g transform="scale(.78125)"><defs>
 <linearGradient id="face" x2="0" y2="1"><stop stop-color="white"/><stop offset=".14" stop-color="${light}"/><stop offset=".43" stop-color="${hot}"/><stop offset=".49" stop-color="${mid}"/><stop offset=".51" stop-color="${light}"/><stop offset=".88" stop-color="${mid}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
 <linearGradient id="rim" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".32" stop-color="${hot}"/><stop offset=".7" stop-color="${shadow}"/><stop offset="1" stop-color="${hot}"/></linearGradient>
@@ -2207,14 +2208,14 @@ return Object.fromEntries(rows.map(([id,,c,d,shape])=>[id,['#'+c,'#'+d,'<g trans
    return [row,row===78?[...colors.ice,art]:[light,dark,art]];
  }))};
 })();
-function traitEmblem(type,name,row,key=row){
+function traitEmblem(row,key=row){
 const [light,dark,art]=skillSymbols[row],c=light.slice(1),d=dark.slice(1);
 const tag=row===116?'i':'span';
 const shape='<g fill="url(#metal)" stroke-linejoin="round" stroke-linecap="round" transform="scale(2.08333333)">'+art+'</g>';
 const gradient=(key,a)=>'<linearGradient id="'+key+'" x2=".27" y2="1">'+a.map((v,i)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+v+'"/>').join('')+'</linearGradient>'
 let bg='<rect width="100" height="100" rx="8" fill="#02070c"/><rect width="100" height="100" rx="8" fill="url(#bg)"/>'
 if(row!=='infinity')bg+='<path fill="#'+c+'aa" d=" M37 19l2 -2 -1 4Z M74 38l3 -3 -1 4Z M13 57l4 -4 -1 4Z M50 76l1 -5 -1 4Z M87 95l2 -1 -1 4Z M26 17l3 -2 -1 4Z M63 36l4 -3 -1 4Z M2 55l1 -4 -1 4Z M39 74l2 -5 -1 4Z M76 93l3 -1 -1 4Z M15 15l4 -2 -1 4Z M52 34l1 -3 -1 4Z M89 53l2 -4 -1 4Z M28 72l3 -5 -1 4Z M65 91l4 -1 -1 4Z M4 13l1 -2 -1 4Z M41 32l2 -3 -1 4Z M78 51l3 -4 -1 4Z M17 70l4 -5 -1 4Z M54 89l1 -1 -1 4Z M91 11l2 -2 -1 4Z M30 30l3 -3 -1 4Z M67 49l4 -4 -1 4Z M6 68l1 -5 -1 4Z "/>';
-return '<'+tag+' class="emblem'+(row>=125&&row<=130?' rpIcon':'')+'" aria-hidden="true">'+('<svg style="color:'+light+'" viewBox="0 0 100 100"><defs><radialGradient id="bg"><stop stop-color="#'+d+'"/><stop offset=".67" stop-color="#'+d+'" stop-opacity=".31"/><stop offset="1" stop-color="#'+d+'" stop-opacity=".08"/></radialGradient>'+gradient('metal',['ffffff',c,'dcf3ff',c,d])+(art.includes('url(#deep)')?gradient('deep',[c,d,'0a0e20']):'')+(art.includes('url(#gold)')?gradient('gold',['fffacd','ffca47','ac4517','ffbf37']):'')+'</defs>'+bg+shape+'<rect x=".75" y=".75" width="98.5" height="98.5" rx="8" stroke="#'+c+'48" fill="none" stroke-width="1.5"/></svg>').replace(/id="/g,'id="s' +key+'-').replace(/url\(#/g,'url(#s' +key+'-').replace(/href="#/g,'href="#s'+key+'-')+'</'+tag+'>'
+return '<'+tag+' class="emblem'+(row>=125&&row<=130?' rpIcon':'')+'" aria-hidden="true">'+('<svg style="color:'+light+'" viewBox="0 0 100 100"><defs><radialGradient id="bg"><stop stop-color="#'+d+'"/><stop offset=".67" stop-color="#'+d+'" stop-opacity=".31"/><stop offset="1" stop-color="#'+d+'" stop-opacity=".08"/></radialGradient>'+gradient('metal',['ffffff',c,'dcf3ff',c,d])+(art.includes('url(#deep)')?gradient('deep',[c,d,'0a0e20']):'')+(art.includes('url(#gold)')?gradient('gold',['fffacd','ffca47','ac4517','ffbf37']):'')+'</defs>'+bg+shape+'<rect x=".75" y=".75" width="98.5" height="98.5" rx="8" stroke="#'+c+'48" fill="none" stroke-width="1.5"/></svg>').replace(/id="|url\(#|href="#/g,'$&s'+key+'-')+'</'+tag+'>'
 }
 
 const traitGlyph=path=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -2290,7 +2291,7 @@ function initTraitNavigation(body,groups){
    const control=field.querySelector('input,select');
    const title=field.firstElementChild;
    const row=limitIcons[control.id];
-   title.insertAdjacentHTML('afterbegin',traitEmblem(null,null,row,'limit'+row));
+   title.insertAdjacentHTML('afterbegin',traitEmblem(row,'limit'+row));
    if(control.tagName==='INPUT')continue;
    const toggle=make('button','limitSwitch',title,make('span','limitState'),make('span','limitTrack'));
    toggle.type='button';
@@ -2306,7 +2307,7 @@ function initTraitNavigation(body,groups){
   bar.after(donationTitle);
   const shared=make('section','sharedDonationRow');
   const badge=make('div','sigil');
-  badge.innerHTML=traitEmblem(null,null,116);
+  badge.innerHTML=traitEmblem(116);
   const status=make('strong','');
   status.id='sharedDonationName';
   status.setAttribute('aria-live','polite');
@@ -2367,16 +2368,17 @@ function buildTraitBoard(body) {
   body.innerHTML = TIERS.map((tier, tierIndex) => {
     const tierTraits = traitsByTier.get(tier);
     const rows = tierTraits
-      .map(([row, name, , type]) => {
+      .map(([row, name]) => {
+        const safeName = escapeHtml(name);
         const mx = TMAX[row] || 999;
         return `<article class="trait-invest-card skillLine${mx>=50?' canBoost':''}" data-trait-id="${row}">
-          <div class="sigil">${traitEmblem(type,name,row)}<span class="trait-effect-text"></span></div>
-          <div class="identity"><div class="tr-name"><span class="gameTitle${name.length>=9?' longTitle':''}">${gameTitle(row,escapeHtml(name))}</span></div><span class="trait-cost-chip"></span></div>
-          <div class="socket" aria-label="${escapeHtml(name)} 투자 조절">
-            <button type="button" class="ui-step-btn" data-action="traitAdjust" title="${shortcutHint}" data-row="${row}" data-delta="-1" aria-label="${escapeHtml(name)} 1 환불">${traitGlyph('M5 12H19')}</button>
-            <label class="level"><input class="tv-input" type="text" inputmode="numeric" data-row="${row}" aria-label="${escapeHtml(name)} 현재 투자"><span class="trait-max-val">/ ${mx}</span></label>
-            <button type="button" class="ui-step-btn" data-action="traitAdjust" title="${shortcutHint}" data-row="${row}" data-delta="1" aria-label="${escapeHtml(name)} 1 투자">${traitGlyph('M5 12H19 M12 5V19')}</button>
-            <button type="button" class="trait-master-btn" aria-label="${escapeHtml(name)} 마스터" data-action="traitMax" data-row="${row}">${traitGlyph('M5 12l7-6 7 6M5 18l7-6 7 6')}마스터</button>
+          <div class="sigil">${traitEmblem(row)}<span class="trait-effect-text"></span></div>
+          <div class="identity"><div class="tr-name"><span class="gameTitle${name.length>=9?' longTitle':''}">${gameTitle(row,safeName)}</span></div><span class="trait-cost-chip"></span></div>
+          <div class="socket" aria-label="${safeName} 투자 조절">
+            <button type="button" class="ui-step-btn" data-action="traitAdjust" title="${shortcutHint}" data-row="${row}" data-delta="-1" aria-label="${safeName} 1 환불">${traitGlyph('M5 12H19')}</button>
+            <label class="level"><input class="tv-input" type="text" inputmode="numeric" data-row="${row}" aria-label="${safeName} 현재 투자"><span class="trait-max-val">/ ${mx}</span></label>
+            <button type="button" class="ui-step-btn" data-action="traitAdjust" title="${shortcutHint}" data-row="${row}" data-delta="1" aria-label="${safeName} 1 투자">${traitGlyph('M5 12H19 M12 5V19')}</button>
+            <button type="button" class="trait-master-btn" aria-label="${safeName} 마스터" data-action="traitMax" data-row="${row}">${traitGlyph('M5 12l7-6 7 6M5 18l7-6 7 6')}마스터</button>
           </div>
         </article>`;
       }).join('');
