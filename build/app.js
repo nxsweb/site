@@ -2053,10 +2053,40 @@ P('M50 53 63 66 50 80 37 66Z','url(#gold)','#68200d',1.5)+P('M50 59 57 66 50 74 
 const ring=(r,c,w)=>'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const bolt='M52 9H86L57 39 78 36 19 95 40 56 21 59Z'
 const inf='M50 50C31 15 12 25 12 50S31 85 50 50 88 25 88 50 69 85 50 50Z'
-const punch=x=>'<image href="./asset/trait-impact.png?v=2612201105" x="'+x+'" width="200" height="100"/>';
+const glyph={
+A:'M0 44L9 0H29L34 44H22L21 36H13L11 44ZM14 27H21L19 9H17Z',
+T:'M0 0H34L32 11H22V44H10V11H0Z',
+K:'M0 0H12V17L23 0H36L21 21L34 44H20L12 27V44H0Z',
+D:'M0 0H24L32 8V36L24 44H0ZM12 10V34H18L20 32V12L18 10Z',
+M:'M0 44V0H14L19 18L24 0H38V44H27V20L21 39H16L11 20V44Z',
+G:'M32 15H20V11L18 9H14L12 11V33L14 35H18L20 33V27H16V19H32V37L25 44H7L0 37V7L7 0H25L32 7Z'};
+function damageLabel(r){
+const [light,hot,mid,shadow,base]=r?['#ffe4cb','#ff795a','#ff2239','#9a001e','#360314']:['#fffac0','#ffdb4c','#ff9300','#ad3700','#351100'];
+const letters=(r?'DMG':'ATK').split('').map((v,i)=>'<path transform="translate('+ (r?[0,35,76]:[0,33,69])[i] +' 0)" d="'+glyph[v]+'"/>').join('');
+let s=`<g transform="scale(.78125)"><defs>
+<linearGradient id="face" x2="0" y2="1"><stop stop-color="white"/><stop offset=".14" stop-color="${light}"/><stop offset=".43" stop-color="${hot}"/><stop offset=".49" stop-color="${mid}"/><stop offset=".51" stop-color="${light}"/><stop offset=".88" stop-color="${mid}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
+<linearGradient id="rim" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".32" stop-color="${hot}"/><stop offset=".7" stop-color="${shadow}"/><stop offset="1" stop-color="${hot}"/></linearGradient>
+<radialGradient id="ground"><stop stop-color="${mid}"/><stop offset=".63" stop-color="${base}"/><stop offset="1" stop-color="#090912"/></radialGradient>
+<radialGradient id="flare"><stop stop-color="white"/><stop offset=".28" stop-color="${hot}"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>
+<g id="word" fill-rule="evenodd">${letters}</g>
+<g id="shine"><circle r="16" fill="url(#flare)"/><path d="M-18 0L-2 -1.6L0 -13L2 -1.6L18 0L2 1.6L0 13L-2 1.6Z" fill="white"/></g></defs>
+<rect x="1" y="1" width="126" height="126" rx="15" fill="url(#ground)" stroke="${base}" stroke-width="2"/>
+<g transform="rotate(-7 64 64)">`;
+for(let i=0;i<36;i++)s+='<path transform="translate('+(11+i*47%107)+' '+(i%2?13+i*11%26:91+i*17%25)+') rotate(-22) scale('+(0.25+i%5*.16)+')" d="M-4 0L1 -1L3 0L0 1Z" fill="'+(i%3?mid:light)+'"/>';
+for(let i of [0,180])s+=`<g transform="rotate(${i} 64 64)"><path d="M6 45L106 17L92 29L119 26L89 46Z" fill="${shadow}"/><path d="M7 44L106 17L76 34Z" fill="url(#face)"/><path d="M21 39L106 17L67 30Z" fill="${light}"/><path d="M36 30L76 15L62 23ZM83 36L120 25L99 36Z" fill="${mid}"/></g>`;
+s+=`<g transform="translate(64 62) skewX(-12) translate(-54 -22)" stroke-linejoin="round">
+<use href="#word" y="5" stroke="#07030a" stroke-width="6"/>
+<use href="#word" stroke="#07030a" stroke-width="6"/>
+<use href="#word" y="5" stroke="${shadow}" stroke-width="1.6"/>
+<use href="#word" y="3" stroke="${base}" stroke-width="2"/>
+<use href="#word" stroke="url(#rim)" stroke-width="2" fill="url(#face)"/>
+<use href="#word" fill="url(#face)" stroke="${light}" stroke-opacity=".42" stroke-width=".6"/></g>
+<use href="#shine" transform="translate(39 40) scale(.95)"/><use href="#shine" transform="translate(97 85) scale(.57)"/></g></g>`;
+return s;
+}
 const rows=[
-[42,'공격력','ffa412','ae4306',punch(0)],
-[92,'총 데미지','ff3733','960523',punch(-100)],
+[42,'공격력','ffa412','ae4306',damageLabel(false)],
+[92,'총 데미지','ff3733','960523',damageLabel(true)],
 [43,'공격속도','5feeff','0058da',P('M10 73Q-6 8 88 5Q18 17 10 73Z')+P('M14 91Q5 27 91 14Q27 36 14 91Z')+P('M27 93Q34 39 94 28Q49 49 27 93Z','#05b8ff')+'<g transform="translate(14 13) scale(.87)">'+blade+'</g>'+star(82,25,10)],
 [44,'마법공격력','69eaff','153aff',[0,1].map(i=>'<g transform="translate('+(i?35:-1)+' '+(i?9:0)+') scale(.67 .89)">'+L(bolt,'#1754ff',10)+P(bolt,'url(#metal)','#67eeff',2)+P('M52 9H86L56 14 31 49 47 47 19 95 40 56 21 59Z','white')+star(47,47,12)+'</g>').join('')],
 [46,'크리율','ff4772','a00635',ring(32,'#650e2d',10)+ring(32,'url(#metal)',6)+ring(23,'#ff7288',1)+[0,90,180,270].map(a=>'<g transform="rotate('+a+' 50 50)">'+P('M45 5H55L53 26 50 34 47 26Z','url(#metal)','#490a29',1.5)+'</g>').join('')+P('M50 29 56 44 71 50 56 56 50 71 44 56 29 50 44 44Z','#ffcb60')+star(50,50,19)],
@@ -2105,7 +2135,7 @@ return Object.fromEntries(rows.map(([id,,c,d,shape])=>[id,['#'+c,'#'+d,'<g trans
  const unitTicket=ticket+small(unit,.46,9,13);
  const skull=path('M24 8 38 14 35 28Q31 35 24 39Q17 35 13 28L10 14Z',ink)+path('M13 21C13 8 35 8 35 21L33 27 29 28 28 34 20 34 19 28 15 27Z','url(#deep)',glow,1)+path('M15 18 23 21Q21 27 16 23ZM33 18 25 21Q27 27 32 23ZM24 23 26 28H22Z',ink)+line('M22 31V35M26 31V35',ink,1.5)+star(18,21,3);
  const main={
- fist:featured[42],speed:featured[43],aim:featured[46],blast:featured[92],magic:featured[44],
+ atk:featured[42],speed:featured[43],aim:featured[46],dmg:featured[92],magic:featured[44],
  rare:['#68ffd6','#07858e',`
     <path d="M5 21 13 12H33L41 21 23 41Z" stroke="#a6ffe8" stroke-width="1.3"/>
     <path d="M5 21H41L31 22 23 41 15 22Z" fill="#1689a3"/>
@@ -2151,20 +2181,20 @@ return Object.fromEntries(rows.map(([id,,c,d,shape])=>[id,['#'+c,'#'+d,'<g trans
  A:path('M28 37Q37 24 46 37Q37 50 28 37Z','#80cdff')+path('M37 31 40 37 37 43 34 37Z',ink)
  };
  const rows=[
- 'fist speed magic exchange',
+ 'atk speed magic exchange',
  'aim run range crystal:plus fuel:plus life',
- 'fist:II speed:II magic:II fuel:up xp:plus interest upgrade:plus crystal:draw',
- 'fist:III speed:III magic:III rank upgrade:up failure:down reset goldCard:up',
+ 'atk:II speed:II magic:II fuel:up xp:plus interest upgrade:plus crystal:draw',
+ 'atk:III speed:III magic:III rank upgrade:up failure:down reset goldCard:up',
  'aim:II run:II crit multiCrit lottery:up fuel:draw bank:double race',
  'range:II armor:down lottery:up recharge crystal:kill fuel:kill limit xpDraw:plus',
- 'fist:team speed:team aim:team exchange:team energy:max sp energy:kill xp:kill',
- 'blast fist:IV speed:IV aim:III upgrade:double reset:II sxd haste',
+ 'atk:team speed:team aim:team exchange:team energy:max sp energy:kill xp:kill',
+ 'dmg atk:IV speed:IV aim:III upgrade:double reset:II sxd haste',
  'split split:up splitCrit crit:II multiCrit:II rune:up limit:II xp:kill:II',
- 'fist:inf speed:inf crit:inf haste:inf xpDraw:inf stone:double stone:up barrier:down',
+ 'atk:inf speed:inf crit:inf haste:inf xpDraw:inf stone:double stone:up barrier:down',
  'vip',
- 'fist:E speed:E aim:E crit:E multiCrit:E armor:E crystal:E protect:E',
- 'fist speed aim rare blast pierce',
- 'abyss decay fist:A speed:A blast:A haste:A crit:A rare:A'
+ 'atk:E speed:E aim:E crit:E multiCrit:E armor:E crystal:E protect:E',
+ 'atk speed aim rare dmg pierce',
+ 'abyss decay atk:A speed:A dmg:A haste:A crit:A rare:A'
  ].join(' ').split(' ');
  return {infinity:featured.infinity,...Object.fromEntries(rows.map((entry,i)=>{
    const row=i+42;
@@ -2172,7 +2202,7 @@ return Object.fromEntries(rows.map(([id,,c,d,shape])=>[id,['#'+c,'#'+d,'<g trans
    const [light,dark,shape]=main[symbol];
    const badge=mark ? path('M31 27H48V48H27V31Z','#060e19',light,.85)+
      (badges[mark] || text(mark,37,42,15,'#ffe4a4')):'';
-   const art=(mark && symbol!=='fist' && symbol!=='blast'?small(shape,.81,0,0):shape)+badge+
+   const art=(mark?small(shape,.81,0,0):shape)+badge+
      (tier?text(tier,9,45,13,'#ffe4a4'):'');
    return [row,row===78?[...colors.ice,art]:[light,dark,art]];
  }))};
@@ -2184,7 +2214,7 @@ const shape='<g fill="url(#metal)" stroke-linejoin="round" stroke-linecap="round
 const gradient=(key,a)=>'<linearGradient id="'+key+'" x2=".27" y2="1">'+a.map((v,i)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+v+'"/>').join('')+'</linearGradient>'
 let bg='<rect width="100" height="100" rx="8" fill="#02070c"/><rect width="100" height="100" rx="8" fill="url(#bg)"/>'
 if(row!=='infinity')bg+='<path fill="#'+c+'aa" d=" M37 19l2 -2 -1 4Z M74 38l3 -3 -1 4Z M13 57l4 -4 -1 4Z M50 76l1 -5 -1 4Z M87 95l2 -1 -1 4Z M26 17l3 -2 -1 4Z M63 36l4 -3 -1 4Z M2 55l1 -4 -1 4Z M39 74l2 -5 -1 4Z M76 93l3 -1 -1 4Z M15 15l4 -2 -1 4Z M52 34l1 -3 -1 4Z M89 53l2 -4 -1 4Z M28 72l3 -5 -1 4Z M65 91l4 -1 -1 4Z M4 13l1 -2 -1 4Z M41 32l2 -3 -1 4Z M78 51l3 -4 -1 4Z M17 70l4 -5 -1 4Z M54 89l1 -1 -1 4Z M91 11l2 -2 -1 4Z M30 30l3 -3 -1 4Z M67 49l4 -4 -1 4Z M6 68l1 -5 -1 4Z "/>';
-return '<'+tag+' class="emblem'+(row>=125&&row<=130?' rpIcon':'')+'" aria-hidden="true">'+('<svg style="color:'+light+'" viewBox="0 0 100 100"><defs><radialGradient id="bg"><stop stop-color="#'+d+'"/><stop offset=".67" stop-color="#'+d+'" stop-opacity=".31"/><stop offset="1" stop-color="#'+d+'" stop-opacity=".08"/></radialGradient>'+gradient('metal',['ffffff',c,'dcf3ff',c,d])+(art.includes('url(#deep)')?gradient('deep',[c,d,'0a0e20']):'')+(art.includes('url(#gold)')?gradient('gold',['fffacd','ffca47','ac4517','ffbf37']):'')+'</defs>'+bg+shape+'<rect x=".75" y=".75" width="98.5" height="98.5" rx="8" stroke="#'+c+'48" fill="none" stroke-width="1.5"/></svg>').replace(/id="/g,'id="s' +key+'-').replace(/url\(#/g,'url(#s' +key+'-')+'</'+tag+'>'
+return '<'+tag+' class="emblem'+(row>=125&&row<=130?' rpIcon':'')+'" aria-hidden="true">'+('<svg style="color:'+light+'" viewBox="0 0 100 100"><defs><radialGradient id="bg"><stop stop-color="#'+d+'"/><stop offset=".67" stop-color="#'+d+'" stop-opacity=".31"/><stop offset="1" stop-color="#'+d+'" stop-opacity=".08"/></radialGradient>'+gradient('metal',['ffffff',c,'dcf3ff',c,d])+(art.includes('url(#deep)')?gradient('deep',[c,d,'0a0e20']):'')+(art.includes('url(#gold)')?gradient('gold',['fffacd','ffca47','ac4517','ffbf37']):'')+'</defs>'+bg+shape+'<rect x=".75" y=".75" width="98.5" height="98.5" rx="8" stroke="#'+c+'48" fill="none" stroke-width="1.5"/></svg>').replace(/id="/g,'id="s' +key+'-').replace(/url\(#/g,'url(#s' +key+'-').replace(/href="#/g,'href="#s'+key+'-')+'</'+tag+'>'
 }
 
 const traitGlyph=path=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
