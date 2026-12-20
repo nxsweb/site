@@ -1088,18 +1088,15 @@ function syncTraitLimitControlPresentation() {
     const locked = id === 'traitLimitMultiTarget' && traitV1IsArtifactMode();
     if (locked) field.value = 'OFF';
     if (id === 'traitLimitMultiTarget') field.disabled = locked;
-    DPS_BODY.querySelectorAll(`[data-limit-select="${id}"]`).forEach((button) => {
-      if (button.role === 'switch') {
-        const active = field.value === 'ON';
-        button.disabled = locked;
-        button.dataset.limitValue = active ? 'OFF' : 'ON';
-        button.setAttribute('aria-checked', String(active));
-        button.querySelector('.limitState').textContent = locked ? '유물 모드 제한' : active ? '투자 가능' : '투자 제한';
-        return;
-      }
-      if (id === 'traitLimitMultiTarget') button.disabled = locked && button.dataset.limitValue === 'ON';
-      button.setAttribute('aria-pressed', String(button.dataset.limitValue === field.value));
-    });
+    const button = field.parentElement.querySelector('.limitSwitch');
+    if (!button) continue;
+    const active = field.value === 'ON';
+    button.disabled = locked;
+    button.dataset.limitValue = active ? 'OFF' : 'ON';
+    button.setAttribute('aria-checked', String(active));
+    const state = button.querySelector('.limitState');
+    const label = locked ? '유물 모드 제한' : active ? '투자 가능' : '투자 제한';
+    if (state.textContent !== label) state.textContent = label;
   }
 }
 function bindTraitLimitChoiceEvents() {
@@ -1109,7 +1106,6 @@ function bindTraitLimitChoiceEvents() {
     const field = $(button.dataset.limitSelect);
     if (!field || field.value === button.dataset.limitValue) return;
     field.value = button.dataset.limitValue;
-    syncTraitLimitControlPresentation();
     field.dispatchEvent(new Event('change', { bubbles: true }));
   });
   ['input', 'change'].forEach((type) => {
@@ -2035,11 +2031,6 @@ function setAccordionContentExpanded(content, expanded) {
     if (!expanded) content.hidden = true;
   };
 }
-function traitNextInvestmentLabel(row, isMax, cost) {
-  if (isMax) return '마스터 완료';
-  if (row === 45 && !isCoopMode()) return '협동전 전용';
-  return `다음 투자 · ${fullNumber(cost)}`;
-}
 function gameTitle(row,name){
  if(row>=131)return '<span class="abyssTag">[심연]</span> '+name.replace(/ A$/,'');
  if(row>=117 && row<=124)return name.slice(0,-1)+'<span class="epTag">E</span>';
@@ -2197,7 +2188,7 @@ return '<'+tag+' class="emblem'+(row>=125&&row<=130?' rpIcon':'')+'" aria-hidden
 }
 
 const traitGlyph=path=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
-  function initTraitNavigation(body,groups){
+function initTraitNavigation(body,groups){
   const make=(tag,cls,...nodes)=>{const el=document.createElement(tag);el.className=cls;el.append(...nodes);return el};
     const nav=document.createElement('nav');nav.id='tierNav';nav.setAttribute('aria-label','특성 등급');
   const bar=document.createElement('div');
@@ -2276,18 +2267,9 @@ const traitGlyph=path=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="
    toggle.setAttribute('role','switch');
    toggle.setAttribute('aria-labelledby',title.id);
    toggle.dataset.limitSelect=control.id;
-   field.querySelector('.trait-limit-segments').replaceWith(toggle);
+   field.append(toggle);
   }
   syncTraitLimitControlPresentation();
-  for(const scope of limits.querySelectorAll('.trait-optimizer-row')){
-   scope.querySelectorAll('.trait-scope-caption').forEach(el=>el.remove());
-   scope.querySelector('.trait-scope-fixed').textContent='루키부터';
-   const reset=scope.querySelector('.trait-scope-reset');
-   reset.setAttribute('aria-label',reset.textContent.trim());
-   reset.querySelector('span').textContent='초기화';
-  }
-  const shortcutHint='클릭 1개 · Shift + 클릭 10개 · Ctrl 또는 ⌘ + 클릭 50개';
-  for(const button of body.querySelectorAll('[data-action="traitAdjust"]'))button.title=shortcutHint;
   body.before(bar,help,make('div','tierRail',nav),guide);
   const original=document.getElementById('donationBuffType');
   const donationTitle=make('strong','donationTitle','나눔 혜택');
@@ -2346,33 +2328,25 @@ const traitGlyph=path=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="
   });
   select(0);
   }
-function buildTraitBoard() {
-  const body = $('traitBody');
-  if (!body) return;
+function buildTraitBoard(body) {
+  const shortcutHint = '클릭 1개 · Shift + 클릭 10개 · Ctrl 또는 ⌘ + 클릭 50개';
   const traitsByTier = new Map(TIERS.map((tier) => [tier, []]));
   for (const trait of TRAITS) {
     if (trait[0] !== 116) traitsByTier.get(trait[2])?.push(trait);
   }
-  const abyss = isAbyssDifficulty();
   body.innerHTML = TIERS.map((tier, tierIndex) => {
     const tierTraits = traitsByTier.get(tier);
     const rows = tierTraits
-      .map((t) => {
-        const [row, name, , type] = t;
-        const n = INV[row] || 0,
-          mx = TMAX[row] || 999;
-        const isMax = n >= mx;
-        const cost = nextCost(row);
-        const currentRate = traitUnitRate(t, abyss);
-        const rStr = traitEffectText(row, type, currentRate);
-        return `<article class="trait-invest-card skillLine${isMax ? ' is-mastered' : ''}${mx>=50?' canBoost':''}" data-trait-id="${row}">
-          <div class="sigil">${traitEmblem(type,name,row)}<span class="trait-effect-text">${escapeHtml(rStr)}</span></div>
-          <div class="identity"><div class="tr-name"><span class="gameTitle${name.length>=9?' longTitle':''}">${gameTitle(row,escapeHtml(name))}</span></div><span class="trait-cost-chip">${traitNextInvestmentLabel(row,isMax,cost)}</span></div>
+      .map(([row, name, , type]) => {
+        const mx = TMAX[row] || 999;
+        return `<article class="trait-invest-card skillLine${mx>=50?' canBoost':''}" data-trait-id="${row}">
+          <div class="sigil">${traitEmblem(type,name,row)}<span class="trait-effect-text"></span></div>
+          <div class="identity"><div class="tr-name"><span class="gameTitle${name.length>=9?' longTitle':''}">${gameTitle(row,escapeHtml(name))}</span></div><span class="trait-cost-chip"></span></div>
           <div class="socket" aria-label="${escapeHtml(name)} 투자 조절">
-            <button type="button" class="ui-step-btn" data-action="traitAdjust" data-row="${row}" data-delta="-1" ${n <= 0 ? 'disabled' : ''} aria-label="${escapeHtml(name)} 1 환불">${traitGlyph('M5 12H19')}</button>
-            <label class="level"><input class="tv-input" type="text" inputmode="numeric" value="${n}" data-row="${row}" aria-label="${escapeHtml(name)} 현재 투자"><span class="trait-max-val">/ ${mx}</span></label>
-            <button type="button" class="ui-step-btn" data-action="traitAdjust" data-row="${row}" data-delta="1" ${isMax ? 'disabled' : ''} aria-label="${escapeHtml(name)} 1 투자">${traitGlyph('M5 12H19 M12 5V19')}</button>
-            <button type="button" class="trait-master-btn" aria-label="${escapeHtml(name)} 마스터" data-action="traitMax" data-row="${row}" ${isMax ? 'disabled' : ''}>${traitGlyph('M5 12l7-6 7 6M5 18l7-6 7 6')}마스터</button>
+            <button type="button" class="ui-step-btn" data-action="traitAdjust" title="${shortcutHint}" data-row="${row}" data-delta="-1" aria-label="${escapeHtml(name)} 1 환불">${traitGlyph('M5 12H19')}</button>
+            <label class="level"><input class="tv-input" type="text" inputmode="numeric" data-row="${row}" aria-label="${escapeHtml(name)} 현재 투자"><span class="trait-max-val">/ ${mx}</span></label>
+            <button type="button" class="ui-step-btn" data-action="traitAdjust" title="${shortcutHint}" data-row="${row}" data-delta="1" aria-label="${escapeHtml(name)} 1 투자">${traitGlyph('M5 12H19 M12 5V19')}</button>
+            <button type="button" class="trait-master-btn" aria-label="${escapeHtml(name)} 마스터" data-action="traitMax" data-row="${row}">${traitGlyph('M5 12l7-6 7 6M5 18l7-6 7 6')}마스터</button>
           </div>
         </article>`;
       }).join('');
@@ -2392,13 +2366,12 @@ function updateTraits() {
   if (!body) return;
   let cached = traitBoardNodes.get(body);
   if (!cached || !cached.groups[0]?.panel.isConnected) {
-    const traitsByTier = buildTraitBoard();
+    const traitsByTier = buildTraitBoard(body);
     const panelsByTier = new Map(Array.from(body.children, (el) => [el.dataset.tier, el]));
     cached = {
       groups: TIERS.map((tier) => {
         const panel = panelsByTier.get(tier);
         return {
-          tier,
           panel,
           master: panel.querySelector('[data-action=masterTier]'),
           reset: panel.querySelector('[data-action=resetTier]'),
@@ -2407,6 +2380,7 @@ function updateTraits() {
             return {
               trait,
               card,
+              name: card.querySelector('.tr-name'),
               input: card.querySelector('.tv-input'),
               cost: card.querySelector('.trait-cost-chip'),
               effect: card.querySelector('.trait-effect-text'),
@@ -2426,7 +2400,7 @@ function updateTraits() {
   const teamMultiplier = !isSoloStartDifficulty() ? effectiveTeamCount() : 1;
   for (const group of cached.groups) {
     let canInvest = false, canReset = false;
-    for (const { trait, card, input, cost, effect, buttons } of group.traits) {
+    for (const { trait, card, name, input, cost, effect, buttons } of group.traits) {
       const [row, , , type] = trait,
         n = INV[row] || 0,
         mx = TMAX[row] || 999,
@@ -2435,33 +2409,32 @@ function updateTraits() {
       if (n > 0) canReset = true;
       card.classList.toggle('is-mastered', isMax);
       const currency = resourceKindForRow(row);
-      cost.dataset.unit = currency === 'SOUL' ? '혼' : currency || '비용';
-      const amount = isMax ? 0 : nextCost(row);
-      cost.dataset.price = isMax ? '' : row === 45 && !isCoopMode() ? '협동전 전용' : fullNumber(amount);
+      const unit = currency === 'SOUL' ? '혼' : currency || '비용';
+      const coopOnly = row === 45 && !isCoopMode();
+      const price = isMax ? '' : coopOnly ? '협동전 전용' : fullNumber(nextCost(row));
+      if (cost.dataset.unit !== unit) cost.dataset.unit = unit;
+      if (cost.dataset.price !== price) cost.dataset.price = price;
+      text(cost, isMax ? '마스터 완료' : coopOnly ? price : '다음 투자 · ' + price);
+      cost.classList.toggle('is-complete', isMax);
       if (input.value !== String(n)) input.value = String(n);
       const currentRate = traitUnitRate(trait, abyss);
-      const unitEffect = traitEffectText(row, type, currentRate);
       const displayEffect = traitBadgeValue(trait, n, currentRate, teamMultiplier);
       if (effect.textContent !== displayEffect) {
         effect.textContent = displayEffect;
         effect.classList.toggle('long-value', displayEffect.length >= 7);
       }
-      let description = unitEffect;
+      let description;
       if (displayEffect) {
         const kind = row === 64 ? '강화 성공 보정치' : row === 65 ? '실패당 추가 보정치' : row === 131 ? '심연 중첩' : trait[1];
         const prefix = row === 113 ? '당첨 시' : n ? '누적 효과' : '1회 기본 효과';
         description = prefix + ' · ' + kind + ' ' + displayEffect;
-        if (effect.title !== description) effect.title = description;
+      } else {
+        description = traitEffectText(row, type, currentRate);
       }
-      const name = card.querySelector('.tr-name');
+      if (effect.title !== description) effect.title = description;
       if (name.title !== description) name.title = description;
-      text(cost, traitNextInvestmentLabel(row, isMax, amount));
-      cost.classList.toggle('is-complete', isMax);
       for (const button of buttons) {
-        const disabled =
-          button.dataset.delta === '-1'
-              ? n <= 0
-              : isMax;
+        const disabled = button.dataset.delta === '-1' ? n <= 0 : isMax;
         if (button.disabled !== disabled) button.disabled = disabled;
       }
     }

@@ -66,17 +66,11 @@ html.nexus-builder-active {
 .gh-title:not(:where(#buildDirectBody, #buildDirectBody *)) { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; min-width:0; width:100%; height:100%; overflow:hidden; text-align:left; color:var(--gh-title); text-shadow:0 0 12px var(--gh-title-glow); }
 .gh-title-mainline:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:1/1; min-width:0; line-height:0; animation:wordmark-cycle 10s ease-in-out infinite; }
 .gh-title-subline:not(:where(#buildDirectBody, #buildDirectBody *)) { grid-area:1/1; display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:14px; line-height:1.2; color:var(--gh-muted); animation:creator-cycle 10s ease-in-out infinite; }
-#ghLogoText .gh-vaeron { display:block; width:8.5em; height:auto; min-width:0; }
-#nexusHeaderVersion { padding:2px 5px; border:1px solid #604a92; border-radius:4px; background:#171328; color:#d2c1ff; font:700 10px/1.15 Arial,sans-serif; letter-spacing:.3px; }
 @keyframes wordmark-cycle { 0%,55%,100% { opacity:1; } 61%,94% { opacity:0; } }
 @keyframes creator-cycle { 0%,61%,94%,100% { opacity:0; } 67%,88% { opacity:1; } }
 @media (prefers-reduced-motion:reduce) {
-    #ghLogoText .gh-title-mainline,#ghLogoText .gh-title-subline { animation:none; }
-    #ghLogoText .gh-title { grid-template-rows:1fr 1fr; }
-    #ghLogoText .gh-title-mainline .gh-wordmark { width:76px; height:14px; }
-    #ghLogoText .gh-vaeron { width:62px; }
-    #ghLogoText #nexusHeaderVersion { padding:0 3px; font-size:9px; }
-    #ghLogoText .gh-title-subline { grid-area:2/1; }
+    .gh-title-mainline,.gh-title-subline { animation:none; }
+    #ghLogoText .gh-title-subline { grid-area:2/1; font-size:10px; }
 }
 [data-player-editor-root]{container-type:inline-size;}
 [data-player-editor-root] [data-player-summary]:not([hidden]){display:flex;align-items:stretch;gap:0;padding:0;border:1px solid #625339;border-radius:8px;background:#11100e;min-width:0;height:44px;box-sizing:border-box;}
@@ -111,9 +105,7 @@ html.nexus-builder-active {
 .gh-nav-btn.active .gh-nav-label:not(:where(#buildDirectBody, #buildDirectBody *)) { background:color-mix(in srgb,var(--gh-active-border) 18%,#05080d); color:var(--gh-nav-active-text); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gh-active-border) 50%,transparent); }
 
 .gh-nav-label:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; justify-content:center; gap:5px; padding:0 9px; height:32px; border-radius:6px; font-size:13px; white-space:nowrap; transition:background .18s,color .18s; }
-.gh-nav-label::before { content:""; flex:0 0 22px; height:22px; background:url("../asset/brand/shortcut/shortcut-checklist-192.png?v=2612201105") center/contain no-repeat; mix-blend-mode:screen; }
-#btnViewUnitboard .gh-nav-label::before { background-image:url("../asset/brand/shortcut/shortcut-unitboard-192.png?v=2612201105"); background-size:contain; }
-#btnViewBuilder .gh-nav-label::before { background-image:url("../asset/brand/shortcut/shortcut-builder-192.png?v=2612201105"); }
+.gh-nav-label svg { width:18px; height:18px; flex:none; }
 .gh-right:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex:0 0 auto; align-items:center; gap:10px; padding-inline:10px; margin:0 0 0 auto; }
 .gh-tool-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { display:inline-flex; align-items:center; justify-content:center; flex:0 0 36px; width:36px; height:36px; padding:0; border:1px solid var(--gh-border); border-radius:8px; background:var(--gh-control-bg); color:var(--gh-accent); text-decoration:none; font:17px var(--font-mono); line-height:1; transition:background .18s,border-color .18s,color .18s; }
 .gh-tool-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)),.gh-tool-btn:active:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)) { border-color:var(--gh-hover-border); background:var(--gh-hover-bg); color:var(--gh-text); }
