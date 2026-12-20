@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   if (window.NexusPlayer) return;
-  const API_URL = 'https://nexus-hall-api.nexus-db.workers.dev/api/hof';
+  const API_URL = 'https://nexus-api.nexus-db.workers.dev/api/hof';
   const OWNER_KEY = 'nexus.hall.owner.v1',
     PLAYER_KEY = 'nexus.hall.player',
     LOOKUP_KEY = 'nexus.hall.handle-lookup.v1';
