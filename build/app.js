@@ -623,6 +623,11 @@ function syncDonationBuffControl() {
   if (!select) return;
   const value = activeDonationBuffType();
   if (select.value !== value) select.value = value;
+  const common = $('sharedDonation');
+  if (common) {
+    for (const button of common.children) button.setAttribute('aria-pressed', button.value === value);
+    $('sharedDonationName').textContent = value === 'none' ? '나눔 혜택 미적용중' : select.selectedOptions[0].textContent;
+  }
 }
 const originalDifficultyOptions = [];
 let lastValidDifficultyByMode = new Map();
@@ -1084,6 +1089,14 @@ function syncTraitLimitControlPresentation() {
     if (locked) field.value = 'OFF';
     if (id === 'traitLimitMultiTarget') field.disabled = locked;
     DPS_BODY.querySelectorAll(`[data-limit-select="${id}"]`).forEach((button) => {
+      if (button.role === 'switch') {
+        const active = field.value === 'ON';
+        button.disabled = locked;
+        button.dataset.limitValue = active ? 'OFF' : 'ON';
+        button.setAttribute('aria-checked', String(active));
+        button.querySelector('.limitState').textContent = locked ? '유물 모드 제한' : active ? '투자 가능' : '투자 제한';
+        return;
+      }
       if (id === 'traitLimitMultiTarget') button.disabled = locked && button.dataset.limitValue === 'ON';
       button.setAttribute('aria-pressed', String(button.dataset.limitValue === field.value));
     });
@@ -1861,9 +1874,8 @@ function activateIntegratedTab(group, index) {
   });
   if (group === 'unitBoard' && index !== 2) setUnitSanctuaryGuideVisible(false);
   if (group === 'traitWorkspace') {
-    const expansionToggle = $('traitExpansionToggle');
-    if (expansionToggle) expansionToggle.hidden = index !== 1;
     if (index !== 0) setBattleModeGuideVisible(false);
+    if (index !== 1 && $('stepGuide')) $('stepGuide').hidden = true;
   }
 }
 function bindIntegratedTabEvents() {
@@ -1989,37 +2001,6 @@ function bindDamageBoardSwitchEvents() {
 const OPTIMIZATION_TIERS = TIERS;
 // 게임 모드에 따른 특성 입력 제한을 두지 않는다. 기존 효과 계산 조건은 그대로 유지한다.
 /* 10-A · 특성 표시·투자 가능 상태 */
-// 펼침 여부는 화면 상태로만 관리하며 프리셋 데이터에는 저장하지 않는다.
-const TRAIT_EXPANSION_KEY = 'vaeron.builder.traitListExpanded';
-let keepTraitTiersExpanded = false;
-try {
-  keepTraitTiersExpanded = localStorage.getItem(TRAIT_EXPANSION_KEY) === 'true';
-} catch {}
-const expandedTraitTiers = new Set(keepTraitTiersExpanded ? TIERS : []);
-function syncTraitExpansionButton() {
-  const button = $('traitExpansionToggle');
-  if (!button) return;
-  if (button.getAttribute('aria-pressed') !== String(keepTraitTiersExpanded))
-    button.setAttribute('aria-pressed', String(keepTraitTiersExpanded));
-  const label = keepTraitTiersExpanded ? '펼친 상태 유지 · 접힌 상태 유지로 전환' : '접힌 상태 유지 · 펼친 상태 유지로 전환';
-  if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
-  if (button.dataset.nexusControlName !== label) button.dataset.nexusControlName = label;
-}
-function toggleTraitExpansionMode() {
-  keepTraitTiersExpanded = !keepTraitTiersExpanded;
-  try {
-    localStorage.setItem(TRAIT_EXPANSION_KEY, String(keepTraitTiersExpanded));
-  } catch {}
-  expandedTraitTiers.clear();
-  if (keepTraitTiersExpanded) TIERS.forEach((tier) => expandedTraitTiers.add(tier));
-  qsa('.trait-tier-panel[data-tier]').forEach((panel) => {
-    panel
-      .querySelector('.trait-invest-list')
-      ?.getAnimations?.()
-      .forEach((animation) => animation.cancel());
-  });
-  updateTraits();
-}
 function setAccordionContentExpanded(content, expanded) {
   if (!content) return;
   const oldAnimation = content.getAnimations?.().find((animation) => animation.id === 'dpsAccordion');
@@ -2054,29 +2035,317 @@ function setAccordionContentExpanded(content, expanded) {
     if (!expanded) content.hidden = true;
   };
 }
-function setTraitTierExpanded(tier, expanded, exclusive = true) {
-  if (!TIERS.includes(tier) || keepTraitTiersExpanded) return;
-  if (expanded && exclusive)
-    [...expandedTraitTiers].filter((open) => open !== tier).forEach((open) => setTraitTierExpanded(open, false));
-  if (expanded) expandedTraitTiers.add(tier);
-  else expandedTraitTiers.delete(tier);
-  const panel = Array.from(qsa('.trait-tier-panel[data-tier]')).find((el) => el.dataset.tier === tier);
-  if (!panel) return;
-  const toggle = panel.querySelector('.trait-tier-toggle');
-  const list = panel.querySelector('.trait-invest-list');
-  panel.classList.toggle('is-expanded', expanded);
-  if (toggle) toggle.setAttribute('aria-expanded', String(expanded));
-  setAccordionContentExpanded(list, expanded);
-}
 function traitNextInvestmentLabel(row, isMax, cost) {
+  if (isMax) return '마스터 완료';
   if (row === 45 && !isCoopMode()) return '협동전 전용';
-  return isMax ? '✓ 마스터 완료' : `다음 투자 · ${fullNumber(cost)}`;
+  return `다음 투자 · ${fullNumber(cost)}`;
 }
-function traitTierSummaryHtml(invested, maximum, mastered) {
-  return mastered
-    ? '✓ 전체 마스터'
-    : `<span class="trait-summary-current">${fullNumber(invested)}</span><span class="trait-summary-separator">/</span><span class="trait-summary-max">${fullNumber(maximum)}</span>`;
+function gameTitle(row,name){
+ if(row>=131)return '<span class="abyssTag">[심연]</span> '+name.replace(/ A$/,'');
+ if(row>=117 && row<=124)return name.slice(0,-1)+'<span class="epTag">E</span>';
+ return ({88:'성소 최대 에너지',97:'등급재설정 보정 II',91:'처치 시 경험치',106:'한계 경험치 II'})[row] || name.replace(/처치시/,'처치 시').replace(/([1-4])$/,(_,n)=>' '+['','I','II','III','IV'][n]).replace(/∞$/,' ∞');
 }
+const skillSymbols = (() => {
+ const featured=(()=>{
+const P=(d,f='url(#metal)',s='none',w=1)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>'
+const L=(d,s='white',w=1)=>P(d,'none',s,w)
+const star=(x,y,r)=>'<g transform="translate('+x+' '+y+') scale('+r/10+')">'+P('M0 -11 1 -2 8 0 1 1 0 11 -1 1 -8 0 -1 -2Z','white')+'</g>'
+const blade='<g transform="rotate(45 50 50)">'+
+P('M50 -5 59 13 57 65 43 65 41 13Z', 'url(#metal)','#2a0d11',2)+
+P('M50 -5 50 66 43 62 41 13Z','#fff5d6')+
+P('M50 4 55 16 52 56 50 61 48 56 45 16Z','url(#deep)')+
+P('M50 5 50 55 47 18Z','#fffbda')+
+P('M45 70H55V96L50 101 45 96Z','#341528','#ffb553',2)+L('M46 78 54 75M46 85 54 82M46 92 54 89','#c97536',3)+
+P('M18 51 34 60 50 61 66 60 82 51 76 69 57 73 50 83 43 73 24 69Z','url(#gold)','#290e15',2.5)+
+P('M18 51 34 60 50 61 66 60 82 51 70 65 50 68 30 65Z','#fff6bd')+
+P('M50 53 63 66 50 80 37 66Z','url(#gold)','#68200d',1.5)+P('M50 59 57 66 50 74 43 66Z','#027694','#481533',1.4)+star(49,64,5)+'</g>'
+const ring=(r,c,w)=>'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
+const bolt='M52 9H86L57 39 78 36 19 95 40 56 21 59Z'
+const inf='M50 50C31 15 12 25 12 50S31 85 50 50 88 25 88 50 69 85 50 50Z'
+const punch=x=>'<image href="./asset/trait-impact.png?v=2612201105" x="'+x+'" width="200" height="100"/>';
+const rows=[
+[42,'공격력','ffa412','ae4306',punch(0)],
+[92,'총 데미지','ff3733','960523',punch(-100)],
+[43,'공격속도','5feeff','0058da',P('M10 73Q-6 8 88 5Q18 17 10 73Z')+P('M14 91Q5 27 91 14Q27 36 14 91Z')+P('M27 93Q34 39 94 28Q49 49 27 93Z','#05b8ff')+'<g transform="translate(14 13) scale(.87)">'+blade+'</g>'+star(82,25,10)],
+[44,'마법공격력','69eaff','153aff',[0,1].map(i=>'<g transform="translate('+(i?35:-1)+' '+(i?9:0)+') scale(.67 .89)">'+L(bolt,'#1754ff',10)+P(bolt,'url(#metal)','#67eeff',2)+P('M52 9H86L56 14 31 49 47 47 19 95 40 56 21 59Z','white')+star(47,47,12)+'</g>').join('')],
+[46,'크리율','ff4772','a00635',ring(32,'#650e2d',10)+ring(32,'url(#metal)',6)+ring(23,'#ff7288',1)+[0,90,180,270].map(a=>'<g transform="rotate('+a+' 50 50)">'+P('M45 5H55L53 26 50 34 47 26Z','url(#metal)','#490a29',1.5)+'</g>').join('')+P('M50 29 56 44 71 50 56 56 50 71 44 56 29 50 44 44Z','#ffcb60')+star(50,50,19)],
+[100,'멀티 타겟','38ddff','1557ce',[0,1].map(i=>'<g transform="'+(i?'translate(0 100) scale(1 -1)':'')+'">'+P('M7 50 35 43 55 22 46 12 90 9 79 46 68 35 43 54 7 53Z','url(#metal)','#051a44',2)+P('M7 50 35 43 55 22 46 12 90 9 55 16 61 23 38 47Z','#edffff')+'</g>').join('')+P('M4 50 20 43 37 50 20 57Z','white')],
+[51,'목숨 보너스','61fa91','008255',P('M50 93C40 83 4 58 4 32C4 9 32 1 50 20C68 1 96 9 96 32C96 58 60 83 50 93Z','url(#deep)','#6dffc1',2)+P('M6 36 18 15 32 13 50 24 23 23 12 45 50 87 20 63Z','#a3ffce88')+P('M41 26H59V40H74V58H59V73H41V58H26V40H41Z','url(#metal)','#003d32',3)+P('M41 26H59L54 31H46V45H31L26 40H41Z','white')+star(74,14,10)],
+['infinity','무한 특성','46fdd7','018292',L(inf,'#002326',20)+L(inf,'url(#metal)',15)+L(inf,'#efffff',2)+star(26,29,8)]
+]
+return Object.fromEntries(rows.map(([id,,c,d,shape])=>[id,['#'+c,'#'+d,'<g transform="scale(.48)">'+shape+'</g>']]))
+ })();
+ const path=(d,fill='',stroke='',w=1.5)=>'<path d="'+d+'"'+(fill?' fill="'+fill+'"':'')+(stroke?' stroke="'+stroke+'" stroke-width="'+w+'"':'')+'/>';
+ const line=(d,c='#fff',w=2)=>path(d,'none',c,w);
+ const star=(x,y,r=5)=>'<path transform="translate('+x+' '+y+') scale('+r/6+')" fill="white" d="M0-6 1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z"/>';
+ const text=(word,x,y,size,color='#fff',edge='#061020')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font:900 '+size+'px Arial,sans-serif;letter-spacing:-.6px" fill="'+color+'" stroke="'+edge+'" stroke-width="2.7" paint-order="stroke">'+word+'</text>';
+ const colors={gold:['#ffd257','#ad4500'],blue:['#60dfff','#0755dc'],pink:['#ff6c9d','#bd1749'],green:['#afff68','#168a47'],ice:['#7affee','#007c99'],purple:['#d1a0ff','#7328e6'],orange:['#ff9955','#bc2a0d'],silver:['#d8f3ff','#436795']};
+ const art=(tone,shape)=>[...colors[tone],shape];
+ const white='#fff',ink='#091127',glow='currentColor';
+ const shield=path('M24 4 42 11 39 29Q34 39 24 44Q13 39 9 29L6 11Z','',white)+path('M24 9 37 14 34 28Q31 35 24 39Z',ink)+path('M9 13 24 7V11L12 16Z',white)+path('M24 5 24 42 13 34 9 26 7 12Z','#ffffff40')+line('M10 13 24 8 38 13','#fff',1);
+ const ticket=path('M4 11H44V19Q36 24 44 29V37H4V29Q12 24 4 19Z','',white)+line('M33 14V17M33 22V26M33 31V34',ink,2)+path('M7 14 28 14 7 32Z','#fff4')+line('M8 33H28M8 15H28','#fff9cd',1)+star(9,14,4);
+ const coin=path('M5 22A17 17 0 1 1 39 22A17 17 0 1 1 5 22Z','',white)+line('M10 22a12 12 0 1 0 24 0a12 12 0 1 0-24 0', '#9a4905',1.8);
+ const hero=path('M3 43 6 32 17 27 18 23 15 18 15 11 19 6 29 6 33 11 33 18 30 23 31 27 42 32 45 43Z',ink,glow,2)+path('M17 12 21 7 29 8 32 12 25 11 17 15ZM5 41 8 33 17 29 23 39 13 35ZM43 41 40 33 31 29 25 39 35 35Z')+line('M18 16 22 18M30 16 26 18',white,1.6)+path('M19 23 24 25 29 23 24 29Z',glow);
+ const empowered=path('M2 35 5 10 11 19 13 3 20 12 25 1 32 13 39 6 38 23 46 13 44 37Z','url(#deep)')+hero+star(11,13,6)+star(38,8,4);
+ const guarded=shield+path('M24 8 38 14 35 28 24 39 13 28 10 14Z',ink)+'<g transform="translate(8 7) scale(.67)">'+hero+'</g>';
+
+ const mineral=path('M6 29 5 15 13 19 18 27 17 11 25 3 30 13 28 25 37 14 43 14 39 31 25 42 13 38Z','',white)+path('M25 3 25 38 18 11ZM6 16 18 31 22 40 11 30ZM42 15 26 39 36 19Z','#0a5cb6')+path('M19 11 25 4 27 16ZM6 17 12 20 13 27ZM36 16 42 15 37 21Z',white)+path('M25 4 23 30 18 12ZM38 16 26 35 32 32Z','#dfffff')+path('M25 4 29 14 24 34ZM6 17 14 21 19 35Z','#144fbc')+star(26,9,4);
+ const gas=path('M9 15Q10 4 24 4Q38 4 39 15V34Q24 49 9 34Z','url(#deep)','#115328',2)+[29,19,9].map(y=>'<g transform="translate(0 '+y+')">'+path('M8 0Q24 12 40 0V6Q24 18 8 6Z','#084031','#07202c',1)+path('M9 0Q24 10 39 0L37 5Q24 14 11 5Z','','#cbff91',.7)+line('M13 4 18 6',white,1.2)+'</g>').join('')+path('M9 10Q11 2 24 2Q37 2 39 10Q24 22 9 10Z','#10372b','#d5f7d6')+path('M14 10Q24-2 34 10Q24 18 14 10Z','#91ff38')+star(19,8,5);
+ const gem=path('M24 3 41 14 38 34 24 45 10 34 7 14Z','#b20720','#ffa57f',1.4)+path('M8 14 24 4 40 14 24 20Z','#ff7863')+path('M8 14 24 20 12 33Z','#ff2637')+path('M40 14 24 20 36 33Z','#790424')+path('M24 20 36 33 24 44 12 33Z','#e60019')+path('M24 20 24 44 13 33Z','#ff5837')+line('M9 14 24 20 39 14M24 4 17 14 24 20 32 14 24 4','#ffad8a',1)+star(16,13,7);
+ const bolt=path('M24 3H39L27 20H37L12 45 19 28H9Z','',white,1.5)+path('M24 3H39L20 24H15Z',white);
+ const rank=path('M3 21 21 21 21 40 12 46 3 40Z','#213444','#a2bbd2')+text('D',12,38,16)+path('M19 4 44 4 43 24 32 32 20 24Z','url(#gold)','#fff5bc')+path('M22 7H41L40 22 32 28 23 22Z','#4a2606')+text('S',32,23,19,'#ffed81')+path('M4 18 13 7 21 18 16 16V20H10V16Z','#fbcb45')+star(41,6,4);
+ const rankLock=line('M13 21V15A11 11 0 0 1 35 15V21','#a9f7ff',5)+path('M7 18H41V38L24 45 7 38Z','','#b0fcff')+path('M11 21H37V35L24 41 11 35Z','#092039')+text('S',24,37,20,'#ffe076')+star(33,7,4);
+ const unit=path('M9 24 6 14 15 6 33 6 42 14 39 24 34 24 33 35 24 42 15 35 14 24Z','',white)+path('M10 16 24 20 38 16 33 25 24 29 15 25Z',ink)+line('M14 19 22 22M34 19 26 22','#87ffff',3)+path('M24 28 29 35 24 38 19 35Z',ink);
+ const sparkle=star(37,10)+star(9,35,3);
+ const wings=path('M3 10 21 20 23 37 14 32 6 22 15 26 6 18ZM45 10 27 20 25 37 34 32 42 22 33 26 42 18Z','',white);
+ const xp=text('XP',24,31,23);
+ const mana=path('M24 8Q46 34 24 38Q2 34 24 8Z','url(#deep)','#70eaff',1.5)+path('M17 28Q19 19 24 15Q20 26 23 34Z','#ccffff')+[0,180].map(a=>'<g transform="rotate('+a+' 24 24)">'+path('M5 27Q5 3 32 4Q14 7 11 21L16 19 8 33 2 20Z','','#8cf2ff',.8)+'</g>').join('')+star(28,26,5);
+ const critical=path('M5 42 10 25 4 21 17 19 16 5 23 15 32 5 29 18 44 16 33 24 43 32 27 29 23 44 18 33Z','','#84edff',1)+path('M6 41 15 23 44 3 25 31Z','#0e53c8',white,1)+path('M6 41 18 25 44 3 22 29Z',white)+star(21,25,8);
+ const tri=path('M6 9 19 15 24 21 36 8 32 20 44 18 31 30 37 41 23 34 12 42 16 30 3 29 14 22Z','#7224cc')+line('M6 10 23 24 11 39M23 24 38 9M23 24 37 38','#935bff',6)+line('M6 10 23 24 11 39M23 24 38 9M23 24 37 38','#e0d8ff',2)+star(23,24,10)+star(6,10,5)+star(38,9,6)+star(11,39,5)+star(37,38,5);
+
+ const swap= [0,180].map(a=>'<g transform="rotate('+a+' 24 24)">'+path('M20 6C4 8 0 28 10 37L5 42 21 40 17 25 13 31C7 24 10 12 20 10Z','','#c4fafa',1)+line('M19 7C6 10 2 24 9 34',white,1.5)+path('M6 41 20 39 17 28 16 36Z','#048393')+star(20,8,5)+'</g>').join('');
+ const bank=path('M4 16 24 4 44 16V19H4ZM7 36H41V39H7ZM4 41H44V44H4Z','',white)+line('M11 21V34M20 21V34M29 21V34M37 21V34',glow,5)+star(24,13,4)+path('M10 15 24 7 38 15Z','#7b390a')+star(24,12,4)+line('M9 22V33M18 22V33M27 22V33M36 22V33','#ffbb35',2);
+ const running=path('M18 6H34L29 25 43 31 45 37 33 41 9 35 15 24Z','','#aaeaff')+path('M15 23 27 22 30 29 41 32 28 34 19 29 12 32Z','#0b4089')+line('M10 35 33 41 44 37',white,2.5)+path('M23 17Q10 16 3 6Q4 14 12 18L4 16Q8 23 15 23L10 25Q18 28 23 17Z','#fff3bd','#ffa724',1)+line('M3 39H16M8 43H26','#52caff',2);
+ const bow=line('M7 6 10 38 42 41','#b4daff',1.2)+path('M5 3Q39 6 45 44L41 40Q34 13 9 8Z','','#58ecff',1.5)+line('M5 43 37 11',ink,5)+line('M5 43 37 11','#fff9c2',2.5)+path('M29 9 45 3 39 19 36 12Z','#ffcc4f','#fff6ba',1)+path('M5 34 15 28 13 35 20 33 13 42 5 43Z','#5bceff')+star(29,19,4);
+ const small=(shape,scale,x,y)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+shape+'</g>';
+ const flag=line('M10 44V6',white,3)+path('M12 6H42L36 16 42 26H12Z','',white)+path('M13 7H22V16H30V25H22V16H13ZM30 7H40L35 16H30Z',ink);
+ const runestone=path('M24 4 40 13V35L24 44 8 35V13Z','',white)+path('M24 8 36 15V33L24 40 12 33V15Z','#32114f')+line('M24 36V12L32 20 17 29M16 15 24 22','#ffd6ff',3);
+ const quick=path('M5 24A19 19 0 1 1 24 43Q8 41 5 24Z','#270d26',glow,3)+line('M24 7V11M39 24H42M6 24H10M24 40V42M24 23V13M24 23 35 16','#ffefaf',2.5)+small(hero,.55,9,15)+path('M3 36Q34 40 44 11Q46 39 3 36Z','#ffc153')+star(39,24,5);
+ const unitTicket=ticket+small(unit,.46,9,13);
+ const skull=path('M24 8 38 14 35 28Q31 35 24 39Q17 35 13 28L10 14Z',ink)+path('M13 21C13 8 35 8 35 21L33 27 29 28 28 34 20 34 19 28 15 27Z','url(#deep)',glow,1)+path('M15 18 23 21Q21 27 16 23ZM33 18 25 21Q27 27 32 23ZM24 23 26 28H22Z',ink)+line('M22 31V35M26 31V35',ink,1.5)+star(18,21,3);
+ const main={
+ fist:featured[42],speed:featured[43],aim:featured[46],blast:featured[92],magic:featured[44],
+ rare:['#68ffd6','#07858e',`
+    <path d="M5 21 13 12H33L41 21 23 41Z" stroke="#a6ffe8" stroke-width="1.3"/>
+    <path d="M5 21H41L31 22 23 41 15 22Z" fill="#1689a3"/>
+    <path d="M15 21 23 12 31 21 23 39Z" fill="#8cf9d5"/>
+    <path d="M5 21 13 12 15 21ZM15 21 23 12 31 21Z" fill="white"/>
+    <path d="M23 21H31L23 39Z" fill="#1acdaa"/>
+    <path d="M36 3 38 10 45 12 38 14 36 21 34 14 27 12 34 10Z" fill="white" stroke="#08535e"/>`],
+ pierce:['#bf9aff','#5733cf',`
+    <path d="M22 5 39 11V22Q38 35 22 43Q7 35 6 22V11Z" stroke="#ded3ff" stroke-width="1.5"/>
+    <path d="M22 10 34 14V22Q33 32 22 38Z" fill="#4b278b"/>
+    <path d="M22 10 10 14V22Q11 32 22 38Z" fill="#8c61e5"/>
+    <path d="M4 39 27 16 23 14 45 4 35 26 33 22 8 43Z" stroke="#221345" stroke-width="3" paint-order="stroke" fill="#fff"/>
+    <path d="M4 39 45 4 29 19Z" fill="#84e2ff"/>
+    <path d="m19 17-3-6m10 19 3 5m-7-5-2 6" stroke="#fff" stroke-width="1.5"/>`],
+ exchange:art('silver',swap),run:art('blue',running),
+ range:art('blue',bow),
+ crystal:art('blue',mineral),fuel:art('green',gas),life:featured[51],
+ xp:art('blue',wings+xp),interest:art('gold',coin+text('%',22,29,20)),
+ upgrade:art('gold',empowered),failure:art('blue',guarded),rank:art('gold',rank),
+ reset:art('ice',rankLock),goldCard:art('gold',path('M8 4H36V42H8Z','',white)+path('M12 9H32V37H12Z','#84430a')+path('M14 17Q15 10 22 10Q31 10 30 18Q30 22 25 24V27H19V21Q28 17 22 15Q20 15 19 18ZM19 30H25V35H19Z','#ffdf63','#fff5ca',.8)+star(32,11,6)),
+ crit:art('blue',critical),multiCrit:art('purple',tri),lottery:art('gold',unitTicket),
+ bank:art('gold',bank),race:art('orange',flag+text('XP',27,41,17)),armor:art('orange',shield+line('M26 6 17 21 29 19 19 40',ink,4)),
+ recharge:art('blue',mana),limit:art('ice',line('M7 8H41M7 39H41',glow,2)+star(33,8,4)+xp),
+ xpDraw:art('purple',ticket+text('XP',20,30,15)),energy:art('blue',bolt),sp:art('gold',bank+text('SP',24,31,17)),
+ sxd:art('pink',wings+star(24,10,6)+text('SXD',24,31,19,'#ffdf84')),haste:art('pink',quick),
+ split:featured[100],splitCrit:art('pink',featured[100][2]+star(31,12,6)+star(31,36,6)),
+ rune:art('purple',runestone),stone:['#ff5142','#92031b',gem],
+ barrier:art('blue',shield+line('M12 18H36M14 25H34M18 32H30',glow,2)),
+ vip:art('gold',path('M4 8 16 15 24 3 32 15 44 8 37 24H11Z','url(#gold)','#ffe898')+path('M24 11 29 17 24 23 19 17Z','#e73223','#fff6a5',1)+star(22,15,3)+line('M10 42H38',glow)+text('VIP',24,38,19,'#ffdb77')),
+ protect:art('ice',shield+small(unit,.56,10,11)),
+ abyss:art('blue',shield+skull),
+ decay:art('orange',shield+skull)
+ };
+ const badges={
+ up:path('M37 29 45 38H40V45H34V38H29Z','#85ffab'),
+ down:path('M37 45 45 36H40V29H34V36H29Z','#ff8884'),
+ plus:line('M37 31V43M31 37H43','#88ffe3',4),
+ team:path('M29 43V40Q34 32 39 40V43Z M31 33a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M39 34a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0 M39 38Q46 36 46 43H41Z','#b7eaff'),
+ kill:path('M30 36A7 7 0 0 1 44 36V39L41 40V44H33V40L30 39Z','#ffd1c0')+line('M33 35 35 36M41 35 39 36',ink,2.5),
+ double:text('×2',37,42,15,'#ffe077'),draw:star(37,37,8),
+ max:line('M31 31H43M31 42 37 35 43 42','#9deeff',3),
+ inf:text('∞',37,43,21,'#a5ff80'),E:text('E',37,43,17,'#b2ff63'),
+ A:path('M28 37Q37 24 46 37Q37 50 28 37Z','#80cdff')+path('M37 31 40 37 37 43 34 37Z',ink)
+ };
+ const rows=[
+ 'fist speed magic exchange',
+ 'aim run range crystal:plus fuel:plus life',
+ 'fist:II speed:II magic:II fuel:up xp:plus interest upgrade:plus crystal:draw',
+ 'fist:III speed:III magic:III rank upgrade:up failure:down reset goldCard:up',
+ 'aim:II run:II crit multiCrit lottery:up fuel:draw bank:double race',
+ 'range:II armor:down lottery:up recharge crystal:kill fuel:kill limit xpDraw:plus',
+ 'fist:team speed:team aim:team exchange:team energy:max sp energy:kill xp:kill',
+ 'blast fist:IV speed:IV aim:III upgrade:double reset:II sxd haste',
+ 'split split:up splitCrit crit:II multiCrit:II rune:up limit:II xp:kill:II',
+ 'fist:inf speed:inf crit:inf haste:inf xpDraw:inf stone:double stone:up barrier:down',
+ 'vip',
+ 'fist:E speed:E aim:E crit:E multiCrit:E armor:E crystal:E protect:E',
+ 'fist speed aim rare blast pierce',
+ 'abyss decay fist:A speed:A blast:A haste:A crit:A rare:A'
+ ].join(' ').split(' ');
+ return {infinity:featured.infinity,...Object.fromEntries(rows.map((entry,i)=>{
+   const row=i+42;
+   const [symbol,mark,tier]=entry.split(':');
+   const [light,dark,shape]=main[symbol];
+   const badge=mark ? path('M31 27H48V48H27V31Z','#060e19',light,.85)+
+     (badges[mark] || text(mark,37,42,15,'#ffe4a4')):'';
+   const art=(mark && symbol!=='fist' && symbol!=='blast'?small(shape,.81,0,0):shape)+badge+
+     (tier?text(tier,9,45,13,'#ffe4a4'):'');
+   return [row,row===78?[...colors.ice,art]:[light,dark,art]];
+ }))};
+})();
+function traitEmblem(type,name,row,key=row){
+const [light,dark,art]=skillSymbols[row],c=light.slice(1),d=dark.slice(1);
+const tag=row===116?'i':'span';
+const shape='<g fill="url(#metal)" stroke-linejoin="round" stroke-linecap="round" transform="scale(2.08333333)">'+art+'</g>';
+const gradient=(key,a)=>'<linearGradient id="'+key+'" x2=".27" y2="1">'+a.map((v,i)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+v+'"/>').join('')+'</linearGradient>'
+let bg='<rect width="100" height="100" rx="8" fill="#02070c"/><rect width="100" height="100" rx="8" fill="url(#bg)"/>'
+if(row!=='infinity')bg+='<path fill="#'+c+'aa" d=" M37 19l2 -2 -1 4Z M74 38l3 -3 -1 4Z M13 57l4 -4 -1 4Z M50 76l1 -5 -1 4Z M87 95l2 -1 -1 4Z M26 17l3 -2 -1 4Z M63 36l4 -3 -1 4Z M2 55l1 -4 -1 4Z M39 74l2 -5 -1 4Z M76 93l3 -1 -1 4Z M15 15l4 -2 -1 4Z M52 34l1 -3 -1 4Z M89 53l2 -4 -1 4Z M28 72l3 -5 -1 4Z M65 91l4 -1 -1 4Z M4 13l1 -2 -1 4Z M41 32l2 -3 -1 4Z M78 51l3 -4 -1 4Z M17 70l4 -5 -1 4Z M54 89l1 -1 -1 4Z M91 11l2 -2 -1 4Z M30 30l3 -3 -1 4Z M67 49l4 -4 -1 4Z M6 68l1 -5 -1 4Z "/>';
+return '<'+tag+' class="emblem'+(row>=125&&row<=130?' rpIcon':'')+'" aria-hidden="true">'+('<svg style="color:'+light+'" viewBox="0 0 100 100"><defs><radialGradient id="bg"><stop stop-color="#'+d+'"/><stop offset=".67" stop-color="#'+d+'" stop-opacity=".31"/><stop offset="1" stop-color="#'+d+'" stop-opacity=".08"/></radialGradient>'+gradient('metal',['ffffff',c,'dcf3ff',c,d])+(art.includes('url(#deep)')?gradient('deep',[c,d,'0a0e20']):'')+(art.includes('url(#gold)')?gradient('gold',['fffacd','ffca47','ac4517','ffbf37']):'')+'</defs>'+bg+shape+'<rect x=".75" y=".75" width="98.5" height="98.5" rx="8" stroke="#'+c+'48" fill="none" stroke-width="1.5"/></svg>').replace(/id="/g,'id="s' +key+'-').replace(/url\(#/g,'url(#s' +key+'-')+'</'+tag+'>'
+}
+
+const traitGlyph=path=>'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  function initTraitNavigation(body,groups){
+  const make=(tag,cls,...nodes)=>{const el=document.createElement(tag);el.className=cls;el.append(...nodes);return el};
+    const nav=document.createElement('nav');nav.id='tierNav';nav.setAttribute('aria-label','특성 등급');
+  const bar=document.createElement('div');
+  bar.id='traitSteps';
+  const steps=make('div','tierSteps');
+  steps.setAttribute('role','group');
+  steps.setAttribute('aria-label','다음 한 번만 추가 투자');
+  for(const amount of [10,50]){
+   const btn=make('button','',make('b','', '+'+amount),' 투자');
+   btn.type='button';
+   btn.value=amount;
+   btn.title='선택 후 원하는 특성의 ＋를 누르면 한 번만 '+amount+'개 투자';
+   btn.setAttribute('aria-pressed','false');
+   btn.onclick=()=>{
+    const on=btn.getAttribute('aria-pressed')!=='true';
+    for(const choice of steps.children)choice.setAttribute('aria-pressed',String(on && choice===btn));
+   };
+   steps.append(btn);
+  }
+  bar.append(steps);
+  const help=make('button','tierHelp');
+  help.type='button';
+  help.setAttribute('aria-controls','stepGuide');
+  help.innerHTML=traitGlyph('M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14 M12 17h.01')+'사용법';
+  const guide=make('section','stepGuide');
+  guide.id='stepGuide';
+  guide.hidden=true;
+  guide.setAttribute('aria-labelledby','stepGuideTitle');
+  guide.innerHTML=`<header class="trait-limit-guide-heading">
+   <h3 class="workspace-section-title" id="stepGuideTitle">특성 투자 사용법</h3>
+   <button type="button" class="additional-settings-button inline-guide-trigger"><svg class="ui-command-glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#dpsUiBackGlyph"/></svg><span>뒤로가기</span></button>
+  </header>
+  <div class="sanctuary-guide-body">
+   <section class="guide-step">
+    <h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">01</span>수량과 효과</h3>
+    <p>숫자를 눌러 수량을 직접 입력하거나 <b>−</b>와 <b>＋</b>로 하나씩 조절하세요.</p>
+    <p>아이콘 아래에서 투자 전 <b>1회 효과</b>와 투자 후 <b>누적 효과</b>를 확인하세요.</p>
+   </section>
+   <section class="guide-step">
+    <h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">02</span>빠른 투자</h3>
+    <p><b>+10 투자</b> 또는 <b>+50 투자</b>를 선택하고 특성의 <b>＋</b>를 누르세요. 최대 수량이 50 이상인 특성에만 적용됩니다.</p>
+    <p class="guide-emphasis">예시　5개 → +10 투자 → ＋ 클릭 → 15개</p>
+    <p>같은 버튼을 다시 누르면 취소됩니다. 한 번 투자하면 1개씩 조절할 수 있습니다.</p>
+   </section>
+   <section class="guide-step">
+    <h3 class="guide-step-heading" id="stepKeyHeading"><span class="guide-step-number" aria-hidden="true">03</span>PC 단축키</h3>
+    <p>아래 키를 누른 채 <b>−</b> 또는 <b>＋</b>를 클릭하세요.</p>
+    <table aria-labelledby="stepKeyHeading"><thead><tr><th scope="col">조절 단위</th><th scope="col">Windows</th><th scope="col">Mac</th></tr></thead>
+    <tbody><tr><th scope="row">10개씩</th><td><kbd>Shift</kbd></td><td><kbd>Shift</kbd></td></tr>
+    <tr><th scope="row">50개씩</th><td><kbd>Ctrl</kbd></td><td><kbd>⌘</kbd></td></tr></tbody></table>
+   </section>
+   <section class="guide-step">
+    <h3 class="guide-step-heading"><span class="guide-step-number" aria-hidden="true">04</span>구간 마스터와 초기화</h3>
+    <p><b>구간 마스터</b>를 누르면 현재 구간의 특성에 최대치까지 투자합니다. <b>초기화</b>를 두 번 누르면 이 구간의 투자만 취소됩니다.</p>
+   </section>
+  </div>`;
+  const back=guide.querySelector('button');
+  help.onclick=()=>{
+   guide.hidden=false;
+   back.focus({preventScroll:true});
+  };
+  back.onclick=()=>{
+   guide.hidden=true;
+   help.focus({preventScroll:true});
+  };
+  const limits=document.getElementById('traitWorkspacePanel0');
+  const limitIcons={traitLimitAS:43,traitLimitCRI:46,traitLimitMagicAP:44,traitLimitMultiTarget:100,traitLimitLifeBonus:51,traitLimitInfinite:'infinity'};
+  for(const field of limits.querySelectorAll('.trait-limit-field')){
+   const control=field.querySelector('input,select');
+   const title=field.firstElementChild;
+   const row=limitIcons[control.id];
+   title.insertAdjacentHTML('afterbegin',traitEmblem(null,null,row,'limit'+row));
+   if(control.tagName==='INPUT')continue;
+   const toggle=make('button','limitSwitch',title,make('span','limitState'),make('span','limitTrack'));
+   toggle.type='button';
+   toggle.setAttribute('role','switch');
+   toggle.setAttribute('aria-labelledby',title.id);
+   toggle.dataset.limitSelect=control.id;
+   field.querySelector('.trait-limit-segments').replaceWith(toggle);
+  }
+  syncTraitLimitControlPresentation();
+  for(const scope of limits.querySelectorAll('.trait-optimizer-row')){
+   scope.querySelectorAll('.trait-scope-caption').forEach(el=>el.remove());
+   scope.querySelector('.trait-scope-fixed').textContent='루키부터';
+   const reset=scope.querySelector('.trait-scope-reset');
+   reset.setAttribute('aria-label',reset.textContent.trim());
+   reset.querySelector('span').textContent='초기화';
+  }
+  const shortcutHint='클릭 1개 · Shift + 클릭 10개 · Ctrl 또는 ⌘ + 클릭 50개';
+  for(const button of body.querySelectorAll('[data-action="traitAdjust"]'))button.title=shortcutHint;
+  body.before(bar,help,make('div','tierRail',nav),guide);
+  const original=document.getElementById('donationBuffType');
+  const donationTitle=make('strong','donationTitle','나눔 혜택');
+  bar.after(donationTitle);
+  const shared=make('section','sharedDonationRow');
+  const badge=make('div','sigil');
+  badge.innerHTML=traitEmblem(null,null,116);
+  const status=make('strong','');
+  status.id='sharedDonationName';
+  status.setAttribute('aria-live','polite');
+  const buff=SYSTEM_COMMON_BUFFS.shareUser;
+  const info=make('div','donationInfo',badge,status);
+  const benefits=make('div','donationStats');
+  for(const [name,amount] of [['공격력',buff.ad],['공격속도',buff.as],['크리 확률',buff.cri]]){
+   benefits.append(make('div','',name,make('b','','+'+amount)));
+  }
+  const choices=make('div','');
+  choices.id='sharedDonation';
+  choices.setAttribute('role','group');
+  choices.setAttribute('aria-label','나눔 혜택 선택');
+  for(const option of original.options){
+   const cost=option.value==='sp'?'−'+fullNumber(DONATION_BUFF_SP_COST)+' SP':option.value==='paid'?'비용 무료':'';
+   const btn=make('button','',option.textContent,make('span','',cost));
+   btn.type='button';
+   btn.value=option.value;
+   btn.onclick=()=>{
+    if(original.value===btn.value)return;
+    original.value=btn.value;
+    original.dispatchEvent(new Event('change',{bubbles:true}));
+   };
+   choices.append(btn);
+  }
+  shared.append(info,benefits,make('h3','','혜택 선택'),choices);
+  body.append(shared);
+  syncDonationBuffControl();
+  function select(i){
+   const group=groups[i];
+   clearConfirmAction();
+   bar.querySelector('.tierCommands')?.remove();
+   const donation=i===groups.length;
+   shared.hidden=donationTitle.hidden=!donation;
+   bar.hidden=donation;
+   if(!donation)bar.prepend(commands[i]);
+   const eligible=group?.querySelector('.canBoost');
+   for(const choice of steps.children){
+    choice.disabled=!eligible;
+    choice.setAttribute('aria-pressed','false');
+   }
+   nav.lastElementChild.setAttribute('aria-pressed',donation);
+   groups.forEach((g,j)=>{g.classList.toggle('selected',i===j);nav.children[j].setAttribute('aria-pressed',i===j)});
+  }
+  const commands=groups.map(g=>g.querySelector('.tierCommands'));
+  [...groups.map(g=>g.dataset.tier),'나눔 혜택'].forEach((name,i)=>{
+   const btn=make('button','',name);
+   btn.onclick=()=>select(i);nav.append(btn);
+  });
+  select(0);
+  }
 function buildTraitBoard() {
   const body = $('traitBody');
   if (!body) return;
@@ -2089,45 +2358,36 @@ function buildTraitBoard() {
     const tierTraits = traitsByTier.get(tier);
     const rows = tierTraits
       .map((t) => {
-        const [row, name, , type, rate] = t;
+        const [row, name, , type] = t;
         const n = INV[row] || 0,
           mx = TMAX[row] || 999;
         const isMax = n >= mx;
         const cost = nextCost(row);
-        const currentRate = abyss ? ({ 133: 15, 134: 7.5, 135: 1.5, 136: 3 }[row] ?? rate) : rate;
-        const rStr = row === 58 ? '강화수 +1' : row === 96 ? '2단 강화 +0.5' : traitEffectText(row, type, currentRate);
-        return `<article class="tr trait-invest-card${isMax ? ' is-mastered' : ''}" data-trait-id="${row}">
-        <div class="trait-invest-topline"><div class="tr-name">${escapeHtml(name)}</div><div class="tr-type"><span class="trait-effect-text">${escapeHtml(rStr)}</span><span class="trait-cost-chip ${isMax ? 'is-complete' : ''}">${traitNextInvestmentLabel(row, isMax, cost)}</span></div></div>
-        <div class="tr-ctrl" aria-label="${escapeHtml(name)} 투자 조절">
-          <div class="trait-value-pair">
-            <button type="button" class="ui-step-btn" data-action="traitAdjust" data-row="${row}" data-delta="-1" ${n <= 0 ? 'disabled' : ''} aria-label="${escapeHtml(name)} 1 환불">−</button>
-            <input class="tv-input" type="text" inputmode="numeric" value="${n}" data-row="${row}" aria-label="${escapeHtml(name)} 현재 투자">
-            <span class="trait-max-val">/ ${mx}</span>
-            <button type="button" class="ui-step-btn" data-action="traitAdjust" data-row="${row}" data-delta="1" ${isMax ? 'disabled' : ''} aria-label="${escapeHtml(name)} 1 투자">+</button>
+        const currentRate = traitUnitRate(t, abyss);
+        const rStr = traitEffectText(row, type, currentRate);
+        return `<article class="trait-invest-card skillLine${isMax ? ' is-mastered' : ''}${mx>=50?' canBoost':''}" data-trait-id="${row}">
+          <div class="sigil">${traitEmblem(type,name,row)}<span class="trait-effect-text">${escapeHtml(rStr)}</span></div>
+          <div class="identity"><div class="tr-name"><span class="gameTitle${name.length>=9?' longTitle':''}">${gameTitle(row,escapeHtml(name))}</span></div><span class="trait-cost-chip">${traitNextInvestmentLabel(row,isMax,cost)}</span></div>
+          <div class="socket" aria-label="${escapeHtml(name)} 투자 조절">
+            <button type="button" class="ui-step-btn" data-action="traitAdjust" data-row="${row}" data-delta="-1" ${n <= 0 ? 'disabled' : ''} aria-label="${escapeHtml(name)} 1 환불">${traitGlyph('M5 12H19')}</button>
+            <label class="level"><input class="tv-input" type="text" inputmode="numeric" value="${n}" data-row="${row}" aria-label="${escapeHtml(name)} 현재 투자"><span class="trait-max-val">/ ${mx}</span></label>
+            <button type="button" class="ui-step-btn" data-action="traitAdjust" data-row="${row}" data-delta="1" ${isMax ? 'disabled' : ''} aria-label="${escapeHtml(name)} 1 투자">${traitGlyph('M5 12H19 M12 5V19')}</button>
+            <button type="button" class="trait-master-btn" aria-label="${escapeHtml(name)} 마스터" data-action="traitMax" data-row="${row}" ${isMax ? 'disabled' : ''}>${traitGlyph('M5 12l7-6 7 6M5 18l7-6 7 6')}마스터</button>
           </div>
-          <button type="button" class="ui-action-btn trait-master-btn" data-action="traitMax" data-row="${row}" ${isMax ? 'disabled' : ''}>마스터</button>
-          ${
-            mx >= 50
-              ? `<div class="trait-quick-actions">
-            ${[10, 50].map((step) => `<button type="button" data-action="traitQuickAdjust" data-row="${row}" data-step="${step}" ${mx - n < step ? 'disabled' : ''} aria-label="${escapeHtml(name)} ${step}회 추가 투자">+${step}</button>`).join('')}
-          </div>`
-              : ''
-          }
-        </div>
-      </article>`;
-      })
-      .join('');
-    const isExpanded = expandedTraitTiers.has(tier);
-    return `<section class="trait-group trait-tier-panel${isExpanded ? ' is-expanded' : ''}" data-tier-index="${tierIndex + 1}" data-tier="${tier}">
-      <h4><button type="button" class="trait-tier-toggle" data-action="toggleTraitTier" data-tier="${tier}" aria-expanded="${isExpanded}" aria-controls="traitTierContent${tierIndex + 1}"><span class="trait-title"><span class="trait-tier-index" aria-hidden="true">${String(tierIndex + 1).padStart(2, '0')}</span><span class="trait-tier-name">${tier}</span></span></button><span class="trait-tools"><button type="button" class="ui-action-btn mini-btn master" data-action="masterTier" data-tier="${tier}">구간 마스터</button><button type="button" class="ui-action-btn mini-btn reset ui-reset-btn" data-action="resetTier" data-tier="${tier}"><svg class="ui-command-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#dpsUiResetGlyph"/></svg><span>초기화</span></button></span></h4>
-      <div class="trait-invest-list" id="traitTierContent${tierIndex + 1}" ${isExpanded ? '' : 'hidden'}>${rows}</div>
+        </article>`;
+      }).join('');
+    return `<section class="trait-group trait-tier-panel" data-tier-index="${tierIndex + 1}" data-tier="${tier}">
+      <div class="tierCommands">
+        <button type="button" class="master" data-action="masterTier" data-tier="${tier}">${traitGlyph('M12 1 22 8V13L12 6 2 13V8Z M12 9 22 16V21L12 14 2 21V16Z M12 17 15 20 12 23 9 20Z')}<span>구간 마스터</span></button>
+        <button type="button" class="reset ui-reset-btn" data-action="resetTier" data-tier="${tier}">${traitGlyph('M3 4v6h6 M3 10a9 9 0 1 1 2 8')}<span>초기화</span></button>
+      </div>
+      <div class="trait-invest-list">${rows}</div>
     </section>`;
   }).join('');
   return traitsByTier;
 }
 const traitBoardNodes = new WeakMap();
 function updateTraits() {
-  syncTraitExpansionButton();
   const body = $('traitBody');
   if (!body) return;
   let cached = traitBoardNodes.get(body);
@@ -2140,8 +2400,8 @@ function updateTraits() {
         return {
           tier,
           panel,
-          toggle: panel.querySelector('.trait-tier-toggle'),
-          list: panel.querySelector('.trait-invest-list'),
+          master: panel.querySelector('[data-action=masterTier]'),
+          reset: panel.querySelector('[data-action=resetTier]'),
           traits: traitsByTier.get(tier).map((trait) => {
             const card = panel.querySelector(`[data-trait-id="${trait[0]}"]`);
             return {
@@ -2157,61 +2417,59 @@ function updateTraits() {
       }),
     };
     traitBoardNodes.set(body, cached);
+    initTraitNavigation(body,cached.groups.map(g=>g.panel));
   }
   const abyss = isAbyssDifficulty();
   const text = (el, value) => {
     if (el.textContent !== value) el.textContent = value;
   };
+  const teamMultiplier = !isSoloStartDifficulty() ? effectiveTeamCount() : 1;
   for (const group of cached.groups) {
-    let invested = 0,
-      maximum = 0,
-      mastered = group.traits.length > 0;
+    let canInvest = false, canReset = false;
     for (const { trait, card, input, cost, effect, buttons } of group.traits) {
-      const [row, , , type, rate] = trait,
+      const [row, , , type] = trait,
         n = INV[row] || 0,
         mx = TMAX[row] || 999,
         isMax = n >= mx;
-      invested += n;
-      maximum += mx;
-      mastered = mastered && isMax;
+      if (!isMax) canInvest = true;
+      if (n > 0) canReset = true;
       card.classList.toggle('is-mastered', isMax);
+      const currency = resourceKindForRow(row);
+      cost.dataset.unit = currency === 'SOUL' ? '혼' : currency || '비용';
+      const amount = isMax ? 0 : nextCost(row);
+      cost.dataset.price = isMax ? '' : row === 45 && !isCoopMode() ? '협동전 전용' : fullNumber(amount);
       if (input.value !== String(n)) input.value = String(n);
-      const currentRate = abyss ? ({ 133: 15, 134: 7.5, 135: 1.5, 136: 3 }[row] ?? rate) : rate;
-      text(effect, row === 58 ? '강화수 +1' : row === 96 ? '2단 강화 +0.5' : traitEffectText(row, type, currentRate));
-      text(cost, traitNextInvestmentLabel(row, isMax, nextCost(row)));
+      const currentRate = traitUnitRate(trait, abyss);
+      const unitEffect = traitEffectText(row, type, currentRate);
+      const displayEffect = traitBadgeValue(trait, n, currentRate, teamMultiplier);
+      if (effect.textContent !== displayEffect) {
+        effect.textContent = displayEffect;
+        effect.classList.toggle('long-value', displayEffect.length >= 7);
+      }
+      let description = unitEffect;
+      if (displayEffect) {
+        const kind = row === 64 ? '강화 성공 보정치' : row === 65 ? '실패당 추가 보정치' : row === 131 ? '심연 중첩' : trait[1];
+        const prefix = row === 113 ? '당첨 시' : n ? '누적 효과' : '1회 기본 효과';
+        description = prefix + ' · ' + kind + ' ' + displayEffect;
+        if (effect.title !== description) effect.title = description;
+      }
+      const name = card.querySelector('.tr-name');
+      if (name.title !== description) name.title = description;
+      text(cost, traitNextInvestmentLabel(row, isMax, amount));
       cost.classList.toggle('is-complete', isMax);
       for (const button of buttons) {
         const disabled =
-          button.dataset.action === 'traitQuickAdjust'
-            ? mx - n < Number(button.dataset.step)
-            : button.dataset.delta === '-1'
+          button.dataset.delta === '-1'
               ? n <= 0
               : isMax;
         if (button.disabled !== disabled) button.disabled = disabled;
       }
     }
-    let summary = group.toggle.querySelector('.trait-tier-summary');
-    if (invested > 0) {
-      if (!summary) {
-        summary = document.createElement('span');
-        summary.className = 'trait-tier-summary';
-        group.toggle.append(summary);
-      }
-      setHTMLIfChanged(summary, traitTierSummaryHtml(invested, maximum, mastered));
-      summary.classList.toggle('is-mastered', mastered);
-    } else summary?.remove();
-    const expanded = expandedTraitTiers.has(group.tier);
-    if (group.list.inert === expanded) group.list.inert = !expanded;
-    if (group.list.getAttribute('aria-hidden') !== String(!expanded))
-      group.list.setAttribute('aria-hidden', String(!expanded));
-    group.panel.classList.toggle('is-expanded', expanded);
-    if (group.toggle.getAttribute('aria-expanded') !== String(expanded))
-      group.toggle.setAttribute('aria-expanded', String(expanded));
-    if (!group.list.getAnimations?.().some((animation) => animation.id === 'dpsAccordion') && group.list.hidden === expanded)
-      group.list.hidden = !expanded;
+    if (group.master.disabled === canInvest) group.master.disabled = !canInvest;
+    if (group.reset.disabled === canReset) group.reset.disabled = !canReset;
   }
 }
-let traitKeyNavGuardUntil = 0;
+let traitKeyNavInput = null;
 /* 10-B · 수동 투자·반복 입력 */
 function commitTraitInput(el) {
   const row = +(el && el.dataset ? el.dataset.row : NaN);
@@ -2233,7 +2491,8 @@ function focusTraitInputRow(row, hostScroll, pageX, pageY) {
     const next = qs(`.tv-input[data-row="${row}"]`);
     if (!next) return false;
     const panel = next.closest('.trait-tier-panel[data-tier]');
-    if (panel && !expandedTraitTiers.has(panel.dataset.tier)) setTraitTierExpanded(panel.dataset.tier, true);
+    const nav = $('tierNav');
+    if (nav && panel && !panel.classList.contains('selected')) nav.children[Number(panel.dataset.tierIndex) - 1].click();
     try {
       next.focus({ preventScroll: true });
     } catch {
@@ -2246,13 +2505,14 @@ function focusTraitInputRow(row, hostScroll, pageX, pageY) {
   };
   setTimeout(() => {
     if (!focusNow()) requestAnimationFrame(focusNow);
+    traitKeyNavInput = null;
   }, 0);
 }
 function bindTraitInputEvents() {
   DPS_BODY.addEventListener(
     'change',
     (e) => {
-      if (Date.now() < traitKeyNavGuardUntil) return;
+      if (e.target === traitKeyNavInput) return;
       const input = e.target.closest && e.target.closest('.tv-input[data-row]');
       if (input) commitTraitInput(input);
     },
@@ -2270,7 +2530,7 @@ function bindTraitInputEvents() {
       const host = getTraitScrollHost();
       const hostScroll = host ? host.scrollTop : 0;
       const pageX = DPS_BODY.scrollLeft, pageY = DPS_BODY.scrollTop;
-      traitKeyNavGuardUntil = Date.now() + 250;
+      traitKeyNavInput = input;
       commitTraitInput(input);
       focusTraitInputRow(nextRow, hostScroll, pageX, pageY);
     },
@@ -2327,6 +2587,13 @@ function stopTraitAdjustHold() {
   traitHoldRepeatTimer = null;
   traitHoldSuppressClickUntil = Date.now() + 260;
 }
+function traitStep(e, trigger) {
+  const selected = document.querySelector('#traitSteps .tierSteps [aria-pressed=true]');
+  const amount = selected && trigger.dataset.delta === '1' && TMAX[trigger.dataset.row] >= 50 ? +selected.value : 1;
+  if (amount > 1) selected.setAttribute('aria-pressed', 'false');
+  if (e.ctrlKey || e.metaKey) return 50;
+  return e.shiftKey ? 10 : amount;
+}
 function startTraitAdjustHold(trigger, e) {
   if (!trigger || trigger.disabled) return;
   const row = +trigger.dataset.row;
@@ -2337,6 +2604,11 @@ function startTraitAdjustHold(trigger, e) {
     e.stopPropagation();
   }
   stopTraitAdjustHold();
+  const unit = traitStep(e, trigger);
+  if (unit > 1) {
+    adjustTraitBy(row, delta, unit);
+    return;
+  }
   let count = 0;
   const every = Math.max(1, DPS_CONFIG.ui.traitHoldAccelEvery || 7);
   const maxStep = Math.max(1, DPS_CONFIG.ui.traitHoldMaxStep || 50);
@@ -2359,7 +2631,7 @@ function bindTraitHoldEvents() {
     'pointerdown',
     (e) => {
       const btn = e.target.closest('[data-action="traitAdjust"]');
-      if (!btn) return;
+      if (!btn || e.button !== 0 || !e.isPrimary) return;
       startTraitAdjustHold(btn, e);
     },
     true
@@ -2937,7 +3209,6 @@ function bindZeroScoreCalculator() {
 /* ── 12 · 화면 이벤트 및 연결 ── */
 let appEventsBound = false;
 const ACTION_HANDLERS = {
-  toggleTraitExpansionMode: () => toggleTraitExpansionMode(),
   optimizeSP,
   optimizeUtility,
   clearUtility: (trigger) => requestConfirmAction('clearUtility', '한 번 더 누르면 유틸 초기화', clearUtility, trigger),
@@ -2951,16 +3222,11 @@ const ACTION_HANDLERS = {
   backupTraitPresets: (...args) => window.DpsPreset.openBackup(...args),
   importTraitPresets: (...args) => window.DpsPreset.openImport(...args),
   zeroScoreStar: (trigger) => toggleZeroScoreStar(trigger),
-  traitAdjust: (trigger) => {
-    if (Date.now() < traitHoldSuppressClickUntil) return false;
-    return adjustTraitBy(+trigger.dataset.row, +trigger.dataset.delta, 1);
+  traitAdjust: (trigger, e) => {
+    if (e.detail && Date.now() < traitHoldSuppressClickUntil) return false;
+    return adjustTraitBy(+trigger.dataset.row, +trigger.dataset.delta, traitStep(e, trigger));
   },
   traitMax: (trigger) => adjMax(+trigger.dataset.row),
-  traitQuickAdjust: (trigger) => adjustTraitBy(+trigger.dataset.row, 1, +trigger.dataset.step),
-  toggleTraitTier: (trigger) => {
-    const tier = trigger.dataset.tier || '';
-    setTraitTierExpanded(tier, !expandedTraitTiers.has(tier));
-  },
   masterTier: (trigger) => masterTier(trigger.dataset.tier || ''),
   resetTier: (trigger) => {
     const tier = trigger.dataset.tier || '';

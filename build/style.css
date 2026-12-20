@@ -56,9 +56,7 @@ div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel.is-expanded>h4,
 :where(#buildDirectPane) .stat-dps-card .damage-board-tab-shell{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;width:100%;padding:0;border:1px solid var(--ui-line-strong);border-radius:var(--ui-radius);background:transparent;box-shadow:none;overflow:hidden;}
 :where(#buildDirectPane) .damage-board-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;width:100%;padding:0;border:0;border-radius:calc(var(--ui-radius) - 1px);background:transparent;}
 :where(#buildDirectPane) .damage-board-panel[hidden]{display:none;}
-:where(#buildDirectPane) .trait-tools .mini-btn{min-width:max-content;height:30px;min-height:30px;padding:0 10px;}
 :where(#buildDirectPane) .trait-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-:where(#buildDirectPane) .trait-tools{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin-left:auto;}
 div:where(#buildDirectBody) :is(.settings-polish,.build-polish) :is(button,input,select){font-variant-numeric:tabular-nums;}
 div:where(#buildDirectBody) :is(.settings-polish,.build-polish) button:focus-visible{outline:var(--nexus-focus-outline,2px solid #a9c8ff);outline-offset:-3px;}
 div:where(#buildDirectBody) .settings-polish .basic-goal-brand-copy strong,div:where(#buildDirectBody) .build-polish span.optimizer-head-title{font-weight:500;letter-spacing:.01em;}
@@ -701,9 +699,6 @@ div:where(#buildDirectBody):not(.is-mobile) .trait-board-panel .trait-dashboard-
 :where(#buildDirectPane) .ui-toolbar-btn{min-height:var(--ui-toolbar-button-h);height:var(--ui-toolbar-button-h);padding:0 9px;}
 :where(#buildDirectPane) .ui-icon-btn{width:var(--ui-icon-button-size);min-width:var(--ui-icon-button-size);height:var(--ui-icon-button-size);min-height:var(--ui-icon-button-size);padding:0;}
 :where(#buildDirectPane) button:disabled,:where(#buildDirectPane) .ui-action-btn:disabled,:where(#buildDirectPane) .ui-choice-btn:disabled,:where(#buildDirectPane) .ui-toggle-btn:disabled,:where(#buildDirectPane) .ui-step-btn:disabled,:where(#buildDirectPane) .ui-toolbar-btn:disabled,:where(#buildDirectPane) .ui-icon-btn:disabled,:where(#buildDirectPane) .trait-group .tr-ctrl button:disabled{opacity:.42;cursor:default;color:var(--color-slate-400);background:var(--color-slate-50);border-color:var(--color-slate-200);box-shadow:none;}
-:where(#buildDirectPane) .ui-action-btn:where(:not(.ui-reset-btn)):active:not(:disabled),:where(#buildDirectPane) .ui-action-btn:where(:not(.ui-reset-btn)).is-pressed:not(:disabled),:where(#buildDirectPane) .ui-choice-btn:active:not(:disabled),:where(#buildDirectPane) .ui-choice-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-toggle-btn:active:not(:disabled),:where(#buildDirectPane) .ui-toggle-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-step-btn:active:not(:disabled),:where(#buildDirectPane) .ui-step-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-toolbar-btn:active:not(:disabled),:where(#buildDirectPane) .ui-toolbar-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .ui-icon-btn:active:not(:disabled),:where(#buildDirectPane) .ui-icon-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-group .tr-ctrl button:active:not(:disabled),:where(#buildDirectPane) .trait-group .tr-ctrl button.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-master-btn:active:not(:disabled),:where(#buildDirectPane) .trait-master-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .btn:where(:not(.ui-reset-btn)):active:not(:disabled),:where(#buildDirectPane) .btn:where(:not(.ui-reset-btn)).is-pressed:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn:where(:not(.ui-reset-btn)):active:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn:where(:not(.ui-reset-btn)).is-pressed:not(:disabled){transform:translateY(1px) scale(.98);box-shadow:inset 0 2px 5px rgba(0,0,0,.34);filter:saturate(1.12);}
-:where(#buildDirectPane) .btn.pri:active:not(:disabled),:where(#buildDirectPane) .btn.pri.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn.master:active:not(:disabled),:where(#buildDirectPane) .trait-tools .mini-btn.master.is-pressed:not(:disabled){background:var(--ui-button-active-bg);border-color:var(--ui-button-active-border);color:var(--ui-button-active-text);}
-:where(#buildDirectPane) .trait-group .tr-ctrl button:active:not(:disabled),:where(#buildDirectPane) .trait-group .tr-ctrl button.is-pressed:not(:disabled),:where(#buildDirectPane) .trait-master-btn:active:not(:disabled),:where(#buildDirectPane) .trait-master-btn.is-pressed:not(:disabled),:where(#buildDirectPane) .btn.pri,:where(#buildDirectPane) .ui-action-btn.btn.pri,:where(#buildDirectPane) .ui-action-btn.is-active,:where(#buildDirectPane) .ui-action-btn[aria-pressed="true"],:where(#buildDirectPane) .ui-choice-btn.active,:where(#buildDirectPane) .ui-choice-btn.is-active,:where(#buildDirectPane) .ui-choice-btn[aria-pressed="true"],:where(#buildDirectPane) .ui-toggle-btn.active,:where(#buildDirectPane) .ui-toggle-btn.is-active,:where(#buildDirectPane) .ui-toggle-btn[aria-pressed="true"],:where(#buildDirectPane) .trait-tools .mini-btn.master{background:var(--ui-button-active-bg);border-color:var(--ui-button-active-border);color:var(--ui-button-active-text);box-shadow:var(--ui-button-active-shadow);}
 :where(#buildDirectPane) button.ui-reset-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;border:1px solid #a6747d;border-radius:7px;background:var(--ui-button-bg);color:#e0b1ba;box-shadow:none;text-shadow:none;white-space:nowrap;cursor:pointer;transition:none;}
 :where(#buildDirectPane) button.ui-reset-btn.is-confirming{border-color:#d5ad70;background:#3b3022;color:#ffedce;}
 :where(#buildDirectPane) button.ui-reset-btn:disabled{opacity:.42;cursor:not-allowed;}
@@ -848,7 +843,6 @@ div:where(#buildDirectBody) input[readonly]:not([type="hidden"]):where(:not(:dis
 div:where(#buildDirectBody) input:disabled:not([type="hidden"]),div:where(#buildDirectBody) select:disabled{background:var(--role-readonly-bg,#0b0c0f);border-color:var(--role-readonly-bd);color:var(--color-text-main);}
 :where(#buildDirectPane) input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):not(:disabled):focus,:where(#buildDirectPane) textarea:not([readonly]):not(:disabled):focus,:where(#buildDirectPane) select:not(:disabled):focus{--ui-field-current-border:var(--role-manual-active-bd,var(--ui-field-focus-border));outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd));outline-offset:1px;border-color:var(--role-manual-active-bd,var(--ui-field-focus-border));box-shadow:var(--nexus-focus-shadow,var(--role-manual-active-shadow));}
 :where(#buildDirectPane) .ui-action-btn:focus-visible,:where(#buildDirectPane) .ui-choice-btn:focus-visible,:where(#buildDirectPane) .ui-toggle-btn:focus-visible,:where(#buildDirectPane) .ui-step-btn:focus-visible,:where(#buildDirectPane) .ui-toolbar-btn:focus-visible,:where(#buildDirectPane) .ui-icon-btn:focus-visible,:where(#buildDirectPane) button:not(.zero-star-toggle):focus-visible{outline:none;border-color:var(--ui-button-hover-border);box-shadow:var(--nexus-focus-shadow,var(--ui-focus)),var(--ui-button-shadow);}
-:where(#buildDirectPane) .ui-action-btn.is-active:focus-visible,:where(#buildDirectPane) .ui-action-btn[aria-pressed="true"]:focus-visible,:where(#buildDirectPane) .ui-choice-btn.active:focus-visible,:where(#buildDirectPane) .ui-choice-btn.is-active:focus-visible,:where(#buildDirectPane) .ui-choice-btn[aria-pressed="true"]:focus-visible,:where(#buildDirectPane) .ui-toggle-btn.active:focus-visible,:where(#buildDirectPane) .ui-toggle-btn.is-active:focus-visible,:where(#buildDirectPane) .ui-toggle-btn[aria-pressed="true"]:focus-visible,:where(#buildDirectPane) .trait-tools .mini-btn.master:focus-visible{border-color:var(--ui-button-active-border);box-shadow:var(--nexus-focus-shadow,var(--ui-focus)),var(--ui-button-active-shadow);}
 @media (max-width:600px){
   div:where(#buildDirectBody).is-tabbed .col-work{padding:9px;gap:9px;}
 }
@@ -879,10 +873,6 @@ div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head{justify-conte
 div:where(#buildDirectBody).is-tabbed .mobile-page .trait-optimizer-panel,div:where(#buildDirectBody).is-tabbed .mobile-page .trait-standalone-panel{overflow:visible;}
 div:where(#buildDirectBody).is-tabbed .mobile-page .trait-optimizer-panel .optimizer-head{width:100%;margin:0;border:0;border-radius:0;}
 div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:9px;}
-div:where(#buildDirectBody) .trait-tools .mini-btn:where(:not(.ui-reset-btn)){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:31px;padding:0 14px;border:1px solid var(--ui-button-border);border-radius:10px;background:var(--ui-button-bg);color:#f4fbff;font-size:calc(12px * var(--app-font-scale));line-height:1.2;white-space:nowrap;box-shadow:inset 0 1px rgba(255,255,255,.15),0 4px 13px rgba(10,47,94,.23);transition:filter .16s,transform .16s,box-shadow .16s;}
-div:where(#buildDirectBody) .trait-tools .mini-btn.master{min-width:88px;}
-div:where(#buildDirectBody) .trait-tools .mini-btn.master::before{content:"✦";color:#c7e8ff;}
-div:where(#buildDirectBody) .trait-tools .mini-btn.reset{min-width:0;font-size:calc(12px * var(--app-font-scale));line-height:1.2;}
 div:where(#buildDirectBody) .trait-optimizer-panel .trait-dashboard-tools{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:0;gap:0;padding:0;align-items:stretch;border:0;border-radius:0;background:transparent;box-shadow:none;--trait-scope-height:var(--builder-action-height);}
 div:where(#buildDirectBody) .trait-optimizer-panel .trait-optimizer-row{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;box-sizing:border-box;padding:12px var(--studio-header-pad);gap:var(--studio-group-gap);border:0;background:transparent;}
 div:where(#buildDirectBody) .trait-optimizer-panel .trait-optimizer-row + .trait-optimizer-row{border-top:1px solid var(--ui-accordion-line);}
@@ -1169,60 +1159,205 @@ div:where(#buildDirectBody) select:not(:disabled):not([aria-hidden="true"]):focu
   div#buildDirectBody select:not(.app-select-native-source):not(:disabled):not([aria-hidden="true"]):hover{background:var(--select-hover-bg);border-color:var(--select-hover-border);color:#fff;}
 }
 div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel{overflow:hidden;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel>h4{height:auto;min-height:var(--studio-header-height);max-height:none;margin:0;padding:3px 12px;border:0;border-bottom:1px solid var(--ui-accordion-line);color:var(--ui-integrated-subhead-text);border-radius:0;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-toggle{display:flex;align-items:center;justify-content:space-between;flex:1 1 auto;min-width:0;min-height:39px;gap:8px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-toggle:focus-visible{outline:var(--nexus-focus-outline,2px solid #8a9aa5);outline-offset:3px;border-radius:5px;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-invest-list[hidden]{display:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel.is-expanded>h4{color:#edf6ff;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel.is-expanded .trait-invest-list{border:0;background:transparent;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-title{display:flex;align-items:center;gap:10px;min-width:0;color:#f2f8ff;font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line);}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-title::before{display:none;content:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-name{display:grid;gap:4px;min-width:0;line-height:1.1;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-summary{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;min-width:0;max-width:67%;margin-left:auto;color:#b4dafa;font-size:calc(12px * var(--app-font-scale));line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums;}
-div:where(#buildDirectBody) .trait-tier-summary .trait-summary-separator{color:#8296ab;}
-div:where(#buildDirectBody) .trait-tier-summary .trait-summary-max{color:#a6b5c6;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel.is-expanded .trait-tier-summary{display:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-tools{gap:6px;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel:not(.is-expanded) .trait-tools{display:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-tools button{min-height:28px;padding:0 10px;border-radius:8px;font-size:calc(10.25px * var(--app-font-scale));}
 div:where(#buildDirectBody) .trait-board-panel .trait-invest-list{display:grid;gap:0;padding:0 12px;background:transparent;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr.trait-invest-card:not(:last-child){border-bottom:1px solid var(--ui-accordion-line);}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr.trait-invest-card{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;width:100%;min-width:0;margin:0;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none;box-sizing:border-box;}
-div:where(#buildDirectBody) .trait-board-panel .trait-invest-topline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px;min-width:0;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-name{min-width:0;margin:0;color:#f3f8ff;font-size:calc(13px * var(--app-font-scale));line-height:1.3;letter-spacing:-.15px;white-space:normal;overflow-wrap:anywhere;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-type{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 8px;min-width:0;margin-left:auto;color:#aecde5;font-size:calc(10.75px * var(--app-font-scale));line-height:1.35;}
-div:where(#buildDirectBody) .trait-board-panel .trait-effect-text{color:#adcee7;line-height:1.5;}
-div:where(#buildDirectBody) .trait-board-panel .trait-cost-chip{display:inline-flex;align-items:center;max-width:100%;padding:4px 8px;border:1px solid #48545e;border-radius:6px;background:var(--role-auto-result-bg);color:#9ccffc;font-size:calc(9.75px * var(--app-font-scale));white-space:nowrap;}
-div:where(#buildDirectBody) .trait-board-panel .trait-cost-chip.is-complete{border-color:#465954;color:#9ee8c8;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,90px);gap:6px;width:100%;min-width:0;align-items:center;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl button{box-sizing:border-box;width:100%;min-width:0;height:33px;min-height:33px;border:1px solid var(--ui-button-border);border-radius:8px;background:var(--ui-button-bg);color:#f2f8ff;font-size:calc(12px * var(--app-font-scale));}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl button[data-action="traitMax"]{padding:0 12px;background:var(--ui-button-bg);border-color:var(--ui-button-border);color:#fff;font-size:calc(12px * var(--app-font-scale));}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl button:disabled{opacity:.39;background:#0e0f12;color:#89a0b6;box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-quick-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;min-width:0;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl .trait-quick-actions button{height:33px;min-height:33px;padding:0 10px;border-color:var(--ui-button-border);border-radius:8px 0 0 8px;background:var(--ui-button-bg);color:#e5f2ff;font-size:calc(12px * var(--app-font-scale));box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl .trait-quick-actions button+button{margin-left:-1px;width:calc(100% + 1px);border-radius:0 8px 8px 0;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl .trait-quick-actions button:not(:disabled):focus-visible{border-color:#81b8f5;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl .trait-quick-actions button:disabled{opacity:.36;border-color:#3b4858;background:#101820;color:#8498ae;box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-value-pair{display:grid;grid-template-columns:33px minmax(0,1fr) minmax(0,max-content) 33px;align-items:stretch;gap:0;width:100%;height:33px;min-width:0;padding:0;border:1px solid var(--ui-button-border);border-radius:8px;background:var(--role-auto-result-bg);box-sizing:border-box;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-value-pair>button{border:0;border-radius:0;height:31px;min-height:31px;padding:0;box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-value-pair>button:first-child{border-radius:7px 0 0 7px;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-value-pair>button:last-child{border-radius:0 7px 7px 0;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tv-input{box-sizing:border-box;min-width:0;width:100%;height:31px;min-height:0;margin:0;padding:0 3px;border:0;border-inline:1px solid #525f6c;border-radius:0;background:var(--role-manual-input-bg);color:#fff;text-align:center;font:calc(12px * var(--app-font-scale)) Consolas,monospace;box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tv-input:focus{position:relative;z-index:1;border-color:var(--role-manual-active-bd);outline:var(--nexus-focus-outline,2px solid var(--role-manual-active-bd));outline-offset:-2px;box-shadow:none;}
 div:where(#buildDirectBody) .col-mid input[type="text"]:not(:disabled):not([readonly]):focus,div:where(#buildDirectBody) .col-mid input[type="number"]:not(:disabled):not([readonly]):focus,div:where(#buildDirectBody) .col-mid select:not(:disabled):focus{border-color:#5c6770;outline:var(--nexus-focus-outline,2px solid rgba(111,126,137,.55));outline-offset:0;box-shadow:none;}
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-max-val{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;border-right:1px solid #525f6c;color:#a6c5dd;font:calc(12px * var(--app-font-scale)) Consolas,monospace;white-space:nowrap;}
-@media(max-width:600px){
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel>h4{padding:3px 9px;gap:6px;min-height:var(--studio-header-height);border-radius:0;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-title{gap:6px;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-tools button{min-height:30px;padding:0 6px;font-size:calc(9.75px * var(--app-font-scale));}
-  div:where(#buildDirectBody) .trait-board-panel .trait-invest-list{padding-inline:12px;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl{grid-template-columns:minmax(0,1fr) minmax(62px,72px);}
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-ctrl button[data-action="traitMax"]{padding-inline:4px;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .trait-value-pair{grid-template-columns:30px minmax(0,1fr) minmax(0,max-content) 30px;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-invest-topline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel .tr-type{display:contents;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-effect-text{grid-column:1/-1;grid-row:2;}
-  div:where(#buildDirectBody) .trait-board-panel .trait-cost-chip{grid-column:2;grid-row:1;justify-self:end;}
+#traitBody .trait-tier-panel:not(.selected){display:none}
+#buildDirectBody #traitWorkspacePanel1:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) clamp(73px,6.4vw,104px);align-items:start;background:#000;container-type:inline-size}
+#buildDirectBody #traitBody{grid-area:2/1;container-type:inline-size;min-width:0;align-self:stretch;display:flex;flex-direction:column;background:#000}
+#buildDirectBody #traitBody:after{content:"";flex:1;min-height:0;background:linear-gradient(#000000e3,#000000e3),url("../asset/brand/logo/nexus-wordmark.png?v=2612201105") center/min(38%,148px) auto no-repeat,radial-gradient(ellipse at center,#254970,transparent 76%),radial-gradient(#7fa5cf 1px,transparent 1px) center/16px 16px;mask-image:linear-gradient(transparent,#000 40%,#000 80%,transparent)}
+#buildDirectBody #traitBody .trait-tier-panel.selected{flex:none}
+
+.tierRail{grid-area:2/2;align-self:stretch;background:#000;border-left:1px solid #222d3b;box-sizing:border-box}
+.tierHelp{grid-area:1/2;height:58px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;background:#000;color:#aedaff;border:0;border-left:1px solid #222d3b;border-bottom:1px solid #202934;padding:0;font:650 13px system-ui}
+.tierHelp svg{width:16px;height:16px}
+.tierHelp:hover{background:#192b40}
+.tierHelp:focus-visible,.stepGuide button:focus-visible{outline:2px solid #8ac1ff;outline-offset:-2px}
+.stepGuide{grid-area:1/1/3/-1;min-width:0}
+#buildDirectBody #traitWorkspacePanel1:has(>.stepGuide:not([hidden]))>:not(.stepGuide){display:none}
+.stepGuide b{color:#dceafa;font-weight:600}
+.stepGuide table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;color:var(--ui-text)}
+.stepGuide :is(th,td){padding:6px 4px;border-bottom:1px solid var(--ui-accordion-line);text-align:center;font:500 calc(12px * var(--app-font-scale))/1.5 var(--font-main)}
+.stepGuide thead th{color:var(--ui-sub)}
+.stepGuide tr>:first-child{text-align:left}
+.stepGuide tr:last-child td,.stepGuide tbody tr:last-child th{border-bottom:0}
+.stepGuide kbd{display:inline-block;min-width:40px;padding:2px 5px;border:1px solid #40566c;border-radius:4px;background:#141f2b;color:#b4dafa;font:600 12px/1.5 var(--font-main)}
+#buildDirectBody :is(#traitWorkspacePanel0,#traitWorkspacePanel1){--limit-line:#23303e;--limit-accent:#a8d9ff;--limit-pad:clamp(12px,3.4cqi,20px)}
+#buildDirectBody #traitWorkspacePanel0{container-type:inline-size;background:#000}
+#buildDirectBody :is(#traitWorkspacePanel0,#stepGuide) .trait-limit-guide-heading{padding:10px var(--limit-pad);border-bottom:1px solid var(--limit-line)}
+#buildDirectBody #stepGuideTitle{padding:0}
+#buildDirectBody #stepGuideTitle,#buildDirectBody #traitWorkspacePanel0 :is(#battleModeGuideTitle,.trait-scope-heading strong){font:700 16px/1.35 system-ui;color:#f2f6fb}
+#buildDirectBody #stepGuide .inline-guide-trigger,#buildDirectBody #battleModeGuideOpen,#buildDirectBody #traitWorkspacePanel0 .trait-scope-reset{display:flex;align-items:center;gap:6px;justify-content:flex-end;width:auto;min-height:36px;padding:0 2px;font:600 13px system-ui;background:transparent;border:0;box-shadow:none;color:var(--limit-accent)}
+#buildDirectBody :is(#battleModeGuideOpen,#stepGuide) svg{color:inherit}
+#buildDirectBody #traitLimitContent .trait-limit-grid{gap:0;padding:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#buildDirectBody #traitLimitContent .trait-limit-field{display:block;min-width:0}
+#buildDirectBody #traitLimitContent .trait-limit-field:nth-child(even){border-left:1px solid var(--limit-line)}
+#buildDirectBody #traitLimitContent label.trait-limit-field{padding:14px var(--limit-pad)}
+#buildDirectBody #traitLimitContent :is(label.trait-limit-field,.limitSwitch)>span:first-child{display:flex;align-items:center;gap:9px;color:#e7eef6;font:600 14px/1.3 system-ui;word-break:keep-all}
+#buildDirectBody #traitLimitContent .emblem{display:block;flex:none;width:32px;height:32px;border-radius:6px;overflow:hidden;border:1px solid #344354}
+#buildDirectBody #traitLimitContent .emblem svg{display:block;width:100%;height:100%}
+#buildDirectBody #traitLimitContent .trait-limit-field input{width:100%;margin-top:10px;box-sizing:border-box;height:40px;min-height:40px;border:1px solid #40556c;border-radius:5px;background:#05090e;color:white;box-shadow:none;font:650 15px system-ui;text-align:center;font-variant-numeric:tabular-nums}
+#buildDirectBody #traitLimitContent .trait-limit-field input.trait-limit-unlimited{color:#a4b7cc;font-size:14px;font-weight:500}
+#buildDirectBody #traitLimitContent .trait-limit-field input:focus{border-color:#87ccff;outline:none;color:white}
+#buildDirectBody #traitLimitContent .trait-limit-special{border-top:1px solid var(--limit-line)}
+#buildDirectBody #traitLimitContent .limitSwitch{width:100%;min-height:68px;display:grid;align-items:center;grid-template-columns:1fr auto auto;gap:10px;padding:12px var(--limit-pad);background:none;border:0;border-radius:0;cursor:pointer;touch-action:manipulation}
+.limitState{font:500 12px system-ui;color:#99aabd}
+.limitTrack{display:flex;align-items:center;box-sizing:border-box;width:38px;height:22px;border:1px solid #425369;border-radius:12px;padding:3px;background:#17212c}
+.limitTrack:before{content:"";width:14px;height:14px;border-radius:50%;background:#a2b2c5}
+.limitSwitch[aria-checked=true] .limitTrack{background:#235583;border-color:#447eb1;justify-content:flex-end}
+.limitSwitch[aria-checked=true] .limitTrack:before{background:#d7f1ff}
+.limitSwitch[aria-checked=true] .limitState{color:var(--limit-accent)}
+#buildDirectBody #traitLimitContent .limitSwitch:disabled{cursor:default;opacity:.68}
+#buildDirectBody #traitWorkspacePanel0 .trait-optimizer-row{padding:10px var(--limit-pad) 16px;gap:8px}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-reset{color:#f3a6a5}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-reset.is-confirming{color:#ffcf89}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-pickers{display:block}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-control{grid-template-columns:auto minmax(0,1fr) minmax(80px,25%);align-items:center;gap:10px;border:0;background:none}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-fixed{border:0;height:auto;font:500 14px system-ui;color:#adbed1;padding-right:4px}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-field :is(select,.app-select-trigger),#buildDirectBody #traitWorkspacePanel0 .trait-scope-run{box-sizing:border-box;min-height:40px;height:40px;border-radius:5px;border:1px solid #40556c;box-shadow:none;background:#05090e;color:#eef5ff;font:600 14px system-ui}
+#buildDirectBody #traitWorkspacePanel0 .trait-scope-run{background:#1b3c5b;border-color:#43759f;color:#d5eeff}
+#buildDirectBody #traitWorkspacePanel0 :is(.limitSwitch,.trait-scope-run):enabled:hover{background-color:#0c1c2a}
+#buildDirectBody #traitWorkspacePanel0 button:enabled:active{box-shadow:inset 0 0 0 2px #83caff}
+#buildDirectBody #traitWorkspacePanel0 button:focus-visible{outline:2px solid #83caff;outline-offset:-2px}
+@container(max-width:599px){
+#buildDirectBody #traitLimitContent .trait-limit-special{grid-column:1/-1}
+#buildDirectBody #traitLimitContent .trait-limit-special:nth-child(even){border-left:0}
+#buildDirectBody #traitLimitContent .limitSwitch{min-height:54px;padding-block:9px}
+}
+@container(max-width:359px){
+#buildDirectBody #traitLimitContent label.trait-limit-field{padding-inline:8px}
+#buildDirectBody #traitLimitContent label.trait-limit-field>span:first-child{font-size:13px;gap:5px}
+#buildDirectBody #traitLimitContent .emblem{width:28px;height:28px}
+}
+@container(min-width:680px){
+#buildDirectBody #traitWorkspacePanel0 .trait-dashboard-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+#buildDirectBody #traitWorkspacePanel0 .trait-optimizer-row+.trait-optimizer-row{border-top:0;border-left:1px solid var(--limit-line)}
+#buildDirectBody #traitLimitContent label.trait-limit-field{display:grid;grid-template-columns:1fr 43%;grid-template-rows:auto;align-items:center}
+#buildDirectBody #traitLimitContent .trait-limit-field input{margin:0}
+}
+#tierNav{position:sticky;top:0;display:grid;grid-template-rows:repeat(14,1fr);height:clamp(490px,calc(85vh - 58px),672px);box-sizing:border-box;border-bottom:1px solid #202934}
+#tierNav button{display:flex;align-items:center;justify-content:center;border:0;background:none;font:600 14px system-ui;padding:0 2px;cursor:pointer;color:#afbdcd;white-space:nowrap}
+#tierNav button+button{border-top:1px solid #202934}
+@media(hover:hover){#tierNav button:hover{color:#dbeaff}}
+#tierNav button[aria-pressed=true]{background:#1b344a;color:#fff;font-weight:700}
+#tierNav button:active,.tierHelp:active{background:#284b67;color:#fff}
+#tierNav button:focus-visible{outline:2px solid #8ac1ff;outline-offset:-2px}
+@container(max-width:425px){#tierNav button{font-size:12px}}
+#buildDirectBody #traitBody .trait-invest-list{padding:0;border-top:0}
+#traitSteps[hidden],.donationTitle[hidden],.sharedDonationRow[hidden]{display:none}
+.donationTitle{grid-area:1/1;display:flex;align-items:center;height:58px;box-sizing:border-box;padding-inline:16px;border-bottom:1px solid #202934;color:#edf5ff;font-size:16px}
+.sharedDonationRow{width:min(100%,480px);box-sizing:border-box;margin:0 auto;padding:20px clamp(10px,4cqi,20px);color:#eff5ff}
+.donationInfo{display:flex;align-items:center;gap:14px;font-size:16px;word-break:keep-all}
+.donationStats{display:grid;grid-template-columns:repeat(3,1fr);padding-block:15px;margin-top:16px;border-block:1px solid #263646;text-align:center;color:#b7c6db;font-size:clamp(12px,4cqi,14px)}
+.donationStats div+div{border-left:1px solid #263646}
+.donationStats b{display:block;margin-top:5px;font-size:16px;color:#89d7ff}
+.sharedDonationRow h3{font:650 14px system-ui;margin:24px 0 10px}
+#sharedDonation{display:grid;gap:7px}
+#sharedDonation button{display:flex;justify-content:space-between;align-items:center;padding:0 12px;min-height:46px;border:1px solid #354962;border-radius:4px;color:#c7d5e7;background:transparent;font:600 14px system-ui;cursor:pointer}
+#sharedDonation button span{font-size:13px;color:#92e6d2}
+#sharedDonation button[value=sp] span{color:#ffb578}
+#sharedDonation button[aria-pressed=true]{background:#1b344a;border-color:#5685a6;color:#fff}
+#sharedDonation button:active{border-color:#83caff}
+#traitSteps{grid-area:1/1;container-type:inline-size;border-bottom:1px solid #202934;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;width:100%;margin:0;background:#000;overflow:hidden}
+#traitSteps button,.socket button{appearance:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;box-shadow:none}
+#traitSteps .tierCommands,#traitSteps .tierSteps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#traitSteps button{position:relative;min-width:0;height:57px;gap:6px;border:0;border-radius:0;background:#000;color:#c6d1df;font:650 13px/18px system-ui;letter-spacing:-.015em;white-space:nowrap;transition:color .12s,background-color .24s}
+#traitSteps button+button,#traitSteps .tierSteps button:first-child{border-left:1px solid #202934}
+#traitSteps .tierCommands svg{width:17px;height:17px;flex:none;color:#aac3dc;stroke-width:2.1}
+#traitSteps .master svg{fill:#8cb9db;stroke:none}
+#traitSteps .tierSteps b{color:#9ac4e4;font:650 14px/18px system-ui;font-variant-numeric:tabular-nums}
+#traitSteps button:disabled{background:#000;color:#677382;cursor:default;opacity:1}
+#traitSteps button:disabled svg{color:inherit;opacity:.65}
+#traitSteps .tierSteps button:is(:disabled,[aria-pressed=true]) b{color:inherit}
+@media(hover:hover){#traitSteps button:enabled:hover{background:#080d13;color:#fff}#traitSteps .reset:enabled:hover svg{color:#ffbaba}}
+#traitSteps .tierSteps button[aria-pressed=true]{background:#163e61;color:#a5e1ff}
+#traitSteps .reset.is-confirming{background:#48202a;color:#ffb5ba}
+#traitSteps .reset.is-confirming svg{display:none}
+#traitSteps button:focus-visible{outline:2px solid #a6cfff;outline-offset:-3px}
+#traitSteps :is(.tierCommands,.tierSteps) button:enabled:active{background:#286493;color:white;transition:none}
+#traitSteps .tierCommands .reset:enabled:active{background:#813947}
+#traitWorkspacePanel1:has(.tierSteps [aria-pressed=true]) .canBoost [data-delta="1"]:enabled svg{display:none}
+#traitWorkspacePanel1:has(.tierSteps [value="10"][aria-pressed=true]) .canBoost [data-delta="1"]:enabled:after{content:"+10";font-size:12px}
+#traitWorkspacePanel1:has(.tierSteps [value="50"][aria-pressed=true]) .canBoost [data-delta="1"]:enabled:after{content:"+50";font-size:12px}
+#buildDirectBody #traitBody .skillLine{display:grid;grid-template-columns:54px minmax(0,1fr) 260px;align-items:center;gap:9px 12px;padding:12px;min-height:98px;border:0;border-bottom:1px solid #202934;border-radius:0;background:#000;box-sizing:border-box}
+#buildDirectBody #traitBody .skillLine:has(input:focus){background:#050b12}
+#traitBody .sigil{display:grid;flex:none;width:54px;grid-template-rows:52px auto;border:1px solid #364453;border-radius:10px;overflow:hidden;box-sizing:border-box}
+#traitBody .sigil :is(.emblem,i){display:block;width:52px;height:52px}
+#traitBody .sigil .trait-effect-text{display:block;width:100%;color:#98d9ff;font:650 12px/20px system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-align:center;white-space:nowrap;border-top:1px solid #263646}
+#traitBody .sigil .trait-effect-text.long-value{font-size:10px;letter-spacing:-.08em}
+#traitBody .sigil .trait-effect-text:empty{display:none}
+.sigil svg{width:100%;height:100%}
+#traitBody .socket{display:grid;grid-template-columns:minmax(32px,1fr) minmax(72px,36%) minmax(32px,1fr) 8px minmax(72px,31%);align-items:stretch}
+#traitBody .level{display:flex;width:100%;height:38px;justify-content:center;align-items:center;cursor:text;gap:3px;border:1px solid #354962;box-sizing:border-box}
+#traitBody .level:focus-within{outline:1px solid #76c7ff;outline-offset:-1px}
+#buildDirectBody #traitBody .level :is(input,.trait-max-val){background:none;color:#fff;border:0;padding:0;margin:0;min-width:0;min-height:0;font:650 14px/18px system-ui;font-variant-numeric:tabular-nums;letter-spacing:0;height:100%;white-space:nowrap;display:flex;align-items:center}
+#buildDirectBody #traitBody .level input{field-sizing:content;width:auto;min-width:1ch;font-size:15px;text-align:right;outline:none;box-shadow:none;border-radius:0;cursor:text}
+#buildDirectBody #traitBody .level .trait-max-val{flex:none;justify-content:start;font:500 13px/18px system-ui;font-variant-numeric:tabular-nums;color:#98aabe;text-align:left;pointer-events:none}
+#traitBody .identity{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);column-gap:7px;min-width:0;align-items:center;font:650 16px/1.23 system-ui;letter-spacing:-.03em}
+#traitBody .identity .tr-name{grid-column:1;grid-row:1;min-width:0;line-height:1.1}
+#traitBody .gameTitle{display:inline;color:#f1f5fb;font:650 16px/1.24 system-ui;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em}
+#traitBody .abyssTag{color:#68bcff}
+#traitBody .epTag{color:#91ff77}
+#buildDirectBody #traitBody .identity .trait-cost-chip{grid-column:2;grid-row:1;justify-self:end;display:flex;align-items:center;font-size:0;border:0;background:none;padding:0;gap:5px;box-shadow:none;min-height:24px}
+#buildDirectBody #traitBody .identity .trait-cost-chip:before{content:attr(data-unit) ':';font:700 16px system-ui;color:#ff943d}
+#buildDirectBody #traitBody .identity .trait-cost-chip:after{font:700 17px system-ui;color:#89f6f3;content:attr(data-price);font-variant-numeric:tabular-nums}
+#buildDirectBody #traitBody .identity .trait-cost-chip.is-complete{font:700 16px system-ui;color:#68e2c0}
+#buildDirectBody #traitBody .identity .trait-cost-chip.is-complete:after,#buildDirectBody #traitBody .identity .trait-cost-chip:is(.is-complete,[data-price="협동전 전용"]):before{display:none}
+
+#buildDirectBody #traitBody .socket button{box-sizing:border-box;height:38px;min-width:0;min-height:0;border:0;border-radius:0;background:none;color:#dce8f7;box-shadow:none;font:650 13px/1 system-ui;font-variant-numeric:tabular-nums;transition:color .12s,background-color .12s,box-shadow .12s}
+#buildDirectBody #traitBody .socket button[data-delta]{width:100%;color:#a9dbff;border:1px solid #354962}
+#buildDirectBody #traitBody .socket button[data-delta="-1"]{border-right:0;border-radius:4px 0 0 4px}
+#buildDirectBody #traitBody .socket button[data-delta="1"]{border-left:0;border-radius:0 4px 4px 0}
+#buildDirectBody #traitBody .socket button svg{width:17px;height:17px;stroke-width:2.3}
+#buildDirectBody #traitBody .socket button.trait-master-btn{grid-column:5;width:100%;border:1px solid #437ea9;border-radius:4px;gap:3px;color:#8fd2ff;font:600 13px/18px system-ui}
+#buildDirectBody #traitBody .socket .trait-master-btn svg{width:14px;height:14px;color:inherit}
+#buildDirectBody #traitBody .socket button:disabled{color:#63758a;opacity:1;cursor:default}
+#buildDirectBody #traitBody .socket button.trait-master-btn:disabled{border-color:#273444;color:#8290a1}
+@media(hover:hover){#buildDirectBody #traitBody .socket button:enabled:hover{box-shadow:inset 0 0 0 1px #8bceff88}}
+#buildDirectBody #traitBody .socket button:focus-visible{outline:2px solid #a6cfff;outline-offset:-2px}
+#buildDirectBody #traitBody .socket button:enabled:active{color:#fff;box-shadow:inset 0 0 0 2px #83caff;transition:none}
+@container(min-width:560px){
+#buildDirectBody #traitBody .skillLine{padding:12px 18px;gap:9px 16px}
+
+}
+@container(max-width:460px){
+#traitSteps button{font-size:12px;gap:3px}
+#traitSteps .tierSteps b{font-size:13px}
+}
+@container(max-width:380px){
+#traitSteps button{flex-direction:column;gap:1px;line-height:15px}
+#traitSteps .tierCommands svg{width:15px;height:15px}
+#traitSteps .tierSteps b{line-height:15px}
+}
+@container (max-width:350px) or ((min-width:560px) and (max-width:650px)){
+#traitBody .gameTitle{font-size:clamp(14px,5cqi,15px)}
+#traitBody .gameTitle.longTitle{font-size:13px;letter-spacing:-.045em}
+}
+@container(max-width:350px){
+#buildDirectBody #traitBody .skillLine{padding:10px;gap:9px 10px;min-height:98px}
+#traitBody .identity,#traitBody .gameTitle{line-height:1.18;word-break:keep-all;text-wrap:balance}
+#buildDirectBody #traitBody .level input{font-size:14px}
+#buildDirectBody #traitBody .level .trait-max-val{font-size:12px}
+}
+@container(max-width:559px){
+#buildDirectBody #traitBody .identity .trait-cost-chip:before,#buildDirectBody #traitBody .identity .trait-cost-chip:after,#buildDirectBody #traitBody .identity .trait-cost-chip.is-complete{font-size:16px;line-height:22px}
+#buildDirectBody #traitBody .trait-invest-card.skillLine{grid-template-columns:54px minmax(0,1fr);gap:9px 10px;padding:10px}
+#traitBody .socket{grid-column:1/-1}
+}
+@container(min-width:281px) and (max-width:350px){
+#buildDirectBody #traitBody .trait-invest-card.skillLine{grid-template-rows:minmax(75px,auto) auto;padding-block:7px}
+}
+@container(max-width:300px){
+#traitSteps button{letter-spacing:-.04em}
+#traitSteps .reset.is-confirming span{white-space:normal;word-break:keep-all;line-height:16px}
+}
+@container(max-width:255px){
+#traitSteps button{font-size:11px}
+}
+@container(max-width:280px){
+#traitBody .trait-invest-card .identity{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;row-gap:3px}
+#traitBody .identity .tr-name{grid-row:1}
+#buildDirectBody #traitBody .identity .trait-cost-chip{grid-column:1;grid-row:2}
+#traitBody .socket{grid-template-columns:1fr 70px 1fr 5px 68px}
 }
 div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head,div:where(#buildDirectBody) .trait-limit-section>.optimizer-head{padding:8px 10px;border-radius:0;height:auto;min-height:var(--ui-integrated-head-height);max-height:none;background:var(--builder-header-bg);border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);}
 div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head-title::before{content:"";display:grid;place-items:center;box-sizing:border-box;flex:0 0 32px;width:32px;height:28px;min-width:32px;padding:0;border:0;border-radius:0;background:var(--ui-header-sparkles-image) center/18px no-repeat;color:var(--ui-header-mark-color);font-size:17.25px;line-height:1;box-shadow:none;}
@@ -1233,14 +1368,10 @@ div:where(#buildDirectBody) .build-polish .trait-limit-segments{height:var(--tra
 div:where(#buildDirectBody) .build-polish .trait-limit-segment{min-width:0;line-height:1.35;white-space:normal;overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-title{gap:9px;}
 div:where(#buildDirectBody) .build-polish .trait-tier-name{font-weight:var(--studio-subheader-weight);}
-div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools{flex-shrink:0;}
-div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools button{box-shadow:none;border-radius:6px;}
 div:where(#buildDirectBody) .build-polish .trait-tier-panel :is(.tr-name,.trait-effect-text){overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .build-polish .trait-cost-chip{white-space:normal;overflow-wrap:anywhere;}
 @media(max-width:420px){
   div:where(#buildDirectBody) .build-polish .trait-tier-panel>h4{flex-wrap:wrap;}
-  div:where(#buildDirectBody) .build-polish .trait-tier-toggle{min-width:0;}
-  div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools button{padding-inline:6px;white-space:normal;}
 }
 /* ── 11 · 헤더·유닛 보드 ── */
 div:where(#buildDirectBody) :is(.col-left>.basic-goal-cards>.basic-goal-title,.right-workspace-head,.trait-build-merged-panel>.integrated-build-heading){--v0030-head-font:calc(14px * var(--app-font-scale));--v0030-head-mark-width:28px;--v0030-head-mark-height:24px;--v0030-head-mark-font:15px;height:42px;min-height:42px;max-height:42px;padding:8px;gap:8px;box-sizing:border-box;border-bottom:1px solid var(--ui-integrated-head-line);color:var(--ui-integrated-head-text);font-size:var(--v0030-head-font);font-weight:var(--ui-main-title-weight);line-height:1.25;background:linear-gradient(105deg,#161d26,#10151b 78%);border-bottom-color:#2a3541;}
@@ -1256,9 +1387,6 @@ div:where(#buildDirectBody) :is(.basic-goal-brand-mark,.right-workspace-mark){bo
   div:where(#buildDirectBody) .basic-goal-brand-copy strong{white-space:nowrap;overflow-wrap:anywhere;word-break:keep-all;line-height:1.25;font-size:var(--v0030-head-font); }
 }
 /* 11-D · 특성 목록·승단 상태 */
-div:where(#buildDirectBody) .trait-expansion-toggle{margin-left:auto;position:relative;width:30px;min-width:30px;height:28px;padding:0;display:grid;place-items:center;overflow:visible;}
-:where(#buildDirectPane) .trait-expansion-toggle[aria-pressed="true"]{color:var(--studio-head-accent,#7196c4);border-color:currentColor;}
-:where(#buildDirectPane) .trait-expansion-toggle[aria-pressed="false"] .trait-collapse-arrows,:where(#buildDirectPane) .trait-expansion-toggle[aria-pressed="true"] .trait-expand-arrows{display:none;}
 div:where(#buildDirectBody) [data-nexus-control-name]::after{content:attr(data-nexus-control-name);position:absolute;top:calc(100% + 8px);right:0;z-index:100;max-width:min(300px,calc(var(--dps-vw,1vw) * 90));padding:6px 9px;border:1px solid #394556;border-radius:5px;background:#10151d;color:#e7eef8;font:12px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s ease;}
 div:where(#buildDirectBody) [data-nexus-control-name]:active::after,div:where(#buildDirectBody) [data-nexus-control-name]:focus-visible::after{opacity:1;visibility:visible;transition-delay:.4s;}
 @media(hover:hover){div:where(#buildDirectBody) [data-nexus-control-name]:hover::after{opacity:1;visibility:visible;transition-delay:.4s;}}

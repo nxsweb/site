@@ -484,6 +484,24 @@ function effectiveTeamCount(diffName = vs('diff')) {
   const selected = Number(normalizeTeamCountValue(v('team'), fallback)) || fallback;
   return isCoopActive(diffName) ? Math.max(2, selected) : selected;
 }
+function traitUnitRate(trait, abyss) {
+  if (abyss) {
+    switch (trait[0]) {
+      case 133: return 15;
+      case 134: return 7.5;
+      case 135: return 1.5;
+      case 136: return 3;
+    }
+  }
+  return trait[4] || 0;
+}
+function traitStatContribution(trait, n, rate, teamMultiplier) {
+  const row = trait[0];
+  let value = n * rate;
+  if (trait[5] === 'team') value *= teamMultiplier;
+  if (row === 70 || row === 103 || row === 110) value = Math.round(value * 10) / 10;
+  return value;
+}
 function calculateTraitStatTotals() {
   const totals = Object.create(null);
   const abyss = isAbyssDifficulty();
@@ -491,29 +509,21 @@ function calculateTraitStatTotals() {
   TRAITS.forEach((t) => {
     const row = t[0];
     if (T_UA.has(row)) return;
-    let rate = t[4] || 0;
-    if (abyss) {
-      if (row === 133) rate = 15;
-      else if (row === 134) rate = 7.5;
-      else if (row === 135) rate = 1.5;
-    }
-    let value = appliedTraitInvestment(row) * rate;
-    if (t[5] === 'team') value *= teamMultiplier;
-    if (row === 70 || row === 103 || row === 110) value = Math.round(value * 10) / 10;
+    const value = traitStatContribution(t, appliedTraitInvestment(row), traitUnitRate(t, abyss), teamMultiplier);
     totals[t[3]] = (totals[t[3]] || 0) + value;
   });
   return totals;
 }
+function traitAccelerationFactor(row, n, rate) {
+  const factor = Math.pow(1 + rate / 100, n);
+  return row === 99 || row === 111 ? Math.round(factor * 10000) / 10000 : factor;
+}
 function uaProd() {
-  const rates = { 99: 0.24, 111: 0.08, 136: isAbyssDifficulty() ? 3 : 0.4 };
+  const abyss = isAbyssDifficulty();
   let p = 1;
-  for (const [r, rate] of Object.entries(rates)) {
-    const n = appliedTraitInvestment(+r);
-    if (n > 0) {
-      let val = Math.pow(1 + rate / 100, n);
-      if (+r === 99 || +r === 111) val = Math.round(val * 10000) / 10000;
-      p *= val;
-    }
+  for (const row of T_UA) {
+    const n = appliedTraitInvestment(row);
+    if (n > 0) p *= traitAccelerationFactor(row, n, traitUnitRate(traitByRow(row), abyss));
   }
   return p;
 }
@@ -3208,7 +3218,31 @@ const STAT_KO = {
 function statKo(type) {
   return STAT_KO[type] || type;
 }
+function traitBadgeValue(trait, n, rate, teamMultiplier) {
+  const row = trait[0];
+  const count = n || 1;
+  switch (row) {
+    case 58: return '+' + count;
+    case 64:
+    case 65: return '+' + 2 * count;
+    case 96: return '+' + count * 0.5 + '%';
+    case 113: return '×2';
+    case 131: return '−' + count * 3;
+    case 132: return '+' + count * 2.5 + '%';
+  }
+  if (!rate) return '';
+  if (T_UA.has(row)) {
+    const percent = n ? (traitAccelerationFactor(row, n, rate) - 1) * 100 : rate;
+    return '+' + Number(percent.toFixed(2)) + '%';
+  }
+  const value = n ? traitStatContribution(trait, n, rate, teamMultiplier) : rate;
+  return '+' + Number(value.toFixed(5));
+}
 function traitEffectText(row, type, rate) {
+  if (row === 58) return '강화수 +1';
+  if (row === 96) return '2단 강화 +0.5';
+  if (row === 113) return '각성석 획득량 ×2';
+  if (row === 114) return '각성석 드롭률 증가';
   return !rate ? statKo(type) : `${statKo(type)} +${rate}${T_UA.has(row) ? '%' : ''}`;
 }
 const TRAIT_OPT_NORMAL_ROWS = {

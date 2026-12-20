@@ -288,7 +288,7 @@
     DPS_ROOT.dataset.inputAutoSelectBound = '1';
     DPS_BODY.addEventListener('focusin', (event) => {
       const el = event.target;
-      if (!isTextInput(el)) return;
+      if (!isTextInput(el) || el.matches('.tv-input[data-row]')) return;
       requestAnimationFrame(() => {
         if (typeof el.select === 'function') el.select();
       });
