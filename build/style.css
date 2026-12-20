@@ -1149,7 +1149,7 @@ div:where(#buildDirectBody) .col-mid input[type="text"]:not(:disabled):not([read
 #traitBody .trait-tier-panel:not(.selected){display:none}
 #buildDirectBody #traitWorkspacePanel1:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) clamp(73px,6.4vw,104px);align-items:start;background:#000;container-type:inline-size}
 #buildDirectBody #traitBody{grid-area:2/1;container-type:inline-size;min-width:0;align-self:stretch;display:flex;flex-direction:column;background:#000}
-#buildDirectBody #traitBody:after{content:"";flex:1;min-height:0;background:linear-gradient(#000000e3,#000000e3),url("../asset/brand/logo/nexus-wordmark.png?v=2612201125") center/min(38%,148px) auto no-repeat,radial-gradient(ellipse at center,#254970,transparent 76%),radial-gradient(#7fa5cf 1px,transparent 1px) center/16px 16px;mask-image:linear-gradient(transparent,#000 40%,#000 80%,transparent)}
+#buildDirectBody #traitBody:after{content:"";flex:1;min-height:0;background:linear-gradient(#000000e3,#000000e3),url("../asset/brand/logo/nexus-wordmark.png?v=2612201127") center/min(38%,148px) auto no-repeat,radial-gradient(ellipse at center,#254970,transparent 76%),radial-gradient(#7fa5cf 1px,transparent 1px) center/16px 16px;mask-image:linear-gradient(transparent,#000 40%,#000 80%,transparent)}
 #buildDirectBody #traitBody .trait-tier-panel.selected{flex:none}
 
 .tierRail{grid-area:2/2;align-self:stretch;background:#000;border-left:1px solid #222d3b;box-sizing:border-box}

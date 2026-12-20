@@ -10,30 +10,30 @@
   "theme_color": "#030813",
   "shortcuts": [
     { "name": "유닛도감", "url": "../../?view=unitboard", "icons": [
-      { "src": "shortcut/shortcut-unitboard-192.png?v=GH-V10-2612201125", "sizes": "192x192", "type": "image/png" }
+      { "src": "shortcut/shortcut-unitboard-192.png?v=GH-V10-2612201127", "sizes": "192x192", "type": "image/png" }
     ] },
     { "name": "체크리스트", "url": "../../?view=checklist", "icons": [
-      { "src": "shortcut/shortcut-checklist-192.png?v=GH-V10-2612201125", "sizes": "192x192", "type": "image/png" }
+      { "src": "shortcut/shortcut-checklist-192.png?v=GH-V10-2612201127", "sizes": "192x192", "type": "image/png" }
     ] },
     { "name": "빌더", "url": "../../?view=builder", "icons": [
-      { "src": "shortcut/shortcut-builder-192.png?v=GH-V10-2612201125", "sizes": "192x192", "type": "image/png" }
+      { "src": "shortcut/shortcut-builder-192.png?v=GH-V10-2612201127", "sizes": "192x192", "type": "image/png" }
     ] }
   ],
   "icons": [
     {
-      "src": "icon/android-chrome-192.png?v=GH-V10-2612201125",
+      "src": "icon/android-chrome-192.png?v=GH-V10-2612201127",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon/android-chrome-512.png?v=GH-V10-2612201125",
+      "src": "icon/android-chrome-512.png?v=GH-V10-2612201127",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon/icon-maskable-512.png?v=GH-V10-2612201125",
+      "src": "icon/icon-maskable-512.png?v=GH-V10-2612201127",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

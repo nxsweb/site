@@ -105,7 +105,9 @@ html.nexus-builder-active {
 .gh-nav-btn.active .gh-nav-label:not(:where(#buildDirectBody, #buildDirectBody *)) { background:color-mix(in srgb,var(--gh-active-border) 18%,#05080d); color:var(--gh-nav-active-text); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gh-active-border) 50%,transparent); }
 
 .gh-nav-label:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; align-items:center; justify-content:center; gap:5px; padding:0 9px; height:32px; border-radius:6px; font-size:13px; white-space:nowrap; transition:background .18s,color .18s; }
-.gh-nav-label svg { width:18px; height:18px; flex:none; }
+.gh-nav-label::before { content:""; flex:0 0 22px; height:22px; background:url("../asset/brand/shortcut/shortcut-checklist-192.png?v=2612201105") center/contain no-repeat; mix-blend-mode:screen; }
+#btnViewUnitboard .gh-nav-label::before { background-image:url("../asset/brand/shortcut/shortcut-unitboard-192.png?v=2612201105"); background-size:contain; }
+#btnViewBuilder .gh-nav-label::before { background-image:url("../asset/brand/shortcut/shortcut-builder-192.png?v=2612201105"); }
 .gh-right:not(:where(#buildDirectBody, #buildDirectBody *)) { display:flex; flex:0 0 auto; align-items:center; gap:10px; padding-inline:10px; margin:0 0 0 auto; }
 .gh-tool-btn:not(:where(#buildDirectBody, #buildDirectBody *)) { display:inline-flex; align-items:center; justify-content:center; flex:0 0 36px; width:36px; height:36px; padding:0; border:1px solid var(--gh-border); border-radius:8px; background:var(--gh-control-bg); color:var(--gh-accent); text-decoration:none; font:17px var(--font-mono); line-height:1; transition:background .18s,border-color .18s,color .18s; }
 .gh-tool-btn:hover:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)),.gh-tool-btn:active:not(:where(#buildDirectBody, #buildDirectBody *, .gh-preset-trigger)) { border-color:var(--gh-hover-border); background:var(--gh-hover-bg); color:var(--gh-text); }
