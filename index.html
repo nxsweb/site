@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "2612210042"; // 같은 버전을 다시 배포할 때 바뀌는 빌드 시각(YYMMDDhhmm). 리소스 캐시 값에 붙는다.
+        window.APP_BUILD = "0001"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -107,7 +107,7 @@
                 var latestBuild = html.match(/window\.APP_BUILD\s*=\s*["']([^"']+)["']/)?.[1];
                 if(!latestVersion || !latestBuild) return;
                 var latest = latestVersion + '-' + latestBuild;
-                if(latest === current || document.getElementById('adminDialog')?.open) return;
+                if(latest === current) return;
                 var next = new URL(window.location.href);
                 next.searchParams.set('fresh', latest);
                 next.searchParams.delete('__nexus_check');
@@ -169,7 +169,7 @@
         <script>
         (function(){
             var states={
-                nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:4,loading:true},
+                nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:3,loading:true},
                 builder:{root:function(){return document.getElementById('buildDirectPane');},screen:'dpsBootScreen',prefix:'dps',record:'DPS_LAST_BOOT_ERROR',styles:'link[data-dps-boot-style]',styleCount:4,loading:false}
             };
             // Resource failures precede dependent initialization errors.
@@ -293,7 +293,7 @@
             window.nexusShowBootError=function(code,error){report(states.nexus,code,error,false);};
             window.dpsShowBootError=function(code,error){report(states.builder,code,error,false);};
             window.nexusMarkAppReady=function(){window.__nexusAppReady=true;states.nexus.ready=true;settle(states.nexus);};
-            window.dpsMarkAppReady=function(){window.__dpsAppReady=true;states.builder.ready=true;settle(states.builder);};
+            window.dpsMarkAppReady=function(){window.__dpsAppReady=true;states.builder.ready=true;settle(states.builder);window.NEXUS_ACCOUNT_MENU_READY?.();};
             window.dpsMarkResponsiveLayoutReady=function(){window.__dpsResponsiveLayoutReady=true;states.builder.layoutReady=true;settle(states.builder);};
             window.addEventListener('error',function(event){
                 var link=event.target;
@@ -321,15 +321,16 @@
                 document.head.appendChild(link);
             });
             document.addEventListener('DOMContentLoaded', function(){
-                var brandIcon = document.querySelector('.gh-wordmark[data-nexus-asset]');
-                if (brandIcon) brandIcon.src = window.nexusAssetUrl(brandIcon.getAttribute('data-nexus-asset'));
+                document.querySelectorAll('.gh-title img[data-nexus-asset]').forEach(function(brandIcon){
+                    brandIcon.src = window.nexusAssetUrl(brandIcon.getAttribute('data-nexus-asset'));
+                });
             }, { once:true });
             var stylesheet = document.createElement('link');
             stylesheet.rel = 'stylesheet';
             stylesheet.dataset.bootStyle = '1';
             stylesheet.href = window.nexusAssetUrl('./nexus/style.css');
             document.head.appendChild(stylesheet);
-            for(const src of ['common/feedback.css','common/admin.css']){const link=document.createElement('link');link.rel='stylesheet';link.dataset.bootStyle='1';link.href=window.nexusAssetUrl(src);document.head.appendChild(link);}
+            for(const src of ['common/feedback.css']){const link=document.createElement('link');link.rel='stylesheet';link.dataset.bootStyle='1';link.href=window.nexusAssetUrl(src);document.head.appendChild(link);}
             var checklistStyle = document.createElement('link');
             checklistStyle.rel = 'stylesheet';
             checklistStyle.dataset.bootStyle = '1';
@@ -374,7 +375,8 @@
                     <div class="gh-title-wrap">
                         <div class="gh-title" id="ghTitleText">
                             <span class="gh-title-mainline"><img class="gh-wordmark" src="./asset/brand/logo/nexus-wordmark.png" data-nexus-asset="./asset/brand/logo/nexus-wordmark.png" alt="개복디 넥서스"></span>
-                            <span class="gh-title-subline"><span title="제작자 · 관리자">by VAERON</span><span id="nexusHeaderVersion"></span></span>
+                            <span class="gh-title-subline" title="제작자 · 관리자"><img class="gh-creator-emblem-mark" src="./asset/brand/logo/vaeron.png" data-nexus-asset="./asset/brand/logo/vaeron.png" alt=""><img class="gh-creator-wordmark" src="./asset/brand/logo/creator-wordmark.svg" data-nexus-asset="./asset/brand/logo/creator-wordmark.svg" alt="CREATOR VAERON"></span>
+                            <span class="gh-release-badge" aria-label="배포 환경 및 버전"><span class="gh-channel">GH-</span><span id="nexusHeaderVersion"></span></span>
                         </div>
                     </div>
                 </div>
@@ -387,7 +389,7 @@
             <div class="gh-right">
                 <button type="button" id="btnGlobalFeedback" class="gh-tool-btn gh-feedback-trigger" data-action="openCreatorInfo" aria-haspopup="dialog" aria-controls="creatorInfoDialog" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6L6 3H21V15L18 18H11L5 22V18H3Z M8 8H16 M8 12H13"/></svg><span>건의하기</span></button>
                 <button type="button" id="btnGlobalPreset" class="gh-tool-btn gh-preset-trigger" data-action="toggleBuilderPreset" aria-label="프리셋" aria-controls="traitPresetManagerOverlay" aria-expanded="false" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.00 5.07L9.53 4.39L9.64 1.77L14.36 1.77L14.47 4.39L16.00 5.07L17.35 6.05L19.68 4.84L22.04 8.93L19.83 10.34L20.00 12.00L19.83 13.66L22.04 15.07L19.68 19.16L17.35 17.95L16.00 18.93L14.47 19.61L14.36 22.23L9.64 22.23L9.53 19.61L8.00 18.93L6.65 17.95L4.32 19.16L1.96 15.07L4.17 13.66L4.00 12.00L4.17 10.34L1.96 8.93L4.32 4.84L6.65 6.05Z"/><circle cx="12" cy="12" r="3.4"/></svg><span>프리셋</span><i aria-hidden="true"></i></button>
-                <a id="btnGridDownload" class="gh-tool-btn" href="https://nexus.nexus-db.workers.dev/grid" target="_blank" rel="noopener noreferrer" aria-label="NEXUS GRID 다운로드 (새 탭)" data-nexus-tooltip="NEXUS GRID 다운로드"><img src="./asset/brand/logo/grid-icon.png" width="24" height="24" alt=""></a>
+                <a id="btnGridDownload" class="gh-tool-btn" hidden href="https://nexus.nexus-db.workers.dev/grid" target="_blank" rel="noopener noreferrer" aria-label="NEXUS GRID 다운로드 (새 탭)" data-nexus-tooltip="NEXUS GRID 다운로드"><img src="./asset/brand/logo/grid-icon.png" width="24" height="24" alt=""></a>
                 <div class="gh-fontsize-ctrl">
                     <button type="button" class="gh-tool-btn gh-fontsize-trigger" data-action="toggleFontSizePopup" id="btnFontSizePopup" aria-label="글자 크기 조절" aria-controls="fontSizePopup" aria-expanded="false" data-nexus-tooltip="글자 크기 조절"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17 7.5 4 12.5 17M4.3 12.4h6.4M14.8 11.1c1.3-1.2 5.8-1.9 5.8 2.1V17m0-3.4h-3.2a2 2 0 0 0 0 4c1.5 0 3.2-1 3.2-2.4M2.5 21h19"/></svg></button>
                     <div id="fontSizePopup" class="gh-fontsize-popup" role="group" aria-label="글자 크기 조절" hidden>
@@ -402,7 +404,7 @@
             </div>
         </header>
         <script>
-            document.getElementById('nexusHeaderVersion').textContent = window.APP_VERSION.replace(/^(?:GH|CF)-/, '');
+            document.getElementById('nexusHeaderVersion').textContent = window.APP_VERSION.replace(/^(?:CF|GH)-/, '') + '.' + window.APP_BUILD;
         </script>
         <dialog id="creatorInfoDialog" class="gh-creator-dialog" aria-labelledby="feedbackTitle">
             <header class="gh-feedback-head"><div><h2 id="feedbackTitle"><svg class="gh-feedback-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>건의하기</h2></div><button type="button" class="gh-creator-close ui-x-button" data-action="closeCreatorInfo" aria-label="건의하기 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
@@ -424,129 +426,7 @@
             </aside></div>
             <div class="gh-feedback-done" id="feedbackDone" role="status" hidden><span class="gh-feedback-done-mark"><svg class="ui-command-glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#uiCheckGlyph"/></svg></span><strong>건의를 보냈습니다</strong><p>관리자가 확인한 뒤 처리합니다.<br>같은 내용은 다시 보내지 않아도 됩니다.</p><button type="button" data-action="closeCreatorInfo">닫기</button></div>
         </dialog>
-        <dialog id="adminDialog" closedby="closerequest" class="nx-admin" aria-labelledby="adminTitle">
-            <header class="nx-admin-bar">
-  <h2 id="adminTitle"><img src="./asset/brand/logo/admin-icon.png?v=2612201127" alt="" width="36" height="36"><span>NEXUS ADMIN<small>V10</small></span></h2>
-  <div class="utility">
-    <button type="button" data-admin-action="status" aria-label="새로고침" data-symbol="sync" hidden><span>새로고침</span></button>
-    <button type="button" id="quickSettings" data-native-settings-tab="settings" aria-label="환경설정" aria-pressed="false" hidden></button>
-    <button type="button" data-admin-action="logout" aria-label="로그아웃" data-symbol="logout" hidden><span>로그아웃</span></button>
-  </div>
-<button type="button" data-admin-close aria-label="닫기" data-symbol="close"></button></header>
 
-<form id="adminLogin" novalidate hidden>
-  <h3>관리자 로그인</h3>
-  <label for="nxAdminPassword">비밀번호</label>
-  <input type="password" id="nxAdminPassword" name="password" enterkeyhint="go" autocapitalize="none" spellcheck="false" autocomplete="current-password" maxlength="1024" required>
-  
-  <div id="nxAdminLoginError" hidden><p id="adminLoginStatus" role="alert"></p></div>
-  <button type="submit" disabled>로그인</button>
-</form>
-<div id="adminPanel" hidden>
-  <nav aria-label="주 메뉴" role="tablist"><button type="button" role="tab" id="nxAdminTabEvents" data-admin-tab="events" aria-controls="nxAdminEvents" aria-selected="true" tabindex="0" data-symbol="bell"><span>알림 센터</span></button>
-<button type="button" role="tab" id="nxAdminTabRecords" data-admin-tab="records" aria-controls="nxAdminRecords" aria-selected="false" tabindex="-1" data-symbol="database"><span>기록 관리</span><small data-admin-badge="pending" hidden></small></button>
-<button type="button" role="tab" id="nxAdminTabRestrictions" data-admin-tab="restrictions" aria-controls="nxAdminRestrictions" aria-selected="false" tabindex="-1" data-symbol="shield"><span>플레이어</span><small data-admin-badge="inbox" hidden></small></button>
-<button type="button" role="tab" id="nxAdminTabChecks" data-admin-tab="checks" aria-controls="nxAdminChecks" aria-selected="false" tabindex="-1" data-symbol="activity"><span>시스템</span></button>
-</nav>
-  <div class="nx-admin-scroll">
-    <div class="nx-admin-pull" aria-hidden="true" data-symbol="sync"></div>
-    <div class="pageTitle"><h2 id="nxAdminPageTitle"></h2><span id="nxAdminPageSub"></span></div>
-    <section id="nxAdminEvents" role="tabpanel" data-admin-pane="events" aria-labelledby="nxAdminTabEvents" >
-    <header class="coast">
-      <div class="signal"><span id="nxAdminBarStatus" role="status"></span><small id="nxOverviewTime"></small></div>
-      <h1>운영 현황</h1>
-    </header>
-    <p class="nx-admin-note" id="nxAdminStatusNote" role="status" hidden></p><p class="nx-admin-note" id="nxAdminFeedNote" role="status" hidden></p>
-    <div class="watch">
-      <aside class="indicators" aria-label="운영 지표">
-        <button type="button" data-admin-action="open-records" data-symbol="database"><span>전체 기록</span><strong id="nxAdminMetricTotal" data-admin-count="total">—</strong><small>등록 완료</small></button>
-        <button type="button" data-admin-action="open-deletions" data-symbol="deletion"><span>삭제 요청</span><strong id="nxAdminMetricPending" data-admin-count="pending">—</strong><small>승인 대기</small></button>
-        <button type="button" data-admin-action="open-feedback" data-symbol="feedback"><span>건의 및 진단</span><strong id="nxAdminMetricFeedback" data-admin-count="inboxOpen">—</strong><small>처리 대기</small></button>
-        <button type="button" data-admin-action="open-restrictions" data-symbol="shield"><span>이용 제한</span><strong id="nxAdminMetricRestricted"><b data-admin-count="restricted">—</b></strong><small>제한 중</small></button>
-        <button type="button" data-native-settings-tab="checks" data-symbol="activity"><span>시스템</span><strong id="nxAdminMetricHealth">—</strong><small id="nxAdminMetricHealthTime">확인 중</small></button>
-      </aside>
-    </div>
-      <div id="nxAdminHistoryPane">
-        <p class="nx-admin-note" id="nxAdminEventNote" role="status" hidden></p>
-        <header class="line"><h3><span id="streamTitle">알림 센터</span> <small id="nxAdminTodayCount" aria-live="polite"></small></h3>
-        <button id="bulkInbox" class="nx-admin-control nx-admin-danger" hidden>전체 삭제</button></header>
-        <div id="eventFilters" class="switches" aria-label="알림 분류" role="group"><button type="button" data-stream="all" aria-pressed="true">오늘</button><button type="button" data-stream="major" aria-pressed="false">주요 알림</button></div>
-        <div id="nxAdminHistory"></div><div id="nxEventPages"></div>
-    </div></section>
-    <section id="nxAdminRecords" role="tabpanel" data-admin-pane="records" aria-labelledby="nxAdminTabRecords" hidden>
-      <div data-management-pane="records">
-        <div class="nx-admin-list-toolbar">
-          <div class="switches" role="group" aria-label="기록 종류"><button type="button" data-management-tab="records" aria-pressed="true">전체 기록</button><button type="button" data-management-tab="deletions" aria-pressed="false">삭제 요청</button></div>
-          <h3 id="nxRecordHeading" hidden></h3><form id="nxRecordSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들" aria-label="플레이어 · 핸들"><button type="submit">찾기</button></form>
-        </div>
-        <p class="nx-admin-note" id="nxRecordNote" role="status" hidden></p><section id="nxRecordListing"><div id="nxRecordRows"></div><div id="nxMoreRecords"></div></section>
-      </div>
-    </section>
-    <section id="nxAdminRestrictions" role="tabpanel" data-admin-pane="restrictions" aria-labelledby="nxAdminTabRestrictions" hidden>
-      <div id="playerNav" class="switches" role="group" aria-label="플레이어 메뉴"><button data-player-view="limit">이용 제한 <b id="reviewTotal"></b></button><button data-player-view="inbox">건의 및 진단 <b id="inboxTotal"></b></button></div>
-      <div id="playerInbox" hidden>
-        <div class="switches" id="inboxFilters"><button data-stream="feedback">건의사항 <b id="feedbackTotal"></b></button><button data-stream="grid">진단 로그 <b id="gridTotal"></b></button></div>
-      </div>
-      <div id="limitPanel">
-      <div class="nx-admin-list-toolbar">
-        <h3 id="nxRestrictionHeading" hidden></h3>
-        <div id="nxRestrictionHistoryToggle" class="switches" role="group" aria-label="이용 제한 메뉴"><button type="button" data-restriction-mode="register" aria-pressed="true">제한 등록</button><button type="button" data-restriction-mode="release" aria-pressed="false">제한 해제</button><button type="button" data-stream="reviews" aria-pressed="false">해제 요청 <b id="pendingReviewCount" hidden></b></button></div>
-      </div>
-      <p class="nx-admin-note" id="nxRestrictionNote" role="status" hidden></p>
-      <form id="nxRestrictionForm" hidden>
-        <div class="lookup"><input id="nxRestrictionHandle" placeholder="플레이어 · 핸들" aria-label="대상 검색" maxlength="80">
-        <button type="button" id="nxRestrictionClear" data-symbol="close" aria-label="입력 지우기" hidden></button>
-        <button type="submit" id="nxRestrictionLookup" data-symbol="search"></button></div>
-        <div id="nxRestrictionFields" hidden>
-          <section class="restrictionSubject"><div class="line targetTitle"><h3>대상 정보</h3><small id="nxTargetSummary" aria-live="polite"></small></div><div id="nxRestrictionIdentity"></div><div id="restrictionScope"></div><div id="nxRestrictionIps" hidden></div></section>
-          <section class="restrictionOptions"><h3>제한 설정</h3>
-
-            <div class="nx-admin-management-form"><label for="nxRestrictionAmount">제한 기간</label>
-            <div class="duration"><input type="text" id="nxRestrictionAmount" value="1" inputmode="numeric" enterkeyhint="next" maxlength="4">
-            <div id="nxRestrictionUnits"><button type="button" data-restriction-unit="days" aria-pressed="true">일</button><button type="button" data-restriction-unit="months" aria-pressed="false">개월</button><button type="button" data-restriction-unit="years" aria-pressed="false">년</button><button type="button" data-restriction-unit="review" aria-pressed="false">임시</button><button type="button" data-restriction-unit="permanent" aria-pressed="false">영구</button></div></div></div>
-            <label class="reasonCaption" for="nxRestrictionReason"><span>등록 사유 <small>(선택)</small></span><small class="reasonCount" id="nxReasonCount">0 / 100</small></label>
-            <textarea id="nxRestrictionReason" aria-describedby="nxReasonCount" rows="4"></textarea>
-            <button type="button" id="nxRestrictionReview">제한 등록</button>
-          </section>
-        </div>
-      </form>
-      <div id="nxRestrictionIpPane" hidden></div>
-      <div class="workbench">
-        <section id="nxRestrictionListing">
-          <div id="releaseKinds" class="line" role="group" aria-label="제한 대상 분류" hidden><strong>대상 분류</strong><button type="button" data-release-kind="all" aria-pressed="true">전체</button><button type="button" data-release-kind="handle" aria-pressed="false">핸들</button><button type="button" data-release-kind="ip" aria-pressed="false">별도 IP</button><button type="button" data-release-kind="auto" aria-pressed="false">자동 제한</button></div>
-          <form id="nxRestrictionSearch" class="finder"><input type="search" name="q" maxlength="80" placeholder="플레이어 · 핸들" aria-label="플레이어 · 핸들"><button type="submit">찾기</button></form>
-          <div id="nxRestrictionRows"></div><div id="nxMoreRestrictions"></div>
-        </section>
-        <section id="nxRestrictionFocus" hidden></section><div id="nxRestrictionEntryPages" hidden></div>
-      </div>
-      </div>
-    </section>
-    <section id="nxAdminChecks" role="tabpanel" data-admin-pane="checks" aria-labelledby="nxAdminTabChecks" hidden>
-      <div id="nxSystemNav" role="group" aria-label="시스템 메뉴" class="nx-native-settings-tabs switches"><button type="button" data-native-settings-tab="checks" aria-pressed="true">서비스 상태</button><button type="button" id="nxManageStorage" data-native-settings-tab="storage" aria-pressed="false">데이터 관리</button><button type="button" data-native-settings-tab="settings" aria-pressed="false">환경설정</button></div>
-      <h3 id="settingsTitle" hidden>환경설정</h3>
-      <section id="nxWebSettings" hidden aria-label="환경설정">
-                            <h3>점검 화면</h3>
-                            <label>문제가 있는 서비스만 기본 표시<input type="checkbox" role="switch" id="nxDefaultIssues"></label>
-                            <small id="nxPrefsNote" role="status">이 브라우저에만 저장됩니다.</small>
-                        </section>
-                        <section id="nxStoragePage" aria-label="서버 데이터 관리" hidden></section>
-      <div id="nxAdminCheckTools">
-        <section id="nxAdminCheckResults" hidden><div class="line"><h3>점검 결과</h3><button data-admin-action="copy" disabled><span>결과 복사</span></button><button data-admin-action="check-back" data-symbol="close" aria-label="결과 닫기"></button></div>
-          <p class="nx-admin-note" id="nxAdminCheckNote" role="status" hidden></p><div id="adminLog" role="log"></div>
-          <section class="nx-admin-check-emergency" hidden><h4>비상 인증 <small id="nxAdminEmergencyState"></small></h4><p id="nxAdminEmergencyDetail"></p>
-            <form id="nxAdminEmergencyForm"><input id="adminEmergencyKey" type="password" maxlength="128" autocomplete="off" aria-label="비상 인증키" placeholder="비상 인증키">
-            <button type="submit" data-admin-action="emergency">비상키 검사</button><output id="nxAdminEmergencyNote"></output></form>
-          </section>
-        </section>
-        <div class="line"><h3 id="nxHealthCount"></h3><small id="nxHealthTime"></small>
-        <button id="nxIssueOnly" aria-pressed="false">문제만 보기</button><button id="nxAdminOpenResults" data-admin-action="check-results" hidden>최근 결과</button><button data-admin-check="all" data-symbol="activity">전체 점검</button></div>
-        <div id="nxAdminServiceCards"></div>
-      </div>
-    </section>
-  </div>
-</div>
-<div id="nxAdminKindOptions" role="listbox" aria-label="목록 조건" hidden></div><div id="nxAdminTooltip" role="tooltip" hidden></div>
-</dialog>
         <!-- 11 · 유닛도감·선택 유닛·체크리스트 -->
         <main id="mainLayout" class="main-layout">
             <section class="panel-left hud-panel" id="panelLeft" aria-label="유닛도감">
@@ -1709,23 +1589,26 @@
 
                     <div id="traitPresetManagerOverlay" class="trait-preset-manager-overlay" hidden>
                         <div class="trait-preset-panel" role="dialog" aria-modal="true" aria-labelledby="traitPresetManagerTitle" tabindex="-1">
-                            <header class="trait-preset-modal-head">
-                                <div class="trait-preset-modal-heading"><h2 id="traitPresetManagerTitle">프리셋 관리</h2></div><button type="button" class="trait-preset-modal-close ui-x-button" data-trait-preset-manager-close aria-label="프리셋 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
+                            <header class="nx-account-closebar">
+                                <div class="nx-account-dialog-label"><h2 id="traitPresetManagerTitle">플레이어 메뉴</h2></div></header>
+                            <div class="nx-account-summary">
+                                <button type="button" class="trait-preset-modal-close ui-x-button" data-trait-preset-manager-close aria-label="플레이어 메뉴 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button>
+                                <div id="builderPlayerMenu"></div>
+                            </div>
                             <div class="trait-preset-body trait-subgroup-body">
-
                                 <div class="trait-preset-management">
                                     <div class="trait-preset-status" id="traitPresetFirstUse" role="status" aria-live="polite" aria-atomic="true" data-status="empty"><span class="trait-preset-status-icon"><svg class="trait-preset-status-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#traitPresetGlyph-empty"/></svg></span><div class="trait-preset-status-copy"><strong>저장된 프리셋이 없습니다.</strong><small>가져오거나 새로 저장해 주세요.</small></div>
                                     </div>
                                     <div class="trait-preset-work-grid">
                                         <div class="trait-preset-form-grid" aria-label="프리셋 저장과 적용">
                                             <div class="trait-preset-form-card">
-                                                <div class="trait-preset-form-heading"><label class="trait-preset-label" for="traitPresetName">프리셋 저장</label></div>
+                                                <div class="trait-preset-form-heading"><label class="trait-preset-label" for="traitPresetName">저장할 이름</label></div>
                                                 <div class="trait-preset-name-row">
                                                     <input autocomplete="off" id="traitPresetName" maxlength="40" placeholder="프리셋 이름 입력" type="text"/>
                                                 </div>
                                                 <button class="btn pri ui-action-btn trait-preset-form-action preset-command is-save-command" data-action="saveTraitPreset" aria-label="프리셋 저장" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-7h8v7"></path></svg><span class="trait-preset-button-copy"><strong>저장</strong></span></button></div>
                                             <div class="trait-preset-form-card is-load">
-                                                <div class="trait-preset-form-heading"><label class="trait-preset-label" for="traitPresetSelect">프리셋 목록</label></div>
+                                                <div class="trait-preset-form-heading"><label class="trait-preset-label" for="traitPresetSelect">저장된 프리셋</label></div>
                                                 <div class="trait-preset-load-row">
                                                     <select aria-label="프리셋 목록" disabled="" id="traitPresetSelect"><option disabled="" selected="" value="">저장된 프리셋 없음</option></select>
                                                 </div>
@@ -1740,6 +1623,7 @@
                                         <div class="trait-preset-community" aria-label="커뮤니티">
                                             <button class="btn ui-action-btn" id="hofOpen" type="button" aria-label="명예의 전당" aria-haspopup="dialog" aria-controls="hofDialog" hidden>명예의 전당</button>
                                             <button class="btn ui-action-btn" id="traitPresetFeedbackOpen" type="button" aria-haspopup="dialog" aria-controls="creatorInfoDialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg><span>건의하기</span></button>
+                                            <a class="btn ui-action-btn" href="https://nexus.nexus-db.workers.dev/grid" target="_blank" rel="noopener noreferrer">GRID 다운로드</a>
                                         </div>
                                     </div>
                                     <input id="traitPresetImportFile" class="hidden-field" type="file" accept=".txt,.json,text/plain,application/json"/>
@@ -1834,7 +1718,7 @@ function showToast(message, type='ok', durationMs, title, action){
 
     (function(){
         'use strict';
-        var initialized=false;
+        var initialized=false,accountPending=false;
 
         function ensureBuilder(){
             if(initialized)return;
@@ -1857,13 +1741,56 @@ function showToast(message, type='ok', durationMs, title, action){
                 else window.dpsShowBootError('E1003',new Error('app start function missing'));
             });
         }
+        function closeAccountLayer(){
+            if(!DPS_ROOT.classList.contains('account-only')||accountPending)return;
+            if(DPS_ROOT.querySelector('#traitPresetManagerOverlay:not([hidden]),#traitPresetBackupOverlay:not([hidden]),#hofOverlay:not([hidden])'))return;
+            DPS_ROOT.hidden=true;
+            DPS_ROOT.classList.remove('account-only');
+            DPS_ROOT.setAttribute('aria-label','개복디 빌더');
+        }
+        var accountObserver=new MutationObserver(closeAccountLayer);
+        ['traitPresetManagerOverlay','traitPresetBackupOverlay','hofOverlay'].forEach(function(id){
+            accountObserver.observe(document.getElementById(id),{attributes:true,attributeFilter:['hidden']});
+        });
+        window.NEXUS_ACCOUNT_MENU_READY=function(){
+            if(!accountPending||!window.__dpsAppReady)return;
+            accountPending=false;
+            window.dpsSyncResponsiveLayout?.();
+            window.DpsHall?.sync();
+            window.DpsPreset?.openManager();
+        };
+        function syncAccountLayerTop(){
+            if(DPS_ROOT.classList.contains('account-only'))DPS_ROOT.style.setProperty('--account-layer-top',document.getElementById('globalHeader').getBoundingClientRect().bottom+'px');
+        }
+        new ResizeObserver(syncAccountLayerTop).observe(document.getElementById('globalHeader'));
+        window.NEXUS_OPEN_ACCOUNT_MENU=function(){
+            if(!document.getElementById('traitPresetManagerOverlay').hidden){window.DpsPreset?.closeManager(true);return;}
+            if(!document.documentElement.classList.contains('nexus-builder-active')){
+                DPS_ROOT.classList.add('account-only');
+                syncAccountLayerTop();
+                DPS_ROOT.hidden=false;
+                DPS_ROOT.setAttribute('aria-label','플레이어 메뉴');
+            }
+            accountPending=true;
+            ensureBuilder();
+            window.NEXUS_ACCOUNT_MENU_READY();
+        };
+        document.addEventListener('keydown',function(event){
+            if(event.key==='Escape'&&accountPending&&DPS_ROOT.classList.contains('account-only')){
+                accountPending=false;closeAccountLayer();document.getElementById('btnGlobalPlayer')?.focus();
+            }
+        });
         window.NEXUS_ACTIVATE_BUILDER=function(active){
             var main=document.getElementById('mainLayout');if(!main)return;
-            var entering=DPS_ROOT.hidden;
+            var entering=DPS_ROOT.hidden||DPS_ROOT.classList.contains('account-only');
+            accountPending=false;
+            DPS_ROOT.classList.remove('account-only');
+            DPS_ROOT.setAttribute('aria-label','개복디 빌더');
             DPS_ROOT.hidden=!active;
             main.hidden=active;
             document.documentElement.classList.toggle('nexus-builder-active',!!active);
             window.DpsHall?.sync();
+            window.DpsPreset?.refreshControls();
             if(active){
                 ensureBuilder();
                 window.dpsSyncResponsiveLayout?.();
@@ -1874,7 +1801,7 @@ function showToast(message, type='ok', durationMs, title, action){
     </script>
 
         <script>
-        window.nexusStartBoot('nexus',['common/player.js','common/feedback.js','common/record-report.js','common/admin.js','nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js']);
+        window.nexusStartBoot('nexus',['common/player.js','common/feedback.js','common/record-report.js','nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js']);
     </script>
     </body>
 </html>

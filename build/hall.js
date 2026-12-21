@@ -1243,7 +1243,7 @@ ${cardCore(r, rank, metrics)}
     cardMetricCache.clear();
     overlay.hidden = true;
     DPS_BODY.classList.remove('hof-modal-open');
-    const trigger = document.getElementById('btnGlobalPreset');
+    const trigger = document.getElementById('btnGlobalPlayer');
     if (trigger && !trigger.hidden) trigger.focus({ preventScroll: true });
   }
   function sync() {
@@ -1251,8 +1251,9 @@ ${cardCore(r, rank, metrics)}
     if (!trigger || !overlay) return;
     const available = supported() && !DPS_ROOT.hidden;
     trigger.hidden = !available;
-    trigger.disabled = !available;
-    if (!available && !overlay.hidden) {
+    const enabled = available && !DPS_ROOT.classList.contains('account-only');
+    trigger.disabled = !enabled;
+    if (!enabled && !overlay.hidden) {
       if (!supported() && !DPS_ROOT.hidden) {
         if ($('hofConfirmDialog')?.open) $('hofConfirmDialog').close('cancel');
         if ($('hofCreatorAuthDialog')?.open) $('hofCreatorAuthDialog').close('cancel');
@@ -1263,7 +1264,7 @@ ${cardCore(r, rank, metrics)}
     }
   }
   function open() {
-    if (!supported() || DPS_ROOT.hidden || window.DpsPreset?.closeManager() === false) return;
+    if (!supported() || DPS_ROOT.hidden || DPS_ROOT.classList.contains('account-only') || window.DpsPreset?.closeManager() === false) return;
     overlay.hidden = false;
     DPS_BODY.classList.add('hof-modal-open');
     if (suspended) {

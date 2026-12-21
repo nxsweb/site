@@ -4,7 +4,7 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더 / 명예의 전당</strong></p>
-<p align="center"><sub>by VAERON · 버전 V10</sub></p>
+<p align="center"><sub>by VAERON · 버전 GH-V10.0001</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>NEXUS 열기</strong></a> · <a href="https://nxsweb.github.io/site/?view=builder">빌더 열기</a> · <a href="https://nexus.nexus-db.workers.dev/grid">GRID 다운로드</a></p>
 
 ---
@@ -170,9 +170,9 @@
 
 ### 프리셋 관리
 
-<p align="center"><a href="./asset/readme/preset-manager.webp"><img src="./asset/readme/preset-manager.webp" alt="프리셋 저장·적용 및 관리 버튼" width="420"></a></p>
+<p align="center"><a href="./asset/readme/preset-manager.webp"><img src="./asset/readme/preset-manager.webp" alt="통합 플레이어 메뉴와 프리셋 저장·적용 및 관리 버튼" width="420"></a></p>
 
-글로벌 헤더 우측의 **프리셋** 버튼으로 설정을 관리합니다. 저장·적용·되돌리기와 가져오기·업데이트·백업을 지원합니다. 공개 기록 등록은 명예의 전당에서 실행합니다.
+글로벌 헤더 우측의 **플레이어 이름**을 눌러 통합 메뉴를 엽니다. 이름과 핸들을 선택하면 인증을 변경할 수 있습니다. 프리셋 저장·적용·되돌리기·가져오기·업데이트·백업은 빌더에서 사용합니다. 유닛도감·체크리스트에서는 프리셋과 명예의 전당 기능이 비활성화됩니다. 공개 기록 등록은 PC·태블릿 빌더의 명예의 전당에서 실행합니다.
 
 | 기능 | 사용 방법 |
 | --- | --- |

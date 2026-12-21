@@ -16,13 +16,11 @@
   /* 진입 및 화면 상태 */
   function syncFeedbackButton() {
     if (!trigger) return;
-    const builder = document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view === 'builder';
-    trigger.hidden = builder;
+    trigger.hidden = true;
     if (presetTrigger) presetTrigger.hidden = false;
   }
   function openFeedback() {
     syncFeedbackButton();
-    if (trigger.hidden && presetTrigger?.hidden !== false) return;
     if (window.DpsPreset?.closeManager() === false) return;
     if (dialog.open) return;
     const view = document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view || 'unitboard';
@@ -100,8 +98,7 @@
     if (!form.dataset.sending) refreshFeedback();
   });
   dialog.addEventListener('close', () => {
-    if (document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view === 'builder')
-      getEl('btnGlobalPreset')?.focus({ preventScroll: true });
+    getEl('btnGlobalPlayer')?.focus({ preventScroll: true });
   });
   form.addEventListener('submit', sendFeedback);
   dialog.addEventListener('cancel', (e) => {

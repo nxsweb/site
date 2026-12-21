@@ -34,7 +34,6 @@
     authFetchedAt = 0,
     authPending = null,
     authKey = '',
-    authCreatorKey = '',
     creatorChallengeKey = '';
   const restrictions = new Map();
   let ipBlock = null;
@@ -75,15 +74,6 @@
   }
   function lookupKey(token, lookup) {
     return token && lookup ? [token, lookup.handle, lookup.player, lookup.proofCheckedAt, lookup.proof].join('|') : '';
-  }
-  function canOpenAdmin() {
-    return (
-      !!authCreatorKey &&
-      authCreatorKey === lookupKey(owner(), storedLookup()) &&
-      Date.now() - authFetchedAt < 120000 &&
-      !ipBlock &&
-      profileUsable()
-    );
   }
   async function refreshAuthStatus(force = false) {
     const token = owner(),
@@ -150,10 +140,8 @@
           localStorage.setItem(LOOKUP_KEY, JSON.stringify({ ...current, creatorPlayerGrant: next.creatorPlayerGrant }));
       }
       const challenge = next?.creatorAuthRequired === true && lookup?.creator === true ? key : '';
-      const nextCreatorKey = next?.creator === true ? key : '',
-        changed =
+      const changed =
           creatorChallengeKey !== challenge ||
-          authCreatorKey !== nextCreatorKey ||
           restrictionChanged ||
           JSON.stringify(
             authState && [authState.state, authState.emergency, authState.outageSince, authState.creatorAuthRequired]
@@ -161,7 +149,6 @@
           !!(next?.emergency && Date.now() - authFetchedAt >= 120000);
       if (next?.creatorAuthRequired && handle) challengedHandle = handle;
       creatorChallengeKey = challenge;
-      authCreatorKey = nextCreatorKey;
       authState = next;
       authFetchedAt = Date.now();
       if (changed) notifyProfile();
@@ -262,6 +249,7 @@
     const timeout = AbortSignal.timeout(9000);
     const token = ownerToken || owner(true);
     if (!token) throw Error('플레이어 인증 정보를 확인할 수 없습니다.');
+    const previous = token === owner() ? storedLookup() : null;
     const res = await fetch(API_URL + '/handle-lookup', {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -270,6 +258,7 @@
         ...(typeof emergencyCode === 'string' ? { emergencyCode } : {}),
         ...(adminPassword ? { adminPassword } : {}),
         ...(creatorGrant ? { creatorGrant } : {}),
+        ...(previous && adminPassword ? { previousIdentity: { handle: previous.handle, player: previous.player, checkedAt: previous.proofCheckedAt, proof: previous.proof } } : {}),
       }),
       cache: 'no-store',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
@@ -294,10 +283,6 @@
     if (data.creator === true) challengedHandle = data.handle;
     applyRestriction(data.handle, null);
 
-    if (data.creator && data.consoleGrant) {
-      consoleTicket = { key: data.consoleGrant, owner: token, until: Date.now() + 295000 };
-      delete data.consoleGrant;
-    }
     return data;
   }
   function playerProfile() {
@@ -580,7 +565,11 @@
       summary.hidden = editing;
       editor.hidden = !editing;
       summary.dataset.auth = temporary ? (usable ? 'temporary' : 'reauth') : 'normal';
-      edit.textContent = temporary && !usable ? '재인증' : root.closest('.nx-player-pop') ? '인증 변경' : '인증\n변경';
+      const editLabel = temporary && !usable ? '재인증' : root.closest('.nx-player-pop') ? '인증 변경' : '인증\n변경';
+      if (edit.contains(name)) {
+        edit.setAttribute('aria-label', [profile?.player, profile?.handle, editLabel.replace('\n', ' ')].filter(Boolean).join(' · '));
+        edit.title = editLabel.replace('\n', ' ');
+      } else edit.textContent = editLabel;
       edit.disabled = !!restriction;
       name.replaceChildren();
       suffix.replaceChildren();
@@ -826,33 +815,34 @@
 :is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-chev{width:12px;height:12px;opacity:.7}
 :is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-person{display:none;width:18px;height:18px}
 @media(max-width:767px){:is(.gh-right,#buildDirectBody) .nx-player-chip{flex-basis:32px;width:32px;padding:0;gap:0}.nx-player-chip :is(.nx-chip-name,.nx-chip-chev){display:none}:is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-person{display:block}.nx-player-chip .nx-chip-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;box-shadow:0 0 0 2px #000}}
-.nx-player-pop{position:fixed;z-index:9000;box-sizing:border-box;width:min(340px,calc(100vw - 20px));padding:16px;border:1px solid #414141;border-radius:10px;background:#0e0e0e;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#f5f5f5;text-align:left}
+.nx-player-pop{box-sizing:border-box;width:100%;color:#e6edf7;text-align:left}
 .nx-player-pop[hidden]{display:none}
-.nx-player-pop::before{content:'';position:absolute;top:-6px;right:var(--nx-arrow,20px);width:10px;height:10px;transform:rotate(45deg);background:#0e0e0e;border-left:1px solid #414141;border-top:1px solid #414141}
-.nx-player-pop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.nx-player-pop-head b{font-size:16px;font-weight:700;color:#fff}
-.nx-player-pop-pill[data-state=ok]{display:flex;color:#8ce0b7}
-.nx-player-pop-pill svg{width:22px;height:22px}
-.nx-player-pop-pill:not([data-state=ok]){font-size:12px;padding:2px 8px;border-radius:999px;color:#bfe0cf;background:rgba(159,201,180,.1);border:1px solid rgba(159,201,180,.3)}
-.nx-player-pop-pill[data-state=temp]{color:#f2cf98;background:rgba(233,185,110,.08);border-color:rgba(233,185,110,.3)}
-.nx-player-pop-pill[data-state=reauth]{color:#f0b9be;background:rgba(227,148,155,.08);border-color:rgba(227,148,155,.3)}
+.nx-player-pop>section{margin:0;padding:0}
+.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;border:0;background:transparent;align-items:center}
+.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines{display:grid;grid-template-columns:auto minmax(0,max-content);grid-template-rows:auto auto;justify-content:start;align-items:center;gap:3px 12px;min-width:0;width:100%;height:auto;min-height:0;max-width:none;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e6edf7;text-align:center;cursor:pointer;white-space:nowrap;line-height:normal;flex:none}
+.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines:hover:not(:disabled){background:transparent;box-shadow:none}
+.nx-player-pop .nx-auth-lines:hover:not(:disabled) .nx-auth-edit-glyph{color:#dbe7f5}
+.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines:focus-visible{outline:2px solid #a9c8ff;outline-offset:1px}
+.nx-auth-handle-row{display:flex;grid-column:2;grid-row:2;align-items:center;justify-content:flex-start;gap:6px;min-width:0}
+.nx-auth-handle-row [data-player-suffix]{flex:0 1 auto}
+.nx-auth-edit-glyph{flex:none;width:15px;height:15px;color:#9ca9bf}
+
+.nx-auth-name-row{display:contents}
+.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;grid-column:2;grid-row:1;min-width:0;max-width:100%;padding:0;font-size:calc(23px * var(--app-font-scale,1));line-height:1.25;font-weight:750;letter-spacing:-.035em;color:#f7f9fc;text-align:left}
+.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]{display:block;padding:0;border:0;width:auto;text-align:left}
+.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]>strong{font:500 calc(14px * var(--app-font-scale,1))/1.4 ui-monospace,Menlo,monospace;color:#aeb9c8;white-space:nowrap}
+.nx-player-pop-pill{display:flex;grid-column:1;grid-row:1/span 2;justify-self:end;align-self:center;align-items:center;color:#8ce0b7}
+.nx-player-pop-pill[data-state=ok]{box-sizing:border-box;width:38px;height:38px;justify-content:center;border:1px solid currentColor;border-radius:50%;background:transparent}
+.nx-player-pop-pill svg{width:23px;height:23px}
+.nx-player-pop-pill:not([data-state=ok]){font-size:11px;padding:3px 8px;border-radius:999px;color:#bfe0cf;background:#20342b;border:1px solid #385b48}
+.nx-player-pop-pill[data-state=temp]{color:#f2cf98;background:#3b2d17;border-color:#755a33}
+.nx-player-pop-pill[data-state=reauth]{color:#f0b9be;background:#422427;border-color:#74454b}
 .nx-player-pop [data-player-editor-root] [data-player-editor]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
 .nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group{display:contents}
-.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>input[data-player-handle]{grid-column:1/-1;width:100%;padding:8px 10px;border:1px solid #414141;border-radius:7px;background:#141414;color:#f5f5f5;font-size:16px}
-.nx-player-pop [data-player-editor-root] [data-player-editor] :is(.player-input-group>button[data-player-lookup],button[data-player-cancel]){box-sizing:border-box;min-width:0;inline-size:100%;height:42px;margin:0;padding:0 6px;border:1px solid #4a4a4a;border-radius:7px;background:#222222;color:#f0f0f0;white-space:nowrap}
+.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>input[data-player-handle]{grid-column:1/-1;width:100%;padding:8px 10px;border:1px solid #405163;border-radius:8px;background:#172331;color:#e6edf7;font-size:16px}
+.nx-player-pop [data-player-editor-root] [data-player-editor] :is(.player-input-group>button[data-player-lookup],button[data-player-cancel]){box-sizing:border-box;min-width:0;inline-size:100%;height:44px;margin:0;padding:0 6px;border:1px solid #405163;border-radius:8px;background:#11151b;color:#dbe5f4;white-space:nowrap}
 .nx-player-pop [data-player-editor-root] [data-player-editor]:not(:has([data-player-cancel]:not([hidden]))) .player-input-group>button[data-player-lookup]{grid-column:1/-1}
-.nx-player-pop [data-player-editor-root] .player-input-group>input[data-player-handle]::placeholder{color:#bcbcbc}
-.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:flex;flex-direction:column;border:0;background:transparent;align-items:center;gap:14px;padding:4px 0 0}
-.nx-player-pop .nx-auth-lines{display:grid;grid-template-columns:minmax(0,100%);flex:1 1 auto;justify-items:center;align-content:center;gap:3px;min-width:0;width:100%;padding:0;text-align:center}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;flex:none;max-width:100%;padding:0;font-size:18px;line-height:1.4;font-weight:700;color:#fff;text-shadow:0 0 4px rgba(255,255,255,.15)}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]{display:block;flex:none;max-width:100%;padding:0;border-left:0;border-bottom:0;width:100%;text-align:center}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]>strong{font:500 14px/1.4 ui-monospace,Menlo,monospace;color:#bcbcbc;white-space:nowrap}
-.nx-player-pop .nx-auth-actions{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;width:100%}
-.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-actions button{width:100%;min-height:40px;height:auto;flex:none;padding:6px 3px;border:1px solid #4a4a4a;border-radius:6px;background:#222222;color:#f0f0f0;font:600 14px/1.25 var(--font-sans,sans-serif);white-space:nowrap;cursor:pointer}
-.nx-player-pop [data-player-summary] .nx-auth-actions #adminOpen{background:#303030;color:#ffffff;border-color:#686868}
-.nx-player-pop [data-player-summary] .nx-auth-actions button:hover:not(:disabled){filter:brightness(1.2)}
-.nx-player-pop [data-player-summary] .nx-auth-actions button:focus-visible{outline:2px solid #f0f0f0;outline-offset:1px}
-@media(max-width:767px){.nx-player-pop{width:min(300px,calc(100vw - 20px));padding:10px}.nx-player-pop-head{margin-bottom:8px}}
+.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>input[data-player-handle]::placeholder{color:#9ca9bf}
 
 .nx-creator-password{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%;order:2}
 .nx-creator-password[hidden]{display:none!important}
@@ -1122,12 +1112,6 @@
       element('p', { className: 'ng-hint', textContent: '잠시 후 자동으로 입장합니다.', style: 'text-align:center' }),
       gateFoot()
     );
-  }
-  let consoleTicket = null;
-  function takeConsoleGrant() {
-    const grant = consoleTicket;
-    consoleTicket = null;
-    return grant && grant.until > Date.now() && grant.owner === owner() ? grant.key : undefined;
   }
   function reviewPanel(review) {
     const box = element('section', { className: 'ng-review' });
@@ -1460,7 +1444,8 @@
     chip.setAttribute('aria-haspopup', 'dialog');
     chip.setAttribute('aria-expanded', 'false');
     right.insertBefore(chip, anchor?.parentElement === right ? anchor : right.firstChild);
-    chip.addEventListener('click', () => (playerPop && !playerPop.hidden ? closePlayerPop() : openPlayerPop()));
+    chip.setAttribute('aria-controls', 'traitPresetManagerOverlay');
+    chip.addEventListener('click', () => { if (!gate && !chip.hidden) window.NEXUS_OPEN_ACCOUNT_MENU?.(); });
     return chip;
   }
   function renderChip() {
@@ -1475,6 +1460,7 @@
     chip.title = state === 'ok' ? profile.player + ' · ' + profile.handle : label;
     if (!state) closePlayerPop();
     if (playerPop) {
+      if (state && playerPop.closest('#builderPlayerMenu') && !document.getElementById('traitPresetManagerOverlay')?.hidden) playerPop.hidden = false;
       const pill = playerPop.querySelector('.nx-player-pop-pill');
       if (pill.dataset.state !== state) {
         pill.dataset.state = state;
@@ -1493,65 +1479,23 @@
   }
   function buildPlayerPop() {
     playerPop = element('div', { className: 'nx-player-pop', id: 'nexusPlayerPop', hidden: true });
-    playerPop.setAttribute('role', 'dialog');
-    playerPop.setAttribute('aria-label', '플레이어 인증');
+    playerPop.setAttribute('role', 'group');
+    playerPop.setAttribute('aria-label', '플레이어 정보');
     playerPop.innerHTML =
-      '<div class="nx-player-pop-head"><b>플레이어 인증</b><span class="nx-player-pop-pill" role="img"></span></div><section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><div class="nx-auth-lines"><strong data-player-name></strong><small data-player-suffix></small></div><div class="nx-auth-actions"><button type="button" data-player-edit>인증 변경</button></div></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
-    document.body.append(playerPop);
-    playerPopEditor = bindProfileEditor(playerPop.querySelector('[data-player-editor-root]'), placePlayerPop);
-    document.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (playerPop && !playerPop.hidden && !playerPop.contains(event.target) && !chip?.contains(event.target))
-          closePlayerPop();
-      },
-      true
-    );
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && playerPop && !playerPop.hidden) {
-        closePlayerPop();
-        chip?.focus();
-      }
-    });
-    window.addEventListener('resize', placePlayerPop);
+      '<section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><button class="nx-auth-lines" type="button" data-player-edit aria-label="인증 변경"><span class="nx-auth-name-row"><strong data-player-name></strong><span class="nx-player-pop-pill" role="img"></span></span><span class="nx-auth-handle-row"><small data-player-suffix></small><svg class="nx-auth-edit-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.2 2.2 0 0 0-3.1-3.1l-11 11L4 20Z"/></svg></span></button></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
+    document.getElementById('builderPlayerMenu').append(playerPop);
+    playerPopEditor = bindProfileEditor(playerPop.querySelector('[data-player-editor-root]'));
     renderChip();
   }
-  function placePlayerPop() {
-    if (!playerPop || playerPop.hidden || !chip) return;
-    const actions = playerPop.querySelector('.nx-auth-actions'),
-      admin = actions.querySelector('#adminOpen');
-    if (canOpenAdmin() && !playerPop.querySelector('[data-player-summary]').hidden) {
-      if (!admin) {
-        const button = element('button', { type: 'button', id: 'adminOpen', textContent: 'ADMIN' });
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-controls', 'adminDialog');
-        button.addEventListener('click', () => {
-          if (canOpenAdmin()) {
-            closePlayerPop();
-            window.NexusAdmin?.open();
-          }
-        });
-        actions.append(button);
-      }
-    } else admin?.remove();
-    const r = chip.getBoundingClientRect(),
-      width = playerPop.offsetWidth,
-      right = Math.max(10, Math.min(innerWidth - r.right, innerWidth - width - 10));
-    playerPop.style.top = Math.round(r.bottom + 10) + 'px';
-    playerPop.style.right = Math.round(right) + 'px';
-    playerPop.style.setProperty(
-      '--nx-arrow',
-      Math.round(Math.max(12, Math.min(width - 22, innerWidth - right - r.right + r.width / 2 - 5))) + 'px'
-    );
-  }
-  function openPlayerPop() {
-    if (!chip || chip.hidden || gate) return;
+  function attachBuilderMenu() {
     if (!playerPop) buildPlayerPop();
     playerPop.hidden = false;
-    chip.setAttribute('aria-expanded', 'true');
+    chip?.setAttribute('aria-expanded', 'true');
     playerPopEditor.refresh();
-    placePlayerPop();
-    void refreshAuthStatus(true).then(placePlayerPop);
+    void refreshAuthStatus(true);
+  }
+  function detachBuilderMenu() {
+    closePlayerPop();
   }
   function closePlayerPop() {
     if (!playerPop || playerPop.hidden) return;
@@ -1589,8 +1533,6 @@
     ipRestriction,
     authStatus,
     refreshAuthStatus,
-    canOpenAdmin,
-    takeConsoleGrant,
     TEMP_HANDLE,
     confirmPlayerHandle,
     savePlayerHandle,
@@ -1599,6 +1541,8 @@
     ensureLookup,
     notifyProfile,
     bindProfileEditor,
+    attachBuilderMenu,
+    detachBuilderMenu,
   });
   void refreshAuthStatus();
 })();

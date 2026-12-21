@@ -2735,7 +2735,7 @@
       else button.removeAttribute('aria-current');
     });
     const presetTrigger = getEl('btnGlobalPreset');
-    if (presetTrigger) presetTrigger.hidden = nextMode !== 'builder';
+    if (presetTrigger) presetTrigger.hidden = true;
     window.NexusFeedback.sync();
     if (nextMode !== 'builder') window.DpsPreset?.closeManager();
     if (nextMode === 'builder') {

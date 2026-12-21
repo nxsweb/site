@@ -1781,6 +1781,11 @@ function traitPresetPlayerReady(showNotice = false) {
   return ready;
 }
 function refreshTraitPresetControls(selectedId) {
+  const builderView = document.documentElement.classList.contains('nexus-builder-active');
+  for (const group of qsa('.trait-preset-form-grid,.trait-preset-actions')) {
+    group.inert = !builderView;
+    group.setAttribute('aria-disabled', String(!builderView));
+  }
   const store = loadTraitPresetStore();
   const status = loadTraitPresetStatusData();
   const updatedIds = new Set(status.updatedPresetIds);
@@ -1792,7 +1797,7 @@ function refreshTraitPresetControls(selectedId) {
   const current = store.presets.find((preset) => preset.id === currentId);
   const compatibility = storedTraitPresetCompatibility();
   dispatchTraitPresetStoreChanged({ source: 'selection', selectedTraitPresetId: current?.id || '' });
-  const ready = traitPresetPlayerReady();
+  const ready = builderView && traitPresetPlayerReady();
   qsa('[data-action="loadTraitPreset"],[data-action="updateTraitPreset"],[data-action="deleteTraitPreset"]').forEach(
     (btn) => {
       btn.disabled = !current || !!compatibility.error || compatibility.requiresUpdate || !ready;
@@ -1804,7 +1809,7 @@ function refreshTraitPresetControls(selectedId) {
   }
   if (nameInput) nameInput.disabled = !ready;
   qsa('[data-action="importTraitPresets"]').forEach((btn) => {
-    btn.disabled = false;
+    btn.disabled = !builderView;
   });
   qsa('[data-action="saveTraitPreset"]').forEach((btn) => {
     btn.disabled = !ready || !!compatibility.error || compatibility.requiresUpdate;
@@ -2608,15 +2613,19 @@ function renderTraitPresetUpdateStatus(store = loadTraitPresetStore(), status = 
   }[displayType];
   const statusView = $('traitPresetFirstUse');
   if (statusView) {
-    const [title, detail] = statusCopy;
-    if (statusView.dataset.status !== displayType) statusView.dataset.status = displayType;
+    const builderView = document.documentElement.classList.contains('nexus-builder-active');
+    const [title, detail] = builderView ? statusCopy : ['빌더에서 사용 가능', ''];
+    const visualStatus = builderView ? displayType : 'scope';
+    const glyph = builderView ? displayType : 'empty';
+    if (statusView.dataset.status !== visualStatus) statusView.dataset.status = visualStatus;
     const use = statusView.querySelector('use');
-    if (use?.getAttribute('href') !== `#traitPresetGlyph-${displayType}`)
-      use?.setAttribute('href', `#traitPresetGlyph-${displayType}`);
+    if (use?.getAttribute('href') !== `#traitPresetGlyph-${glyph}`)
+      use?.setAttribute('href', `#traitPresetGlyph-${glyph}`);
     const heading = statusView.querySelector('strong'),
       description = statusView.querySelector('small');
     if (heading.textContent !== title) heading.textContent = title;
     if (description.textContent !== detail) description.textContent = detail;
+    description.hidden = !detail;
   }
   const message = compatibility.error || statusCopy[0];
   const detected = hasChanges ? traitPresetDisplayTime(traitPresetDetectedAt) : '';
@@ -2631,7 +2640,7 @@ function renderTraitPresetUpdateStatus(store = loadTraitPresetStore(), status = 
     if (mark) mark.textContent = warning ? '!' : '';
   }
   const updateDisabled =
-    !traitPresetPlayerReady() || !current.preset || !!compatibility.error || compatibility.requiresUpdate;
+    !document.documentElement.classList.contains('nexus-builder-active') || !traitPresetPlayerReady() || !current.preset || !!compatibility.error || compatibility.requiresUpdate;
   qsa('[data-action="updateTraitPreset"]').forEach((btn) => {
     btn.classList.toggle('is-change-ready', updateReady);
     btn.disabled = updateDisabled;
@@ -2946,12 +2955,12 @@ function openTraitPresetManager() {
   const overlay = $('traitPresetManagerOverlay');
   if (!overlay || DPS_ROOT.hidden || !overlay.hidden) return;
   refreshTraitPresetControls();
+  window.NexusPlayer?.attachBuilderMenu();
   overlay.hidden = false;
-  document.getElementById('btnGlobalPreset')?.setAttribute('aria-expanded', 'true');
   overlay.querySelector('.trait-preset-panel')?.focus({ preventScroll: true });
 }
 function openTraitPresetManagerIfUnloaded() {
-  if (DPS_ROOT.hidden) return;
+  if (DPS_ROOT.hidden || DPS_ROOT.classList.contains('account-only')) return;
   const store = loadTraitPresetStore();
   const id = loadTraitPresetStatusData().selectedTraitPresetId;
   if (!store.presets.some((preset) => preset.id === id)) openTraitPresetManager();
@@ -2961,6 +2970,7 @@ function closeTraitPresetManager(restoreFocus = false) {
   if ($('traitPresetBackupPanel')?.classList.contains('is-open')) closeTraitPresetBackupPanel();
   const overlay = $('traitPresetManagerOverlay');
   if (overlay) overlay.hidden = true;
+  window.NexusPlayer?.detachBuilderMenu();
   if (
     pendingConfirmAction?.trigger?.closest('#traitPresetManagerOverlay') ||
     pendingConfirmAction?.key.startsWith('restoreTraitPreset:') ||
@@ -2969,7 +2979,7 @@ function closeTraitPresetManager(restoreFocus = false) {
   )
     clearConfirmAction();
   closeTraitPresetCustomSelects();
-  const trigger = document.getElementById('btnGlobalPreset');
+  const trigger = document.getElementById('btnGlobalPlayer');
   trigger?.setAttribute('aria-expanded', 'false');
   if (restoreFocus === true && trigger && !trigger.hidden) trigger.focus({ preventScroll: true });
   return true;
@@ -3091,7 +3101,7 @@ function handleTraitPresetKeydown(e) {
       return;
     }
     if (e.key === 'Tab') {
-      const controls = [...manager.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]')].filter(
+      const controls = [...manager.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href],[tabindex="0"]')].filter(
         (node) => node.getClientRects().length
       );
       const first = controls[0],
@@ -3159,10 +3169,12 @@ window.DpsPreset = Object.freeze({
     openTraitPresetManagerIfUnloaded();
   },
   bindEvents: bindTraitPresetEvents,
+  refreshControls: refreshTraitPresetControls,
   saveCurrent: saveTraitPreset,
   loadSelected: loadTraitPreset,
   updateCurrent: requestTraitPresetUpdate,
   toggleManager: toggleTraitPresetManager,
+  openManager: openTraitPresetManager,
   openIfUnloaded: openTraitPresetManagerIfUnloaded,
   closeManager: closeTraitPresetManager,
   deleteCurrent: deleteTraitPreset,

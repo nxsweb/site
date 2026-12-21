@@ -2053,41 +2053,31 @@ P('M50 53 63 66 50 80 37 66Z','url(#gold)','#68200d',1.5)+P('M50 59 57 66 50 74 
 const ring=(r,c,w)=>'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>'
 const bolt='M52 9H86L57 39 78 36 19 95 40 56 21 59Z'
 const inf='M50 50C31 15 12 25 12 50S31 85 50 50 88 25 88 50 69 85 50 50Z'
-const glyph={
-A:'M0 44L9 0H29L34 44H22L21 36H13L11 44ZM14 27H21L19 9H17Z',
-T:'M0 0H34L32 11H22V44H10V11H0Z',
-K:'M0 0H12V17L23 0H36L21 21L34 44H20L12 27V44H0Z',
-D:'M0 0H24L32 8V36L24 44H0ZM12 10V34H18L20 32V12L18 10Z',
-M:'M0 44V0H14L19 18L24 0H38V44H27V20L21 39H16L11 20V44Z',
-G:'M32 15H20V11L18 9H14L12 11V33L14 35H18L20 33V27H16V19H32V37L25 44H7L0 37V7L7 0H25L32 7Z'};
-function damageLabel(r){
-const [light,hot,mid,shadow,base]=r?['#ffe4cb','#ff795a','#ff2239','#9a001e','#360314']:['#fffac0','#ffdb4c','#ff9300','#ad3700','#351100'];
-const offsets=r?[0,35,76]:[0,33,69];
-const letters=Array.from(r?'DMG':'ATK',(v,i)=>'<path transform="translate('+offsets[i]+' 0)" d="'+glyph[v]+'"/>').join('');
-let s=`<g transform="scale(.78125)"><defs>
-<linearGradient id="face" x2="0" y2="1"><stop stop-color="white"/><stop offset=".14" stop-color="${light}"/><stop offset=".43" stop-color="${hot}"/><stop offset=".49" stop-color="${mid}"/><stop offset=".51" stop-color="${light}"/><stop offset=".88" stop-color="${mid}"/><stop offset="1" stop-color="${shadow}"/></linearGradient>
-<linearGradient id="rim" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".32" stop-color="${hot}"/><stop offset=".7" stop-color="${shadow}"/><stop offset="1" stop-color="${hot}"/></linearGradient>
-<radialGradient id="ground"><stop stop-color="${mid}"/><stop offset=".63" stop-color="${base}"/><stop offset="1" stop-color="#090912"/></radialGradient>
-<radialGradient id="flare"><stop stop-color="white"/><stop offset=".28" stop-color="${hot}"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>
-<g id="word" fill-rule="evenodd">${letters}</g>
-<g id="shine"><circle r="16" fill="url(#flare)"/><path d="M-18 0L-2 -1.6L0 -13L2 -1.6L18 0L2 1.6L0 13L-2 1.6Z" fill="white"/></g></defs>
-<rect x="1" y="1" width="126" height="126" rx="15" fill="url(#ground)" stroke="${base}" stroke-width="2"/>
-<g transform="rotate(-7 64 64)">`;
-for(let i=0;i<36;i++)s+='<path transform="translate('+(11+i*47%107)+' '+(i%2?13+i*11%26:91+i*17%25)+') rotate(-22) scale('+(0.25+i%5*.16)+')" d="M-4 0L1 -1L3 0L0 1Z" fill="'+(i%3?mid:light)+'"/>';
-for(let i of [0,180])s+=`<g transform="rotate(${i} 64 64)"><path d="M6 45L106 17L92 29L119 26L89 46Z" fill="${shadow}"/><path d="M7 44L106 17L76 34Z" fill="url(#face)"/><path d="M21 39L106 17L67 30Z" fill="${light}"/><path d="M36 30L76 15L62 23ZM83 36L120 25L99 36Z" fill="${mid}"/></g>`;
-s+=`<g transform="translate(64 62) skewX(-12) translate(-54 -22)" stroke-linejoin="round">
-<use href="#word" y="5" stroke="#07030a" stroke-width="6"/>
-<use href="#word" stroke="#07030a" stroke-width="6"/>
-<use href="#word" y="5" stroke="${shadow}" stroke-width="1.6"/>
-<use href="#word" y="3" stroke="${base}" stroke-width="2"/>
-<use href="#word" stroke="url(#rim)" stroke-width="2" fill="url(#face)"/>
-<use href="#word" fill="url(#face)" stroke="${light}" stroke-opacity=".42" stroke-width=".6"/></g>
-<use href="#shine" transform="translate(39 40) scale(.95)"/><use href="#shine" transform="translate(97 85) scale(.57)"/></g></g>`;
-return s;
-}
+const attackArt=
+P('M11 81Q20 30 83 9L73 19Q35 31 21 75Z','#8b360a')+
+P('M12 80Q24 31 82 12L65 25Q34 41 25 68Z','#f5a31b')+
+P('M18 65Q29 37 61 24L44 43Q32 49 18 65Z','#fff0a0')+
+P('M83 10 91 12 89 20 39 70 30 61Z','url(#gold)','#471805',3)+
+P('M83 10 39 65 30 61Z','#fff9df')+
+P('M89 20 39 70 39 65 83 10Z','#cd7019')+
+P('M31 54 46 69 40 77 24 61Z','url(#gold)','#6a2708',2.5)+
+P('M29 59 39 69 36 72 25 62Z','#fff0af')+
+P('M26 65 35 74 16 92 8 84Z','#472010','#ffb541',2)+
+L('M15 80 22 83M20 75 27 78M25 70 32 73','#e59838',2.5)+
+P('M68 57 79 45 90 57H84V77H74V57Z','url(#gold)','#78310a',2)+
+P('M79 45 79 72H74V57H68Z','#fff3bd')+
+star(71,25,10)+star(30,38,6);
+const damageArt=
+P('M50 4 58 27 78 13 74 35 97 34 79 51 97 68 73 65 78 89 58 74 50 97 42 74 22 89 27 65 3 68 21 51 3 34 27 35 22 13 42 27Z','#5a0920','#a7242e',2)+
+P('M50 9 57 33 74 20 69 41 90 37 74 51 90 64 68 60 74 82 56 67 50 90 44 67 26 82 32 60 10 64 26 51 10 37 32 41 26 20 43 33Z','url(#metal)','#710f22',2.5)+
+P('M50 17 55 39 72 28 64 46 83 51 64 56 72 74 55 63 50 83 45 63 28 74 36 56 17 51 36 46 28 28 45 39Z','#ff7a49')+
+P('M50 27 56 43 72 51 56 58 50 75 44 58 28 51 44 43Z','#fff8dc','#ff9b63',2)+
+P('M50 37 54 47 64 51 54 55 50 65 46 55 36 51 46 47Z','white')+
+L('M5 15 15 25M85 25 95 15M5 86 15 76M85 76 95 86','#ff9b72',3)+
+star(75,15,6)+star(21,79,5);
 const rows=[
-[42,'공격력','ffa412','ae4306',damageLabel(false)],
-[92,'총 데미지','ff3733','960523',damageLabel(true)],
+[42,'공격력','ffa412','ae4306',attackArt],
+[92,'총 데미지','ff3733','960523',damageArt],
 [43,'공격속도','5feeff','0058da',P('M10 73Q-6 8 88 5Q18 17 10 73Z')+P('M14 91Q5 27 91 14Q27 36 14 91Z')+P('M27 93Q34 39 94 28Q49 49 27 93Z','#05b8ff')+'<g transform="translate(14 13) scale(.87)">'+blade+'</g>'+star(82,25,10)],
 [44,'마법공격력','69eaff','153aff',[0,1].map(i=>'<g transform="translate('+(i?35:-1)+' '+(i?9:0)+') scale(.67 .89)">'+L(bolt,'#1754ff',10)+P(bolt,'url(#metal)','#67eeff',2)+P('M52 9H86L56 14 31 49 47 47 19 95 40 56 21 59Z','white')+star(47,47,12)+'</g>').join('')],
 [46,'크리율','ff4772','a00635',ring(32,'#650e2d',10)+ring(32,'url(#metal)',6)+ring(23,'#ff7288',1)+[0,90,180,270].map(a=>'<g transform="rotate('+a+' 50 50)">'+P('M45 5H55L53 26 50 34 47 26Z','url(#metal)','#490a29',1.5)+'</g>').join('')+P('M50 29 56 44 71 50 56 56 50 71 44 56 29 50 44 44Z','#ffcb60')+star(50,50,19)],
