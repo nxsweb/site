@@ -821,11 +821,9 @@
 .nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;border:0;background:transparent;align-items:center}
 .nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines{display:grid;grid-template-columns:auto minmax(0,max-content);grid-template-rows:auto auto;justify-content:start;align-items:center;gap:3px 12px;min-width:0;width:100%;height:auto;min-height:0;max-width:none;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e6edf7;text-align:center;cursor:pointer;white-space:nowrap;line-height:normal;flex:none}
 .nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines:hover:not(:disabled){background:transparent;box-shadow:none}
-.nx-player-pop .nx-auth-lines:hover:not(:disabled) .nx-auth-edit-glyph{color:#dbe7f5}
 .nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines:focus-visible{outline:2px solid #a9c8ff;outline-offset:1px}
 .nx-auth-handle-row{display:flex;grid-column:2;grid-row:2;align-items:center;justify-content:flex-start;gap:6px;min-width:0}
 .nx-auth-handle-row [data-player-suffix]{flex:0 1 auto}
-.nx-auth-edit-glyph{flex:none;width:15px;height:15px;color:#9ca9bf}
 
 .nx-auth-name-row{display:contents}
 .nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;grid-column:2;grid-row:1;min-width:0;max-width:100%;padding:0;font-size:calc(23px * var(--app-font-scale,1));line-height:1.25;font-weight:750;letter-spacing:-.035em;color:#f7f9fc;text-align:left}
@@ -1482,7 +1480,7 @@
     playerPop.setAttribute('role', 'group');
     playerPop.setAttribute('aria-label', '플레이어 정보');
     playerPop.innerHTML =
-      '<section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><button class="nx-auth-lines" type="button" data-player-edit aria-label="인증 변경"><span class="nx-auth-name-row"><strong data-player-name></strong><span class="nx-player-pop-pill" role="img"></span></span><span class="nx-auth-handle-row"><small data-player-suffix></small><svg class="nx-auth-edit-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.2 2.2 0 0 0-3.1-3.1l-11 11L4 20Z"/></svg></span></button></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
+      '<section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><button class="nx-auth-lines" type="button" data-player-edit aria-label="인증 변경"><span class="nx-auth-name-row"><strong data-player-name></strong><span class="nx-player-pop-pill" role="img"></span></span><span class="nx-auth-handle-row"><small data-player-suffix></small></span></button></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
     document.getElementById('builderPlayerMenu').append(playerPop);
     playerPopEditor = bindProfileEditor(playerPop.querySelector('[data-player-editor-root]'));
     renderChip();
