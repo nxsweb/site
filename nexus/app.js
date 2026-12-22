@@ -569,7 +569,10 @@
         localStorage.setItem(SYSTEM_CONFIG.storageKeys.saveData, payload);
         lastSavedPayload = payload;
       }
-    } catch {}
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function saveFavorites() {
@@ -2693,6 +2696,103 @@
   }
 
   const MAIN_VIEW_STORAGE_KEY = 'nexusLastMainView';
+  // 업데이트를 누른 탭에만 입력 중인 내용과 화면 위치를 한 번 넘긴다.
+  const resumeKey = 'nexus.update.v1';
+  const builderTabs = '.mobile-section-page-tab, [data-integrated-tab], [data-damage-board-subtab]';
+  const scrollAreas = ['#tabContent', '#checklistContent', '#cartListArea', '.col-left', '.col-mid', '.col-right',
+    '.mobile-page.active', '.trait-preset-panel', '.trait-preset-body'];
+  const pagerSelector = '.cat-group.is-visible :is(.unitboard-category-grid, .unitboard-fav-grid)';
+  window.nexusReloadWithState = (release = window.APP_VERSION + '.' + window.APP_BUILD) => {
+    const form = getEl('feedbackForm');
+    const busy = document.querySelector('#nexusGate, #globalHeader [aria-busy="true"], dialog[open]:not(#creatorInfoDialog), #hofOverlay:not([hidden]), ' +
+      '#traitPresetBackupOverlay:not([hidden]), #additionalRuneModal:not([hidden]), #dpsCompareModalOverlay:not([hidden]), ' +
+      '#dpsUnitSlotModal:not([hidden]), #dpsSanctuarySlotModal:not([hidden]), #nexusPlayerPop:not([hidden]) [data-player-editor]:not([hidden])');
+    if (busy || form.dataset.sending || (window.__dpsAppReady && !window.__dpsBootError && window.DpsPreset.isBusy())) {
+      showToast('진행 중인 작업을 마친 뒤 다시 시도해 주세요.', 'warn');
+      return;
+    }
+    try {
+      if (lastSavedPayload && localStorage.getItem(SYSTEM_CONFIG.storageKeys.saveData) !== lastSavedPayload) {
+        showToast('다른 탭에서 변경된 유닛 선택을 확인한 뒤 업데이트해 주세요.', 'warn');
+        return;
+      }
+      if (!saveNexusState() || (window.__dpsAppReady && !window.__dpsBootError && !window.DpsPreset.flushSave())) {
+        throw new Error('저장 실패');
+      }
+      const snapshot = {
+        release, time: Date.now(), player: window.NexusPlayer.playerProfile()?.handle,
+        view: document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view,
+        category: _activeTabIdx, favorites: _unitboardCollection === 'favorites', materials: _buildMaterialsExpanded,
+        highlight: _currentHighlight, pageX: document.querySelector(pagerSelector)?.scrollLeft || 0,
+        collapsed: [...document.querySelectorAll('.checklist-group.collapsed')].map(group => group.id),
+        usage: [...document.querySelectorAll('.checklist-slot[data-detail-view="usage"]')].map(slot => slot.dataset.uid),
+        presetTab: _presetTab, search: getEl('unitSearchInput').value, name: getEl('traitPresetName').value,
+        retryBuilder: !!window.__dpsBootError,
+        manager: !getEl('traitPresetManagerOverlay').hidden || getEl('buildDirectPane').classList.contains('account-only'),
+        tabs: [...getEl('buildDirectPane').querySelectorAll(builderTabs)].filter(t => t.getAttribute('aria-selected') === 'true').map(t => t.id),
+        feedback: { open: getEl('creatorInfoDialog').open && getEl('feedbackDone').hidden,
+          category: form.elements.category.value, subject: form.elements.subject.value, content: form.elements.content.value },
+        scroll: scrollAreas.map(selector => document.querySelector(selector)?.scrollTop || 0), y: window.scrollY,
+      };
+      const encoded = JSON.stringify(snapshot);
+      sessionStorage.setItem(resumeKey, encoded);
+      if (sessionStorage.getItem(resumeKey) !== encoded) throw new Error('저장 확인 실패');
+      const next = new URL(location.href);
+      next.searchParams.set('fresh', release);
+      location.replace(next.href);
+    } catch {
+      showToast('작업을 저장할 수 없어 현재 화면을 유지합니다. 브라우저 저장 공간을 확인해 주세요.', 'warn');
+    }
+  };
+  function restoreUpdate(snapshot) {
+    const form = getEl('feedbackForm');
+    getEl('unitSearchInput').value = snapshot.search;
+    setBuildMaterialMode(snapshot.materials);
+    if (snapshot.favorites) {
+      _unitboardCollection = 'favorites';
+      updateTabsUI();
+      renderCurrentTabContent();
+    }
+    if (snapshot.view === 'checklist') {
+      for (const group of document.querySelectorAll('.checklist-group:not(.collapsed)')) {
+        if (snapshot.collapsed.includes(group.id)) group.querySelector('[data-action="toggleGroup"]')?.click();
+      }
+      for (const id of snapshot.usage) if (unitMap.has(id)) switchChecklistDetail(id, 'usage');
+      if (unitMap.has(snapshot.highlight)) toggleHighlight(snapshot.highlight);
+    }
+    if (snapshot.feedback.open) window.NexusFeedback.open();
+    form.elements.category.value = snapshot.feedback.category;
+    form.elements.subject.value = snapshot.feedback.subject;
+    form.elements.content.value = snapshot.feedback.content;
+    form.dispatchEvent(new Event('input'));
+    const restoreScroll = () => requestAnimationFrame(() => {
+      scrollAreas.forEach((selector, index) => {
+        const node = document.querySelector(selector);
+        if (node && snapshot.scroll[index]) node.scrollTop = snapshot.scroll[index];
+      });
+      const pager = document.querySelector(pagerSelector);
+      if (pager && snapshot.pageX) pager.scrollLeft = snapshot.pageX;
+      if (snapshot.y) window.scrollTo(0, snapshot.y);
+    });
+    if (snapshot.view !== 'builder') restoreScroll();
+    window.nexusBuilderReady.then(ready => {
+      if (document.querySelector('.gh-nav-btn[aria-current="page"]')?.dataset.view !== snapshot.view) return;
+      if (ready) {
+        const root = getEl('buildDirectPane');
+        for (const tab of root.querySelectorAll(builderTabs)) {
+          if (tab.id && snapshot.tabs.includes(tab.id) && tab.getAttribute('aria-selected') !== 'true') tab.click();
+        }
+        if (snapshot.view === 'builder' && !snapshot.retryBuilder) {
+          if (snapshot.manager && !snapshot.feedback.open) window.DpsPreset.openManager();
+          else window.DpsPreset.closeManager();
+        }
+        if (snapshot.name) getEl('traitPresetName').value = snapshot.name;
+      }
+      if (snapshot.manager && snapshot.view !== 'builder') window.NEXUS_OPEN_ACCOUNT_MENU();
+      if (snapshot.view === 'builder' || snapshot.manager) restoreScroll();
+    });
+  }
+
   function setupInitialView() {
     let restoredView = 'unitboard';
     try {
@@ -2709,7 +2809,25 @@
         history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
       } catch {}
     }
-    switchLayout(restoredView);
+    let snapshot;
+    try {
+      const raw = sessionStorage.getItem(resumeKey);
+      if (raw) {
+        sessionStorage.removeItem(resumeKey);
+        const saved = JSON.parse(raw);
+        if (saved?.release && saved.release === startParams.get('fresh') && Date.now() - saved.time < 600000 &&
+            saved.player && saved.player === window.NexusPlayer.playerProfile()?.handle && !getEl('nexusGate') &&
+            ['unitboard', 'checklist', 'builder'].includes(saved.view) && saved.feedback &&
+            [saved.tabs, saved.scroll, saved.collapsed, saved.usage].every(Array.isArray)) snapshot = saved;
+      }
+    } catch {}
+    window.nexusCleanUpdateParams();
+    if (snapshot) {
+      _presetTab = snapshot.presetTab;
+      selectTab(snapshot.category);
+    }
+    switchLayout(snapshot?.view || restoredView);
+    if (snapshot) restoreUpdate(snapshot);
   }
 
   function switchLayout(mode) {
@@ -2717,7 +2835,16 @@
     const layout = getEl('mainLayout');
     if (!layout) return;
     const nextMode = ['unitboard', 'checklist', 'builder'].includes(mode) ? mode : 'unitboard';
-    // 체크리스트도 유닛도감 소속: 저장 대상 메인 탭은 유닛도감/빌더 두 가지뿐이다.
+    if (nextMode === 'builder' && window.nexusWaitForBuilder(() => switchLayout('builder'))) {
+      if (!document.querySelector('.gh-nav-btn[aria-current="page"]')) {
+        layout.classList.add('view-unitboard');
+        getEl('btnViewUnitboard').setAttribute('aria-current', 'page');
+        getEl('btnViewUnitboard').classList.add('active');
+      }
+      return;
+    }
+    if (nextMode !== 'builder') window.nexusWaitForBuilder(null);
+    // 일반 재방문은 도감/빌더만 기억하고 업데이트 직후에는 체크리스트까지 복원한다.
     const rememberedMainView = nextMode === 'builder' ? 'builder' : 'unitboard';
     try {
       localStorage.setItem(MAIN_VIEW_STORAGE_KEY, rememberedMainView);
@@ -2737,7 +2864,7 @@
     const presetTrigger = getEl('btnGlobalPreset');
     if (presetTrigger) presetTrigger.hidden = true;
     window.NexusFeedback.sync();
-    if (nextMode !== 'builder') window.DpsPreset?.closeManager();
+    if (nextMode !== 'builder' && window.__dpsAppReady && !window.__dpsBootError) window.DpsPreset.closeManager();
     if (nextMode === 'builder') {
       window.NEXUS_ACTIVATE_BUILDER?.(true);
       return;

@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "0002"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
+        window.APP_BUILD = "0003"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -92,43 +92,37 @@
             }catch{}
         };
         var nexusUpdateCheckPending = false, nexusUpdateNotice = '';
-        window.nexusCheckIndexUpdate = function(startup){
-            if(window.NEXUS_ANDROID_APP || nexusUpdateCheckPending || !window.fetch || !window.location || window.location.protocol === 'file:') return;
+        function nexusReleaseIsNewer(version,build){
+            var pattern=/^([A-Z0-9]+)-V(\d+)(?:\.(\d+))?$/;
+            var current=pattern.exec(window.APP_VERSION),candidate=pattern.exec(version);
+            if(!current || !candidate || current[1]!==candidate[1] || !/^\d{4}$/.test(build))return false;
+            var order=Number(candidate[2])-Number(current[2]) || Number(candidate[3]||0)-Number(current[3]||0);
+            return order>0 || (order===0 && Number(build)>Number(window.APP_BUILD));
+        }
+        window.nexusCheckIndexUpdate = function(){
+            if(window.NEXUS_ANDROID_APP || nexusUpdateCheckPending || !window.fetch || location.protocol==='file:' ||
+               !window.__nexusAppReady || document.hidden || document.getElementById('nexusGate'))return;
             nexusUpdateCheckPending = true;
-            var current = window.APP_VERSION + '-' + window.APP_BUILD;
-            var url = new URL(window.location.href);
+            var url = new URL(location.href);
             url.searchParams.set('__nexus_check', String(Date.now()));
-            fetch(url.href, { cache:'no-store' }).then(function(res){
+            return fetch(url.href, {cache:'no-store',signal:AbortSignal.timeout(10000)}).then(function(res){
                 if(!res.ok) return '';
                 return res.text();
             }).then(function(html){
-                html = String(html || '');
-                var latestVersion = html.match(/window\.APP_VERSION\s*=\s*["']([^"']+)["']/)?.[1];
-                var latestBuild = html.match(/window\.APP_BUILD\s*=\s*["']([^"']+)["']/)?.[1];
-                if(!latestVersion || !latestBuild) return;
-                var latest = latestVersion + '-' + latestBuild;
-                if(latest === current) return;
-                var next = new URL(window.location.href);
-                next.searchParams.set('fresh', latest);
-                next.searchParams.delete('__nexus_check');
-                // 사용 중 발견한 새 버전은 작업이 끊기지 않게 알림으로만 안내하고, 누르면 새로고침한다.
-                if(startup !== true && typeof window.showToast === 'function'){
-                    if(nexusUpdateNotice === latest) return;
-                    nexusUpdateNotice = latest;
-                    window.showToast('새로고침하면 바로 적용되며, 다음에 열 때도 자동 적용됩니다.', 'ok', 86400000, '새 버전 ' + latestVersion, {label:'새로고침', run:function(){ window.location.replace(next.href); }});
-                    return;
-                }
-                var key = 'nexus-auto-refresh:' + latest;
-                try{
-                    if(sessionStorage.getItem(key) === '1') return;
-                    sessionStorage.setItem(key, '1');
-                }catch{}
-                window.location.replace(next.href);
+                var version = html.match(/window\.APP_VERSION\s*=\s*["']([^"']+)["']/)?.[1];
+                var build = html.match(/window\.APP_BUILD\s*=\s*["']([^"']+)["']/)?.[1];
+                if(!nexusReleaseIsNewer(version,build))return;
+                var latest=version+'.'+build;
+                if(nexusUpdateNotice===latest || document.getElementById('nexusGate'))return;
+                nexusUpdateNotice=latest;
+                document.querySelector('#toastRoot .version-notice .toast-close')?.click();
+                window.showToast('현재 작업을 저장하고 새 버전을 적용할 수 있습니다.', 'ok', 86400000, '새 버전 '+latest, {
+                    label:'업데이트',run:function(){window.nexusReloadWithState(latest);}
+                });
             }).catch(function(){}).finally(function(){ nexusUpdateCheckPending = false; });
         };
-        window.nexusCleanUpdateParams();
         if(!window.NEXUS_ANDROID_APP){
-            setTimeout(function(){ window.nexusCheckIndexUpdate(true); }, 1200);
+            window.addEventListener('nexus-ready',function(){setTimeout(window.nexusCheckIndexUpdate,1200);},{once:true});
             window.addEventListener('focus', window.nexusCheckIndexUpdate);
             document.addEventListener('visibilitychange', function(){
                 if(!document.hidden) window.nexusCheckIndexUpdate();
@@ -143,6 +137,7 @@
 
         <!-- 05 · 공통 부팅 스타일 -->
         <style>
+        #globalHeader [aria-busy="true"]{cursor:progress;opacity:.65;}
         html.nexus-booting body{margin:0;background:#000;color:#e4cfaa;overflow:hidden;}
         html.nexus-booting .global-header,html.nexus-booting .main-layout,html.nexus-booting .recipe-tooltip{visibility:hidden;}
         section:where(#buildDirectPane).dps-booting #buildDirectBody{margin:0;background:#000;overflow:hidden;}
@@ -163,11 +158,13 @@
         :is(#nexusBootScreen,#dpsBootScreen) .boot-action-btn:focus-visible{outline:2px solid #e4cfaa;outline-offset:2px;}
         :is(#nexusBootScreen,#dpsBootScreen) [hidden]{display:none!important;}
         :is(#nexusBootScreen,#dpsBootScreen)[data-error] .boot-desc{color:#d99b9b;}
-        html:not(.nexus-booting) #nexusBootScreen,#buildDirectPane:not(.dps-booting) #dpsBootScreen{display:none;}
+        html:not(.nexus-booting) #nexusBootScreen,#buildDirectPane:not(.dps-boot-error) #dpsBootScreen{display:none;}
     </style>
         <!-- 06 · 공통 부팅 및 오류 처리 -->
         <script>
         (function(){
+            var finishBuilder;
+            window.nexusBuilderReady=new Promise(function(resolve){finishBuilder=resolve;});
             var states={
                 nexus:{root:function(){return document.documentElement;},screen:'nexusBootScreen',prefix:'nexus',record:'NEXUS_LAST_BOOT_ERROR',styles:'link[data-boot-style]',styleCount:3,loading:true},
                 builder:{root:function(){return document.getElementById('buildDirectPane');},screen:'dpsBootScreen',prefix:'dps',record:'DPS_LAST_BOOT_ERROR',styles:'link[data-dps-boot-style]',styleCount:4,loading:false}
@@ -205,6 +202,15 @@
                     boot.querySelector('.boot-desc').textContent=(code==='S1001'?'연결 오류':'실행 오류')+' · '+code;
                     var button=boot.querySelector('.boot-action-btn');
                     button.hidden=false;button.onclick=function(){copyCode(code,button);};
+                    var retry=document.createElement('button');
+                    retry.className='boot-action-btn';retry.type='button';retry.textContent='다시 시도';
+                    retry.onclick=function(){
+                        if(window.__nexusAppReady && state===states.builder)window.nexusReloadWithState();
+                        else location.reload();
+                    };
+                    button.before(retry);
+                    clearTimeout(state.timeout);
+                    if(state===states.builder)finishBuilder(false);
                 }
                 if(!document.getElementById(state.screen) && document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});
                 else render();
@@ -222,8 +228,11 @@
                 state.releasing=true;
                 waitForResources(state).then(function(){
                     if(state.error || state.failed)return;
+                    clearTimeout(state.timeout);
                     state.root().classList.remove(state.prefix+'-booting',state.prefix+'-boot-error');
                     document.getElementById(state.screen).setAttribute('aria-hidden','true');
+                    if(state===states.builder)finishBuilder(true);
+                    else window.dispatchEvent(new Event('nexus-ready'));
                 }).catch(function(error){report(state,'E1004',error,true);});
             }
             function report(state,code,error,resource){
@@ -254,8 +263,9 @@
                     var images=Array.from(document.images).filter(function(img){
                         return img.src && img.loading!=='lazy' && !img.closest('[hidden]') && (state.prefix==='dps'?!!img.closest('#buildDirectBody'):!img.closest('#buildDirectPane'));
                     });
-                    var pageReady=document.readyState==='complete'?Promise.resolve():new Promise(function(resolve){window.addEventListener('load',resolve,{once:true});});
-                    return Promise.all([pageReady,document.fonts?document.fonts.ready:null,Promise.all(images.map(function(img){
+                    // 느린 빌더 요청이 도감·체크리스트까지 막지 않도록 공통 화면만 먼저 열 수 있다.
+                    var ready=state===states.nexus ? Promise.race([window.nexusBuilderReady,new Promise(function(resolve){setTimeout(resolve,900);})]) : null;
+                    return Promise.all([ready,Promise.all(images.map(function(img){
                         function check(){if(!img.naturalWidth)throw new Error('required image failed: '+(img.currentSrc||img.src));}
                         if(img.complete)return Promise.resolve().then(check);
                         return new Promise(function(resolve,reject){
@@ -279,7 +289,11 @@
             window.nexusStartBoot=function(area,files,onComplete){
                 var state=states[area];state.loading=true;
                 var styles=waitForStyles(state.styles,state.styleCount).catch(function(error){report(state,'E1004',error,true);});
-                var scripts=area==='builder'?styles.then(function(){if(!state.error)return loadScripts(state,files);}):loadScripts(state,files);
+                var scripts=loadScripts(state,files);
+                state.timeout=setTimeout(function(){
+                    state.loading=false;
+                    report(state,'E1004',new Error(area+' load timed out'),true);
+                },20000);
                 Promise.all([styles,scripts]).then(function(){
                     function finish(){
                         if(!state.error && onComplete){try{onComplete();}catch(error){report(state,'E1001',error,false);}}
@@ -293,7 +307,7 @@
             window.nexusShowBootError=function(code,error){report(states.nexus,code,error,false);};
             window.dpsShowBootError=function(code,error){report(states.builder,code,error,false);};
             window.nexusMarkAppReady=function(){window.__nexusAppReady=true;states.nexus.ready=true;settle(states.nexus);};
-            window.dpsMarkAppReady=function(){window.__dpsAppReady=true;states.builder.ready=true;settle(states.builder);window.NEXUS_ACCOUNT_MENU_READY?.();};
+            window.dpsMarkAppReady=function(){window.__dpsAppReady=true;states.builder.ready=true;settle(states.builder);};
             window.dpsMarkResponsiveLayoutReady=function(){window.__dpsResponsiveLayoutReady=true;states.builder.layoutReady=true;settle(states.builder);};
             window.addEventListener('error',function(event){
                 var link=event.target;
@@ -336,6 +350,18 @@
             checklistStyle.dataset.bootStyle = '1';
             checklistStyle.href = window.nexusAssetUrl('./nexus/checklist.css');
             document.head.appendChild(checklistStyle);
+            var font=document.createElement('link');
+            font.rel='stylesheet';
+            font.crossOrigin='anonymous';
+            font.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';
+            document.head.appendChild(font);
+            var styles=['build/style.css','build/preset.css','build/unit.css','build/hall.css'];
+            styles.forEach(function(src){
+                var link=document.createElement('link');
+                link.rel='stylesheet';link.dataset.dpsBootStyle='1';
+                link.href=window.nexusAssetUrl(src);
+                document.head.appendChild(link);
+            });
         })();
     </script>
         <script id="headerControlLayout">
@@ -1671,7 +1697,7 @@ function showToast(message, type='ok', durationMs, title, action){
     const toastKey=JSON.stringify([type,heading,text]);
     if([...root.children].some(item=>item.dataset.toastKey===toastKey)){syncToastLayer();return;}
     while(root.children.length>=4){
-      const oldest=root.firstElementChild;
+      const oldest=root.querySelector('.toast:not(.version-notice)') || root.firstElementChild;
       clearTimeout(toastTimers.get(oldest));
       toastTimers.delete(oldest);
       oldest.remove();
@@ -1688,7 +1714,7 @@ function showToast(message, type='ok', durationMs, title, action){
     if(action&&typeof action.run==='function'){
       const actionButton=document.createElement('button');
       actionButton.type='button';actionButton.className='toast-action';actionButton.textContent=action.label||'확인';
-      actionButton.addEventListener('click',()=>action.run(),{once:true});
+      actionButton.addEventListener('click',action.run);
       el.querySelector('.toast-copy').appendChild(actionButton);
     }
     root.appendChild(el);
@@ -1704,7 +1730,7 @@ function showToast(message, type='ok', durationMs, title, action){
       el.classList.remove('show');
       toastTimers.set(el,setTimeout(()=>{toastTimers.delete(el);el.remove();if(!root.children.length&&typeof root.hidePopover==='function'&&root.matches(':popover-open'))root.hidePopover();},220));
     }
-    el.querySelector('button').addEventListener('click',dismiss,{once:true});
+    el.querySelector('.toast-close').addEventListener('click',dismiss,{once:true});
   }catch(error){
     if(typeof rememberAppIssue==='function') rememberAppIssue('warn','showToast',error);
   }
@@ -1718,31 +1744,30 @@ function showToast(message, type='ok', durationMs, title, action){
 
     (function(){
         'use strict';
-        var initialized=false,accountPending=false;
-
-        function ensureBuilder(){
-            if(initialized)return;
-            initialized=true;
-            DPS_ROOT.classList.add('dps-booting');
-            var font=document.createElement('link');
-            font.rel='stylesheet';
-            font.crossOrigin='anonymous';
-            font.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';
-            document.head.appendChild(font);
-            var styles=['build/style.css','build/preset.css','build/unit.css','build/hall.css'];
-            styles.forEach(function(src){
-                var link=document.createElement('link');
-                link.rel='stylesheet';link.dataset.dpsBootStyle='1';
-                link.href=window.nexusAssetUrl(src);
-                document.head.appendChild(link);
-            });
-            window.nexusStartBoot('builder',['common/player.js','common/feedback.js','common/record-report.js','build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js','build/hall.js'],function(){
-                if(typeof window.dpsStartApp==='function')window.dpsStartApp();
-                else window.dpsShowBootError('E1003',new Error('app start function missing'));
-            });
+        var pendingAction, pendingButton;
+        function clearPending(){
+            pendingButton?.removeAttribute('aria-busy');
+            pendingButton=null;
+            pendingAction=null;
         }
+        // 준비 중에는 원래 화면을 유지하고 가장 최근에 요청한 동작만 실행한다.
+        window.nexusWaitForBuilder=function(action){
+            clearPending();
+            if(!action)return false;
+            if(!DPS_ROOT.classList.contains('dps-booting') || DPS_ROOT.classList.contains('dps-boot-error'))return false;
+            pendingButton=document.getElementById(action===window.NEXUS_OPEN_ACCOUNT_MENU?'btnGlobalPlayer':'btnViewBuilder');
+            pendingButton.setAttribute('aria-busy','true');
+            pendingAction=action;
+            return true;
+        };
+        window.nexusBuilderReady.then(function(){
+            var action=pendingAction;
+            clearPending();
+            if(action)action();
+        });
+        document.addEventListener('input',function(event){if(event.isTrusted && pendingAction)clearPending();},true);
         function closeAccountLayer(){
-            if(!DPS_ROOT.classList.contains('account-only')||accountPending)return;
+            if(!DPS_ROOT.classList.contains('account-only'))return;
             if(DPS_ROOT.querySelector('#traitPresetManagerOverlay:not([hidden]),#traitPresetBackupOverlay:not([hidden]),#hofOverlay:not([hidden])'))return;
             DPS_ROOT.hidden=true;
             DPS_ROOT.classList.remove('account-only');
@@ -1752,18 +1777,13 @@ function showToast(message, type='ok', durationMs, title, action){
         ['traitPresetManagerOverlay','traitPresetBackupOverlay','hofOverlay'].forEach(function(id){
             accountObserver.observe(document.getElementById(id),{attributes:true,attributeFilter:['hidden']});
         });
-        window.NEXUS_ACCOUNT_MENU_READY=function(){
-            if(!accountPending||!window.__dpsAppReady)return;
-            accountPending=false;
-            window.dpsSyncResponsiveLayout?.();
-            window.DpsHall?.sync();
-            window.DpsPreset?.openManager();
-        };
         function syncAccountLayerTop(){
             if(DPS_ROOT.classList.contains('account-only'))DPS_ROOT.style.setProperty('--account-layer-top',document.getElementById('globalHeader').getBoundingClientRect().bottom+'px');
         }
         new ResizeObserver(syncAccountLayerTop).observe(document.getElementById('globalHeader'));
         window.NEXUS_OPEN_ACCOUNT_MENU=function(){
+            if(window.nexusWaitForBuilder(window.NEXUS_OPEN_ACCOUNT_MENU) || document.getElementById('nexusGate'))return;
+            if(DPS_ROOT.classList.contains('account-only') && window.__dpsBootError){closeAccountLayer();return;}
             if(!document.getElementById('traitPresetManagerOverlay').hidden){window.DpsPreset?.closeManager(true);return;}
             if(!document.documentElement.classList.contains('nexus-builder-active')){
                 DPS_ROOT.classList.add('account-only');
@@ -1771,37 +1791,44 @@ function showToast(message, type='ok', durationMs, title, action){
                 DPS_ROOT.hidden=false;
                 DPS_ROOT.setAttribute('aria-label','플레이어 메뉴');
             }
-            accountPending=true;
-            ensureBuilder();
-            window.NEXUS_ACCOUNT_MENU_READY();
+            if(window.__dpsBootError)return;
+            window.dpsSyncResponsiveLayout();
+            window.DpsHall.sync();
+            window.DpsPreset.openManager();
         };
         document.addEventListener('keydown',function(event){
-            if(event.key==='Escape'&&accountPending&&DPS_ROOT.classList.contains('account-only')){
-                accountPending=false;closeAccountLayer();document.getElementById('btnGlobalPlayer')?.focus();
+            if(event.key!=='Escape')return;
+            clearPending();
+            if(window.__dpsBootError && DPS_ROOT.classList.contains('account-only')){
+                closeAccountLayer();document.getElementById('btnGlobalPlayer')?.focus();
             }
         });
         window.NEXUS_ACTIVATE_BUILDER=function(active){
             var main=document.getElementById('mainLayout');if(!main)return;
             var entering=DPS_ROOT.hidden||DPS_ROOT.classList.contains('account-only');
-            accountPending=false;
             DPS_ROOT.classList.remove('account-only');
             DPS_ROOT.setAttribute('aria-label','개복디 빌더');
             DPS_ROOT.hidden=!active;
             main.hidden=active;
             document.documentElement.classList.toggle('nexus-builder-active',!!active);
-            window.DpsHall?.sync();
-            window.DpsPreset?.refreshControls();
+            if(!window.__dpsAppReady || window.__dpsBootError)return;
+            window.DpsHall.sync();
+            window.DpsPreset.refreshControls();
             if(active){
-                ensureBuilder();
                 window.dpsSyncResponsiveLayout?.();
-                if(entering && window.__dpsAppReady) window.DpsPreset?.openIfUnloaded();
+                if(entering)window.DpsPreset.openIfUnloaded();
             }
         };
     })();
     </script>
 
         <script>
+        DPS_ROOT.classList.add('dps-booting');
         window.nexusStartBoot('nexus',['common/player.js','common/feedback.js','common/record-report.js','nexus/data.js','nexus/checklist.js','nexus/responsive.js','nexus/app.js']);
+        window.nexusStartBoot('builder',['build/data.js','build/calc.js','build/app.js','build/unit.js','build/preset_io.js','build/preset.js','build/responsive.js','build/hall.js'],function(){
+            if(typeof window.dpsStartApp==='function')window.dpsStartApp();
+            else window.dpsShowBootError('E1003',new Error('app start function missing'));
+        });
     </script>
     </body>
 </html>

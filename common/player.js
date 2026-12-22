@@ -1490,7 +1490,9 @@
     playerPop.hidden = false;
     chip?.setAttribute('aria-expanded', 'true');
     playerPopEditor.refresh();
-    void refreshAuthStatus(true);
+    // 연속 열기만 묶고 인증 변경·제한 재확인·비상 인증은 기존 즉시 조회를 유지한다.
+    if (!authState || authState.emergency || !profileUsable() || authKey !== lookupKey(owner(), storedLookup()) ||
+        Date.now() - authFetchedAt >= 5000) void refreshAuthStatus(true);
   }
   function detachBuilderMenu() {
     closePlayerPop();

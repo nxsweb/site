@@ -225,7 +225,7 @@ html.nexus-builder-active .global-header:not(:where(#buildDirectBody, #buildDire
 #buildDirectPane.account-only #buildDirectBody{background:transparent;overflow:visible;pointer-events:none}
 #buildDirectPane.account-only .wrap{background:transparent;visibility:hidden;pointer-events:none}
 #buildDirectPane.account-only :is(#traitPresetManagerOverlay,#traitPresetBackupOverlay,#hofOverlay):not([hidden]){visibility:visible;pointer-events:auto}
-#buildDirectPane.account-only.dps-booting #dpsBootScreen{background:#0009;pointer-events:auto}
+#buildDirectPane.account-only.dps-boot-error #dpsBootScreen{background:#0009;pointer-events:auto}
 
 
 .main-layout:not(:where(#buildDirectBody, #buildDirectBody *)) { margin:48px 0 0; width:100%; height:calc(100dvh - 48px); padding:var(--board-header-gap) 30px 8px; display:grid; grid-template-columns:minmax(0,1fr) 344px; grid-template-rows:minmax(0,1fr); grid-template-areas:"content inspector"; column-gap:28px; row-gap:20px; min-width:0; overflow:hidden; }

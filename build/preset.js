@@ -3169,6 +3169,14 @@ window.DpsPreset = Object.freeze({
     openTraitPresetManagerIfUnloaded();
   },
   bindEvents: bindTraitPresetEvents,
+  isBusy: () => !!(dpsUnitSlotDraft || pendingConfirmAction || traitPresetImportPending || traitPresetBackupLocked ||
+    storageState.presetMutationInProgress || isStorageLocked()),
+  flushSave() {
+    if (!autoSaveTimer && !pendingAppUpdateSave && !storageState.saveFailCount) return true;
+    if (!saveState({ silent: true })) return false;
+    cancelScheduledAutoSave();
+    return true;
+  },
   refreshControls: refreshTraitPresetControls,
   saveCurrent: saveTraitPreset,
   loadSelected: loadTraitPreset,
