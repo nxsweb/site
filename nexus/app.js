@@ -224,6 +224,17 @@
       .map(([id, notes]) => [id, notes.filter((note) => typeof note === 'string' && note.trim())])
       .filter(([, notes]) => notes.length > 0)
   );
+  // 한국시간 기준 패치한 달의 말일까지 신규 유닛으로 표시한다.
+  const NEW_UNIT_MONTHS = new Map(
+    Object.entries(getUserConfigMap(USER_CONFIG['신규유닛'])).map(([id, stamp]) => {
+      const [, year, month] = /^\s*(?:20)?(\d{2})[-.](\d{1,2})[-.]\d{1,2}(?!\d)/.exec(stamp) || [];
+      return [id, month >= 1 && month <= 12 ? (2000 + Number(year)) * 12 + Number(month) : 0];
+    })
+  );
+  const isNewUnit = (id) => {
+    const korea = new Date(Date.now() + 32400000);
+    return NEW_UNIT_MONTHS.get(id) === korea.getUTCFullYear() * 12 + korea.getUTCMonth() + 1;
+  };
   const COSTBOARD_SLOT_DEFS = (
     Array.isArray(SYSTEM_CONFIG.costboardSlots) && SYSTEM_CONFIG.costboardSlots.length
       ? SYSTEM_CONFIG.costboardSlots
@@ -2049,12 +2060,14 @@
 
   function buildCard(item, prefix = '') {
     const isRestricted = isRestrictedUnit(item.id),
-      isOT = isOneTime(item);
+      isOT = isOneTime(item),
+      isNew = isNewUnit(item.id);
     const essenceText = getUnitUnitboardEssenceText(item);
     const noticeHtml = getUnitCardNotesHtml(item);
     const recipeHtml = formatRecipe(item);
     return (
-      `<article id="card-${prefix}${item.id}" class="unit-card${isRestricted ? ' is-excluded' : ''}" data-grade="${item.grade}" data-action="toggleUnit" data-uid="${item.id}" tabindex="0" role="group" aria-label="${item.name} ${isRestricted ? '선택 제한' : '목표 선택'}">` +
+      `<article id="card-${prefix}${item.id}" class="unit-card${isRestricted ? ' is-excluded' : ''}${isNew ? ' is-new' : ''}" data-grade="${item.grade}" data-action="toggleUnit" data-uid="${item.id}" tabindex="0" role="group" aria-label="${item.name} ${isRestricted ? '선택 제한' : '목표 선택'}">` +
+      (isNew ? '<span class="uc-new">NEW</span>' : '') +
       `<div class="uc-card-inner"><div class="uc-head"><div class="uc-card-actions">${starBtnHtml(item.id)}${copyUnitButtonHtml(item)}</div>` +
       `<div class="uc-meta-row"><span class="gtag grade-${item.grade}">${item.grade}</span>${isRestricted ? '<span class="badge-excluded"><svg class="badge-excluded-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>선택제한</span>' : ''}</div>` +
       `<h3 class="uc-name-row">${item.name}</h3>` +
@@ -2165,6 +2178,7 @@
 
   function getUnitboardSort(a, b) {
     return (
+      isNewUnit(b.id) - isNewUnit(a.id) ||
       getGradeIndex(b.grade) - getGradeIndex(a.grade) ||
       (SYSTEM_CONFIG.sorting.order[b.name] || 0) - (SYSTEM_CONFIG.sorting.order[a.name] || 0) ||
       (isOneTime(a) ? -1 : isOneTime(b) ? 1 : 0) ||
