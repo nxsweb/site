@@ -35,7 +35,7 @@
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
         window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "0005"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
+        window.APP_BUILD = "0006"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -333,11 +333,6 @@
                 link.href = spec[0] === 'manifest' ? new URL(spec[1], document.baseURI).href : window.nexusAssetUrl(spec[1]);
                 document.head.appendChild(link);
             });
-            document.addEventListener('DOMContentLoaded', function(){
-                document.querySelectorAll('.gh-title img[data-nexus-asset]').forEach(function(brandIcon){
-                    brandIcon.src = window.nexusAssetUrl(brandIcon.getAttribute('data-nexus-asset'));
-                });
-            }, { once:true });
             var stylesheet = document.createElement('link');
             stylesheet.rel = 'stylesheet';
             stylesheet.dataset.bootStyle = '1';
@@ -399,8 +394,8 @@
                     
                     <div class="gh-title-wrap">
                         <div class="gh-title" id="ghTitleText">
-                            <span class="gh-title-mainline"><img class="gh-wordmark" src="./asset/brand/logo/nexus-wordmark.png" data-nexus-asset="./asset/brand/logo/nexus-wordmark.png" alt="개복디 넥서스"></span>
-                            <span class="gh-title-subline" title="제작자 · 관리자"><img class="gh-creator-emblem-mark" src="./asset/brand/logo/vaeron.png" data-nexus-asset="./asset/brand/logo/vaeron.png" alt=""><img class="gh-creator-wordmark" src="./asset/brand/logo/creator-wordmark.svg" data-nexus-asset="./asset/brand/logo/creator-wordmark.svg" alt="CREATOR VAERON"></span>
+                            <span class="gh-title-mainline"><img class="gh-wordmark" src="./asset/brand/logo/nexus-wordmark.png?v=2612241800" alt="개복디 넥서스"></span>
+                            <span class="gh-title-subline" title="제작자 · 관리자"><img class="gh-creator-emblem-mark" src="./asset/brand/logo/vaeron.png?v=2612241800" alt=""><img class="gh-creator-wordmark" src="./asset/brand/logo/creator-wordmark.svg?v=2612241800" alt="CREATOR VAERON"></span>
                             <span class="gh-release-badge" aria-label="배포 환경 및 버전"><span class="gh-channel">GH-</span><span id="nexusHeaderVersion"></span></span>
                         </div>
                     </div>
@@ -443,7 +438,7 @@
             </form>
             <aside class="gh-feedback-profile">
                 <div class="gh-creator-profile">
-                    <span class="gh-creator-emblem"><img class="gh-creator-icon" data-nexus-asset="./asset/brand/logo/vaeron.png" src="./asset/brand/logo/vaeron.png?v=2612201127" loading="lazy" width="76" height="76" alt="VAERON 로고" decoding="async"></span>
+                    <span class="gh-creator-emblem"><img class="gh-creator-icon" src="./asset/brand/logo/vaeron.png?v=2612241800" loading="lazy" width="76" height="76" alt="VAERON 로고" decoding="async"></span>
                     <div class="gh-creator-identity"><span class="gh-creator-overline">관리자</span><h2 id="creatorInfoTitle">VAERON</h2><p id="creatorInfoDescription">NEXUS 제작 및 관리</p></div>
                 </div>
                 <div class="gh-creator-details">
