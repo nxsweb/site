@@ -4,8 +4,8 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더 / 명예의 전당</strong></p>
-<p align="center"><sub>by VAERON · 버전 GH-V10.0003</sub></p>
-<p align="center"><a href="https://nxsweb.github.io/site/"><strong>NEXUS 열기</strong></a> · <a href="https://nxsweb.github.io/site/?view=builder">빌더 열기</a> · <a href="https://nexus.nexus-db.workers.dev/grid">GRID 다운로드</a></p>
+<p align="center"><sub>by VAERON · 버전 V10.0007</sub></p>
+<p align="center"><a href="https://nxsweb.github.io/site/"><strong>NEXUS 열기</strong></a> · <a href="https://nxsweb.github.io/site/?view=builder">빌더 열기</a> · <a href="https://grid.nexus-db.workers.dev/">GRID 다운로드</a></p>
 
 ---
 
@@ -199,7 +199,7 @@
 
 ## GRID 다운로드 및 반응형 지원
 
-PC 공통 헤더 오른쪽의 GRID 아이콘을 누르면 [NEXUS GRID 다운로드](https://nexus.nexus-db.workers.dev/grid)가 새 탭에서 열립니다. Mac·Windows용 앱에서 유닛을 검색하거나 도감에서 선택하면 필요한 재료가 오버레이에 표시됩니다. **유닛 표시**를 켜면 화면 하단에 선택한 유닛 이름과 수량을 좌우 6줄씩 최대 12종까지 볼 수 있습니다. 앱과 유닛 데이터 업데이트는 설정에서 각각 확인합니다. 태블릿·모바일에서는 기존 반응형 화면을 유지합니다.
+PC 공통 헤더 오른쪽의 GRID 아이콘을 누르면 [NEXUS GRID 다운로드](https://grid.nexus-db.workers.dev/)가 새 탭에서 열립니다. Mac·Windows용 앱에서 유닛을 검색하거나 도감에서 선택하면 필요한 재료가 오버레이에 표시됩니다. **유닛 표시**를 켜면 화면 하단에 선택한 유닛 이름과 수량을 좌우 6줄씩 최대 12종까지 볼 수 있습니다. 앱과 유닛 데이터 업데이트는 설정에서 각각 확인합니다. 태블릿·모바일에서는 기존 반응형 화면을 유지합니다.
 
 <table>
   <tr><th>태블릿</th><th>모바일</th></tr>
@@ -221,7 +221,7 @@ PC 공통 헤더 오른쪽의 GRID 아이콘을 누르면 [NEXUS GRID 다운로�
 
 ## 명예의 전당
 
-PC·태블릿 빌더 상단의 **명예의 전당** 버튼에서 공개 기록을 탐색하고 저장 프리셋의 계산 결과를 등록합니다. GH와 CW는 동일한 Cloudflare Worker API와 D1을 사용하므로 공개 기록은 두 사이트에서 조회할 수 있습니다. 모바일(짧은 변 600px 이하)에서는 명예의 전당 버튼이 표시되지 않습니다.
+PC·태블릿 빌더 상단의 **명예의 전당** 버튼에서 공개 기록을 탐색하고 저장 프리셋의 계산 결과를 등록합니다. 공개 기록은 서버에 저장되어 어느 기기에서나 조회할 수 있습니다. 모바일(짧은 변 600px 이하)에서는 명예의 전당 버튼이 표시되지 않습니다.
 
 ### 전체 기록 · 그룹 및 상세 검색
 

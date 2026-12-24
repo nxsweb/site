@@ -34,8 +34,8 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
-        window.APP_VERSION = "GH-V10";
-        window.APP_BUILD = "0006"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
+        window.APP_VERSION = "V10";
+        window.APP_BUILD = "0007"; // 같은 버전의 배포마다 1씩 증가하는 4자리 빌드 번호.
         window.NEXUS_ANDROID_APP = false;  
         window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
@@ -93,10 +93,10 @@
         };
         var nexusUpdateCheckPending = false, nexusUpdateNotice = '';
         function nexusReleaseIsNewer(version,build){
-            var pattern=/^([A-Z0-9]+)-V(\d+)(?:\.(\d+))?$/;
+            var pattern=/^V(\d+)(?:\.(\d+))?$/;
             var current=pattern.exec(window.APP_VERSION),candidate=pattern.exec(version);
-            if(!current || !candidate || current[1]!==candidate[1] || !/^\d{4}$/.test(build))return false;
-            var order=Number(candidate[2])-Number(current[2]) || Number(candidate[3]||0)-Number(current[3]||0);
+            if(!current || !candidate || !/^\d{4}$/.test(build))return false;
+            var order=Number(candidate[1])-Number(current[1]) || Number(candidate[2]||0)-Number(current[2]||0);
             return order>0 || (order===0 && Number(build)>Number(window.APP_BUILD));
         }
         window.nexusCheckIndexUpdate = function(){
@@ -396,7 +396,7 @@
                         <div class="gh-title" id="ghTitleText">
                             <span class="gh-title-mainline"><img class="gh-wordmark" src="./asset/brand/logo/nexus-wordmark.png?v=2612241800" alt="개복디 넥서스"></span>
                             <span class="gh-title-subline" title="제작자 · 관리자"><img class="gh-creator-emblem-mark" src="./asset/brand/logo/vaeron.png?v=2612241800" alt=""><img class="gh-creator-wordmark" src="./asset/brand/logo/creator-wordmark.svg?v=2612241800" alt="CREATOR VAERON"></span>
-                            <span class="gh-release-badge" aria-label="배포 환경 및 버전"><span class="gh-channel">GH-</span><span id="nexusHeaderVersion"></span></span>
+                            <span class="gh-release-badge" aria-label="버전"><span id="nexusHeaderVersion"></span></span>
                         </div>
                     </div>
                 </div>
@@ -409,7 +409,7 @@
             <div class="gh-right">
                 <button type="button" id="btnGlobalFeedback" class="gh-tool-btn gh-feedback-trigger" data-action="openCreatorInfo" aria-haspopup="dialog" aria-controls="creatorInfoDialog" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6L6 3H21V15L18 18H11L5 22V18H3Z M8 8H16 M8 12H13"/></svg><span>건의하기</span></button>
                 <button type="button" id="btnGlobalPreset" class="gh-tool-btn gh-preset-trigger" data-action="toggleBuilderPreset" aria-label="프리셋" aria-controls="traitPresetManagerOverlay" aria-expanded="false" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.00 5.07L9.53 4.39L9.64 1.77L14.36 1.77L14.47 4.39L16.00 5.07L17.35 6.05L19.68 4.84L22.04 8.93L19.83 10.34L20.00 12.00L19.83 13.66L22.04 15.07L19.68 19.16L17.35 17.95L16.00 18.93L14.47 19.61L14.36 22.23L9.64 22.23L9.53 19.61L8.00 18.93L6.65 17.95L4.32 19.16L1.96 15.07L4.17 13.66L4.00 12.00L4.17 10.34L1.96 8.93L4.32 4.84L6.65 6.05Z"/><circle cx="12" cy="12" r="3.4"/></svg><span>프리셋</span><i aria-hidden="true"></i></button>
-                <a id="btnGridDownload" class="gh-tool-btn" hidden href="https://nexus.nexus-db.workers.dev/grid" target="_blank" rel="noopener noreferrer" aria-label="NEXUS GRID 다운로드 (새 탭)" data-nexus-tooltip="NEXUS GRID 다운로드"><img src="./asset/brand/logo/grid-icon.png" width="24" height="24" alt=""></a>
+                <a id="btnGridDownload" class="gh-tool-btn" hidden href="https://grid.nexus-db.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="NEXUS GRID 다운로드 (새 탭)" data-nexus-tooltip="NEXUS GRID 다운로드"><img src="./asset/brand/logo/grid-icon.png" width="24" height="24" alt=""></a>
                 <div class="gh-fontsize-ctrl">
                     <button type="button" class="gh-tool-btn gh-fontsize-trigger" data-action="toggleFontSizePopup" id="btnFontSizePopup" aria-label="글자 크기 조절" aria-controls="fontSizePopup" aria-expanded="false" data-nexus-tooltip="글자 크기 조절"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 17 7.5 4 12.5 17M4.3 12.4h6.4M14.8 11.1c1.3-1.2 5.8-1.9 5.8 2.1V17m0-3.4h-3.2a2 2 0 0 0 0 4c1.5 0 3.2-1 3.2-2.4M2.5 21h19"/></svg></button>
                     <div id="fontSizePopup" class="gh-fontsize-popup" role="group" aria-label="글자 크기 조절" hidden>
@@ -424,7 +424,7 @@
             </div>
         </header>
         <script>
-            document.getElementById('nexusHeaderVersion').textContent = window.APP_VERSION.replace(/^(?:CF|GH)-/, '') + '.' + window.APP_BUILD;
+            document.getElementById('nexusHeaderVersion').textContent = window.APP_VERSION + '.' + window.APP_BUILD;
         </script>
         <dialog id="creatorInfoDialog" class="gh-creator-dialog" aria-labelledby="feedbackTitle">
             <header class="gh-feedback-head"><div><h2 id="feedbackTitle"><svg class="gh-feedback-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>건의하기</h2></div><button type="button" class="gh-creator-close ui-x-button" data-action="closeCreatorInfo" aria-label="건의하기 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
@@ -1643,7 +1643,7 @@
                                         <div class="trait-preset-community" aria-label="커뮤니티">
                                             <button class="btn ui-action-btn" id="hofOpen" type="button" aria-label="명예의 전당" aria-haspopup="dialog" aria-controls="hofDialog" hidden>명예의 전당</button>
                                             <button class="btn ui-action-btn" id="traitPresetFeedbackOpen" type="button" aria-haspopup="dialog" aria-controls="creatorInfoDialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg><span>건의하기</span></button>
-                                            <a class="btn ui-action-btn" href="https://nexus.nexus-db.workers.dev/grid" target="_blank" rel="noopener noreferrer">GRID 다운로드</a>
+                                            <a class="btn ui-action-btn" href="https://grid.nexus-db.workers.dev/" target="_blank" rel="noopener noreferrer">GRID 다운로드</a>
                                         </div>
                                     </div>
                                     <input id="traitPresetImportFile" class="hidden-field" type="file" accept=".txt,.json,text/plain,application/json"/>
