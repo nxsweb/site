@@ -2178,7 +2178,6 @@
 
   function getUnitboardSort(a, b) {
     return (
-      isNewUnit(b.id) - isNewUnit(a.id) ||
       getGradeIndex(b.grade) - getGradeIndex(a.grade) ||
       (SYSTEM_CONFIG.sorting.order[b.name] || 0) - (SYSTEM_CONFIG.sorting.order[a.name] || 0) ||
       (isOneTime(a) ? -1 : isOneTime(b) ? 1 : 0) ||

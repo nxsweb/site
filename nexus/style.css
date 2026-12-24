@@ -69,7 +69,6 @@ html.nexus-builder-active {
 .gh-title-subline .gh-creator-emblem-mark { width:26px; height:26px; flex:none; object-fit:contain; border-radius:5px; }
 .gh-title-subline .gh-creator-wordmark { width:84px; height:28px; min-width:0; object-fit:contain; object-position:left center; }
 .gh-release-badge { grid-area:1/2; display:inline-flex; align-items:center; align-self:center; justify-content:center; gap:0; padding:3px 6px; border:1px solid var(--gh-border); border-radius:5px; background:var(--gh-control-bg); white-space:nowrap; color:var(--gh-title); font:700 10px/1.2 var(--font-sans,sans-serif); letter-spacing:.03em; }
-.gh-release-badge .gh-channel { color:var(--gh-accent); font-weight:800; }
 #nexusHeaderVersion { color:var(--gh-title); }
 @keyframes wordmark-cycle { 0%,55%,100% { opacity:1; } 61%,94% { opacity:0; } }
 @keyframes creator-cycle { 0%,61%,94%,100% { opacity:0; } 67%,88% { opacity:1; } }
