@@ -428,269 +428,20 @@
     );
   }
   function creatorPasswordField() {
-    const field = document.createElement('div');
-    field.className = 'nx-creator-password';
-    field.hidden = true;
-    const input = document.createElement('input');
-    Object.assign(input, {
+    const input = element('input', {
+      id: 'nexusGatePassword',
       type: 'password',
       autocomplete: 'current-password',
-      placeholder: '관리자 암호',
       maxLength: 1024,
     });
-    input.setAttribute('aria-label', '관리자 암호');
-    field.append(input);
+    input.setAttribute('aria-describedby', 'nexusGateHint');
+    const field = element(
+      'div',
+      { className: 'nx-creator-password', hidden: true },
+      element('label', { className: 'ng-label', htmlFor: 'nexusGatePassword', textContent: '관리자 암호' }),
+      element('div', { className: 'ng-field' }, input)
+    );
     return { field, input };
-  }
-  /* 공통 인증 입력 UI */
-  function bindProfileEditor(
-    root,
-    onChange = () => {},
-    { getProfile = playerProfile, saveHandle = savePlayerHandle, prefill = () => '' } = {}
-  ) {
-    const find = (name) => root.querySelector(`[data-player-${name}]`);
-    const summary = find('summary'),
-      editor = find('editor'),
-      name = find('name'),
-      suffix = find('suffix'),
-      edit = find('edit'),
-      input = find('handle'),
-      lookup = find('lookup'),
-      cancel = find('cancel'),
-      status = find('status');
-    const lookupLabel = lookup.textContent.trim(),
-      password = creatorPasswordField();
-    input.closest('.player-input-group').after(password.field);
-    function passwordState(busy = false) {
-      const needed = creatorInputRequired(input.value);
-      editor.toggleAttribute('data-password', needed);
-      password.field.hidden = !needed;
-      password.input.disabled = busy;
-      if (!needed) password.input.value = '';
-      lookup.disabled = busy || !validInput(input.value) || (needed && !password.input.value);
-    }
-    password.input.addEventListener('input', () => passwordState(!!request));
-    password.input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.isComposing) {
-        event.preventDefault();
-        if (!lookup.disabled) lookup.click();
-      }
-    });
-    let request,
-      editing = false,
-      shownKey = '',
-      lastWidth = -1,
-      inputMode = '';
-    function fit() {
-      if (summary.hidden || !summary.getClientRects().length) return;
-      const texts = [suffix.querySelector('strong'), name.querySelector('span')];
-      for (const text of texts) text?.style.removeProperty('font-size');
-      for (const [i, text] of texts.entries()) {
-        if (!text) continue;
-        const natural = parseFloat(getComputedStyle(text).fontSize),
-          minimum = i === 0 ? 1 : Math.min(10, natural);
-        if (!Number.isFinite(natural) || !text.clientWidth || text.scrollWidth <= text.clientWidth || natural <= minimum)
-          continue;
-        let low = minimum,
-          high = natural;
-        while (high - low > 0.25) {
-          const size = (low + high) / 2;
-          text.style.fontSize = size + 'px';
-          if (text.scrollWidth > text.clientWidth) high = size;
-          else low = size;
-        }
-        text.style.fontSize = Math.floor(low * 4) / 4 + 'px';
-      }
-    }
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width !== lastWidth) {
-        lastWidth = width;
-        fit();
-      }
-    });
-    observer.observe(summary);
-    function layout() {
-      requestAnimationFrame(fit);
-    }
-    function updateInputMode() {
-      const mode = authState?.emergency ? 'emergency' : authState?.state === 'down' ? 'down' : 'handle';
-      if (inputMode && inputMode !== mode) input.value = '';
-      inputMode = mode;
-      input.type = mode === 'emergency' ? 'password' : 'text';
-      input.inputMode = mode === 'emergency' ? 'text' : 'numeric';
-      input.maxLength = mode === 'emergency' ? 128 : 15;
-      input.placeholder =
-        mode === 'emergency' ? '비상 인증키 입력' : mode === 'down' ? '인증 서비스 장애' : '핸들 뒷자리를 입력하세요.';
-      input.setAttribute('aria-label', mode === 'emergency' ? '비상 인증키' : '핸들 고유번호 뒷자리');
-    }
-    function profileKey(profile) {
-      return profile ? profile.handle + '|' + profile.player + '|' + (profile.checkedAt || 0) : '';
-    }
-    function message(text = '', error = false) {
-      const profile = getProfile(),
-        restriction = restrictionFor(profile);
-      if (restriction) {
-        text = '';
-        error = false;
-      }
-      const guidance = authState?.emergency
-        ? 'Blizzard API 장애 · 관리자에게 비상 인증키를 받아 입력해 주세요.'
-        : authState?.state === 'down'
-          ? 'Blizzard API 장애 · 관리자 안내를 확인해 주세요.'
-          : profile?.handle === TEMP_HANDLE && !profileUsable(profile)
-            ? '핸들을 다시 인증해 주세요.'
-            : '';
-      status.textContent = text || (editing ? guidance : '');
-      status.hidden = !status.textContent;
-      status.toggleAttribute('data-error', error);
-    }
-    function lookupState(busy = false) {
-      updateInputMode();
-      lookup.textContent = busy ? '인증 중…' : lookupLabel;
-      if (busy) lookup.setAttribute('aria-busy', 'true');
-      else lookup.removeAttribute('aria-busy');
-      input.disabled = busy || inputMode === 'down';
-      passwordState(busy);
-    }
-    function refresh(change = false) {
-      request?.abort();
-      request = null;
-      const profile = getProfile(),
-        temporary = profile?.handle === TEMP_HANDLE,
-        usable = localProfileUsable(profile),
-        restriction = restrictionFor(profile);
-      editing = !restriction && (change || !profile || !usable);
-      shownKey = profileKey(profile);
-      summary.hidden = editing;
-      editor.hidden = !editing;
-      summary.dataset.auth = temporary ? (usable ? 'temporary' : 'reauth') : 'normal';
-      const editLabel = temporary && !usable ? '재인증' : root.closest('.nx-player-pop') ? '인증 변경' : '인증\n변경';
-      if (edit.contains(name)) {
-        edit.setAttribute('aria-label', [profile?.player, profile?.handle, editLabel.replace('\n', ' ')].filter(Boolean).join(' · '));
-        edit.title = editLabel.replace('\n', ' ');
-      } else edit.textContent = editLabel;
-      edit.disabled = !!restriction;
-      name.replaceChildren();
-      suffix.replaceChildren();
-      if (profile) {
-        const text = document.createElement('span'),
-          value = document.createElement('strong');
-        text.textContent = temporary && !usable ? '재인증 필요' : profile.player;
-        text.title = profile.player;
-        name.append(text);
-        value.textContent = temporary
-          ? usable
-            ? '임시 인증'
-            : authState?.state === 'up'
-              ? 'API 복구'
-              : '확인 필요'
-          : profile.handle;
-        value.title = value.textContent;
-        suffix.append(value);
-      }
-      cancel.hidden = !profile || (temporary && !usable);
-      input.value = !authState?.emergency
-        ? change && profile && !temporary
-          ? profile.handle.slice(HANDLE_PREFIX.length)
-          : !profile
-            ? prefill()
-            : ''
-        : '';
-      password.input.value = '';
-      lookupState();
-      message();
-      onChange();
-      layout();
-      void refreshAuthStatus();
-    }
-    input.addEventListener('input', () => {
-      if (!authState?.emergency) input.value = input.value.trim().replace(/^3-S2-1-/i, '');
-      passwordState(!!request);
-      message();
-    });
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.isComposing) {
-        event.preventDefault();
-        if (!lookup.disabled) lookup.click();
-      }
-    });
-    edit.addEventListener('click', () => {
-      if (restrictionFor(getProfile())) return;
-      refresh(true);
-      input.focus();
-      input.select();
-    });
-    cancel.addEventListener('click', () => {
-      refresh();
-      edit.focus();
-    });
-    lookup.addEventListener('click', async () => {
-      if (request || lookup.disabled || !validInput(input.value)) return;
-      const pending = new AbortController();
-      request = pending;
-      message();
-      lookupState(true);
-      try {
-        const result = await saveHandle(input.value, pending.signal, password.input.value);
-        if (request !== pending) return;
-        request = null;
-        refresh();
-        edit.focus();
-        window.showToast?.(
-          result.handle === TEMP_HANDLE || result.handleLookup?.handle === TEMP_HANDLE
-            ? '비상 임시 인증 완료'
-            : `플레이어 ${result.player}님 확인됨`,
-          'ok',
-          undefined,
-          '플레이어 확인'
-        );
-      } catch (error) {
-        if (request === pending) {
-          password.input.value = '';
-          message(error.message || '닉네임 조회에 실패했습니다.', true);
-        }
-      } finally {
-        if (request === pending) {
-          request = null;
-          const mode = inputMode;
-          lookupState();
-          if (!password.field.hidden) password.input.focus();
-          if (mode !== inputMode) message();
-        }
-      }
-    });
-    refresh();
-    return {
-      refresh,
-      sync() {
-        if (restrictionFor(getProfile())) {
-          refresh();
-          return;
-        }
-        if (request) {
-          onChange();
-          return;
-        }
-        if (editing && shownKey === profileKey(getProfile())) {
-          lookupState();
-          message();
-          onChange();
-          return;
-        }
-        refresh();
-      },
-      get editing() {
-        return editing;
-      },
-      dispose() {
-        request?.abort();
-        request = null;
-        observer.disconnect();
-        lookupState();
-      },
-      message,
-    };
   }
 
   /* 이벤트 연결 및 공통 인터페이스 */
@@ -707,9 +458,7 @@
     if (
       !document.hidden &&
       Date.now() - lastActive < 600000 &&
-      (playerProfile() ||
-        gate?.isConnected ||
-        Array.from(document.querySelectorAll('[data-player-editor-root]')).some((root) => root.getClientRects().length))
+      (playerProfile() || gate?.isConnected)
     )
       void refreshAuthStatus(true);
   }, 60000);
@@ -761,8 +510,7 @@
 #nexusGate .ng-field input{flex:1;min-width:0;padding:0 10px;border:0;outline:0;background:transparent;color:#f5f5f5;font:600 16px/1 ui-monospace,Menlo,monospace;letter-spacing:.5px}
 #nexusGate .ng-field input::placeholder{color:#a1a1a1;font:14px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:0}
 #nexusGate .ng-field input:disabled{opacity:.6}
-#nexusGate .nx-creator-password:not([hidden]){margin-top:8px;}
-#nexusGate .nx-creator-password input{height:46px;font-size:16px;border-radius:9px;padding-inline:14px;}
+#nexusGate .nx-creator-password{margin-top:12px}
 #nexusGate .ng-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:46px;margin-top:12px;border:0;border-radius:9px;background:#ededed;color:#141414;font:700 15px/1 var(--font-sans,sans-serif);cursor:pointer}
 #nexusGate .ng-review{margin:16px 0 0;display:grid;gap:6px;min-width:0}
 #nexusGate .ng-review textarea{width:100%;resize:vertical;min-height:92px;box-sizing:border-box;padding:10px 12px;background:#161719;color:#f1f3f4;border:1px solid #43464e;border-radius:9px;font-family:inherit;font-size:16px;line-height:1.5}
@@ -785,6 +533,12 @@
 #nexusGate .ng-msg.ng-warn{margin:0 0 14px;background:rgba(233,185,110,.08);border:1px solid rgba(233,185,110,.28);color:#f2cf98}
 #nexusGate .ng-player{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(159,201,180,.3);border-radius:10px;background:rgba(159,201,180,.06);text-align:left}
 #nexusGate .ng-player i{width:9px;height:9px;border-radius:50%;background:#9fc9b4;flex:none}
+#nexusGate .ng-player>div{flex:1;min-width:0}
+#nexusGate button.ng-player{width:100%;margin:0 0 18px;color:inherit;font-family:inherit;cursor:pointer}
+#nexusGate button.ng-player:hover{border-color:#9fc9b4;background:rgba(159,201,180,.12)}
+#nexusGate button.ng-player:focus-visible{outline:2px solid #eeeeee;outline-offset:2px}
+#nexusGate .ng-player small{display:block;margin-bottom:3px;color:#9fc9b4;font-size:12px;font-weight:600}
+#nexusGate .ng-player svg{flex:none;width:18px;height:18px;color:#9fc9b4}
 #nexusGate .ng-player b{display:block;font-size:17px;color:#f5f5f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nexusGate .ng-player span{font:12px ui-monospace,Menlo,monospace;color:#b5b5b5}
 #nexusGate .ng-icon{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(227,148,155,.1);border:1px solid rgba(227,148,155,.3);color:#e3949b;font-size:24px;font-weight:700}
@@ -801,8 +555,6 @@
 #nexusGate .ng-reason b{word-break:keep-all;white-space:pre-wrap;text-align:left;line-height:1.6;font-size:13px}
 #nexusGate .ng-rows b[data-permanent]{color:#ff9a9a}
 #nexusGate .ng-note{margin:14px 0 0;color:#b5b5b5;font-size:13px;line-height:1.55}
-#nexusGate .ng-foot{margin:20px 0 0;padding-top:14px;border-top:1px solid #2b2b2b;color:#a1a1a1;font-size:12px}
-#nexusGate .ng-block .ng-foot{border-color:#2a1c1c}
 @media(max-width:420px){#nexusGate{padding:10px}#nexusGate .ng-card{padding:20px 16px 16px}}
 @media(prefers-reduced-motion:reduce){#nexusGate :is(.ng-spin,.ng-card,.ng-brand img,.ng-welcome){animation:none!important}}
 :is(.gh-right,#buildDirectBody) .nx-player-chip{position:relative;width:auto;flex:0 0 auto;gap:7px;padding:0 10px 0 11px;font:600 12px var(--font-sans,sans-serif);white-space:nowrap}
@@ -817,34 +569,18 @@
 @media(max-width:767px){:is(.gh-right,#buildDirectBody) .nx-player-chip{flex-basis:32px;width:32px;padding:0;gap:0}.nx-player-chip :is(.nx-chip-name,.nx-chip-chev){display:none}:is(.gh-right,#buildDirectBody) .nx-player-chip>svg.nx-chip-person{display:block}.nx-player-chip .nx-chip-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;box-shadow:0 0 0 2px #000}}
 .nx-player-pop{box-sizing:border-box;width:100%;color:#e6edf7;text-align:left}
 .nx-player-pop[hidden]{display:none}
-.nx-player-pop>section{margin:0;padding:0}
-.nx-player-pop [data-player-editor-root] [data-player-summary]:not([hidden]){height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0;border:0;background:transparent;align-items:center}
-.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines{display:grid;grid-template-columns:auto minmax(0,max-content);grid-template-rows:auto auto;justify-content:start;align-items:center;gap:3px 12px;min-width:0;width:100%;height:auto;min-height:0;max-width:none;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e6edf7;text-align:center;cursor:pointer;white-space:nowrap;line-height:normal;flex:none}
-.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines:hover:not(:disabled){background:transparent;box-shadow:none}
-.nx-player-pop [data-player-editor-root] [data-player-summary] .nx-auth-lines:focus-visible{outline:2px solid #a9c8ff;outline-offset:1px}
-.nx-auth-handle-row{display:flex;grid-column:2;grid-row:2;align-items:center;justify-content:flex-start;gap:6px;min-width:0}
-.nx-auth-handle-row [data-player-suffix]{flex:0 1 auto}
-
-.nx-auth-name-row{display:contents}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-name]{display:block;grid-column:2;grid-row:1;min-width:0;max-width:100%;padding:0;font-size:calc(23px * var(--app-font-scale,1));line-height:1.25;font-weight:750;letter-spacing:-.035em;color:#f7f9fc;text-align:left}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]{display:block;padding:0;border:0;width:auto;text-align:left}
-.nx-player-pop [data-player-editor-root] .nx-auth-lines [data-player-suffix]>strong{font:500 calc(14px * var(--app-font-scale,1))/1.4 ui-monospace,Menlo,monospace;color:#aeb9c8;white-space:nowrap}
+.nx-player-pop button.nx-auth-lines{display:grid;grid-template-columns:auto minmax(0,max-content);justify-content:start;align-items:center;gap:3px 12px;width:100%;min-width:0;height:auto;min-height:0;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e6edf7;text-align:left;cursor:pointer;white-space:nowrap}
+.nx-player-pop button.nx-auth-lines:hover{background:transparent;box-shadow:none}
+.nx-player-pop button.nx-auth-lines:focus-visible{outline:2px solid #a9c8ff;outline-offset:1px}
+.nx-player-pop [data-player-name],.nx-player-pop [data-player-suffix]{grid-column:2;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.nx-player-pop [data-player-name]{grid-row:1;font-size:calc(23px * var(--app-font-scale,1));line-height:1.25;font-weight:750;letter-spacing:-.035em;color:#f7f9fc}
+.nx-player-pop [data-player-suffix]{grid-row:2;font:500 calc(14px * var(--app-font-scale,1))/1.4 ui-monospace,Menlo,monospace;color:#aeb9c8}
 .nx-player-pop-pill{display:flex;grid-column:1;grid-row:1/span 2;justify-self:end;align-self:center;align-items:center;color:#8ce0b7}
 .nx-player-pop-pill[data-state=ok]{box-sizing:border-box;width:38px;height:38px;justify-content:center;border:1px solid currentColor;border-radius:50%;background:transparent}
 .nx-player-pop-pill svg{width:23px;height:23px}
 .nx-player-pop-pill:not([data-state=ok]){font-size:11px;padding:3px 8px;border-radius:999px;color:#bfe0cf;background:#20342b;border:1px solid #385b48}
 .nx-player-pop-pill[data-state=temp]{color:#f2cf98;background:#3b2d17;border-color:#755a33}
 .nx-player-pop-pill[data-state=reauth]{color:#f0b9be;background:#422427;border-color:#74454b}
-.nx-player-pop [data-player-editor-root] [data-player-editor]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
-.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group{display:contents}
-.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>input[data-player-handle]{grid-column:1/-1;width:100%;padding:8px 10px;border:1px solid #405163;border-radius:8px;background:#172331;color:#e6edf7;font-size:16px}
-.nx-player-pop [data-player-editor-root] [data-player-editor] :is(.player-input-group>button[data-player-lookup],button[data-player-cancel]){box-sizing:border-box;min-width:0;inline-size:100%;height:44px;margin:0;padding:0 6px;border:1px solid #405163;border-radius:8px;background:#11151b;color:#dbe5f4;white-space:nowrap}
-.nx-player-pop [data-player-editor-root] [data-player-editor]:not(:has([data-player-cancel]:not([hidden]))) .player-input-group>button[data-player-lookup]{grid-column:1/-1}
-.nx-player-pop [data-player-editor-root] [data-player-editor] .player-input-group>input[data-player-handle]::placeholder{color:#9ca9bf}
-
-.nx-creator-password{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0;box-sizing:border-box;grid-column:1/-1;flex:0 0 100%;order:2}
-.nx-creator-password[hidden]{display:none!important}
-.nx-creator-password input{flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:36px;padding:8px 10px;border:1px solid #4b4b4b;border-radius:6px;background:#151515;color:#f5f5f5;font:inherit}
 `;
   function kstTime(value) {
     return new Date(value).toLocaleString('ko-KR', KST);
@@ -876,7 +612,8 @@
     gateRejected = null,
     gateEnterTimer = 0,
     gateObserver = null,
-    gateCreatorRecovery = false;
+    gateCreatorRecovery = false,
+    gateChanging = false;
   function gateStyle() {
     if (!document.getElementById('nexusGateStyle')) {
       const style = document.createElement('style');
@@ -893,11 +630,12 @@
   function gateMode() {
     const profile = playerProfile();
     if (gateCreatorRecovery && !creatorRecoveryAvailable()) gateCreatorRecovery = false;
+    if (gateChanging && !localProfileUsable(profile)) gateChanging = false;
     if (gateCreatorRecovery) return 'auth';
     if (ipBlock || restrictionFor(profile)) return 'blocked';
     if (gateRejected) return 'rejected';
     if (gateEntered) return 'done';
-    return localProfileUsable(profile) ? '' : 'auth';
+    return localProfileUsable(profile) && !gateChanging ? '' : 'auth';
   }
   function gateInputMode() {
     return gateCreatorRecovery
@@ -928,17 +666,40 @@
       element('p', { textContent: sub })
     );
   }
-  function gateFoot() {
-    return element('p', {
-      className: 'ng-foot',
-      textContent: 'by VAERON · ' + window.APP_VERSION.replace(/^(?:GH|CF)-/, ''),
-    });
+  function gatePlayer({ player, handle }, tag = 'div', caption = null) {
+    return element(
+      tag,
+      { className: 'ng-player' },
+      element('i'),
+      element(
+        'div',
+        {},
+        caption,
+        element('b', { textContent: player, title: player }),
+        element('span', { textContent: handle === TEMP_HANDLE ? '비상 임시 인증' : handle })
+      )
+    );
+  }
+  function openPlayerChange() {
+    if (gate || window.DpsPreset?.closeManager(true) === false) return;
+    const lookup = storedLookup();
+    if (lookup?.creator) challengedHandle = lookup.handle;
+    gateChanging = true;
+    renderGate();
+  }
+  function closePlayerChange() {
+    gateRequest?.abort();
+    gateRequest = null;
+    gateChanging = false;
+    renderGate();
+    chip?.focus({ preventScroll: true });
   }
   function gateAuthCard() {
     const mode = gateInputMode(),
       profile = playerProfile(),
       emergency = mode === 'emergency',
-      recovery = gateCreatorRecovery;
+      recovery = gateCreatorRecovery,
+      changing = gateChanging;
     const warn = element('p', {
       className: 'ng-msg ng-warn',
       hidden: mode === 'handle' && profile?.handle !== TEMP_HANDLE,
@@ -971,30 +732,29 @@
     }
     const error = element('p', { className: 'ng-msg ng-err', hidden: true });
     error.setAttribute('role', 'alert');
-    const label = emergency ? '비상 인증하고 입장' : '인증하고 입장';
+    const label = changing ? '인증하기' : emergency ? '비상 인증하고 입장' : '인증하고 입장';
     const button = element('button', { type: 'submit', className: 'ng-btn', textContent: label, disabled: true });
-    const hint = element('p', {
-      className: 'ng-hint',
-      textContent: emergency
-        ? '비상 인증은 장애가 끝나면 종료되며, 그 뒤에는 핸들로 다시 인증해야 합니다.'
-        : '배틀넷 핸들의 마지막 6~8자리를 입력하세요.\n이 브라우저에서는 다음부터 바로 입장합니다.',
-    });
+    const guide = emergency
+      ? '비상 인증은 장애가 끝나면 종료되며, 그 뒤에는 핸들로 다시 인증해야 합니다.'
+      : changing
+        ? '배틀넷 핸들의 마지막 6~8자리를 입력하세요.\n인증에 성공했을 때만 새 핸들로 바뀝니다.'
+        : '배틀넷 핸들의 마지막 6~8자리를 입력하세요.\n이 브라우저에서는 다음부터 바로 입장합니다.';
+    const hint = element('p', { className: 'ng-hint', id: 'nexusGateHint' });
     const form = element(
       'form',
       { className: 'ng-card', noValidate: true },
-      gateBrand('플레이어 인증 후 입장해 주세요.', true),
+      changing ? gateBrand('플레이어 인증') : gateBrand('플레이어 인증 후 입장해 주세요.', true),
       warn,
       element('label', {
         className: 'ng-label',
         htmlFor: 'nexusGateInput',
-        textContent: emergency ? '비상 인증키' : '스타크래프트 II 핸들',
+        textContent: emergency ? '비상 인증키' : changing ? '다른 핸들로 변경' : '스타크래프트 II 핸들',
       }),
       field,
       password.field,
       error,
       button,
-      hint,
-      gateFoot()
+      hint
     );
     if (recovery) {
       const cancel = element('button', { type: 'button', className: 'ng-btn ng-ghost', textContent: '취소' });
@@ -1006,10 +766,24 @@
       });
       button.after(cancel);
     }
+    if (changing) {
+      const current = gatePlayer(profile, 'button', element('small', { textContent: '현재 인증으로 계속' }));
+      current.type = 'button';
+      current.append(svg('nx-chip-chev', '<path d="M9 6l6 6-6 6"/>'));
+      current.addEventListener('click', closePlayerChange);
+      warn.before(current);
+      form.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || event.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closePlayerChange();
+      });
+    }
     const showError = (text) => {
       error.textContent = text || '';
       error.hidden = !text;
-      field.toggleAttribute('data-error', !!text);
+      field.toggleAttribute('data-error', !!text && password.field.hidden);
+      password.field.lastChild.toggleAttribute('data-error', !!text && !password.field.hidden);
     };
     const valid = () => (recovery ? HANDLE_SUFFIX.test(input.value.trim()) : validInput(input.value));
     const passwordState = () => {
@@ -1018,6 +792,10 @@
       password.input.disabled = !!gateRequest;
       if (!needed) password.input.value = '';
       button.disabled = !!gateRequest || !valid() || (needed && !password.input.value);
+      if (!gateRequest) button.textContent = needed ? '관리자 인증' : label;
+      hint.textContent = needed
+        ? '관리자 전용 핸들입니다.\n본인 핸들이 아니면 숫자를 다시 확인해 주세요.'
+        : guide;
     };
     input.addEventListener('input', () => {
       if (!emergency) input.value = input.value.trim().replace(/^3-S2-1-/i, '');
@@ -1059,7 +837,12 @@
         gateCreatorRecovery = false;
         gateRejected = null;
         gateEntered = result.handle === TEMP_HANDLE ? { player: result.player, handle: result.handle } : null;
+        gateChanging = false;
         renderGate();
+        if (changing && !gate) {
+          chip?.focus({ preventScroll: true });
+          window.showToast?.(`플레이어 ${result.player}님 확인됨`, 'ok', undefined, '플레이어 확인');
+        }
       } catch (error) {
         if (gateRequest !== pending) return;
         gateRequest = null;
@@ -1077,38 +860,24 @@
           return;
         }
         input.disabled = gateInputMode() === 'down';
-        button.replaceChildren(label);
         password.input.value = '';
         passwordState();
-        showError(error.message || '인증에 실패했습니다. 다시 시도해 주세요.');
+        showError(error.code === 'creator_auth_required' ? '' : error.message || '인증에 실패했습니다. 다시 시도해 주세요.');
         (password.field.hidden ? input : password.input).focus();
       }
     });
     return form;
   }
   function gateDoneCard() {
-    const { player, handle } = gateEntered,
-      temporary = handle === TEMP_HANDLE;
     const enter = element('button', { type: 'button', className: 'ng-btn', textContent: '입장하기' });
     enter.addEventListener('click', enterSite);
     return element(
       'div',
       { className: 'ng-card' },
       gateBrand('인증되었습니다'),
-      element(
-        'div',
-        { className: 'ng-player' },
-        element('i'),
-        element(
-          'div',
-          {},
-          element('b', { textContent: player }),
-          element('span', { textContent: temporary ? '비상 임시 인증' : handle })
-        )
-      ),
+      gatePlayer(gateEntered),
       enter,
-      element('p', { className: 'ng-hint', textContent: '잠시 후 자동으로 입장합니다.', style: 'text-align:center' }),
-      gateFoot()
+      element('p', { className: 'ng-hint', textContent: '잠시 후 자동으로 입장합니다.', style: 'text-align:center' })
     );
   }
   function reviewPanel(review) {
@@ -1267,8 +1036,7 @@
       who,
       detailed ? rows : null,
       review ? reviewPanel(review) : null,
-      retry,
-      gateFoot()
+      retry
     );
   }
   function gateRejectedCard() {
@@ -1288,8 +1056,7 @@
         style: 'margin-top:0',
         textContent: '이 핸들은 현재 서비스 이용이 제한되어 입장할 수 없습니다.',
       }),
-      retry,
-      gateFoot()
+      retry
     );
   }
   function gateCurrentKey() {
@@ -1299,7 +1066,7 @@
       mode +
       '|' +
       (mode === 'auth'
-        ? gateInputMode() + '|' + gateCreatorRecovery + '|' + (profile?.handle === TEMP_HANDLE)
+        ? gateInputMode() + '|' + gateCreatorRecovery + '|' + (profile?.handle === TEMP_HANDLE) + '|' + (gateChanging && profile.handle + profile.player)
         : mode === 'blocked'
           ? JSON.stringify([creatorRecoveryAvailable(), profile?.player, profile?.handle, ipBlock, restrictionFor(profile)])
           : '')
@@ -1399,10 +1166,9 @@
     if (mode === 'done') gateEnterTimer = setTimeout(enterSite, 1200);
   }
 
-  /* 상단 플레이어 칩: 기존 인증 칸(bindProfileEditor)을 작은 창에 연결 */
+  /* 상단 플레이어 칩: 작은 창에 현재 인증을 표시하고 인증 화면을 연결 */
   let chip = null,
-    playerPop = null,
-    playerPopEditor = null;
+    playerPop = null;
   function chipState(profile = playerProfile()) {
     if (!profile || restrictionFor(profile)) return '';
     if (profile.handle !== TEMP_HANDLE) return 'ok';
@@ -1459,6 +1225,11 @@
     if (!state) closePlayerPop();
     if (playerPop) {
       if (state && playerPop.closest('#builderPlayerMenu') && !document.getElementById('traitPresetManagerOverlay')?.hidden) playerPop.hidden = false;
+      for (const [name, text] of [
+        ['name', profile?.player || ''],
+        ['suffix', state === 'ok' ? profile.handle : label],
+      ])
+        Object.assign(playerPop.querySelector(`[data-player-${name}]`), { textContent: text, title: text });
       const pill = playerPop.querySelector('.nx-player-pop-pill');
       if (pill.dataset.state !== state) {
         pill.dataset.state = state;
@@ -1480,17 +1251,17 @@
     playerPop.setAttribute('role', 'group');
     playerPop.setAttribute('aria-label', '플레이어 정보');
     playerPop.innerHTML =
-      '<section class="gh-feedback-identity" data-player-editor-root><div class="gh-feedback-lookup" data-player-summary hidden><button class="nx-auth-lines" type="button" data-player-edit aria-label="인증 변경"><span class="nx-auth-name-row"><strong data-player-name></strong><span class="nx-player-pop-pill" role="img"></span></span><span class="nx-auth-handle-row"><small data-player-suffix></small></span></button></div><div class="gh-feedback-lookup" data-player-editor><div class="player-input-group"><input data-player-handle inputmode="numeric" autocomplete="off" maxlength="15" aria-label="핸들 고유번호 뒷자리" placeholder="핸들 뒷자리 6~8자리"><button type="button" data-player-lookup>인증</button></div><button type="button" data-player-cancel hidden>취소</button></div><p data-player-status role="status" aria-live="polite" hidden></p></section>';
+      '<button class="nx-auth-lines" type="button" title="플레이어 인증"><strong data-player-name></strong><span class="nx-player-pop-pill" role="img"></span><small data-player-suffix></small></button>';
+    playerPop.firstElementChild.addEventListener('click', openPlayerChange);
     document.getElementById('builderPlayerMenu').append(playerPop);
-    playerPopEditor = bindProfileEditor(playerPop.querySelector('[data-player-editor-root]'));
     renderChip();
   }
   function attachBuilderMenu() {
     if (!playerPop) buildPlayerPop();
     playerPop.hidden = false;
     chip?.setAttribute('aria-expanded', 'true');
-    playerPopEditor.refresh();
-    // 연속 열기만 묶고 인증 변경·제한 재확인·비상 인증은 기존 즉시 조회를 유지한다.
+    renderChip();
+    // 연속 열기만 묶고 제한 재확인·비상 인증은 기존 즉시 조회를 유지한다.
     if (!authState || authState.emergency || !profileUsable() || authKey !== lookupKey(owner(), storedLookup()) ||
         Date.now() - authFetchedAt >= 5000) void refreshAuthStatus(true);
   }
@@ -1500,14 +1271,9 @@
   function closePlayerPop() {
     if (!playerPop || playerPop.hidden) return;
     playerPop.hidden = true;
-    const password = playerPop.querySelector('.nx-creator-password input');
-    if (password) password.value = '';
     chip?.setAttribute('aria-expanded', 'false');
   }
-  window.addEventListener('nexus-player-change', () => {
-    renderGate();
-    if (playerPop && !playerPop.hidden) playerPopEditor.sync();
-  });
+  window.addEventListener('nexus-player-change', renderGate);
   if (document.body) renderGate();
   else document.addEventListener('DOMContentLoaded', renderGate, { once: true });
   window.NexusPlayer = Object.freeze({
@@ -1540,7 +1306,6 @@
     lookupProofUsable,
     ensureLookup,
     notifyProfile,
-    bindProfileEditor,
     attachBuilderMenu,
     detachBuilderMenu,
   });
