@@ -227,7 +227,7 @@
   // 한국시간 기준 패치한 달의 말일까지 신규 유닛으로 표시한다.
   const NEW_UNIT_MONTHS = new Map(
     Object.entries(getUserConfigMap(USER_CONFIG['신규유닛'])).map(([id, stamp]) => {
-      const [, year, month] = /^\s*(?:20)?(\d{2})[-.](\d{1,2})[-.]\d{1,2}(?!\d)/.exec(stamp) || [];
+      const [, year, month] = /^\s*(?:20)?(\d{2})(?:(?=\d{2}\s*$)|[-.](?=\d{1,2}[-.]\d{1,2}(?!\d)))(\d{1,2})/.exec(stamp) || [];
       return [id, month >= 1 && month <= 12 ? (2000 + Number(year)) * 12 + Number(month) : 0];
     })
   );
