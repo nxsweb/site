@@ -4,7 +4,7 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더 / 명예의 전당</strong></p>
-<p align="center"><sub>by VAERON · 버전 V10.8</sub></p>
+<p align="center"><sub>by VAERON · 버전 V1.8</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>NEXUS 열기</strong></a> · <a href="https://nxsweb.github.io/site/?view=builder">빌더 열기</a> · <a href="https://grid.nexus-db.workers.dev/">GRID 다운로드</a></p>
 
 ---
@@ -294,7 +294,7 @@ Blizzard 공개 프로필로 핸들과 닉네임을 확인합니다. 이는 Batt
 
 브라우저에서 홈 화면에 추가하면 NEXUS를 별도 창으로 열 수 있습니다. 지원 기기에서는 아이콘을 길게 눌러 유닛도감·체크리스트·빌더를 바로 엽니다. 사용 중 새 버전 안내가 뜨면 작업을 저장하고 **새로고침**을 누르세요. 실행하려면 인터넷 연결이 필요합니다.
 
-## 웹 구성 · V10
+## 웹 구성
 
 | 경로 | 역할 |
 | --- | --- |

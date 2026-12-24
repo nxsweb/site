@@ -34,10 +34,9 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
-        window.APP_VERSION = "V10";
-        window.APP_BUILD = "8"; // 배포마다 1씩 증가하는 빌드 번호(1~99). 99 다음은 버전을 1 올리고 1부터 시작한다.
+        window.APP_VERSION = "V1";
+        window.APP_BUILD = "8"; // 화면에는 V1.8처럼 이어서 표시한다. 배포마다 1씩 올리고(1~999), 999 다음은 앞자리를 1 올려 1부터 시작한다.
         window.NEXUS_ANDROID_APP = false;  
-        window.NEXUS_BUILD_VERSION = window.APP_VERSION;
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
         document.addEventListener('keydown', function(event){
             if(event.key === 'Tab') document.documentElement.classList.add('nexus-tab-focus');
@@ -95,7 +94,7 @@
         function nexusReleaseIsNewer(version,build){
             var pattern=/^V(\d+)(?:\.(\d+))?$/;
             var current=pattern.exec(window.APP_VERSION),candidate=pattern.exec(version);
-            if(!current || !candidate || !/^\d{1,2}$/.test(build))return false;
+            if(!current || !candidate || !/^\d{1,3}$/.test(build))return false;
             var order=Number(candidate[1])-Number(current[1]) || Number(candidate[2]||0)-Number(current[2]||0);
             return order>0 || (order===0 && Number(build)>Number(window.APP_BUILD));
         }
@@ -1734,7 +1733,7 @@ function showToast(message, type='ok', durationMs, title, action){
         <script id="builderDirectIntegration">
     const DPS_ROOT=document.getElementById('buildDirectPane');
     const DPS_BODY=document.getElementById('buildDirectBody');
-    window.DPS_BUILD_VERSION=window.APP_VERSION;
+    window.DPS_BUILD_VERSION=window.APP_VERSION+'.'+window.APP_BUILD;
 
     (function(){
         'use strict';
