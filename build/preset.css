@@ -24,7 +24,7 @@
 #buildDirectPane.account-only .trait-preset-community{border-color:var(--gh-divider)}
 #buildDirectPane.account-only .trait-preset-form-heading>.trait-preset-label,
 #buildDirectPane.account-only .nx-player-pop [data-player-name]{color:var(--gh-title)}
-#buildDirectPane.account-only .nx-player-pop .nx-auth-lines [data-player-suffix]>strong{color:var(--gh-muted)}
+#buildDirectPane.account-only .nx-player-pop [data-player-suffix]{color:var(--gh-muted)}
 #buildDirectPane.account-only .trait-preset-community .btn{color:var(--gh-text);border-color:var(--gh-border);background:var(--gh-control-bg)}
 #buildDirectPane.account-only .trait-preset-community .btn:hover{background:var(--gh-hover-bg);border-color:var(--gh-hover-border);color:var(--gh-active-text)}
 #buildDirectPane.account-only .trait-preset-form-heading>.trait-preset-label{opacity:.7}
