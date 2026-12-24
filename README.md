@@ -4,7 +4,7 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더 / 명예의 전당</strong></p>
-<p align="center"><sub>by VAERON · 버전 V10.0007</sub></p>
+<p align="center"><sub>by VAERON · 버전 V10.08</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>NEXUS 열기</strong></a> · <a href="https://nxsweb.github.io/site/?view=builder">빌더 열기</a> · <a href="https://grid.nexus-db.workers.dev/">GRID 다운로드</a></p>
 
 ---
