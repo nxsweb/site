@@ -2720,7 +2720,7 @@
     const form = getEl('feedbackForm');
     const busy = document.querySelector('#nexusGate, #globalHeader [aria-busy="true"], dialog[open]:not(#creatorInfoDialog), #hofOverlay:not([hidden]), ' +
       '#traitPresetBackupOverlay:not([hidden]), #additionalRuneModal:not([hidden]), #dpsCompareModalOverlay:not([hidden]), ' +
-      '#dpsUnitSlotModal:not([hidden]), #dpsSanctuarySlotModal:not([hidden]), #nexusPlayerPop:not([hidden]) [data-player-editor]:not([hidden])');
+      '#dpsUnitSlotModal:not([hidden]), #dpsSanctuarySlotModal:not([hidden])');
     if (busy || form.dataset.sending || (window.__dpsAppReady && !window.__dpsBootError && window.DpsPreset.isBusy())) {
       showToast('진행 중인 작업을 마친 뒤 다시 시도해 주세요.', 'warn');
       return;
