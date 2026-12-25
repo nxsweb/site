@@ -53,7 +53,7 @@
     const data = Object.fromEntries(new FormData(form));
     for (const name of ['player', 'subject', 'content']) data[name] = data[name].trim();
     data.view = data.category === 'builder' ? 'builder' : 'unitboard';
-    data.version = window.APP_VERSION + '.' + window.APP_BUILD;
+    data.version = window.APP_VERSION;
     form.dataset.sending = '1';
     refreshFeedback();
     submitButton.querySelector('span').textContent = '전송 중…';
