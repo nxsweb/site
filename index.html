@@ -34,8 +34,8 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="NEXUS">
         <script>
-        window.APP_VERSION = "V1";
-        window.APP_BUILD = "8"; // 화면에는 V1.8처럼 이어서 표시한다. 배포마다 1씩 올리고(1~999), 999 다음은 앞자리를 1 올려 1부터 시작한다.
+        window.APP_VERSION = "V1.8"; // 화면에 표시하는 버전. 구성이나 큰 기능이 바뀔 때 올리고(1.999 다음은 2.1) 빌드를 1로 되돌린다.
+        window.APP_BUILD = "1"; // 화면에 표시하지 않는 빌드(1~999). 같은 버전에서 고쳐 배포할 때 올린다.
         window.NEXUS_ANDROID_APP = false;  
         // Tab 이동의 외곽 포커스 링만 숨기고 포인터 입력 시 기존 스타일로 복귀한다.
         document.addEventListener('keydown', function(event){
@@ -115,7 +115,7 @@
                 if(nexusUpdateNotice===latest || document.getElementById('nexusGate'))return;
                 nexusUpdateNotice=latest;
                 document.querySelector('#toastRoot .version-notice .toast-close')?.click();
-                window.showToast('현재 작업을 저장하고 새 버전을 적용할 수 있습니다.', 'ok', 86400000, '새 버전 '+latest, {
+                window.showToast('현재 작업을 저장하고 새 버전을 적용할 수 있습니다.', 'ok', 86400000, version===window.APP_VERSION ? '업데이트가 있습니다' : '새 버전 '+version, {
                     label:'업데이트',run:function(){window.nexusReloadWithState(latest);}
                 });
             }).catch(function(){}).finally(function(){ nexusUpdateCheckPending = false; });
@@ -423,7 +423,7 @@
             </div>
         </header>
         <script>
-            document.getElementById('nexusHeaderVersion').textContent = window.APP_VERSION + '.' + window.APP_BUILD;
+            document.getElementById('nexusHeaderVersion').textContent = window.APP_VERSION;
         </script>
         <dialog id="creatorInfoDialog" class="gh-creator-dialog" aria-labelledby="feedbackTitle">
             <header class="gh-feedback-head"><div><h2 id="feedbackTitle"><svg class="gh-feedback-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>건의하기</h2></div><button type="button" class="gh-creator-close ui-x-button" data-action="closeCreatorInfo" aria-label="건의하기 닫기"><svg class="ui-x-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#uiCloseGlyph"/></svg></button></header>
@@ -1733,7 +1733,7 @@ function showToast(message, type='ok', durationMs, title, action){
         <script id="builderDirectIntegration">
     const DPS_ROOT=document.getElementById('buildDirectPane');
     const DPS_BODY=document.getElementById('buildDirectBody');
-    window.DPS_BUILD_VERSION=window.APP_VERSION+'.'+window.APP_BUILD;
+    window.DPS_BUILD_VERSION=window.APP_VERSION;
 
     (function(){
         'use strict';
