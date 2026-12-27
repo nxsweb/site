@@ -118,7 +118,7 @@ ${cardCore(r, rank, metrics)}
       if (owner() !== token) throw Error('플레이어 인증 정보가 변경되었습니다. 다시 시도해 주세요.');
     }
     if (options.data) headers['Content-Type'] = 'application/json';
-    const res = await fetch(`${API_URL}${path}`, {
+    const res = await fetch(`${API_URL}/hof${path}`, {
       method: options.method || 'GET',
       headers,
       body: options.data ? JSON.stringify(options.data) : undefined,
