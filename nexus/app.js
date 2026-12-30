@@ -2715,7 +2715,7 @@
   const scrollAreas = ['#tabContent', '#checklistContent', '#cartListArea', '.col-left', '.col-mid', '.col-right',
     '.mobile-page.active', '.trait-preset-panel', '.trait-preset-body'];
   const pagerSelector = '.cat-group.is-visible :is(.unitboard-category-grid, .unitboard-fav-grid)';
-  window.nexusReloadWithState = (release = window.APP_VERSION + '.' + window.APP_BUILD) => {
+  window.nexusReloadWithState = (release = window.APP_VERSION) => {
     const form = getEl('feedbackForm');
     const busy = document.querySelector('#nexusGate, #globalHeader [aria-busy="true"], dialog[open]:not(#creatorInfoDialog), #hofOverlay:not([hidden]), ' +
       '#traitPresetBackupOverlay:not([hidden]), #additionalRuneModal:not([hidden]), #dpsCompareModalOverlay:not([hidden]), ' +

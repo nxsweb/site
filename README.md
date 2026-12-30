@@ -4,7 +4,7 @@
 
 <h1 align="center">NEXUS</h1>
 <p align="center"><strong>개복디 넥서스 · 유닛도감 / 체크리스트 / 빌더 / 명예의 전당</strong></p>
-<p align="center"><sub>by VAERON · 버전 V1.8</sub></p>
+<p align="center"><sub>by VAERON · 버전 3.0</sub></p>
 <p align="center"><a href="https://nxsweb.github.io/site/"><strong>NEXUS 열기</strong></a> · <a href="https://nxsweb.github.io/site/?view=builder">빌더 열기</a> · <a href="https://grid.nexus-db.workers.dev/">GRID 다운로드</a></p>
 
 ---
@@ -307,7 +307,7 @@ Blizzard 공개 프로필로 핸들과 닉네임을 확인합니다. 이는 Batt
 
 로컬에서는 저장소 루트에서 `python3 -m http.server 8000 --bind 127.0.0.1`을 실행한 뒤 [로컬 화면](http://127.0.0.1:8000/)을 엽니다. 인증과 기록 조회에는 별도 API 연결이 필요합니다.
 
-GitHub Pages는 `main` 브랜치의 루트에서 배포합니다. 웹 리소스 캐시는 `index.html`의 `APP_VERSION`과 `APP_BUILD`로 관리합니다. 웹 업데이트와 프리셋 백업 형식은 독립적으로 관리합니다.
+GitHub Pages는 `main` 브랜치의 루트에서 배포합니다. 웹 리소스 캐시는 `index.html`의 `APP_VERSION`(버전.빌드)으로 관리합니다. 웹 업데이트와 프리셋 백업 형식은 독립적으로 관리합니다.
 
 ## 제작
 
