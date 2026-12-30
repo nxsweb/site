@@ -458,7 +458,8 @@
     if (
       !document.hidden &&
       Date.now() - lastActive < 600000 &&
-      (playerProfile() || gate?.isConnected)
+      (gate?.isConnected ||
+        (playerProfile() && (authState?.state !== 'up' || Date.now() - authFetchedAt >= 175000)))
     )
       void refreshAuthStatus(true);
   }, 60000);
