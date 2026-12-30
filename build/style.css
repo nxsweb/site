@@ -827,7 +827,7 @@ div:where(#buildDirectBody).is-tabbed .mobile-page > .sg,div:where(#buildDirectB
 div:where(#buildDirectBody).is-tabbed .mobile-page > .stat-dps-card{position:relative;width:100%;max-width:100%;min-width:0;margin:0 0 8px;box-sizing:border-box;}
 div:where(#buildDirectBody).is-tablet label,div:where(#buildDirectBody).is-tablet .rune-stat-row label,div:where(#buildDirectBody).is-tablet .rune-option-grid label,div:where(#buildDirectBody).is-tablet .additional-row label,div:where(#buildDirectBody).is-tablet .enchant-combined-row label,div:where(#buildDirectBody).is-tablet .stat-row .sc-name{border:0;}
 div:where(#buildDirectBody).is-tablet input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),div:where(#buildDirectBody).is-tablet select,div:where(#buildDirectBody).is-tablet textarea,div:where(#buildDirectBody).is-tablet .enchant-combined-row b,div:where(#buildDirectBody).is-tablet .additional-row b{min-height:var(--builder-field-height);border-width:1px;border-style:solid;border-radius:8px;box-shadow:none;}
-div:where(#buildDirectBody).is-tablet .ui-action-btn,div:where(#buildDirectBody).is-tablet .ui-choice-btn,div:where(#buildDirectBody).is-tablet .ui-toggle-btn,div:where(#buildDirectBody).is-tablet .ui-step-btn,div:where(#buildDirectBody).is-tablet .ui-toolbar-btn,div:where(#buildDirectBody).is-tablet .ui-icon-btn,div:where(#buildDirectBody).is-tablet .btn,div:where(#buildDirectBody).is-tablet .mini-btn,div:where(#buildDirectBody).is-tablet .unit-enhance-card .buff-choice-item{border-width:1px;}
+div:where(#buildDirectBody).is-tablet .ui-action-btn,div:where(#buildDirectBody).is-tablet .ui-choice-btn,div:where(#buildDirectBody).is-tablet .ui-toggle-btn,div:where(#buildDirectBody).is-tablet .ui-step-btn,div:where(#buildDirectBody).is-tablet .ui-toolbar-btn,div:where(#buildDirectBody).is-tablet .ui-icon-btn,div:where(#buildDirectBody).is-tablet .btn,div:where(#buildDirectBody).is-tablet .unit-enhance-card .buff-choice-item{border-width:1px;}
 /* ── 07 · 테마·상태 ── */
 section:where(#buildDirectPane),div:where(#buildDirectBody){background:var(--ui-layout-bg);color:var(--ui-text);}
 :where(#buildDirectPane) .col-mid .dps-card,:where(#buildDirectPane) .stat-dps-card .stat-grid{background:transparent;border-color:var(--ui-line);border-radius:0;box-shadow:none;}
@@ -1349,7 +1349,6 @@ div:where(#buildDirectBody) .trait-optimizer-panel .optimizer-head-title::before
 div:where(#buildDirectBody) .build-polish .trait-limit-field{min-width:0;}
 div:where(#buildDirectBody) .build-polish .trait-limit-field>span{font-weight:400;line-height:1.4;color:#b5c1d2;}
 div:where(#buildDirectBody) .build-polish .trait-limit-field :is(input,.app-select-trigger){height:var(--trait-limit-height,38px);min-height:var(--trait-limit-height,38px);border-radius:6px;box-sizing:border-box;}
-div:where(#buildDirectBody) .build-polish .trait-tier-name{font-weight:var(--studio-subheader-weight);}
 div:where(#buildDirectBody) .build-polish .trait-tier-panel :is(.tr-name,.trait-effect-text){overflow-wrap:anywhere;}
 div:where(#buildDirectBody) .build-polish .trait-cost-chip{white-space:normal;overflow-wrap:anywhere;}
 /* ── 11 · 헤더·유닛 보드 ── */

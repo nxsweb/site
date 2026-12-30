@@ -2108,7 +2108,6 @@ return Object.fromEntries(rows.map(([id,,c,d,shape])=>[id,['#'+c,'#'+d,'<g trans
  const rank=path('M3 21 21 21 21 40 12 46 3 40Z','#213444','#a2bbd2')+text('D',12,38,16)+path('M19 4 44 4 43 24 32 32 20 24Z','url(#gold)','#fff5bc')+path('M22 7H41L40 22 32 28 23 22Z','#4a2606')+text('S',32,23,19,'#ffed81')+path('M4 18 13 7 21 18 16 16V20H10V16Z','#fbcb45')+star(41,6,4);
  const rankLock=line('M13 21V15A11 11 0 0 1 35 15V21','#a9f7ff',5)+path('M7 18H41V38L24 45 7 38Z','','#b0fcff')+path('M11 21H37V35L24 41 11 35Z','#092039')+text('S',24,37,20,'#ffe076')+star(33,7,4);
  const unit=path('M9 24 6 14 15 6 33 6 42 14 39 24 34 24 33 35 24 42 15 35 14 24Z','',white)+path('M10 16 24 20 38 16 33 25 24 29 15 25Z',ink)+line('M14 19 22 22M34 19 26 22','#87ffff',3)+path('M24 28 29 35 24 38 19 35Z',ink);
- const sparkle=star(37,10)+star(9,35,3);
  const wings=path('M3 10 21 20 23 37 14 32 6 22 15 26 6 18ZM45 10 27 20 25 37 34 32 42 22 33 26 42 18Z','',white);
  const xp=text('XP',24,31,23);
  const mana=path('M24 8Q46 34 24 38Q2 34 24 8Z','url(#deep)','#70eaff',1.5)+path('M17 28Q19 19 24 15Q20 26 23 34Z','#ccffff')+[0,180].map(a=>'<g transform="rotate('+a+' 24 24)">'+path('M5 27Q5 3 32 4Q14 7 11 21L16 19 8 33 2 20Z','','#8cf2ff',.8)+'</g>').join('')+star(28,26,5);

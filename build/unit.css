@@ -504,7 +504,6 @@ div:where(#buildDirectBody) :is(.integrated-tabs,.dps-compare-tabs) > button[rol
 div:where(#buildDirectBody) .settings-polish .trait-preset-actions { gap:8px; }
 div:where(#buildDirectBody) .settings-polish .trait-preset-actions .preset-command { min-height:52px; }
 div:where(#buildDirectBody) .settings-polish .trait-preset-form-grid { row-gap:12px; }
-div:where(#buildDirectBody) .build-polish .trait-tier-panel .trait-tools { gap:8px; }
 div:where(#buildDirectBody) .unit-sanctuary-card { margin-block:12px; }
 div:where(#buildDirectBody) .analytics-polish #statCompareGrid .stat-row { min-height:34px; }
 div:where(#buildDirectBody) .analytics-polish #statCompareGrid .stat-row > .sc-val { font-variant-numeric:tabular-nums; }
@@ -578,7 +577,6 @@ div:where(#buildDirectBody) :is(.buff-config-heading strong,
 div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-header,div:where(#buildDirectBody) .trait-preset-backup-panel .trait-preset-modal-head { padding:2px var(--studio-header-pad); min-height:var(--studio-header-height); }
 div:where(#buildDirectBody) :is(#dpsUnitSlotModal,#dpsSanctuarySlotModal) .unit-slot-modal-heading strong,div:where(#buildDirectBody) .trait-preset-backup-panel .trait-preset-modal-head h2 { font-size:var(--studio-header-font); font-weight:600; line-height:1.4; letter-spacing:0; }
 div:where(#buildDirectBody) .trait-board-panel .trait-tier-panel > h4 { min-height:var(--studio-header-height); padding:3px 12px; box-sizing:border-box; }
-div:where(#buildDirectBody) .trait-board-panel .trait-tier-name { font-size:var(--studio-subheader-font); font-weight:var(--studio-subheader-weight); line-height:var(--studio-subheader-line); }
 @media (max-width:1024px) {
   .builder-direct-pane { --studio-header-height:44px; }
 }
@@ -727,7 +725,6 @@ div:where(#buildDirectBody) .right-analytics-workspace .analytics-detail-group >
 
 div:where(#buildDirectBody) {
   --studio-head-line:#2c333d;
-  --studio-head-accent:#7196c4;
   --studio-control-bg:var(--ui-button-bg);
 }
 div:where(#buildDirectBody) :is(.basic-goal-title,.integrated-build-heading,.right-workspace-head,
@@ -834,8 +831,6 @@ div:where(#buildDirectBody) #basicSettingsPanel2 .basic-settings-inline-title::b
 
 /* ── 07 · 목표·투자 제한·최적화 화면 ── */
 div:where(#buildDirectBody) .trait-workspace > .integrated-build-heading { justify-content:space-between; box-sizing:border-box; }
-div:where(#buildDirectBody) .trait-workspace #traitExpansionToggle { flex:none; margin-left:auto; }
-div:where(#buildDirectBody) .trait-workspace #traitExpansionToggle[hidden] { display:none !important; }
 div:where(#buildDirectBody) .trait-workspace > .trait-utility-panel {
   margin:0; border:0; border-radius:0; box-shadow:none; background:transparent;
 }
